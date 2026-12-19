@@ -171,6 +171,11 @@ def check_repo_docs() -> None:
         "LICENSE",
         "tools/quiz_cli/src/app.rs",
         "tools/quiz_cli/src/tui.rs",
+        "tools/quiz_cli/src/theme.rs",
+        "tools/quiz_cli/src/report.rs",
+        "tools/quiz_cli/src/main.rs",
+        "tools/quiz_cli/DESIGN.md",
+        "tools/quiz_cli/example_deck.md",
     ]:
         if not (ROOT / rel).exists():
             fail(f"missing {rel}")

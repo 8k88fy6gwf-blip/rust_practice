@@ -4,9 +4,12 @@
 //! runtime via `load_from_dir` for editing while studying.
 
 pub mod app;
+pub mod report;
+pub mod theme;
 pub mod tui;
 
-pub use app::{Action, Phase, QuizApp};
+pub use app::{Action, Phase, QuizApp, Rating, StudyMode};
+pub use theme::{ColorMode, Theme};
 
 use std::path::Path;
 
@@ -135,6 +138,25 @@ pub fn load_from_dir(root: &Path) -> std::io::Result<(Vec<Card>, Vec<Card>)> {
     let q = std::fs::read_to_string(root.join("interview/QUESTIONS.md"))?;
     let c = std::fs::read_to_string(root.join("leetcode/FLASHCARDS.md"))?;
     Ok((parse_questions(&q), parse_cards(&c)))
+}
+
+/// Parse a custom/community Markdown deck containing either Q&A `<details>` cards,
+/// table flashcards, or both. Card source tags become `custom:<name>`.
+pub fn parse_custom_deck(md: &str, name: &str) -> Vec<Card> {
+    let mut cards = parse_questions(md);
+    cards.extend(parse_cards(md));
+    let source = format!("custom:{name}");
+    for card in &mut cards {
+        card.source = source.clone();
+    }
+    cards
+}
+
+/// Load a custom Markdown deck from disk (Q&A blocks and/or table flashcards).
+pub fn load_deck_file(path: &Path) -> std::io::Result<Vec<Card>> {
+    let text = std::fs::read_to_string(path)?;
+    let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("deck");
+    Ok(parse_custom_deck(&text, name))
 }
 
 pub fn combine(questions: &[Card], cards: &[Card], source: &str) -> Vec<Card> {
@@ -301,6 +323,17 @@ mod tests {
         // Alias accepted.
         let alias = build_session("robotics-questions", 0, 0);
         assert_eq!(alias.len(), robotics_questions().len());
+    }
+
+    #[test]
+    fn custom_deck_parses_questions_and_tables_with_source_tag() {
+        let md = "## Custom\n\n<details><summary>Team question?</summary>\nTeam answer.\n</details>\n\n| Front | Back |\n|---|---|\n| Table Q | Table A |\n";
+        let cards = parse_custom_deck(md, "study-group");
+        assert_eq!(cards.len(), 2);
+        assert!(cards.iter().all(|c| c.source == "custom:study-group"));
+        assert!(cards.iter().any(|c| c.front == "Team question?"));
+        assert!(cards.iter().any(|c| c.front == "Table Q"));
+        assert!(parse_custom_deck("no cards here", "x").is_empty());
     }
 
     #[test]

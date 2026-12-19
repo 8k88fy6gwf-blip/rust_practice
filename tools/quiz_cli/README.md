@@ -1,6 +1,8 @@
-# quiz_cli — Ratatui Quiz / Flashcard Runner
+# quiz_cli — Ratatui Study Workspace
 
-A polished terminal UI (TUI) built with `ratatui` + `crossterm` for the repository's Rust interview Q&A, algorithm flashcards, and embedded Rust & robotics banks. Parses Markdown banks at compile time via `include_str!` so the binary works from anywhere.
+A polished terminal study workspace built with `ratatui` + `crossterm` for the repository's Rust interview Q&A, algorithm flashcards, and embedded Rust & robotics banks. Parses Markdown banks at compile time via `include_str!` so the binary works from anywhere.
+
+Design research, synthesis, plan review, and post-implementation review live in [`DESIGN.md`](DESIGN.md).
 
 ## Run
 
@@ -19,28 +21,38 @@ cargo run -- --source embedded-cards --exam --count 30
 cargo run -- --source questions --count 10 --plain
 ```
 
-## TUI features
+## TUI features (study workspace)
 
-- **Header & mode badge:** source tag, `QUIZ`/`EXAM` badge, live score percentage.
-- **Progress gauge:** card position and answered count.
-- **Question/Answer panels:** wrapped, scrollable long answers (`↑/k`, `↓/j`, `PgUp`, `PgDn`).
-- **Self-grading:** `y`/`1` marks correct, `n`/`0` marks missed; moves to the next card (or summary).
-- **Exam mode:** `Enter` reveals answer, `Enter` again advances without scoring.
-- **Summary screen:** score percentage (color-coded), missed card list, `r` to restart, `Enter/q` to quit.
-- **Help overlay:** `?` opens a centered keyboard-shortcut panel.
-- **Terminal safety:** uses `ratatui::try_init()`/`restore()` (raw mode + alternate screen + panic hook); `q`/`Esc` exits cleanly; plain mode auto-selected when output is not a TTY.
+- **Responsive layout:** wide terminals get a persistent **sidebar** (progress gauge, source/mode badges, team scores, answered/time/streak/bookmark/review-queue stats, study tips, quick keys, status); narrow terminals use a compact vertical layout; tiny terminals get a safe minimal view.
+- **Header & badges:** brand, `QUIZ`/`EXAM`/`PAIR STUDY` badge, `QUESTION`/`ANSWER`/`SUMMARY` phase badge, card position, whose turn (pair), bookmark indicator.
+- **4-level self-assessment (spaced-repetition style):** `1 Again`, `2 Hard`, `3 Good`, `4 Easy` with descriptions; `Again`/`Hard` cards automatically enter the **review queue**; streaks track successful recall (`Good`/`Easy`).
+- **Bookmarks:** `b` toggles a bookmark; bookmarked cards also join the focused review pass.
+- **Educational cues:** question panel prompts retrieval first; answer panel asks you to explain in your own words before grading; sidebar shows rotating study tips.
+- **Pair Study (`--pair`):** hot-seat collaborative/competitive mode — Team A and Team B alternate cards with live per-team scores, turn indicators, and winner/tie summary. Great for study groups.
+- **Custom community decks (`--deck FILE`):** load shared Markdown Q&A/table decks (see `example_deck.md`), repeatable across multiple files.
+- **Review & restart:** summary `r` starts a focused session of missed + bookmarked cards; `a` restarts the full deck.
+- **Session report export:** `--export FILE` and summary key `e` write a Markdown report (scores, rating breakdown, accuracy by source, team results, missed/bookmarked cards) to share with a group.
+- **Summary analytics:** color-coded score, team results, self-assessment bar chart, accuracy by source, missed/bookmarked lists.
+- **Timer & status messages:** elapsed mm:ss, transient status messages (bookmark/review/export).
+- **Help overlay:** scrim-dimmed modal with grouped keyboard reference (`?`), opaque elevated card, two-column layout on wide terminals.
+- **Theme & accessibility:** semantic token themes with TrueColor / ANSI-256 / ANSI-16 / genuinely color-free `NO_COLOR` tiers; `--color auto|always|never|truecolor|256|16` and `--no-color`; respects `NO_COLOR`/`COLORTERM`/`TERM` in auto mode; state is conveyed by glyph + label + weight as well as color (e.g., `✓ ◆ ✗` progress dots, `▶` active team, `★` bookmarks).
+- **Calm redraws:** redraws only on input/status/resize or once per elapsed second (no continuous animation).
+- **Terminal safety:** `ratatui::try_init()`/`restore()` (raw mode + alternate screen + panic hook); `q`/`Esc` exits cleanly; plain mode auto-selected when not a TTY (`--plain` forces line mode).
 
 ### Keybindings
 
 | Key | Action |
 |---|---|
 | `Enter` / `Space` | Reveal answer; next card in exam mode |
-| `y` / `1` | Mark correct (quiz mode) |
-| `n` / `0` | Mark missed (quiz mode) |
+| `1` / `2` / `3` / `4` | Grade recall: Again / Hard / Good / Easy |
+| `y` / `n` | Quick aliases: Good / Again |
+| `b` | Toggle bookmark on current card |
 | `↑`/`k`, `↓`/`j` | Scroll content by one line |
 | `PgUp` / `PgDn` | Scroll by eight lines |
 | `?` | Toggle help overlay (`Esc`/`Enter`/`?` closes) |
-| `r` | Restart session (summary screen) |
+| `r` | Summary: review missed + bookmarked cards |
+| `a` | Summary: restart full deck |
+| `e` | Summary: export Markdown report |
 | `q` / `Esc` | Quit |
 
 ## Sources
@@ -55,15 +67,52 @@ cargo run -- --source questions --count 10 --plain
 ## Options
 
 - `--source <name>`, `--count <N>`, `--seed <S>` (deterministic xorshift shuffle; time-based if omitted)
-- `--exam` — reveal answers without self-grading
+- `--exam` — reveal answers without self-grading (reading drill)
+- `--pair` — hot-seat two-team study mode (alternating turns, team scores, winner)
+- `--deck <FILE>` — load a custom Markdown deck (Q&A `<details>` blocks and/or `| Front | Back |` tables); repeatable; see `example_deck.md`
+- `--export <FILE>` — write a Markdown session report (also summary key `e`; defaults to `quiz_report.md`)
 - `--plain` / `--tui` — force line-based or TUI mode
+- `--color <auto|always|never|truecolor|256|16>` / `--no-color` — terminal color capability override
 - `-h`, `--help` — full usage/keybinding help
+
+### Example commands
+
+```bash
+# Solo 15-card embedded Q&A quiz
+cargo run -- --source embedded-questions --count 15 --seed 7
+
+# Pair Study with a shared group deck + exported report
+cargo run -- --deck example_deck.md --pair --export group_report.md
+
+# Exam drill over embedded flashcards
+cargo run -- --source embedded-cards --exam --count 30
+
+# Plain line mode (CI/piped use)
+cargo run -- --source all --count 10 --plain
+```
+
+## Custom deck format
+
+A custom deck is any Markdown file containing one or both card formats:
+
+```markdown
+<details><summary>Question?</summary>
+Answer.
+</details>
+
+| Front | Back |
+|---|---|
+| Question? | Answer. |
+```
+
+Cards load with source tag `custom:<file-stem>` (shown in the UI/report). Share the file with teammates, run `--pair`, and export the Markdown report for review.
 
 ## Implementation notes
 
 - `src/lib.rs` — Markdown parsers, card banks, deterministic shuffle, `Score`, session builder.
 - `src/app.rs` — TUI-independent state machine (`QuizApp`, `Phase`, `Action`): reveal/grade/advance/restart/scroll/help/quit, with unit tests.
-- `src/tui.rs` — ratatui widgets/layout/theme (`draw`), tested with `TestBackend` for question, revealed, exam, summary, help, and tiny terminals.
+- `src/tui.rs` — responsive widgets/layout (`draw`/`draw_with_theme`), tested with `TestBackend` for question, revealed, exam, pair, summary, help/scrim, NO_COLOR, long-content scrollbar, narrow, and tiny terminals.
+- `src/theme.rs` — semantic `Theme` tokens + `ColorMode` resolution (`NO_COLOR`, `COLORTERM`, `TERM`, CLI override) with unit tests.
 - `src/main.rs` — CLI parsing, crossterm event loop/key mapping, TUI init/restore, plain fallback.
-- **Tests:** 20 tests (parsers, sources, shuffle, score, app state machine, TUI rendering); run `cargo test`.
+- **Tests:** 38 tests (parsers, sources, custom decks, shuffle, score, app state machine incl. ratings/pair/bookmarks/review/export, Markdown report, semantic themes/resolution, TUI rendering incl. wide/narrow/tiny/NO_COLOR/scrim/rating cards/stat cards); run `cargo test`.
 - **Extend it:** timed mock mode (`--minutes 45`) with countdown, export missed cards to Anki CSV, persist weighted confidence/miss counts, launch problem sets from `MOCK_SETS.md`, or add a charts view for score history.

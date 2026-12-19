@@ -1,65 +1,215 @@
-//! Testable state machine for the interactive TUI quiz session.
+//! Testable state machine for the study TUI: quiz/exam/pair modes, 4-level
+//! self-assessment, review queue, bookmarks, streaks, timer, and export hooks.
 
 use crate::{Card, Score};
+use std::collections::BTreeSet;
 
 /// Which screen/phase the session is in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
     /// Showing the question/front side; answer hidden.
     Question,
-    /// Answer revealed; quiz mode awaits self-grade, exam mode awaits next.
+    /// Answer revealed; awaiting self-grade (quiz/pair) or next (exam).
     Revealed,
     /// Session finished; summary screen.
     Summary,
 }
 
-/// User actions decoded from key events by the terminal loop (or tests).
+/// Study mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StudyMode {
+    /// Solo quiz: reveal, then self-grade 1 (Again) – 4 (Easy).
+    Solo,
+    /// Reading/exam drill: answers shown without scoring.
+    Exam,
+    /// Hot-seat pair/team study: teams alternate cards; each gets graded.
+    Pair,
+}
+
+impl StudyMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            StudyMode::Solo => "Quiz",
+            StudyMode::Exam => "Exam",
+            StudyMode::Pair => "Pair Study",
+        }
+    }
+
+    pub fn is_exam(self) -> bool {
+        matches!(self, StudyMode::Exam)
+    }
+
+    pub fn is_pair(self) -> bool {
+        matches!(self, StudyMode::Pair)
+    }
+}
+
+/// Four-level self-assessment inspired by spaced-repetition systems.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rating {
+    /// Could not recall — schedule immediate review.
+    Again,
+    /// Recalled with difficulty — review soon.
+    Hard,
+    /// Recalled correctly.
+    Good,
+    /// Instant, confident recall.
+    Easy,
+}
+
+impl Rating {
+    pub const ALL: [Rating; 4] = [Rating::Again, Rating::Hard, Rating::Good, Rating::Easy];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Rating::Again => "Again",
+            Rating::Hard => "Hard",
+            Rating::Good => "Good",
+            Rating::Easy => "Easy",
+        }
+    }
+
+    pub fn description(self) -> &'static str {
+        match self {
+            Rating::Again => "couldn't recall",
+            Rating::Hard => "recalled with effort",
+            Rating::Good => "recalled correctly",
+            Rating::Easy => "instant recall",
+        }
+    }
+
+    pub fn key(self) -> char {
+        match self {
+            Rating::Again => '1',
+            Rating::Hard => '2',
+            Rating::Good => '3',
+            Rating::Easy => '4',
+        }
+    }
+
+    pub fn index(self) -> usize {
+        match self {
+            Rating::Again => 0,
+            Rating::Hard => 1,
+            Rating::Good => 2,
+            Rating::Easy => 3,
+        }
+    }
+
+    /// Whether the rating counts as a successful recall for scoring/streaks.
+    pub fn is_correct(self) -> bool {
+        matches!(self, Rating::Good | Rating::Easy)
+    }
+
+    /// Whether the card should be queued for a focused review pass.
+    pub fn needs_review(self) -> bool {
+        matches!(self, Rating::Again | Rating::Hard)
+    }
+}
+
+/// User actions decoded from key events (or tests).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
     Reveal,
+    Next,
+    Rate(Rating),
+    /// Backwards-compatible quick keys: Correct = Good, Wrong = Again.
     Correct,
     Wrong,
-    Next,
     ScrollUp,
     ScrollDown,
     PageUp,
     PageDown,
+    ToggleBookmark,
     ToggleHelp,
     Cancel,
     Quit,
     Restart,
+    ReviewMissed,
+    RequestExport,
 }
 
-/// Quiz/flashcard session state (all UI-independent and unit-testable).
+/// Full study-session state (UI-independent and unit-testable).
 #[derive(Debug, Clone)]
 pub struct QuizApp {
+    base_cards: Vec<Card>,
     cards: Vec<Card>,
     index: usize,
     phase: Phase,
+    mode: StudyMode,
+    source_label: String,
     score: Score,
-    exam: bool,
+    team_scores: [Score; 2],
+    active_team: usize,
+    ratings: Vec<Option<Rating>>,
+    rating_counts: [u32; 4],
+    bookmarks: BTreeSet<usize>,
+    streak: u32,
+    best_streak: u32,
+    elapsed_secs: u64,
     scroll: u16,
     help_visible: bool,
     quit: bool,
+    status: String,
+    export_requested: bool,
+    is_review_session: bool,
 }
 
 impl QuizApp {
+    /// Backwards-compatible constructor: `exam = true` creates an exam session.
     pub fn new(cards: Vec<Card>, exam: bool) -> Self {
-        let phase = if cards.is_empty() {
+        let mode = if exam {
+            StudyMode::Exam
+        } else {
+            StudyMode::Solo
+        };
+        Self::with_mode(cards, mode)
+    }
+
+    pub fn with_mode(cards: Vec<Card>, mode: StudyMode) -> Self {
+        let mut app = Self {
+            base_cards: cards.clone(),
+            cards,
+            index: 0,
+            phase: Phase::Question,
+            mode,
+            source_label: "all".to_string(),
+            score: Score::default(),
+            team_scores: [Score::default(), Score::default()],
+            active_team: 0,
+            ratings: Vec::new(),
+            rating_counts: [0; 4],
+            bookmarks: BTreeSet::new(),
+            streak: 0,
+            best_streak: 0,
+            elapsed_secs: 0,
+            scroll: 0,
+            help_visible: false,
+            quit: false,
+            status: String::new(),
+            export_requested: false,
+            is_review_session: false,
+        };
+        app.reset_round_state();
+        app
+    }
+
+    fn reset_round_state(&mut self) {
+        self.index = 0;
+        self.phase = if self.cards.is_empty() {
             Phase::Summary
         } else {
             Phase::Question
         };
-        Self {
-            cards,
-            index: 0,
-            phase,
-            score: Score::default(),
-            exam,
-            scroll: 0,
-            help_visible: false,
-            quit: false,
-        }
+        self.score = Score::default();
+        self.team_scores = [Score::default(), Score::default()];
+        self.active_team = 0;
+        self.ratings = vec![None; self.cards.len()];
+        self.rating_counts = [0; 4];
+        self.bookmarks.clear();
+        self.streak = 0;
+        self.best_streak = 0;
+        self.scroll = 0;
     }
 
     pub fn cards(&self) -> &[Card] {
@@ -74,12 +224,104 @@ impl QuizApp {
         self.phase
     }
 
+    pub fn mode(&self) -> StudyMode {
+        self.mode
+    }
+
+    pub fn is_exam(&self) -> bool {
+        self.mode.is_exam()
+    }
+
+    pub fn is_pair(&self) -> bool {
+        self.mode.is_pair()
+    }
+
+    pub fn source_label(&self) -> &str {
+        &self.source_label
+    }
+
+    pub fn set_source_label(&mut self, label: impl Into<String>) {
+        self.source_label = label.into();
+    }
+
     pub fn score(&self) -> &Score {
         &self.score
     }
 
-    pub fn is_exam(&self) -> bool {
-        self.exam
+    pub fn team_scores(&self) -> &[Score; 2] {
+        &self.team_scores
+    }
+
+    pub fn active_team(&self) -> usize {
+        self.active_team
+    }
+
+    pub fn active_team_name(&self) -> &'static str {
+        if self.active_team == 0 {
+            "Team A"
+        } else {
+            "Team B"
+        }
+    }
+
+    pub fn ratings(&self) -> &[Option<Rating>] {
+        &self.ratings
+    }
+
+    pub fn rating_counts(&self) -> [u32; 4] {
+        self.rating_counts
+    }
+
+    pub fn is_bookmarked(&self, index: usize) -> bool {
+        self.bookmarks.contains(&index)
+    }
+
+    pub fn bookmark_count(&self) -> usize {
+        self.bookmarks.len()
+    }
+
+    pub fn bookmarked_indices(&self) -> Vec<usize> {
+        self.bookmarks.iter().copied().collect()
+    }
+
+    pub fn is_review_session(&self) -> bool {
+        self.is_review_session
+    }
+
+    pub fn streak(&self) -> u32 {
+        self.streak
+    }
+
+    pub fn best_streak(&self) -> u32 {
+        self.best_streak
+    }
+
+    pub fn elapsed_secs(&self) -> u64 {
+        self.elapsed_secs
+    }
+
+    pub fn set_elapsed(&mut self, secs: u64) {
+        self.elapsed_secs = secs;
+    }
+
+    pub fn elapsed_formatted(&self) -> String {
+        let m = self.elapsed_secs / 60;
+        let s = self.elapsed_secs % 60;
+        format!("{m:02}:{s:02}")
+    }
+
+    pub fn status(&self) -> &str {
+        &self.status
+    }
+
+    pub fn set_status(&mut self, status: impl Into<String>) {
+        self.status = status.into();
+    }
+
+    pub fn take_export_request(&mut self) -> bool {
+        let req = self.export_requested;
+        self.export_requested = false;
+        req
     }
 
     pub fn scroll(&self) -> u16 {
@@ -98,7 +340,73 @@ impl QuizApp {
         self.cards.get(self.index)
     }
 
-    /// Progress in `[0, 1]` for the gauge; completed cards / total.
+    /// Summary of ratings per source bank: `(source, correct, total)` sorted by source.
+    pub fn per_source_stats(&self) -> Vec<(String, u32, u32)> {
+        use std::collections::BTreeMap;
+        let mut map: BTreeMap<String, (u32, u32)> = BTreeMap::new();
+        for (i, card) in self.cards.iter().enumerate() {
+            if let Some(Some(rating)) = self.ratings.get(i) {
+                let entry = map.entry(card.source.clone()).or_insert((0, 0));
+                entry.1 += 1;
+                if rating.is_correct() {
+                    entry.0 += 1;
+                }
+            }
+        }
+        map.into_iter()
+            .map(|(source, (correct, total))| (source, correct, total))
+            .collect()
+    }
+
+    /// Indices rated Again/Hard or bookmarked — the focused review set.
+    pub fn review_indices(&self) -> Vec<usize> {
+        (0..self.cards.len())
+            .filter(|&i| {
+                self.ratings
+                    .get(i)
+                    .and_then(|r| *r)
+                    .map(Rating::needs_review)
+                    .unwrap_or(false)
+                    || self.bookmarks.contains(&i)
+            })
+            .collect()
+    }
+
+    pub fn review_count(&self) -> usize {
+        self.review_indices().len()
+    }
+
+    /// Indices whose rating was Again/Hard (not correct recall).
+    pub fn missed_indices(&self) -> Vec<usize> {
+        (0..self.cards.len())
+            .filter(|&i| {
+                self.ratings
+                    .get(i)
+                    .and_then(|r| *r)
+                    .map(|r| !r.is_correct())
+                    .unwrap_or(false)
+            })
+            .collect()
+    }
+
+    /// Result of a two-team session: `Some(0)` Team A wins, `Some(1)` Team B wins,
+    /// `None` for tie (or non-pair mode).
+    pub fn pair_winner(&self) -> Option<usize> {
+        if !self.mode.is_pair() {
+            return None;
+        }
+        let a = self.team_scores[0].correct;
+        let b = self.team_scores[1].correct;
+        if a > b {
+            Some(0)
+        } else if b > a {
+            Some(1)
+        } else {
+            None
+        }
+    }
+
+    /// Completed fraction in `[0, 1]` (graded/handled cards / total).
     pub fn progress_ratio(&self) -> f64 {
         if self.cards.is_empty() || self.phase == Phase::Summary {
             1.0
@@ -107,7 +415,17 @@ impl QuizApp {
         }
     }
 
-    /// Number of cards fully handled so far (graded in quiz mode; revealed in exam).
+    /// Position-based progress in `[0, 1]` for UI gauges: current card / total
+    /// (so card 1 of 3 displays 33%, and Summary displays 100%).
+    pub fn position_ratio(&self) -> f64 {
+        if self.cards.is_empty() || self.phase == Phase::Summary {
+            1.0
+        } else {
+            (self.index + 1) as f64 / self.cards.len() as f64
+        }
+    }
+
+    /// Number of cards fully handled so far (graded in quiz/pair; revealed/advanced in exam).
     pub fn completed_count(&self) -> usize {
         match self.phase {
             Phase::Summary => self.cards.len(),
@@ -117,9 +435,13 @@ impl QuizApp {
 
     /// Apply a decoded action to the state machine.
     pub fn apply(&mut self, action: Action) {
+        // Transient status messages last until the next user action.
+        self.status.clear();
         if self.cards.is_empty() {
-            if matches!(action, Action::Quit) {
-                self.quit = true;
+            match action {
+                Action::Quit => self.quit = true,
+                Action::RequestExport => self.export_requested = true,
+                _ => {}
             }
             return;
         }
@@ -142,33 +464,66 @@ impl QuizApp {
             }
             Action::PageUp => self.scroll = self.scroll.saturating_sub(8),
             Action::PageDown => self.scroll = self.scroll.saturating_add(8).min(self.max_scroll()),
-            Action::Restart => self.restart(),
+            Action::ToggleBookmark => {
+                if self.phase != Phase::Summary {
+                    let idx = self.index;
+                    if self.bookmarks.remove(&idx) {
+                        self.status = "Bookmark removed".to_string();
+                    } else {
+                        self.bookmarks.insert(idx);
+                        self.status = "Bookmarked for review".to_string();
+                    }
+                }
+            }
+            Action::Restart => self.restart_all(),
+            Action::ReviewMissed => self.start_review(),
+            Action::RequestExport => self.export_requested = true,
             Action::Reveal | Action::Next => match self.phase {
                 Phase::Question => {
                     self.phase = Phase::Revealed;
                     self.scroll = 0;
                 }
-                Phase::Revealed if self.exam => self.advance(),
+                Phase::Revealed if self.mode.is_exam() => self.advance(),
                 _ => {}
             },
+            Action::Rate(rating) => {
+                if self.phase == Phase::Revealed && !self.mode.is_exam() {
+                    self.rate(rating);
+                }
+            }
             Action::Correct => {
-                if self.phase == Phase::Revealed && !self.exam {
-                    if let Some(card) = self.cards.get(self.index).cloned() {
-                        self.score.record(&card, true);
-                    }
-                    self.advance();
+                if self.phase == Phase::Revealed && !self.mode.is_exam() {
+                    self.rate(Rating::Good);
                 }
             }
             Action::Wrong => {
-                if self.phase == Phase::Revealed && !self.exam {
-                    if let Some(card) = self.cards.get(self.index).cloned() {
-                        self.score.record(&card, false);
-                    }
-                    self.advance();
+                if self.phase == Phase::Revealed && !self.mode.is_exam() {
+                    self.rate(Rating::Again);
                 }
             }
             Action::Cancel => {}
         }
+    }
+
+    fn rate(&mut self, rating: Rating) {
+        if self.index >= self.cards.len() || self.ratings[self.index].is_some() {
+            return;
+        }
+        let Some(card) = self.cards.get(self.index).cloned() else {
+            return;
+        };
+        self.ratings[self.index] = Some(rating);
+        self.rating_counts[rating.index()] += 1;
+        let correct = rating.is_correct();
+        self.score.record(&card, correct);
+        self.team_scores[self.active_team].record(&card, correct);
+        if correct {
+            self.streak = self.streak.saturating_add(1);
+            self.best_streak = self.best_streak.max(self.streak);
+        } else {
+            self.streak = 0;
+        }
+        self.advance();
     }
 
     fn advance(&mut self) {
@@ -176,35 +531,64 @@ impl QuizApp {
             self.index += 1;
             self.phase = Phase::Question;
             self.scroll = 0;
+            if self.mode.is_pair() {
+                self.active_team = 1 - self.active_team;
+            }
         } else {
             self.phase = Phase::Summary;
             self.scroll = 0;
         }
     }
 
-    fn restart(&mut self) {
-        self.index = 0;
-        self.phase = if self.cards.is_empty() {
-            Phase::Summary
-        } else {
-            Phase::Question
-        };
-        self.score = Score::default();
-        self.scroll = 0;
+    fn restart_all(&mut self) {
+        self.cards = self.base_cards.clone();
+        self.is_review_session = false;
+        self.reset_round_state();
         self.help_visible = false;
+        self.status = "Session restarted".to_string();
+    }
+
+    fn start_review(&mut self) {
+        let indices = self.review_indices();
+        if indices.is_empty() {
+            self.status = "Nothing to review — all clear!".to_string();
+            return;
+        }
+        let subset: Vec<Card> = indices
+            .iter()
+            .filter_map(|&i| self.cards.get(i).cloned())
+            .collect();
+        let count = subset.len();
+        self.cards = subset;
+        self.is_review_session = true;
+        self.reset_round_state();
+        self.status = format!("Reviewing {count} flagged card(s)");
     }
 
     /// Approximate maximum useful scroll offset for the current screen content.
-    fn max_scroll(&self) -> u16 {
+    pub fn max_scroll(&self) -> u16 {
         let text_len = match self.phase {
             Phase::Question => self.current().map_or(0, |c| c.front.len()),
             Phase::Revealed => self
                 .current()
-                .map_or(0, |c| c.front.len() + c.back.len() + 32),
-            Phase::Summary => self.score.missed.iter().map(|m| m.len() + 4).sum::<usize>() + 64,
+                .map_or(0, |c| c.front.len() + c.back.len() + 64),
+            Phase::Summary => {
+                self.missed_indices()
+                    .iter()
+                    .filter_map(|&i| self.cards.get(i))
+                    .map(|c| c.front.len() + 16)
+                    .sum::<usize>()
+                    + self
+                        .bookmarks
+                        .iter()
+                        .filter_map(|&i| self.cards.get(i))
+                        .map(|c| c.front.len() + 8)
+                        .sum::<usize>()
+                    + 180
+            }
         };
-        let approx_lines = text_len / 60 + 1;
-        approx_lines.saturating_sub(5).min(200) as u16
+        let approx_lines = text_len / 52 + 1;
+        approx_lines.saturating_sub(6).min(300) as u16
     }
 }
 
@@ -234,7 +618,8 @@ mod tests {
         assert_eq!(app.index(), 0);
         assert_eq!(app.current().unwrap().front, "Q1");
         assert_eq!(app.progress_ratio(), 0.0);
-        app.apply(Action::Correct); // ignored before reveal
+        assert!((app.position_ratio() - 1.0 / 2.0).abs() < 1e-9);
+        app.apply(Action::Rate(Rating::Good)); // ignored before reveal
         assert_eq!(app.score().total, 0);
         app.apply(Action::Reveal);
         assert_eq!(app.phase(), Phase::Revealed);
@@ -243,24 +628,42 @@ mod tests {
     }
 
     #[test]
-    fn quiz_scoring_advances_to_summary() {
+    fn four_level_ratings_update_score_streak_and_counts() {
         let mut app = QuizApp::new(cards(), false);
         app.apply(Action::Reveal);
-        app.apply(Action::Correct);
+        app.apply(Action::Rate(Rating::Easy));
         assert_eq!(app.score().correct, 1);
         assert_eq!(app.score().total, 1);
+        assert_eq!(app.rating_counts(), [0, 0, 0, 1]);
+        assert_eq!(app.streak(), 1);
+        assert_eq!(app.best_streak(), 1);
         assert_eq!(app.index(), 1);
         assert_eq!(app.phase(), Phase::Question);
         assert!((app.progress_ratio() - 0.5).abs() < 1e-9);
 
         app.apply(Action::Reveal);
-        app.apply(Action::Wrong);
+        app.apply(Action::Rate(Rating::Hard));
         assert_eq!(app.score().correct, 1);
         assert_eq!(app.score().total, 2);
+        assert_eq!(app.rating_counts(), [0, 1, 0, 1]);
+        assert_eq!(app.streak(), 0);
+        assert_eq!(app.best_streak(), 1);
         assert_eq!(app.phase(), Phase::Summary);
         assert_eq!(app.score().missed, vec!["Q2".to_string()]);
-        assert_eq!(app.progress_ratio(), 1.0);
-        assert_eq!(app.completed_count(), 2);
+        assert_eq!(app.missed_indices(), vec![1]);
+        assert_eq!(app.review_indices(), vec![1]);
+        assert_eq!(app.per_source_stats(), vec![("cards".to_string(), 1, 2)]);
+    }
+
+    #[test]
+    fn quick_correct_wrong_aliases_map_to_good_again() {
+        let mut app = QuizApp::new(cards(), false);
+        app.apply(Action::Reveal);
+        app.apply(Action::Correct);
+        app.apply(Action::Reveal);
+        app.apply(Action::Wrong);
+        assert_eq!(app.rating_counts(), [1, 0, 1, 0]);
+        assert_eq!(app.score().missed, vec!["Q2".to_string()]);
     }
 
     #[test]
@@ -268,8 +671,7 @@ mod tests {
         let mut app = QuizApp::new(cards(), true);
         app.apply(Action::Reveal);
         assert_eq!(app.phase(), Phase::Revealed);
-        app.apply(Action::Correct); // ignored in exam
-        app.apply(Action::Wrong); // ignored in exam
+        app.apply(Action::Rate(Rating::Good)); // ignored in exam
         assert_eq!(app.score().total, 0);
         assert_eq!(app.phase(), Phase::Revealed);
         app.apply(Action::Next);
@@ -279,6 +681,87 @@ mod tests {
         app.apply(Action::Next);
         assert_eq!(app.phase(), Phase::Summary);
         assert_eq!(app.score().total, 0);
+    }
+
+    #[test]
+    fn pair_mode_alternates_teams_and_tracks_scores() {
+        let mut app = QuizApp::with_mode(cards(), StudyMode::Pair);
+        assert_eq!(app.active_team(), 0);
+        assert_eq!(app.active_team_name(), "Team A");
+        app.apply(Action::Reveal);
+        app.apply(Action::Rate(Rating::Good));
+        assert_eq!(app.index(), 1);
+        assert_eq!(app.active_team(), 1);
+        app.apply(Action::Reveal);
+        app.apply(Action::Rate(Rating::Again));
+        assert_eq!(app.phase(), Phase::Summary);
+        assert_eq!(app.team_scores()[0].correct, 1);
+        assert_eq!(app.team_scores()[0].total, 1);
+        assert_eq!(app.team_scores()[1].correct, 0);
+        assert_eq!(app.team_scores()[1].total, 1);
+        assert_eq!(app.pair_winner(), Some(0));
+        assert_eq!(app.team_scores()[1].missed, vec!["Q2".to_string()]);
+    }
+
+    #[test]
+    fn bookmarks_survive_reveal_and_feed_review_queue() {
+        let mut app = QuizApp::new(cards(), false);
+        app.apply(Action::ToggleBookmark);
+        assert!(app.is_bookmarked(0));
+        assert_eq!(app.bookmark_count(), 1);
+        assert!(app.status().contains("Bookmarked"));
+        assert_eq!(app.review_indices(), vec![0]);
+        app.apply(Action::ScrollDown); // clears transient status
+        assert!(app.status().is_empty());
+        app.apply(Action::ToggleBookmark);
+        assert!(!app.is_bookmarked(0));
+        assert!(app.status().contains("removed"));
+    }
+
+    #[test]
+    fn review_missed_builds_focused_subset_and_restart_restores_all() {
+        let mut app = QuizApp::new(cards(), false);
+        app.apply(Action::Reveal);
+        app.apply(Action::Rate(Rating::Good));
+        app.apply(Action::Reveal);
+        app.apply(Action::Rate(Rating::Again));
+        assert_eq!(app.phase(), Phase::Summary);
+
+        app.apply(Action::ReviewMissed);
+        assert!(app.is_review_session());
+        assert_eq!(app.cards().len(), 1);
+        assert_eq!(app.cards()[0].front, "Q2");
+        assert_eq!(app.phase(), Phase::Question);
+        assert_eq!(app.score().total, 0);
+        assert!(app.status().contains("Reviewing 1"));
+
+        // Reviewer grades the review card; then review again has nothing.
+        app.apply(Action::Reveal);
+        app.apply(Action::Rate(Rating::Good));
+        assert_eq!(app.phase(), Phase::Summary);
+        app.apply(Action::ReviewMissed);
+        assert!(app.status().contains("Nothing to review"));
+
+        app.apply(Action::Restart);
+        assert!(!app.is_review_session());
+        assert_eq!(app.cards().len(), 2);
+        assert_eq!(app.phase(), Phase::Question);
+        assert_eq!(app.score().total, 0);
+    }
+
+    #[test]
+    fn review_includes_bookmarked_cards_even_if_graded_good() {
+        let mut app = QuizApp::new(cards(), false);
+        app.apply(Action::ToggleBookmark); // bookmark Q1
+        app.apply(Action::Reveal);
+        app.apply(Action::Rate(Rating::Good));
+        app.apply(Action::Reveal);
+        app.apply(Action::Rate(Rating::Good));
+        assert_eq!(app.missed_indices(), Vec::<usize>::new());
+        assert_eq!(app.review_indices(), vec![0]);
+        app.apply(Action::ReviewMissed);
+        assert_eq!(app.cards().len(), 1);
+        assert_eq!(app.cards()[0].front, "Q1");
     }
 
     #[test]
@@ -288,7 +771,7 @@ mod tests {
         assert!(app.help_visible());
         app.apply(Action::Reveal);
         assert_eq!(app.phase(), Phase::Question);
-        assert!(!app.help_visible()); // Reveal closes help for convenience
+        assert!(!app.help_visible());
         app.apply(Action::ToggleHelp);
         app.apply(Action::Cancel);
         assert!(!app.help_visible());
@@ -308,32 +791,31 @@ mod tests {
         app.apply(Action::ScrollUp);
         assert_eq!(app.scroll(), 0);
         app.apply(Action::Reveal);
-        for _ in 0..1000 {
+        for _ in 0..2000 {
             app.apply(Action::ScrollDown);
         }
         let max = app.scroll();
-        assert!(max > 0 && max <= 200, "max={max}");
+        assert!(max > 0 && max <= 300, "max={max}");
         app.apply(Action::PageUp);
         assert!(app.scroll() < max);
-        for _ in 0..1000 {
+        for _ in 0..2000 {
             app.apply(Action::PageDown);
         }
         assert_eq!(app.scroll(), max);
     }
 
     #[test]
-    fn restart_resets_session_after_summary() {
+    fn timer_status_and_export_flag() {
         let mut app = QuizApp::new(cards(), false);
-        app.apply(Action::Reveal);
-        app.apply(Action::Wrong);
-        app.apply(Action::Reveal);
-        app.apply(Action::Correct);
-        assert_eq!(app.phase(), Phase::Summary);
-        app.apply(Action::Restart);
-        assert_eq!(app.phase(), Phase::Question);
-        assert_eq!(app.index(), 0);
-        assert_eq!(app.score().total, 0);
-        assert!(app.score().missed.is_empty());
+        app.set_elapsed(125);
+        assert_eq!(app.elapsed_formatted(), "02:05");
+        app.set_source_label("embedded-cards");
+        assert_eq!(app.source_label(), "embedded-cards");
+        app.apply(Action::RequestExport);
+        assert!(app.take_export_request());
+        assert!(!app.take_export_request());
+        app.set_status("saved");
+        assert_eq!(app.status(), "saved");
     }
 
     #[test]
@@ -342,7 +824,9 @@ mod tests {
         assert_eq!(app.phase(), Phase::Summary);
         assert!(app.current().is_none());
         app.apply(Action::Reveal);
-        app.apply(Action::Correct);
+        app.apply(Action::Rate(Rating::Good));
+        app.apply(Action::RequestExport);
+        assert!(app.take_export_request());
         app.apply(Action::Quit);
         assert!(app.should_quit());
     }

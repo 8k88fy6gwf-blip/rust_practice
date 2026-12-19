@@ -25,7 +25,7 @@ This section assumes you already know basic Rust (ownership, traits, generics, e
 | 🧱 | [`firmware-template/`](firmware-template/README.md) | `no_std` firmware core: COBS+CRC protocol/parser, safety state machine (arm/disarm/e-stop/lease timeout/slew/clamp), generic PWM `MotorPair`, `WheelController` using `embedded_sim` no_std PID/kinematics (21 tests) |
 | 🧪 | [`board-firmware/`](board-firmware/README.md) | Flashable bare-metal STM32F411 template (`cortex-m-rt`, raw MMIO blinky, `memory.x`, `.cargo/config.toml`, builds a real 3.7 KB ELF) |
 | 🌉 | [`ros2-bridge/`](ros2-bridge/README.md) | ROS 2 / micro-ROS / Zenoh host-bridge tutorial project: `/cmd_vel` ↔ firmware frames ↔ telemetry, host watchdog, fake-hardware integration tests, real localhost **UDP transport** (`--udp`), ROS 2/Zenoh integration notes (14 tests) |
-| 🃏 | [`QUESTIONS.md`](QUESTIONS.md), [`FLASHCARDS.md`](FLASHCARDS.md) | 40 embedded/robotics Q&A cards + 66 flashcards loaded by [`tools/quiz_cli`](../tools/quiz_cli/README.md) (`--source embedded-questions`, `embedded-cards`, `embedded`) |
+| 🃏 | [`QUESTIONS.md`](QUESTIONS.md), [`FLASHCARDS.md`](FLASHCARDS.md) | 40 embedded/robotics Q&A cards + 66 flashcards loaded by the ratatui [`tools/quiz_cli`](../tools/quiz_cli/README.md) study workspace (`--source embedded-questions`, `embedded-cards`, `embedded`; 4-level grading, review queue, bookmarks, Pair Study `--pair`, custom group decks `--deck`, Markdown export `--export`, semantic themes + `NO_COLOR`/`--color`, scrim help modal; design doc in [`DESIGN.md`](../tools/quiz_cli/DESIGN.md)) |
 
 ---
 

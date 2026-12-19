@@ -1,382 +1,1540 @@
-//! Ratatui renderer for the quiz TUI. Kept widget-only so it can be tested with
-//! `TestBackend` and reused by `main.rs`.
+//! Ratatui renderer for the study workspace.
+//!
+//! Design goals (see `DESIGN.md`): typographic hierarchy with fewer boxes, one
+//! focused workspace pane, borderless sidebar sections with rules, semantic
+//! theme tokens with capability tiers (`Theme`), glyph+color redundancy, rating
+//! cards, dashboard stat cards, scrim help modal, and disciplined overflow.
 
-use crate::app::{Phase, QuizApp};
-use ratatui::layout::{Constraint, Layout, Rect};
+use crate::app::{Phase, QuizApp, Rating, StudyMode};
+use crate::theme::Theme;
+use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span, Text};
-use ratatui::widgets::{Block, BorderType, Clear, Gauge, Paragraph, Wrap};
+use ratatui::widgets::{
+    Block, BorderType, Borders, Clear, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState,
+    Wrap,
+};
 use ratatui::Frame;
 
-const ACCENT: Color = Color::Cyan;
-const GOOD: Color = Color::Green;
-const WARN: Color = Color::Yellow;
-const MUTED: Color = Color::DarkGray;
-const QUESTION_COLOR: Color = Color::LightCyan;
-const ANSWER_COLOR: Color = Color::LightGreen;
+type Row = Line<'static>;
 
-fn bordered(title: &str, color: Color) -> Block<'static> {
-    Block::bordered()
-        .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(color))
-        .title(Span::styled(
-            format!(" {title} "),
-            Style::default().fg(color).add_modifier(Modifier::BOLD),
-        ))
-}
+// ---------------------------------------------------------------------------
+// Public rendering entry points
+// ---------------------------------------------------------------------------
 
-/// Draw the complete app screen into `frame`.
+/// Render with the default TrueColor theme (used by tests; production passes a
+/// resolved theme from CLI/env capability detection).
 pub fn draw(frame: &mut Frame, app: &QuizApp) {
+    draw_with_theme(frame, app, &Theme::true_color());
+}
+
+/// Render the complete study workspace with the given semantic theme.
+pub fn draw_with_theme(frame: &mut Frame, app: &QuizApp, theme: &Theme) {
     let area = frame.area();
-    let rows = Layout::vertical([
-        Constraint::Length(3),
-        Constraint::Length(3),
-        Constraint::Min(6),
-        Constraint::Length(3),
-    ])
-    .split(area);
-    let header_area = rows[0];
-    let progress_area = rows[1];
-    let body_area = rows[2];
-    let footer_area = rows[3];
-
-    draw_header(frame, header_area, app);
-    draw_progress(frame, progress_area, app);
-    draw_body(frame, body_area, app);
-    draw_footer(frame, footer_area, app);
-
+    if area.width < 44 || area.height < 10 {
+        draw_tiny(frame, area, app, theme);
+        return;
+    }
+    let wide = area.width >= 96 && area.height >= 20;
+    if wide {
+        let cols = Layout::horizontal([
+            Constraint::Length(30),
+            Constraint::Length(1),
+            Constraint::Min(48),
+        ])
+        .split(area);
+        draw_sidebar(frame, cols[0], app, theme);
+        let divider = Block::new()
+            .borders(Borders::RIGHT)
+            .border_style(theme.fg(theme.border));
+        frame.render_widget(divider, cols[1]);
+        draw_main(frame, cols[2], app, theme, true);
+    } else {
+        draw_main(frame, area, app, theme, false);
+    }
     if app.help_visible() {
-        draw_help_overlay(frame, area);
+        draw_help_overlay(frame, area, theme);
     }
 }
 
-fn draw_header(frame: &mut Frame, area: Rect, app: &QuizApp) {
-    let source = app
-        .current()
-        .map(|c| c.source.as_str())
-        .unwrap_or("session");
-    let mode_span = if app.is_exam() {
-        Span::styled(
-            " EXAM ",
-            Style::default()
-                .fg(Color::Black)
-                .bg(WARN)
-                .add_modifier(Modifier::BOLD),
-        )
-    } else {
-        Span::styled(
-            " QUIZ ",
-            Style::default()
-                .fg(Color::Black)
-                .bg(GOOD)
-                .add_modifier(Modifier::BOLD),
-        )
-    };
-    let score_text = if app.is_exam() {
-        format!("Reviewed {}/{}", app.completed_count(), app.cards().len())
-    } else if app.score().total == 0 {
-        format!("Score — / {} cards", app.cards().len())
-    } else {
-        format!(
-            "Score {:.1}% ({}/{})",
-            app.score().percent(),
-            app.score().correct,
-            app.score().total
-        )
-    };
-    let line = Line::from(vec![
-        Span::styled(
-            "Source: ",
-            Style::default().fg(MUTED).add_modifier(Modifier::BOLD),
-        ),
-        Span::styled(source, Style::default().fg(ACCENT)),
-        Span::raw("   "),
-        mode_span,
-        Span::raw("   "),
-        Span::styled(score_text, Style::default().fg(Color::White)),
-    ]);
-    let paragraph =
-        Paragraph::new(line).block(bordered("Rust Practice · Quiz & Flashcard Trainer", ACCENT));
-    frame.render_widget(paragraph, area);
-}
+// ---------------------------------------------------------------------------
+// Small style/text helpers
+// ---------------------------------------------------------------------------
 
-fn draw_progress(frame: &mut Frame, area: Rect, app: &QuizApp) {
-    let ratio = app.progress_ratio().clamp(0.0, 1.0);
-    let label = if app.phase() == Phase::Summary {
-        format!("Complete — {} card(s)", app.cards().len())
-    } else if app.is_exam() {
-        format!(
-            "Card {}/{} · press Enter to reveal, Enter again for next",
-            app.index() + 1,
-            app.cards().len()
-        )
-    } else {
-        format!(
-            "Card {}/{} · answered {}",
-            app.index() + 1,
-            app.cards().len(),
-            app.score().total
-        )
-    };
-    let gauge = Gauge::default()
-        .block(bordered("Progress", ACCENT))
-        .gauge_style(Style::default().fg(ACCENT).bg(Color::DarkGray))
-        .ratio(ratio)
-        .label(Span::styled(label, Style::default().fg(Color::White)));
-    frame.render_widget(gauge, area);
-}
-
-fn draw_body(frame: &mut Frame, area: Rect, app: &QuizApp) {
-    if app.phase() == Phase::Summary {
-        draw_summary(frame, area, app);
-        return;
+fn tone_rating(theme: &Theme, rating: Rating) -> Color {
+    match rating {
+        Rating::Again => theme.danger,
+        Rating::Hard => theme.warning,
+        Rating::Good => theme.success,
+        Rating::Easy => theme.brand,
     }
-    let Some(card) = app.current() else {
-        return;
-    };
-    let (title, color) = match app.phase() {
-        Phase::Question => ("Question", ACCENT),
-        Phase::Revealed => ("Answer", GOOD),
-        Phase::Summary => unreachable!(),
-    };
-    let mut lines: Vec<Line> = Vec::new();
-    lines.push(Line::from(vec![
-        Span::styled(
-            "Q  ",
-            Style::default().fg(WARN).add_modifier(Modifier::BOLD),
-        ),
-        Span::styled(
-            card.front.clone(),
-            Style::default()
-                .fg(QUESTION_COLOR)
-                .add_modifier(Modifier::BOLD),
-        ),
-    ]));
-    if app.phase() == Phase::Question {
-        lines.push(Line::from(""));
-        lines.push(Line::from(Span::styled(
-            "Think through your answer first, then reveal to self-check.",
-            Style::default().fg(MUTED).add_modifier(Modifier::ITALIC),
-        )));
-        lines.push(Line::from(""));
-        lines.push(Line::from(vec![
-            Span::styled(
-                " [Enter] ",
-                Style::default()
-                    .fg(Color::Black)
-                    .bg(ACCENT)
-                    .add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(" Reveal answer", Style::default().fg(Color::White)),
-        ]));
+}
+
+fn tone_mode(theme: &Theme, mode: StudyMode) -> Color {
+    match mode {
+        StudyMode::Solo => theme.success,
+        StudyMode::Exam => theme.warning,
+        StudyMode::Pair => theme.team_b,
+    }
+}
+
+fn tone_team(theme: &Theme, team: usize) -> Color {
+    if team == 0 {
+        theme.team_a
     } else {
-        lines.push(Line::from(""));
-        lines.push(Line::from(Span::styled(
-            "A",
-            Style::default().fg(GOOD).add_modifier(Modifier::BOLD),
-        )));
-        lines.push(Line::from(""));
-        for part in card.back.split('\n') {
-            lines.push(Line::from(Span::styled(
-                part.to_string(),
-                Style::default().fg(ANSWER_COLOR),
-            )));
-        }
-        lines.push(Line::from(""));
-        if app.is_exam() {
-            lines.push(Line::from(vec![
-                Span::styled(
-                    " [Enter] ",
-                    Style::default()
-                        .fg(Color::Black)
-                        .bg(ACCENT)
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(" Next card", Style::default().fg(Color::White)),
-            ]));
+        theme.team_b
+    }
+}
+
+fn team_name(team: usize) -> &'static str {
+    if team == 0 {
+        "Team A"
+    } else {
+        "Team B"
+    }
+}
+
+fn badge(theme: &Theme, text: &str, tone: Color) -> Span<'static> {
+    Span::styled(format!(" {text} "), theme.badge_style(tone))
+}
+
+fn key_chip(theme: &Theme, key: &str) -> Span<'static> {
+    Span::styled(format!(" {key} "), theme.key_style())
+}
+
+fn muted(theme: &Theme, text: impl Into<String>) -> Span<'static> {
+    Span::styled(text.into(), theme.muted_style())
+}
+
+fn strong(theme: &Theme, text: impl Into<String>, tone: Color) -> Span<'static> {
+    Span::styled(text.into(), theme.bold(tone))
+}
+
+fn fit(text: &str, width: usize) -> String {
+    if width == 0 {
+        return String::new();
+    }
+    let chars: Vec<char> = text.chars().collect();
+    if chars.len() <= width {
+        return text.to_string();
+    }
+    if width == 1 {
+        return "…".to_string();
+    }
+    let mut out: String = chars.into_iter().take(width - 1).collect();
+    out.push('…');
+    out
+}
+
+fn rule_line(theme: &Theme, width: usize) -> Row {
+    Row::from(Span::styled(
+        "─".repeat(width.max(1)),
+        theme.fg(theme.border),
+    ))
+}
+
+fn section_rule(theme: &Theme, title: &str, width: usize) -> Row {
+    let title = title.to_uppercase();
+    let used = title.chars().count() + 1;
+    let dash = width.saturating_sub(used);
+    Row::from(vec![
+        Span::styled(title, theme.bold(theme.muted)),
+        Span::raw(" "),
+        Span::styled("─".repeat(dash), theme.fg(theme.border)),
+    ])
+}
+
+fn progress_bar(theme: &Theme, ratio: f64, width: usize) -> Vec<Span<'static>> {
+    let w = width.max(1);
+    let filled = ((ratio.clamp(0.0, 1.0) * w as f64).round() as usize).min(w);
+    vec![
+        Span::styled("█".repeat(filled), theme.bold(theme.accent)),
+        Span::styled("░".repeat(w - filled), theme.fg(theme.border)),
+    ]
+}
+
+fn progress_dots(theme: &Theme, app: &QuizApp) -> Row {
+    if app.cards().is_empty() || app.cards().len() > 12 {
+        return Row::from("");
+    }
+    let mut spans: Vec<Span> = Vec::new();
+    for i in 0..app.cards().len() {
+        let (glyph, style) = if app.phase() == Phase::Summary || i < app.index() {
+            match app.ratings().get(i).and_then(|r| *r) {
+                Some(r) if r.is_correct() => ("✓", theme.bold(tone_rating(theme, r))),
+                Some(Rating::Again) => ("✗", theme.bold(tone_rating(theme, Rating::Again))),
+                Some(r) => ("◆", theme.bold(tone_rating(theme, r))),
+                None => ("●", theme.fg(theme.muted)),
+            }
+        } else if i == app.index() && app.phase() != Phase::Summary {
+            ("◉", theme.bold(theme.accent))
         } else {
-            lines.push(Line::from(vec![
-                Span::styled(
-                    " [y] ",
-                    Style::default()
-                        .fg(Color::Black)
-                        .bg(GOOD)
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(" I got it right    ", Style::default().fg(Color::White)),
-                Span::styled(
-                    " [n] ",
-                    Style::default()
-                        .fg(Color::Black)
-                        .bg(Color::Red)
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(" I missed it", Style::default().fg(Color::White)),
-            ]));
-        }
-    }
-    let paragraph = Paragraph::new(Text::from(lines))
-        .block(bordered(title, color))
-        .wrap(Wrap { trim: false })
-        .scroll((app.scroll(), 0));
-    frame.render_widget(paragraph, area);
-}
-
-fn draw_summary(frame: &mut Frame, area: Rect, app: &QuizApp) {
-    let mut lines: Vec<Line> = Vec::new();
-    lines.push(Line::from(Span::styled(
-        "Session Complete",
-        Style::default().fg(ACCENT).add_modifier(Modifier::BOLD),
-    )));
-    lines.push(Line::from(""));
-    if app.is_exam() {
-        lines.push(Line::from(format!(
-            "Reviewed {} card(s) in exam mode.",
-            app.cards().len()
-        )));
-    } else {
-        let pct = app.score().percent();
-        let color = if pct >= 80.0 {
-            GOOD
-        } else if pct >= 50.0 {
-            WARN
-        } else {
-            Color::Red
+            ("○", theme.fg(theme.border))
         };
-        lines.push(Line::from(vec![
-            Span::styled("Score: ", Style::default().fg(MUTED)),
-            Span::styled(
-                format!("{:.1}%", pct),
-                Style::default().fg(color).add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(
-                format!("   ({} / {})", app.score().correct, app.score().total),
-                Style::default().fg(Color::White),
-            ),
-        ]));
-        lines.push(Line::from(""));
-        if app.score().missed.is_empty() {
-            lines.push(Line::from(Span::styled(
-                "Perfect run — no missed cards!",
-                Style::default().fg(GOOD).add_modifier(Modifier::BOLD),
-            )));
-        } else {
-            lines.push(Line::from(Span::styled(
-                format!("Review next ({}):", app.score().missed.len()),
-                Style::default().fg(WARN).add_modifier(Modifier::BOLD),
-            )));
-            for (i, miss) in app.score().missed.iter().enumerate() {
-                lines.push(Line::from(vec![
-                    Span::styled(format!("{}. ", i + 1), Style::default().fg(MUTED)),
-                    Span::styled(miss.clone(), Style::default().fg(Color::White)),
-                ]));
+        spans.push(Span::styled(glyph, style));
+        if i + 1 < app.cards().len() {
+            spans.push(Span::raw(" "));
+        }
+    }
+    Row::from(spans)
+}
+
+fn study_tip(app: &QuizApp) -> &'static str {
+    match app.phase() {
+        Phase::Question => {
+            if app.is_pair() {
+                "Discuss with your team, agree on an answer, then reveal together."
+            } else {
+                "Answer aloud in your own words before revealing — retrieval beats rereading."
             }
         }
+        Phase::Revealed => {
+            if app.is_exam() {
+                "Read the full answer; switch to Quiz or Pair Study to test yourself."
+            } else {
+                "Explain why it works, then grade honestly: Again/Hard enter the review queue."
+            }
+        }
+        Phase::Summary => {
+            "Drill missed/bookmarked cards with r while fresh, then export and share the report."
+        }
     }
-    lines.push(Line::from(""));
-    lines.push(Line::from(vec![
-        Span::styled(
-            " [r] ",
-            Style::default()
-                .fg(Color::Black)
-                .bg(ACCENT)
-                .add_modifier(Modifier::BOLD),
-        ),
-        Span::styled(" Run again    ", Style::default().fg(Color::White)),
-        Span::styled(
-            " [Enter] ",
-            Style::default()
-                .fg(Color::Black)
-                .bg(ACCENT)
-                .add_modifier(Modifier::BOLD),
-        ),
-        Span::styled(" Quit", Style::default().fg(Color::White)),
-    ]));
-    let paragraph = Paragraph::new(Text::from(lines))
-        .block(bordered("Summary", GOOD))
-        .wrap(Wrap { trim: false })
-        .scroll((app.scroll(), 0));
+}
+
+// ---------------------------------------------------------------------------
+// Tiny fallback
+// ---------------------------------------------------------------------------
+
+fn draw_tiny(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
+    let mut text = format!(
+        "{} · {} · Card {}/{}",
+        app.mode().label(),
+        app.source_label(),
+        if app.cards().is_empty() {
+            0
+        } else {
+            app.index() + 1
+        },
+        app.cards().len()
+    );
+    match app.phase() {
+        Phase::Question => {
+            if let Some(c) = app.current() {
+                text.push_str(&format!("\nQ: {}", c.front));
+            }
+        }
+        Phase::Revealed => {
+            if let Some(c) = app.current() {
+                text.push_str(&format!("\nQ: {}\nA: {}", c.front, c.back));
+            }
+        }
+        Phase::Summary => {
+            text.push_str(&format!(
+                "\nScore {:.0}% ({}/{})",
+                app.score().percent(),
+                app.score().correct,
+                app.score().total
+            ));
+        }
+    }
+    if app.help_visible() {
+        text = "Help: Enter reveal · 1-4 grade · b bookmark · r review · a restart · e export · q quit".to_string();
+    }
+    let paragraph = Paragraph::new(text)
+        .style(theme.primary())
+        .wrap(Wrap { trim: false });
     frame.render_widget(paragraph, area);
 }
 
-fn draw_footer(frame: &mut Frame, area: Rect, app: &QuizApp) {
+// ---------------------------------------------------------------------------
+// Main column: app bar + focused workspace + footer
+// ---------------------------------------------------------------------------
+
+fn draw_main(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme, wide: bool) {
+    let (header_h, footer_h, middle_h) = if wide {
+        (2u16, 3u16, area.height.saturating_sub(5))
+    } else if area.height >= 17 {
+        (3u16, 3u16, area.height.saturating_sub(6))
+    } else {
+        (2u16, 2u16, area.height.saturating_sub(4))
+    };
+    let rows = Layout::vertical([
+        Constraint::Length(header_h),
+        Constraint::Min(2.min(middle_h.max(1))),
+        Constraint::Length(footer_h),
+    ])
+    .split(area);
+    draw_appbar(frame, rows[0], app, theme, wide, !wide && header_h >= 3);
+    draw_body(frame, rows[1], app, theme);
+    draw_footer(frame, rows[2], app, theme, footer_h >= 3);
+}
+
+fn draw_appbar(
+    frame: &mut Frame,
+    area: Rect,
+    app: &QuizApp,
+    theme: &Theme,
+    wide: bool,
+    compact_progress: bool,
+) {
+    let mode_tone = tone_mode(theme, app.mode());
+    let phase_tone = match app.phase() {
+        Phase::Question => theme.brand,
+        Phase::Revealed => theme.success,
+        Phase::Summary => theme.success,
+    };
+    let phase_label = match app.phase() {
+        Phase::Question => "QUESTION",
+        Phase::Revealed => "ANSWER",
+        Phase::Summary => "SUMMARY",
+    };
+    let card_pos = if app.cards().is_empty() {
+        "Card 0/0".to_string()
+    } else {
+        format!("Card {}/{}", app.index() + 1, app.cards().len())
+    };
+    let right_text = if app.phase() == Phase::Summary {
+        format!("Complete · {} cards", app.cards().len())
+    } else {
+        card_pos.clone()
+    };
+
+    // Compute the badge budget so the brand/source/badges never clip.
+    let mode_label = app.mode().label().to_uppercase();
+    let team_badge = if app.is_pair() && app.phase() != Phase::Summary {
+        Some(format!("▶ {}", app.active_team_name()))
+    } else {
+        None
+    };
+    let bookmarked = app.phase() != Phase::Summary && app.is_bookmarked(app.index());
+    let badges_w = mode_label.chars().count()
+        + 2
+        + 1
+        + phase_label.chars().count()
+        + 2
+        + team_badge.as_ref().map_or(0, |t| t.chars().count() + 3)
+        + if bookmarked { 2 } else { 0 };
+
+    let use_right = area.width >= 78;
+    let right_w = if use_right {
+        right_text.chars().count() as u16 + 1
+    } else {
+        0
+    };
+    let budget = area.width.saturating_sub(right_w) as usize;
+    let full_brand = "◆ Rust Practice";
+    let brand = if budget >= full_brand.chars().count() + badges_w + 12 {
+        full_brand
+    } else {
+        "◆"
+    };
+    let sep = "  ›  ";
+    let fixed_no_source = brand.chars().count() + badges_w;
+    let max_source = budget.saturating_sub(fixed_no_source + sep.chars().count());
+    let source_str = app.source_label();
+    let include_source = max_source >= 3 && !source_str.is_empty();
+    let source_fit = if include_source {
+        fit(source_str, max_source.min(if wide { 24 } else { 18 }))
+    } else {
+        String::new()
+    };
+
+    let mut spans: Vec<Span> = Vec::new();
+    spans.push(Span::styled(brand.to_string(), theme.bold(theme.brand)));
+    if include_source {
+        spans.push(Span::styled(sep.to_string(), theme.fg(theme.border)));
+        spans.push(Span::styled(source_fit, theme.bold(theme.accent)));
+    }
+    spans.push(Span::raw("  "));
+    spans.push(badge(theme, &mode_label, mode_tone));
+    spans.push(Span::raw(" "));
+    spans.push(badge(theme, phase_label, phase_tone));
+    if let Some(team) = team_badge {
+        spans.push(Span::raw(" "));
+        spans.push(badge(theme, &team, tone_team(theme, app.active_team())));
+    }
+    if bookmarked {
+        spans.push(Span::raw(" "));
+        spans.push(Span::styled("★", theme.bold(theme.bookmark)));
+    }
+    if !use_right && !compact_progress {
+        let suffix = format!("  ·  {card_pos}");
+        if spans
+            .iter()
+            .map(|s| s.content.chars().count())
+            .sum::<usize>()
+            + suffix.chars().count()
+            <= budget
+        {
+            spans.push(Span::styled(suffix, theme.muted_style()));
+        }
+    }
+
+    let content_area = Rect::new(area.x, area.y, area.width, 1);
+    if use_right {
+        let split = Layout::horizontal([Constraint::Min(20), Constraint::Length(right_w)])
+            .split(content_area);
+        frame.render_widget(
+            Paragraph::new(Row::from(spans)).style(theme.primary()),
+            split[0],
+        );
+        frame.render_widget(
+            Paragraph::new(Row::from(Span::styled(right_text, theme.bold(theme.text))))
+                .alignment(Alignment::Right),
+            split[1],
+        );
+    } else {
+        frame.render_widget(
+            Paragraph::new(Row::from(spans)).style(theme.primary()),
+            content_area,
+        );
+    }
+
+    if area.height >= 3 {
+        // Compact progress line: bar + position + score/turn.
+        let ratio = app.position_ratio().clamp(0.0, 1.0);
+        let bar_w = (area.width as usize / 4).clamp(8, 24);
+        let mut row = vec![muted(theme, "Progress ")];
+        row.extend(progress_bar(theme, ratio, bar_w));
+        row.push(Span::raw("  "));
+        row.push(strong(theme, card_pos, theme.text));
+        row.push(Span::styled(" · ", theme.fg(theme.border)));
+        row.push(strong(
+            theme,
+            format!("{:.0}%", ratio * 100.0),
+            theme.accent,
+        ));
+        if !app.is_exam() {
+            row.push(Span::styled(" · ", theme.fg(theme.border)));
+            row.push(muted(theme, format!("streak {}", app.streak())));
+        }
+        if app.is_pair() && app.phase() != Phase::Summary {
+            row.push(Span::styled(" · ", theme.fg(theme.border)));
+            row.push(Span::styled(
+                format!("{}'s turn", app.active_team_name()),
+                theme.active_style(tone_team(theme, app.active_team())),
+            ));
+        }
+        frame.render_widget(
+            Paragraph::new(Row::from(row)).style(theme.primary()),
+            Rect::new(area.x, area.y + 1, area.width, 1),
+        );
+        frame.render_widget(
+            Paragraph::new(rule_line(theme, area.width as usize)),
+            Rect::new(area.x, area.y + 2, area.width, 1),
+        );
+    } else {
+        frame.render_widget(
+            Paragraph::new(rule_line(theme, area.width as usize)),
+            Rect::new(area.x, area.y + 1, area.width, 1),
+        );
+    }
+}
+
+fn draw_footer(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme, show_info: bool) {
+    frame.render_widget(
+        Paragraph::new(rule_line(theme, area.width as usize)),
+        Rect::new(area.x, area.y, area.width, 1),
+    );
+
     let hints: Vec<(&str, &str)> = if app.help_visible() {
         vec![("Esc/Enter", "close help"), ("q", "quit")]
     } else {
         match app.phase() {
             Phase::Question => vec![
                 ("Enter", "reveal"),
-                ("↑/↓", "scroll"),
+                ("b", "bookmark"),
                 ("?", "help"),
                 ("q", "quit"),
             ],
             Phase::Revealed if app.is_exam() => vec![
                 ("Enter", "next"),
-                ("↑/↓", "scroll"),
+                ("b", "bookmark"),
                 ("?", "help"),
                 ("q", "quit"),
             ],
             Phase::Revealed => vec![
-                ("y", "correct"),
-                ("n", "missed"),
-                ("↑/↓", "scroll"),
+                ("1-4", "grade"),
+                ("y/n", "quick"),
+                ("b", "bookmark"),
                 ("?", "help"),
                 ("q", "quit"),
             ],
-            Phase::Summary => vec![("r", "restart"), ("↑/↓", "scroll"), ("Enter/q", "quit")],
+            Phase::Summary => vec![
+                ("r", "review"),
+                ("a", "restart"),
+                ("e", "export"),
+                ("?", "help"),
+                ("q", "quit"),
+            ],
         }
     };
     let mut spans: Vec<Span> = Vec::new();
-    for (key, desc) in hints {
-        spans.push(Span::styled(
-            format!(" [{key}] "),
-            Style::default()
-                .fg(Color::Black)
-                .bg(WARN)
-                .add_modifier(Modifier::BOLD),
-        ));
-        spans.push(Span::styled(
-            format!("{desc}  "),
-            Style::default().fg(Color::White),
+    for (idx, (key, desc)) in hints.iter().enumerate() {
+        if idx > 0 {
+            spans.push(Span::styled("  ·  ", theme.fg(theme.border)));
+        }
+        spans.push(key_chip(theme, key));
+        spans.push(Span::raw(" "));
+        spans.push(muted(theme, *desc));
+    }
+    frame.render_widget(
+        Paragraph::new(Row::from(spans))
+            .style(theme.primary())
+            .wrap(Wrap { trim: true }),
+        Rect::new(area.x, area.y + 1, area.width, 1),
+    );
+
+    if show_info && area.height >= 3 {
+        let w = area.width as usize;
+        let info: Row = if !app.status().is_empty() {
+            Row::from(vec![
+                Span::styled("● ", theme.bold(theme.warning)),
+                Span::styled(
+                    fit(app.status(), w.saturating_sub(2)),
+                    theme.bold(theme.warning),
+                ),
+            ])
+        } else if app.is_pair() && app.phase() != Phase::Summary {
+            Row::from(Span::styled(
+                fit(
+                    &format!(
+                        "{}'s turn — discuss aloud, then pass the keyboard to {}.",
+                        app.active_team_name(),
+                        team_name(1 - app.active_team())
+                    ),
+                    w,
+                ),
+                theme.dim_style(),
+            ))
+        } else {
+            Row::from(Span::styled(
+                fit(&format!("Tip: {}", study_tip(app)), w),
+                theme.dim_style(),
+            ))
+        };
+        frame.render_widget(
+            Paragraph::new(info).style(theme.primary()),
+            Rect::new(area.x, area.y + 2, area.width, 1),
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Sidebar (wide layout): typographic sections with rules, no boxes
+// ---------------------------------------------------------------------------
+
+fn draw_sidebar(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
+    if area.width < 24 || area.height < 12 {
+        return;
+    }
+    let inner = Rect::new(area.x + 1, area.y, area.width - 2, area.height);
+    let width = inner.width as usize;
+    let rows = Layout::vertical([
+        Constraint::Length(4),
+        Constraint::Length(4),
+        Constraint::Length(4),
+        Constraint::Length(5),
+        Constraint::Min(3),
+    ])
+    .split(inner);
+
+    // --- DECK ---
+    let deck_lines = vec![
+        section_rule(theme, "Deck", width),
+        Row::from(Span::styled(
+            fit(app.source_label(), width),
+            theme.bold(theme.accent),
+        )),
+        Row::from({
+            let mut spans = vec![badge(
+                theme,
+                app.mode().label(),
+                tone_mode(theme, app.mode()),
+            )];
+            if app.is_review_session() {
+                spans.push(Span::raw(" "));
+                spans.push(badge(theme, "REVIEW", theme.warning));
+            }
+            spans
+        }),
+        Row::from(""),
+    ];
+    frame.render_widget(
+        Paragraph::new(Text::from(deck_lines)).style(theme.primary()),
+        rows[0],
+    );
+
+    // --- PROGRESS ---
+    let ratio = app.position_ratio().clamp(0.0, 1.0);
+    let bar_w = width.min(24);
+    let mut card_spans = vec![muted(theme, "Card ")];
+    if app.cards().is_empty() {
+        card_spans.push(strong(theme, "0/0", theme.text));
+    } else {
+        card_spans.push(strong(
+            theme,
+            format!("{}/{}", app.index() + 1, app.cards().len()),
+            theme.text,
         ));
     }
-    let paragraph = Paragraph::new(Line::from(spans)).block(bordered("Keys", MUTED));
-    frame.render_widget(paragraph, area);
-}
-
-fn draw_help_overlay(frame: &mut Frame, area: Rect) {
-    let popup = centered_rect(60, 70, area);
-    frame.render_widget(Clear, popup);
-    let lines = vec![
-        Line::from(Span::styled(
-            "Keyboard Shortcuts",
-            Style::default().fg(ACCENT).add_modifier(Modifier::BOLD),
-        )),
-        Line::from(""),
-        Line::from("  Enter / Space   Reveal answer · next card (exam)"),
-        Line::from("  y / 1           Mark current card correct (quiz)"),
-        Line::from("  n / 0           Mark current card missed (quiz)"),
-        Line::from("  ↑ / k, ↓ / j    Scroll content by one line"),
-        Line::from("  PgUp / PgDn     Scroll by eight lines"),
-        Line::from("  ?               Toggle this help"),
-        Line::from("  Esc             Close help · quit session"),
-        Line::from("  r               Restart session (summary screen)"),
-        Line::from("  q               Quit (score summary on exit in quiz)"),
-        Line::from(""),
-        Line::from(Span::styled(
-            "Press Esc/Enter/? to close.",
-            Style::default().fg(MUTED).add_modifier(Modifier::ITALIC),
-        )),
+    card_spans.push(Span::styled("  ·  ", theme.fg(theme.border)));
+    card_spans.push(strong(
+        theme,
+        format!("{:.0}%", ratio * 100.0),
+        theme.accent,
+    ));
+    let bar_spans = progress_bar(theme, ratio, bar_w);
+    let progress_lines = vec![
+        section_rule(theme, "Progress", width),
+        Row::from(card_spans),
+        Row::from(bar_spans),
+        progress_dots(theme, app),
     ];
-    let paragraph = Paragraph::new(Text::from(lines))
-        .block(bordered("Help", WARN))
-        .wrap(Wrap { trim: false });
-    frame.render_widget(paragraph, popup);
+    frame.render_widget(
+        Paragraph::new(Text::from(progress_lines)).style(theme.primary()),
+        rows[1],
+    );
+
+    // --- SCORE / TEAMS ---
+    let mut score_lines = vec![section_rule(
+        theme,
+        if app.is_pair() { "Teams" } else { "Score" },
+        width,
+    )];
+    if app.is_pair() {
+        for team in 0..2 {
+            let active = app.phase() != Phase::Summary && app.active_team() == team;
+            let marker = if active { "▶ " } else { "  " };
+            let s = &app.team_scores()[team];
+            let value = if s.total == 0 {
+                "—".to_string()
+            } else {
+                format!("{}/{} · {:.0}%", s.correct, s.total, s.percent())
+            };
+            let style = if active {
+                theme.active_style(tone_team(theme, team))
+            } else {
+                theme.bold(tone_team(theme, team))
+            };
+            score_lines.push(Row::from(vec![
+                Span::styled(marker, style),
+                Span::styled(format!("{:<7}", team_name(team)), style),
+                Span::styled(value, style),
+            ]));
+        }
+        score_lines.push(Row::from({
+            let mut spans = Vec::new();
+            if app.phase() == Phase::Summary {
+                let winner = match app.pair_winner() {
+                    Some(0) => "★ Team A wins!".to_string(),
+                    Some(1) => "★ Team B wins!".to_string(),
+                    _ => "★ Tie!".to_string(),
+                };
+                spans.push(Span::styled(winner, theme.bold(theme.warning)));
+            } else if !app.is_exam() {
+                spans.push(muted(
+                    theme,
+                    format!("Streak {} · best {}", app.streak(), app.best_streak()),
+                ));
+            }
+            spans
+        }));
+    } else {
+        let score = app.score();
+        let pct = score.percent();
+        let score_line = if app.is_exam() {
+            Row::from(vec![
+                muted(theme, "Reviewed "),
+                strong(
+                    theme,
+                    format!("{}/{}", app.completed_count(), app.cards().len()),
+                    theme.text,
+                ),
+            ])
+        } else if score.total == 0 {
+            Row::from(vec![
+                muted(theme, "Score "),
+                strong(theme, "—", theme.muted),
+                muted(theme, format!(" / {} cards", app.cards().len())),
+            ])
+        } else {
+            Row::from(vec![
+                muted(theme, "Score "),
+                Span::styled(
+                    format!("{pct:.0}%"),
+                    Style::default()
+                        .fg(theme.score_tone(pct))
+                        .add_modifier(Modifier::BOLD),
+                ),
+                muted(theme, format!("  ({}/{})", score.correct, score.total)),
+            ])
+        };
+        score_lines.push(score_line);
+        let detail_line = if app.is_exam() {
+            Row::from(muted(theme, format!("Bookmarks {}", app.bookmark_count())))
+        } else {
+            Row::from(vec![
+                muted(theme, "Streak "),
+                strong(theme, format!("{}", app.streak()), theme.warning),
+                muted(theme, format!("  best {}", app.best_streak())),
+            ])
+        };
+        score_lines.push(detail_line);
+        score_lines.push(Row::from(""));
+    }
+    frame.render_widget(
+        Paragraph::new(Text::from(score_lines)).style(theme.primary()),
+        rows[2],
+    );
+
+    // --- SESSION ---
+    let session_lines = vec![
+        section_rule(theme, "Session", width),
+        Row::from(vec![
+            muted(theme, "Time "),
+            strong(theme, app.elapsed_formatted(), theme.text),
+        ]),
+        Row::from(vec![
+            muted(theme, "Bookmarks "),
+            Span::styled(
+                format!("{}", app.bookmark_count()),
+                theme.bold(theme.bookmark),
+            ),
+            Span::styled(" ★", theme.fg(theme.bookmark)),
+        ]),
+        Row::from(vec![
+            muted(theme, "Review queue "),
+            Span::styled(format!("{}", app.review_count()), theme.bold(theme.warning)),
+            Span::styled(" !", theme.fg(theme.warning)),
+        ]),
+        Row::from(""),
+    ];
+    frame.render_widget(
+        Paragraph::new(Text::from(session_lines)).style(theme.primary()),
+        rows[3],
+    );
+
+    // --- STATUS / STUDY TIP ---
+    let mut tip_lines: Vec<Row> = Vec::new();
+    if !app.status().is_empty() {
+        tip_lines.push(Row::from(vec![
+            Span::styled("● ", theme.bold(theme.warning)),
+            Span::styled(app.status().to_string(), theme.bold(theme.warning)),
+        ]));
+    }
+    tip_lines.push(section_rule(theme, "Study Tip", width));
+    tip_lines.push(Row::from(vec![
+        Span::styled("▌ ", theme.bold(theme.accent)),
+        Span::styled(study_tip(app), theme.dim_style()),
+    ]));
+    frame.render_widget(
+        Paragraph::new(Text::from(tip_lines))
+            .style(theme.primary())
+            .wrap(Wrap { trim: false }),
+        rows[4],
+    );
 }
 
-fn centered_rect(percent_x: u16, percent_y: u16, area: Rect) -> Rect {
+// ---------------------------------------------------------------------------
+// Focused body workspace
+// ---------------------------------------------------------------------------
+
+fn draw_body(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
+    // Single focus ring for the whole app.
+    let focus = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(theme.fg(theme.border_focus));
+    frame.render_widget(&focus, area);
+    let inner = focus.inner(area);
+    if inner.width < 6 || inner.height < 2 {
+        return;
+    }
+    // Horizontal padding of 2 cells; leaves room for a scrollbar in the right padding.
+    let content = Rect::new(
+        inner.x + 2,
+        inner.y,
+        inner.width.saturating_sub(4),
+        inner.height,
+    );
+    if content.width == 0 {
+        return;
+    }
+    let scrollbar_area = Rect::new(
+        area.x + area.width.saturating_sub(2),
+        inner.y,
+        1,
+        inner.height,
+    );
+
+    match app.phase() {
+        Phase::Summary => draw_summary(frame, content, scrollbar_area, app, theme),
+        Phase::Question | Phase::Revealed => {
+            draw_card(frame, content, scrollbar_area, app, theme);
+        }
+    }
+}
+
+fn render_scrollbar(
+    frame: &mut Frame,
+    area: Rect,
+    viewport_height: u16,
+    app: &QuizApp,
+    theme: &Theme,
+) {
+    let max_scroll = app.max_scroll() as usize;
+    let viewport = viewport_height as usize;
+    if max_scroll == 0 || viewport == 0 || area.width == 0 || area.height == 0 {
+        return;
+    }
+    let mut state = ScrollbarState::new(max_scroll + viewport)
+        .viewport_content_length(viewport)
+        .position((app.scroll() as usize).min(max_scroll));
+    let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight)
+        .thumb_symbol("█")
+        .track_symbol(Some("│"))
+        .begin_symbol(None)
+        .end_symbol(None)
+        .thumb_style(theme.bold(theme.accent))
+        .track_style(theme.fg(theme.border));
+    frame.render_stateful_widget(scrollbar, area, &mut state);
+}
+
+fn draw_card(frame: &mut Frame, content: Rect, scrollbar_area: Rect, app: &QuizApp, theme: &Theme) {
+    let Some(card) = app.current() else {
+        return;
+    };
+    let show_strip = app.phase() == Phase::Revealed
+        && !app.is_exam()
+        && content.width >= 58
+        && content.height >= 12;
+    let (content_area, strip_area) = if show_strip {
+        let rows = Layout::vertical([Constraint::Min(5), Constraint::Length(5)]).split(content);
+        (rows[0], Some(rows[1]))
+    } else {
+        (content, None)
+    };
+
+    let mut lines: Vec<Row> = Vec::new();
+    // Meta row
+    lines.push(Row::from(vec![
+        badge(theme, &fit(&card.source, 20), theme.info),
+        muted(
+            theme,
+            format!("  Card {} of {}", app.index() + 1, app.cards().len()),
+        ),
+        if app.is_bookmarked(app.index()) {
+            Span::styled("   ★ bookmarked", theme.bold(theme.bookmark))
+        } else {
+            Span::raw("")
+        },
+    ]));
+    lines.push(Row::from(""));
+
+    if app.phase() == Phase::Question {
+        lines.push(Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.accent)),
+            Span::styled("QUESTION", theme.bold(theme.accent)),
+            muted(theme, "   retrieval check"),
+        ]));
+        lines.push(Row::from(""));
+        lines.push(Row::from(Span::styled(
+            card.front.clone(),
+            Style::default().fg(theme.text).add_modifier(Modifier::BOLD),
+        )));
+        lines.push(Row::from(""));
+        let prompt = if app.is_pair() {
+            format!(
+                "{}: discuss and agree on an answer aloud, then reveal to compare and grade.",
+                app.active_team_name()
+            )
+        } else {
+            "Answer aloud in your own words, then reveal to compare.".to_string()
+        };
+        lines.push(Row::from(vec![
+            Span::styled("▸ ", theme.bold(theme.accent)),
+            Span::styled(prompt, theme.dim_style()),
+        ]));
+        lines.push(Row::from(""));
+        let mut hints = vec![
+            key_chip(theme, "Enter"),
+            Span::raw(" "),
+            Span::styled("Reveal answer", theme.primary()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "b"),
+            Span::raw(" "),
+            Span::styled("Bookmark", theme.primary()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "?"),
+            Span::raw(" "),
+            Span::styled("Help", theme.primary()),
+        ];
+        if app.is_pair() {
+            hints.splice(
+                0..0,
+                vec![
+                    Span::styled(
+                        format!("{}  ", app.active_team_name()),
+                        theme.active_style(tone_team(theme, app.active_team())),
+                    ),
+                    Span::styled("·  ", theme.fg(theme.border)),
+                ],
+            );
+        }
+        lines.push(Row::from(hints));
+    } else {
+        // Revealed
+        lines.push(Row::from(vec![
+            Span::styled("▸ ", theme.fg(theme.muted)),
+            Span::styled("QUESTION  ", theme.bold(theme.muted)),
+            Span::styled(card.front.clone(), theme.muted_style()),
+        ]));
+        lines.push(Row::from(""));
+        lines.push(Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.success)),
+            Span::styled("ANSWER", theme.bold(theme.success)),
+        ]));
+        lines.push(Row::from(""));
+        for part in card.back.split('\n') {
+            lines.push(Row::from(Span::styled(
+                part.to_string(),
+                Style::default().fg(theme.answer),
+            )));
+        }
+        lines.push(Row::from(""));
+        if app.is_exam() {
+            lines.push(Row::from(vec![
+                Span::styled("▸ ", theme.bold(theme.accent)),
+                Span::styled(
+                    "Read through the answer, then advance to the next card.",
+                    theme.dim_style(),
+                ),
+            ]));
+            lines.push(Row::from(""));
+            lines.push(Row::from(vec![
+                key_chip(theme, "Enter"),
+                Span::raw(" "),
+                Span::styled("Next card", theme.primary()),
+                Span::styled("  ·  ", theme.fg(theme.border)),
+                key_chip(theme, "b"),
+                Span::raw(" "),
+                Span::styled("Bookmark", theme.primary()),
+            ]));
+        } else {
+            let who = if app.is_pair() {
+                format!("{} — ", app.active_team_name())
+            } else {
+                String::new()
+            };
+            lines.push(Row::from(vec![
+                Span::styled("▌ ", theme.bold(theme.accent)),
+                Span::styled("RECALL CHECK", theme.bold(theme.accent)),
+                if app.is_pair() {
+                    Span::raw("  ")
+                } else {
+                    Span::raw("")
+                },
+                if app.is_pair() {
+                    Span::styled(
+                        app.active_team_name().to_string(),
+                        theme.active_style(tone_team(theme, app.active_team())),
+                    )
+                } else {
+                    Span::raw("")
+                },
+            ]));
+            lines.push(Row::from(Span::styled(
+                format!(
+                    "{who}Explain the answer in your own words, then grade your recall honestly."
+                ),
+                theme.dim_style(),
+            )));
+            lines.push(Row::from(""));
+            if strip_area.is_none() {
+                // Narrow fallback: inline 4-level grading guide.
+                lines.push(Row::from(vec![
+                    key_chip(theme, "1"),
+                    Span::raw(" "),
+                    Span::styled("Again", theme.bold(theme.danger)),
+                    Span::styled(" couldn't recall   ·   ", theme.muted_style()),
+                    key_chip(theme, "2"),
+                    Span::raw(" "),
+                    Span::styled("Hard", theme.bold(theme.warning)),
+                    Span::styled(" recalled with effort", theme.muted_style()),
+                ]));
+                lines.push(Row::from(vec![
+                    key_chip(theme, "3"),
+                    Span::raw(" "),
+                    Span::styled("Good", theme.bold(theme.success)),
+                    Span::styled(" recalled correctly   ·   ", theme.muted_style()),
+                    key_chip(theme, "4"),
+                    Span::raw(" "),
+                    Span::styled("Easy", theme.bold(theme.brand)),
+                    Span::styled(" instant recall", theme.muted_style()),
+                ]));
+            }
+            lines.push(Row::from(Span::styled(
+                "Again/Hard join the review queue; Good/Easy count as successful recall. Bookmark anything for later.",
+                theme.dim_style(),
+            )));
+        }
+    }
+
+    frame.render_widget(
+        Paragraph::new(Text::from(lines))
+            .style(theme.primary())
+            .wrap(Wrap { trim: false })
+            .scroll((app.scroll(), 0)),
+        content_area,
+    );
+    render_scrollbar(frame, scrollbar_area, content_area.height, app, theme);
+
+    if let Some(strip) = strip_area {
+        draw_rating_strip(frame, strip, app, theme);
+    }
+}
+
+fn draw_rating_strip(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
+    if area.width < 48 || area.height < 4 {
+        return;
+    }
+    let gap = 1u16;
+    let card_w = (area.width.saturating_sub(gap * 3)) / 4;
+    if card_w < 10 {
+        return;
+    }
+    let total_w = card_w * 4 + gap * 3;
+    let start_x = area.x + area.width.saturating_sub(total_w) / 2;
+    let team_prefix = if app.is_pair() {
+        format!("{} grades: ", app.active_team_name())
+    } else {
+        String::new()
+    };
+    for (idx, rating) in Rating::ALL.iter().enumerate() {
+        let x = start_x + idx as u16 * (card_w + gap);
+        let rect = Rect::new(x, area.y, card_w, area.height.min(5));
+        let tone = tone_rating(theme, *rating);
+        let hint = if rating.needs_review() {
+            "→ review queue"
+        } else {
+            "counts as recall"
+        };
+        let title = Row::from(vec![
+            key_chip(theme, &rating.key().to_string()),
+            Span::raw(" "),
+            Span::styled(format!("{} ", rating.label()), theme.bold(tone)),
+        ]);
+        let block = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .border_style(theme.fg(tone))
+            .title_top(title);
+        let inner = block.inner(rect);
+        frame.render_widget(block.style(theme.overlay_style()), rect);
+        let lines = vec![
+            Row::from(Span::styled(
+                format!("{team_prefix}{}", rating.description()),
+                theme.muted_style(),
+            )),
+            Row::from(Span::styled(hint.to_string(), theme.dim_style())),
+        ];
+        frame.render_widget(
+            Paragraph::new(Text::from(lines))
+                .style(theme.primary())
+                .wrap(Wrap { trim: false }),
+            inner,
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Summary dashboard
+// ---------------------------------------------------------------------------
+
+fn draw_summary(
+    frame: &mut Frame,
+    content: Rect,
+    scrollbar_area: Rect,
+    app: &QuizApp,
+    theme: &Theme,
+) {
+    let use_cards = content.width >= 62 && content.height >= 12;
+    let (cards_area, body_area) = if use_cards {
+        let rows = Layout::vertical([Constraint::Length(4), Constraint::Min(4)]).split(content);
+        (Some(rows[0]), rows[1])
+    } else {
+        (None, content)
+    };
+    if let Some(area) = cards_area {
+        draw_stat_cards(frame, area, app, theme);
+    }
+
+    let mut lines: Vec<Row> = Vec::new();
+    lines.push(Row::from(vec![
+        Span::styled("▌ ", theme.bold(theme.success)),
+        Span::styled("Session Complete", theme.bold(theme.success)),
+        Span::raw("  "),
+        badge(theme, app.mode().label(), tone_mode(theme, app.mode())),
+        if app.is_review_session() {
+            Span::raw(" ")
+        } else {
+            Span::raw("")
+        },
+        if app.is_review_session() {
+            badge(theme, "REVIEW", theme.warning)
+        } else {
+            Span::raw("")
+        },
+        muted(theme, format!("  ·  {}", app.elapsed_formatted())),
+    ]));
+    lines.push(Row::from(""));
+
+    if app.is_exam() {
+        lines.push(Row::from(Span::styled(
+            format!(
+                "Reviewed {} card(s) in exam mode (no self-grading).",
+                app.completed_count()
+            ),
+            theme.primary(),
+        )));
+    } else if !use_cards {
+        let pct = app.score().percent();
+        lines.push(Row::from(vec![
+            muted(theme, "Score "),
+            Span::styled(format!("{pct:.1}%"), theme.bold(theme.score_tone(pct))),
+            muted(
+                theme,
+                format!(
+                    " ({}/{}) · best streak {} · bookmarks {} · review {}",
+                    app.score().correct,
+                    app.score().total,
+                    app.best_streak(),
+                    app.bookmark_count(),
+                    app.review_count()
+                ),
+            ),
+        ]));
+        lines.push(Row::from(""));
+    }
+
+    if app.is_pair() {
+        lines.push(Row::from(Span::styled(
+            "Team Results",
+            theme.bold(theme.team_b),
+        )));
+        for team in 0..2 {
+            let s = &app.team_scores()[team];
+            lines.push(Row::from(vec![
+                Span::styled("  ", theme.primary()),
+                Span::styled(
+                    format!("{:<7}", team_name(team)),
+                    theme.bold(tone_team(theme, team)),
+                ),
+                strong(
+                    theme,
+                    format!(" {} / {} correct ({:.1}%)", s.correct, s.total, s.percent()),
+                    theme.text,
+                ),
+            ]));
+        }
+        let result = match app.pair_winner() {
+            Some(0) => "★ Team A wins!",
+            Some(1) => "★ Team B wins!",
+            _ => "★ It's a tie!",
+        };
+        lines.push(Row::from(Span::styled(
+            format!("  {result}"),
+            theme.bold(theme.warning),
+        )));
+        lines.push(Row::from(""));
+    }
+
+    let counts = app.rating_counts();
+    let rated: u32 = counts.iter().sum();
+    if rated > 0 {
+        lines.push(Row::from(Span::styled(
+            "Self-assessment breakdown",
+            theme.bold(theme.accent),
+        )));
+        let bar_w = 16usize;
+        for rating in Rating::ALL {
+            let c = counts[rating.index()];
+            let share = if rated > 0 {
+                the_f64_share(c, rated)
+            } else {
+                0.0
+            };
+            let filled = ((share * bar_w as f64).round() as usize).min(bar_w);
+            let tone = tone_rating(theme, rating);
+            lines.push(Row::from(vec![
+                Span::styled(format!("  {:<5} ", rating.label()), theme.bold(tone)),
+                strong(theme, format!("{c:>3}  "), theme.text),
+                Span::styled("█".repeat(filled), theme.fg(tone)),
+                Span::styled("░".repeat(bar_w - filled), theme.fg(theme.border)),
+                Span::styled(format!("  {}", rating.description()), theme.dim_style()),
+            ]));
+        }
+        lines.push(Row::from(""));
+    }
+
+    let per_source = app.per_source_stats();
+    if !per_source.is_empty() {
+        lines.push(Row::from(Span::styled(
+            "Accuracy by source",
+            theme.bold(theme.accent),
+        )));
+        for (source, correct, total) in per_source {
+            let pct = if total > 0 {
+                100.0 * f64::from(correct) / f64::from(total)
+            } else {
+                0.0
+            };
+            lines.push(Row::from(vec![
+                Span::styled(format!("  {:<22} ", fit(&source, 22)), theme.primary()),
+                Span::styled(
+                    format!("{correct}/{total} ({pct:.0}%)"),
+                    theme.bold(theme.score_tone(pct)),
+                ),
+            ]));
+        }
+        lines.push(Row::from(""));
+    }
+
+    let missed = app.missed_indices();
+    lines.push(Row::from(Span::styled(
+        format!("Missed / needs review ({})", missed.len()),
+        theme.bold(theme.danger),
+    )));
+    if missed.is_empty() {
+        lines.push(Row::from(Span::styled(
+            "  ✓ None — all clear!",
+            theme.bold(theme.success),
+        )));
+    } else {
+        for &i in &missed {
+            if let Some(card) = app.cards().get(i) {
+                let rating = app.ratings().get(i).and_then(|r| *r);
+                let label = rating.map(Rating::label).unwrap_or("—");
+                let tone = rating.map(|r| tone_rating(theme, r)).unwrap_or(theme.muted);
+                let glyph = match rating {
+                    Some(Rating::Again) => "✗",
+                    Some(Rating::Hard) => "◆",
+                    _ => "•",
+                };
+                lines.push(Row::from(vec![
+                    Span::styled(format!("  {glyph} "), theme.fg(tone)),
+                    Span::styled(format!("[{label}] "), theme.bold(tone)),
+                    Span::styled(card.front.clone(), theme.primary()),
+                    Span::styled(format!("  ({})", card.source), theme.dim_style()),
+                ]));
+            }
+        }
+    }
+    lines.push(Row::from(""));
+
+    let bookmarked = app.bookmarked_indices();
+    lines.push(Row::from(Span::styled(
+        format!("Bookmarked ({})", bookmarked.len()),
+        theme.bold(theme.bookmark),
+    )));
+    if bookmarked.is_empty() {
+        lines.push(Row::from(Span::styled("  None.", theme.dim_style())));
+    } else {
+        for i in bookmarked {
+            if let Some(card) = app.cards().get(i) {
+                lines.push(Row::from(vec![
+                    Span::styled("  ★ ", theme.bold(theme.bookmark)),
+                    Span::styled(card.front.clone(), theme.primary()),
+                    Span::styled(format!("  ({})", card.source), theme.dim_style()),
+                ]));
+            }
+        }
+    }
+    lines.push(Row::from(""));
+    lines.push(Row::from(vec![
+        key_chip(theme, "r"),
+        Span::raw(" "),
+        Span::styled("Review missed", theme.primary()),
+        Span::styled("  ·  ", theme.fg(theme.border)),
+        key_chip(theme, "a"),
+        Span::raw(" "),
+        Span::styled("Restart all", theme.primary()),
+        Span::styled("  ·  ", theme.fg(theme.border)),
+        key_chip(theme, "e"),
+        Span::raw(" "),
+        Span::styled("Export report", theme.primary()),
+        Span::styled("  ·  ", theme.fg(theme.border)),
+        key_chip(theme, "Enter/q"),
+        Span::raw(" "),
+        Span::styled("Quit", theme.primary()),
+    ]));
+
+    frame.render_widget(
+        Paragraph::new(Text::from(lines))
+            .style(theme.primary())
+            .wrap(Wrap { trim: false })
+            .scroll((app.scroll(), 0)),
+        body_area,
+    );
+    render_scrollbar(frame, scrollbar_area, body_area.height, app, theme);
+}
+
+fn the_f64_share(part: u32, total: u32) -> f64 {
+    if total == 0 {
+        0.0
+    } else {
+        f64::from(part) / f64::from(total)
+    }
+}
+
+fn draw_stat_cards(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
+    let cards: Vec<(&str, String, String, Color)> = if app.is_exam() {
+        vec![
+            (
+                "Reviewed",
+                format!("{}", app.completed_count()),
+                format!("of {} cards", app.cards().len()),
+                theme.brand,
+            ),
+            (
+                "Bookmarks",
+                format!("{}", app.bookmark_count()),
+                "saved for later".to_string(),
+                theme.bookmark,
+            ),
+            (
+                "Review queue",
+                format!("{}", app.review_count()),
+                "flagged cards".to_string(),
+                theme.warning,
+            ),
+            (
+                "Time",
+                app.elapsed_formatted(),
+                app.source_label().to_string(),
+                theme.accent,
+            ),
+        ]
+    } else {
+        let pct = app.score().percent();
+        vec![
+            (
+                "Score",
+                format!("{pct:.1}%"),
+                format!("{}/{} correct", app.score().correct, app.score().total),
+                theme.score_tone(pct),
+            ),
+            (
+                "Best streak",
+                format!("{}", app.best_streak()),
+                format!("current {}", app.streak()),
+                theme.warning,
+            ),
+            (
+                "Review queue",
+                format!("{}", app.review_count()),
+                "r to drill".to_string(),
+                theme.danger,
+            ),
+            (
+                "Bookmarks",
+                format!("{}", app.bookmark_count()),
+                format!("time {}", app.elapsed_formatted()),
+                theme.bookmark,
+            ),
+        ]
+    };
+    let gap = 1u16;
+    let n = cards.len() as u16;
+    let card_w = (area.width.saturating_sub(gap * (n - 1))) / n;
+    if card_w < 8 {
+        return;
+    }
+    for (i, (label, value, detail, tone)) in cards.into_iter().enumerate() {
+        let x = area.x + i as u16 * (card_w + gap);
+        let rect = Rect::new(x, area.y, card_w, area.height.min(4));
+        let block = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .border_style(theme.fg(theme.border))
+            .title_top(Row::from(Span::styled(
+                format!(" {label} "),
+                theme.muted_style(),
+            )));
+        let inner = block.inner(rect);
+        frame.render_widget(block, rect);
+        let line = Row::from(vec![
+            strong(theme, value, tone),
+            Span::raw("  "),
+            Span::styled(
+                fit(&detail, inner.width.saturating_sub(6) as usize),
+                theme.dim_style(),
+            ),
+        ]);
+        frame.render_widget(Paragraph::new(line).style(theme.primary()), inner);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Scrim + help modal
+// ---------------------------------------------------------------------------
+
+fn apply_scrim(frame: &mut Frame, area: Rect) {
+    let buffer = frame.buffer_mut();
+    for y in area.y..area.y + area.height {
+        for x in area.x..area.x + area.width {
+            if let Some(cell) = buffer.cell_mut((x, y)) {
+                let style = cell.style().add_modifier(Modifier::DIM);
+                cell.set_style(style);
+            }
+        }
+    }
+}
+
+fn help_key_line(theme: &Theme, keys: &[&str], desc: &str) -> Row {
+    let mut spans: Vec<Span> = Vec::new();
+    for (i, key) in keys.iter().enumerate() {
+        if i > 0 {
+            spans.push(Span::styled(" ", theme.primary()));
+        }
+        spans.push(key_chip(theme, key));
+    }
+    spans.push(Span::raw(" "));
+    spans.push(Span::styled(desc.to_string(), theme.primary()));
+    Row::from(spans)
+}
+
+fn help_heading(theme: &Theme, text: &str) -> Row {
+    Row::from(Span::styled(text.to_string(), theme.bold(theme.accent)))
+}
+
+fn help_left_lines(theme: &Theme) -> Vec<Row> {
+    let mut lines = vec![
+        help_heading(theme, "Study flow"),
+        help_key_line(
+            theme,
+            &["Enter", "Space"],
+            "Reveal answer / next card (exam)",
+        ),
+    ];
+    for rating in Rating::ALL {
+        let tone = tone_rating(theme, rating);
+        lines.push(Row::from(vec![
+            Span::styled(format!(" {} ", rating.key()), theme.badge_style(tone)),
+            Span::raw(" "),
+            Span::styled(rating.label(), theme.bold(tone)),
+            Span::styled(format!(" — {}", rating.description()), theme.muted_style()),
+        ]));
+    }
+    lines.push(help_key_line(theme, &["y"], "Quick Good   "));
+    lines.push(help_key_line(theme, &["n"], "Quick Again"));
+    lines.push(Row::from(Span::styled(
+        "Again/Hard cards automatically join the review queue; Good/Easy count as successful recall.",
+        theme.dim_style(),
+    )));
+    lines
+}
+
+fn help_right_lines(theme: &Theme) -> Vec<Row> {
+    vec![
+        help_heading(theme, "Navigation & tools"),
+        help_key_line(theme, &["↑", "k", "↓", "j"], "Scroll one line"),
+        help_key_line(theme, &["PgUp", "PgDn"], "Scroll eight lines"),
+        help_key_line(theme, &["b"], "Bookmark current card for review"),
+        help_key_line(theme, &["?"], "Toggle this help"),
+        Row::from(""),
+        help_heading(theme, "Summary & collaboration"),
+        help_key_line(theme, &["r"], "Review missed + bookmarked cards"),
+        help_key_line(theme, &["a"], "Restart full deck"),
+        help_key_line(theme, &["e"], "Export Markdown report"),
+        help_key_line(theme, &["q", "Esc"], "Quit (or close help)"),
+        Row::from(""),
+        Row::from(Span::styled(
+            "Pair Study (--pair): teams alternate cards; discuss aloud, pass the keyboard, grade honestly. Share exported reports and custom --deck files with your group.",
+            theme.dim_style(),
+        )),
+    ]
+}
+
+fn draw_help_overlay(frame: &mut Frame, area: Rect, theme: &Theme) {
+    apply_scrim(frame, area);
+    let popup = centered_rect(78, 84, area, 86);
+    frame.render_widget(Clear, popup);
+    let title = Row::from(vec![
+        Span::styled(" Help ", theme.bold(theme.brand)),
+        Span::styled(" · keyboard reference ", theme.muted_style()),
+    ]);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(theme.fg(theme.border_focus))
+        .title_top(title)
+        .style(theme.overlay_style());
+    let inner = block.inner(popup);
+    frame.render_widget(block, popup);
+    if inner.width < 8 || inner.height < 3 {
+        return;
+    }
+    let footer_space = 2u16.min(inner.height);
+    let body = Rect::new(
+        inner.x + 1,
+        inner.y,
+        inner.width.saturating_sub(2),
+        inner.height.saturating_sub(footer_space),
+    );
+    let footer = Rect::new(
+        inner.x + 1,
+        inner.y + inner.height.saturating_sub(1),
+        inner.width.saturating_sub(2),
+        1,
+    );
+
+    if body.width >= 62 {
+        let cols = Layout::horizontal([
+            Constraint::Percentage(48),
+            Constraint::Length(2),
+            Constraint::Percentage(48),
+        ])
+        .split(body);
+        frame.render_widget(
+            Paragraph::new(Text::from(help_left_lines(theme)))
+                .style(theme.primary())
+                .wrap(Wrap { trim: false }),
+            cols[0],
+        );
+        frame.render_widget(
+            Paragraph::new(Text::from(help_right_lines(theme)))
+                .style(theme.primary())
+                .wrap(Wrap { trim: false }),
+            cols[2],
+        );
+    } else {
+        let mut lines = help_left_lines(theme);
+        lines.push(Row::from(""));
+        lines.extend(help_right_lines(theme));
+        frame.render_widget(
+            Paragraph::new(Text::from(lines))
+                .style(theme.primary())
+                .wrap(Wrap { trim: false }),
+            body,
+        );
+    }
+    frame.render_widget(
+        Paragraph::new(Row::from(vec![
+            key_chip(theme, "Esc/Enter/?"),
+            Span::raw(" "),
+            Span::styled("close help", theme.muted_style()),
+            Span::styled("   ·   ", theme.fg(theme.border)),
+            key_chip(theme, "q"),
+            Span::raw(" "),
+            Span::styled("quit", theme.muted_style()),
+        ]))
+        .style(theme.primary()),
+        footer,
+    );
+}
+
+fn centered_rect(percent_x: u16, percent_y: u16, area: Rect, max_width: u16) -> Rect {
     let w = (area.width.saturating_mul(percent_x) / 100)
         .max(24)
+        .min(max_width)
         .min(area.width);
     let h = (area.height.saturating_mul(percent_y) / 100)
         .max(8)
@@ -386,15 +1544,20 @@ fn centered_rect(percent_x: u16, percent_y: u16, area: Rect) -> Rect {
     Rect::new(x, y, w, h)
 }
 
+// ---------------------------------------------------------------------------
+// Tests
+// ---------------------------------------------------------------------------
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::app::Action;
+    use crate::theme::ColorMode;
     use crate::Card;
     use ratatui::backend::TestBackend;
     use ratatui::Terminal;
 
-    fn sample_app(exam: bool) -> QuizApp {
+    fn sample_app(mode: StudyMode) -> QuizApp {
         let cards = vec![
             Card {
                 front: "What is ownership?".into(),
@@ -402,18 +1565,20 @@ mod tests {
                 source: "questions".into(),
             },
             Card {
-                front: "What is a PID windup?".into(),
+                front: "What is PID windup?".into(),
                 back: "Integral accumulation during actuator saturation.".into(),
                 source: "embedded-questions".into(),
             },
         ];
-        QuizApp::new(cards, exam)
+        let mut app = QuizApp::with_mode(cards, mode);
+        app.set_source_label("embedded-cards");
+        app
     }
 
-    fn render_text(app: &QuizApp, width: u16, height: u16) -> String {
+    fn render_text_with(app: &QuizApp, width: u16, height: u16, theme: &Theme) -> String {
         let backend = TestBackend::new(width, height);
         let mut terminal = Terminal::new(backend).unwrap();
-        terminal.draw(|f| draw(f, app)).unwrap();
+        terminal.draw(|f| draw_with_theme(f, app, theme)).unwrap();
         terminal
             .backend()
             .buffer()
@@ -423,75 +1588,214 @@ mod tests {
             .collect()
     }
 
+    fn render_text(app: &QuizApp, width: u16, height: u16) -> String {
+        render_text_with(app, width, height, &Theme::true_color())
+    }
+
     #[test]
-    fn question_screen_renders_header_progress_question_and_keys() {
-        let app = sample_app(false);
-        let text = render_text(&app, 100, 30);
-        assert!(text.contains("Rust Practice"), "missing title: {text}");
-        assert!(text.contains("QUIZ"), "missing mode");
-        assert!(text.contains("What is ownership?"), "missing question");
+    fn wide_question_screen_has_typographic_sidebar_and_appbar() {
+        let app = sample_app(StudyMode::Solo);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Rust Practice"));
+        assert!(text.contains("embedded-cards"));
+        assert!(text.contains("QUESTION"));
+        assert!(text.contains("What is ownership?"));
         assert!(!text.contains("Each value has exactly one owner."));
+        assert!(text.contains("DECK"));
+        assert!(text.contains("PROGRESS"));
+        assert!(text.contains("SCORE"));
+        assert!(text.contains("SESSION"));
+        assert!(text.contains("STUDY TIP"));
+        assert!(text.contains("Card 1/2"));
+        // Progress dots for short decks.
+        assert!(text.contains('◉'));
+        assert!(text.contains('○'));
         assert!(text.contains("Reveal answer"));
-        assert!(text.contains("Progress"));
-        assert!(text.contains("[Enter]"));
+        assert!(text.contains("retrieval check"));
     }
 
     #[test]
-    fn revealed_quiz_shows_answer_and_grade_keys() {
-        let mut app = sample_app(false);
+    fn revealed_renders_answer_recall_check_and_rating_cards() {
+        let mut app = sample_app(StudyMode::Solo);
         app.apply(Action::Reveal);
-        let text = render_text(&app, 100, 30);
+        let text = render_text(&app, 120, 36);
         assert!(text.contains("Each value has exactly one owner."));
-        assert!(text.contains("I got it right"));
-        assert!(text.contains("I missed it"));
-        assert!(text.contains("Answer"));
+        assert!(text.contains("ANSWER"));
+        assert!(text.contains("RECALL CHECK"));
+        assert!(text.contains("Explain the answer in your own words"));
+        assert!(text.contains("Again"));
+        assert!(text.contains("Hard"));
+        assert!(text.contains("Good"));
+        assert!(text.contains("Easy"));
+        assert!(text.contains("couldn't recall"));
+        assert!(text.contains("review queue"));
+        assert!(text.contains("counts as recall"));
     }
 
     #[test]
-    fn exam_mode_footer_and_revealed_next() {
-        let mut app = sample_app(true);
-        let text = render_text(&app, 100, 30);
-        assert!(text.contains("EXAM"));
-        assert!(text.contains("Next") || text.contains("next"));
+    fn pair_mode_renders_teams_turn_and_handoff() {
+        let mut app = sample_app(StudyMode::Pair);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("PAIR STUDY"));
+        assert!(text.contains("Team A"));
+        assert!(text.contains("Team B"));
+        assert!(text.contains("▶ Team A"));
+        assert!(text.contains("Team A's turn"));
+        assert!(text.contains("pass the keyboard"));
         app.apply(Action::Reveal);
-        let text = render_text(&app, 100, 30);
-        assert!(text.contains("Each value has exactly one owner."));
-        assert!(text.contains("Next card"));
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Team A grades"));
+        app.apply(Action::Rate(Rating::Good));
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Team B's turn"));
+        assert!(text.contains("1/1"));
+        // Active team is marked with the ▶ glyph and styling.
+        assert!(text.contains("▶ Team B"));
     }
 
     #[test]
-    fn summary_screen_shows_score_and_missed_cards() {
-        let mut app = sample_app(false);
+    fn summary_dashboard_shows_stat_cards_breakdowns_and_lists() {
+        let mut app = sample_app(StudyMode::Pair);
         app.apply(Action::Reveal);
-        app.apply(Action::Correct);
+        app.apply(Action::ToggleBookmark);
+        app.apply(Action::Rate(Rating::Easy));
         app.apply(Action::Reveal);
-        app.apply(Action::Wrong);
-        assert_eq!(app.phase(), Phase::Summary);
-        let text = render_text(&app, 100, 30);
+        app.apply(Action::Rate(Rating::Again));
+        let text = render_text(&app, 120, 42);
         assert!(text.contains("Session Complete"));
         assert!(text.contains("50.0%"));
-        assert!(text.contains("What is a PID windup?"));
-        assert!(text.contains("Run again"));
+        assert!(text.contains("Best streak"));
+        assert!(text.contains("Review queue"));
+        assert!(text.contains("Bookmarks"));
+        assert!(text.contains("Team Results"));
+        assert!(text.contains("Team A wins!"));
+        assert!(text.contains("Self-assessment breakdown"));
+        assert!(text.contains("Again"));
+        assert!(text.contains("Easy"));
+        assert!(text.contains("Missed / needs review"));
+        assert!(text.contains("What is PID windup?"));
+        assert!(text.contains("Bookmarked (1)"));
+        assert!(text.contains("What is ownership?"));
+        assert!(text.contains("Review missed"));
+        assert!(text.contains("Restart all"));
+        assert!(text.contains("Export report"));
     }
 
     #[test]
-    fn help_overlay_renders_shortcuts() {
-        let mut app = sample_app(false);
-        app.apply(Action::ToggleHelp);
-        let text = render_text(&app, 100, 30);
-        assert!(text.contains("Keyboard Shortcuts"));
-        assert!(text.contains("Reveal answer"));
-        assert!(text.contains("close help"));
-    }
-
-    #[test]
-    fn tiny_terminal_does_not_panic() {
-        let app = sample_app(false);
-        let _ = render_text(&app, 20, 8);
-        let mut app = sample_app(true);
+    fn exam_mode_and_bookmark_indicator_render() {
+        let mut app = sample_app(StudyMode::Exam);
+        app.apply(Action::ToggleBookmark);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("EXAM"));
+        assert!(text.contains('★'));
+        assert!(text.contains("Reveal"));
         app.apply(Action::Reveal);
-        let _ = render_text(&app, 30, 10);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Each value has exactly one owner."));
+        assert!(text.contains("Next card"));
+        assert!(!text.contains("RECALL CHECK"));
+    }
+
+    #[test]
+    fn help_modal_dims_background_and_renders_sections() {
+        let mut app = sample_app(StudyMode::Solo);
+        app.apply(Action::ToggleHelp);
+        let theme = Theme::true_color();
+        let backend = TestBackend::new(120, 40);
+        let mut terminal = Terminal::new(backend).unwrap();
+        terminal.draw(|f| draw_with_theme(f, &app, &theme)).unwrap();
+        let buffer = terminal.backend().buffer();
+        let text: String = buffer.content().iter().map(|c| c.symbol()).collect();
+        assert!(text.contains("Help"));
+        assert!(text.contains("keyboard reference"));
+        assert!(text.contains("Study flow"));
+        assert!(text.contains("Navigation & tools"));
+        assert!(text.contains("Summary & collaboration"));
+        assert!(text.contains("Review missed + bookmarked cards"));
+        assert!(text.contains("Export Markdown report"));
+        // Scrim dims cells outside the modal.
+        let top_left = buffer.cell((0, 0)).unwrap();
+        assert!(top_left.style().add_modifier.contains(Modifier::DIM));
+        // Modal has an elevated surface background.
+        let center = buffer.cell((60, 20)).unwrap();
+        assert!(center.style().bg.is_some());
+    }
+
+    #[test]
+    fn no_color_theme_renders_without_rgb_or_indexed_colors() {
+        let mut app = sample_app(StudyMode::Pair);
+        app.apply(Action::Reveal);
+        let theme = Theme::no_color();
+        let backend = TestBackend::new(120, 36);
+        let mut terminal = Terminal::new(backend).unwrap();
+        terminal.draw(|f| draw_with_theme(f, &app, &theme)).unwrap();
+        let buffer = terminal.backend().buffer();
+        for cell in buffer.content() {
+            let style = cell.style();
+            assert!(
+                !matches!(style.fg, Some(Color::Rgb(..)) | Some(Color::Indexed(_))),
+                "fg color leaked in no-color theme: {:?}",
+                style.fg
+            );
+            assert!(
+                !matches!(style.bg, Some(Color::Rgb(..)) | Some(Color::Indexed(_))),
+                "bg color leaked in no-color theme: {:?}",
+                style.bg
+            );
+        }
+        let text: String = buffer.content().iter().map(|c| c.symbol()).collect();
+        assert!(text.contains("Again"));
+        assert!(text.contains("Team A"));
+        // Glyph redundancy still conveys state without color.
+        assert!(text.contains("▶ Team A"));
+    }
+
+    #[test]
+    fn color_mode_resolution_in_tui_smoke() {
+        let app = sample_app(StudyMode::Solo);
+        for theme in [
+            Theme::true_color(),
+            Theme::ansi_256(),
+            Theme::ansi_16(),
+            Theme::no_color(),
+        ] {
+            let text = render_text_with(&app, 100, 30, &theme);
+            assert!(text.contains("Rust Practice"));
+        }
+        let resolved = Theme::resolve(ColorMode::Never);
+        assert_eq!(resolved.name, "no-color");
+    }
+
+    #[test]
+    fn narrow_and_tiny_terminals_do_not_panic() {
+        let mut app = sample_app(StudyMode::Solo);
+        let text = render_text(&app, 70, 24);
+        assert!(text.contains("Rust Practice"));
+        assert!(text.contains("Progress"));
+        app.apply(Action::Reveal);
+        let _ = render_text(&app, 60, 16);
+        app.apply(Action::Rate(Rating::Good));
+        app.apply(Action::Reveal);
+        app.apply(Action::Rate(Rating::Good));
+        let _ = render_text(&app, 70, 24);
+        let _ = render_text(&app, 20, 8);
         app.apply(Action::ToggleHelp);
         let _ = render_text(&app, 24, 8);
+        let _ = render_text(&app, 44, 10);
+    }
+
+    #[test]
+    fn long_content_scrolls_with_scrollbar_and_wraps() {
+        let cards = vec![Card {
+            front: "Q ".repeat(120),
+            back: "A ".repeat(600),
+            source: "embedded-questions".into(),
+        }];
+        let mut app = QuizApp::new(cards, false);
+        app.apply(Action::Reveal);
+        let text = render_text(&app, 100, 28);
+        assert!(text.contains("Answer") || text.contains("ANSWER"));
+        app.apply(Action::PageDown);
+        let _ = render_text(&app, 100, 28);
     }
 }

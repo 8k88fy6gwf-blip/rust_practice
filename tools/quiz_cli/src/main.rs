@@ -1,22 +1,22 @@
-//! Interactive quiz/mock runner with a polished ratatui TUI (and plain fallback).
+//! Study TUI + plain fallback for the Rust/embedded quiz banks.
 //!
-//! Usage:
-//!   quiz_cli [--source questions|cards|embedded-questions|embedded-cards|embedded|all]
-//!            [--count N] [--seed S] [--exam] [--plain|--tui] [--help]
-//!
-//! Default mode is the ratatui TUI when stdout is a terminal; use `--plain` for
-//! line-based stdin/stdout operation (or when output is piped/non-interactive).
-//!
-//! TUI keys: Enter/Space reveal · y/n self-grade · arrows/PgUp/PgDn scroll ·
-//! ? help · r restart (summary) · q/Esc quit.
+//! Features: solo quiz with 4-level self-assessment (Again/Hard/Good/Easy),
+//! exam reading mode, hot-seat Pair Study (teams alternate), bookmarks, review
+//! queue, streaks, timer, custom Markdown decks, and Markdown report export.
 
-use quiz_cli::{build_session, shuffle, tui, Action, Card, Phase, QuizApp, Score};
+use quiz_cli::{
+    build_session, load_deck_file, report::render_report, shuffle, tui, Action, Card, ColorMode,
+    Phase, QuizApp, Rating, StudyMode, Theme,
+};
 use std::io::{self, BufRead, IsTerminal, Write};
-use std::time::Duration;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+
+const REPORT_DEFAULT: &str = "quiz_report.md";
 
 fn print_help() {
     println!(
-        r#"quiz_cli — Rust practice quiz/flashcard runner (ratatui TUI + plain mode)
+        r#"quiz_cli — Rust practice study workspace (ratatui TUI + plain mode)
 
 USAGE:
   quiz_cli [OPTIONS]
@@ -26,18 +26,29 @@ OPTIONS:
   --count <N>       Limit number of cards (0 = all)
   --seed <S>        Deterministic shuffle seed (default: time-based)
   --exam            Exam/reading mode: reveal answers without self-grading
+  --pair            Pair Study: two teams alternate cards, scores & winner
+  --deck <FILE>     Load a custom Markdown deck (Q&A <details> and/or table cards); repeatable
+                    (when given, replaces --source built-in banks)
+  --export <FILE>   Write a Markdown session report (also Summary key e)
   --plain           Line-based plain text mode (stdin/stdout)
   --tui             Force TUI mode (requires a terminal)
+  --color <mode>    auto | always | never | truecolor | 256 | 16 (default: auto)
+                    Respects NO_COLOR/COLORTERM/TERM in auto; never is color-free
+  --no-color        Alias for --color never
   -h, --help        Show this help
+
+Design notes & research synthesis: tools/quiz_cli/DESIGN.md
 
 TUI KEYS:
   Enter / Space     Reveal answer · next card (exam mode)
-  y / 1             Mark correct (quiz mode)
-  n / 0             Mark missed (quiz mode)
-  ↑/k, ↓/j          Scroll by one line
-  PgUp / PgDn       Scroll by eight lines
-  ?                 Toggle keyboard-shortcut overlay
-  r                 Restart session from summary
+  1 / 2 / 3 / 4     Grade recall: Again · Hard · Good · Easy
+  y / n             Quick aliases: Good / Again
+  b                 Bookmark current card for review
+  ↑/k, ↓/j          Scroll by one line; PgUp/PgDn scroll 8 lines
+  ?                 Toggle help overlay
+  Summary: r        Review missed + bookmarked cards
+  Summary: a        Restart full deck
+  Summary: e        Export Markdown report
   q / Esc           Quit
 
 SOURCES:
@@ -48,9 +59,23 @@ SOURCES:
   embedded           Both embedded/robotics banks
   all                Every bank combined (default)
 
+CUSTOM DECKS:
+  Create a Markdown file with Q&A blocks or table rows and share it with a group:
+
+    <details><summary>Question?</summary>
+    Answer.
+    </details>
+
+    | Front | Back |
+    |---|---|
+    | Question? | Answer. |
+
+  Run: quiz_cli --deck study_group.md --pair --export our_session.md
+
 EXAMPLES:
   quiz_cli --source embedded-questions --count 15 --seed 7
   quiz_cli --source embedded-cards --exam --count 30
+  quiz_cli --deck example_deck.md --pair --export report.md
   quiz_cli --source all --count 20 --plain
 "#
     );
@@ -72,6 +97,7 @@ fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
             KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Right | KeyCode::Char('l') => {
                 Action::Reveal
             }
+            KeyCode::Char('b') | KeyCode::Char('B') => Action::ToggleBookmark,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
             KeyCode::PageUp => Action::PageUp,
@@ -84,6 +110,7 @@ fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
             KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Right | KeyCode::Char('l') => {
                 Action::Next
             }
+            KeyCode::Char('b') | KeyCode::Char('B') => Action::ToggleBookmark,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
             KeyCode::PageUp => Action::PageUp,
@@ -93,8 +120,15 @@ fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
             _ => return None,
         }),
         Phase::Revealed => Some(match code {
-            KeyCode::Char('y' | 'Y' | '1') => Action::Correct,
-            KeyCode::Char('n' | 'N' | '0') => Action::Wrong,
+            KeyCode::Char('1') | KeyCode::Char('n') | KeyCode::Char('N') => {
+                Action::Rate(Rating::Again)
+            }
+            KeyCode::Char('2') => Action::Rate(Rating::Hard),
+            KeyCode::Char('3') | KeyCode::Char('y') | KeyCode::Char('Y') => {
+                Action::Rate(Rating::Good)
+            }
+            KeyCode::Char('4') => Action::Rate(Rating::Easy),
+            KeyCode::Char('b') | KeyCode::Char('B') => Action::ToggleBookmark,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
             KeyCode::PageUp => Action::PageUp,
@@ -104,7 +138,9 @@ fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
             _ => return None,
         }),
         Phase::Summary => Some(match code {
-            KeyCode::Char('r' | 'R') => Action::Restart,
+            KeyCode::Char('r') | KeyCode::Char('R') => Action::ReviewMissed,
+            KeyCode::Char('a') | KeyCode::Char('A') => Action::Restart,
+            KeyCode::Char('e') | KeyCode::Char('E') => Action::RequestExport,
             KeyCode::Enter | KeyCode::Char('q') | KeyCode::Esc => Action::Quit,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
@@ -116,81 +152,266 @@ fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
     }
 }
 
-fn run_tui(mut app: QuizApp) -> io::Result<()> {
+fn save_report(app: &QuizApp, path: &Path) -> io::Result<()> {
+    std::fs::write(path, render_report(app))
+}
+
+fn handle_export(app: &mut QuizApp, export_path: Option<&Path>) -> io::Result<()> {
+    if app.take_export_request() {
+        let path = export_path
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| PathBuf::from(REPORT_DEFAULT));
+        match save_report(app, &path) {
+            Ok(()) => app.set_status(format!("Report saved to {}", path.display())),
+            Err(e) => app.set_status(format!("Export failed: {e}")),
+        }
+    }
+    Ok(())
+}
+
+fn run_tui(mut app: QuizApp, export_path: Option<&Path>, theme: Theme) -> io::Result<()> {
     let mut terminal = ratatui::try_init()?;
+    let start = Instant::now();
     let result = (|| -> io::Result<()> {
+        // Redraw only on input/status/resize or when the elapsed-second display ticks.
+        let mut dirty = true;
+        let mut last_sec = u64::MAX;
         loop {
-            terminal.draw(|frame| tui::draw(frame, &app))?;
+            let sec = start.elapsed().as_secs();
+            app.set_elapsed(sec);
             if app.should_quit() {
                 break;
             }
+            if dirty || sec != last_sec {
+                terminal.draw(|frame| tui::draw_with_theme(frame, &app, &theme))?;
+                last_sec = sec;
+                dirty = false;
+            }
             if crossterm::event::poll(Duration::from_millis(100))? {
-                if let crossterm::event::Event::Key(key) = crossterm::event::read()? {
-                    if key.kind == crossterm::event::KeyEventKind::Press {
+                match crossterm::event::read()? {
+                    crossterm::event::Event::Key(key)
+                        if key.kind == crossterm::event::KeyEventKind::Press =>
+                    {
                         if let Some(action) = map_key(key.code, &app) {
                             app.apply(action);
+                            handle_export(&mut app, export_path)?;
+                            dirty = true;
                         }
                     }
+                    crossterm::event::Event::Resize(_, _) => dirty = true,
+                    _ => {}
                 }
             }
         }
         Ok(())
     })();
     ratatui::restore();
-    result
+    result?;
+    if let Some(path) = export_path {
+        save_report(&app, path)?;
+        println!("Session report saved to {}", path.display());
+    }
+    Ok(())
 }
 
-fn run_plain(session: &[Card], exam: bool, source: &str) {
-    let stdin = io::stdin();
-    let mut input = stdin.lock().lines();
-    let mut score = Score::default();
-
-    println!(
-        "Loaded {} cards (source: {}, mode: {}). q/quit to stop.\n",
-        session.len(),
-        source,
-        if exam { "exam" } else { "quiz" }
-    );
-
-    for (idx, card) in session.iter().enumerate() {
-        let Card { front, back, .. } = card;
-        println!("─ Card {}/{} ─", idx + 1, session.len());
-        println!("Q: {front}");
-        if exam {
-            println!("A: {back}\n");
-            continue;
-        }
-        println!("(press Enter to reveal, or type q to quit)");
-        let Some(Ok(line)) = input.next() else { break };
-        if line.trim().eq_ignore_ascii_case("q") {
-            break;
-        }
-        println!("A: {back}");
-        println!("Did you get it right? [y/n]");
-        let Some(Ok(grade)) = input.next() else { break };
-        if grade.trim().eq_ignore_ascii_case("q") {
-            break;
-        }
-        let correct = grade.trim().eq_ignore_ascii_case("y");
-        score.record(card, correct);
-        println!();
+fn read_line(input: &mut io::Lines<io::StdinLock<'_>>) -> Option<String> {
+    match input.next() {
+        Some(Ok(line)) => Some(line.trim().to_string()),
+        _ => None,
     }
+}
 
-    if !exam && score.total > 0 {
+fn print_plain_summary(app: &QuizApp) {
+    println!("\n── Summary ──");
+    if app.is_exam() {
         println!(
-            "Score: {}/{} ({:.1}%)",
-            score.correct,
-            score.total,
-            score.percent()
+            "Reviewed {} card(s) in exam mode (source: {}).",
+            app.completed_count(),
+            app.source_label()
         );
-        if !score.missed.is_empty() {
-            println!("Review these next:");
-            for m in &score.missed {
-                println!("  - {m}");
+    } else {
+        println!(
+            "Score: {}/{} ({:.1}%)  best streak {}  time {}",
+            app.score().correct,
+            app.score().total,
+            app.score().percent(),
+            app.best_streak(),
+            app.elapsed_formatted()
+        );
+        let counts = app.rating_counts();
+        println!(
+            "Ratings: Again {} · Hard {} · Good {} · Easy {}",
+            counts[0], counts[1], counts[2], counts[3]
+        );
+        if app.is_pair() {
+            for (i, team) in app.team_scores().iter().enumerate() {
+                let name = if i == 0 { "Team A" } else { "Team B" };
+                println!(
+                    "{name}: {}/{} ({:.1}%)",
+                    team.correct,
+                    team.total,
+                    team.percent()
+                );
+            }
+            let winner = match app.pair_winner() {
+                Some(0) => "Team A",
+                Some(1) => "Team B",
+                _ => "Tie",
+            };
+            println!("Winner: {winner}");
+        }
+    }
+    let missed = app.missed_indices();
+    if !missed.is_empty() {
+        println!("Review these next:");
+        for i in missed {
+            if let Some(c) = app.cards().get(i) {
+                let label = app
+                    .ratings()
+                    .get(i)
+                    .and_then(|r| *r)
+                    .map(Rating::label)
+                    .unwrap_or("—");
+                println!("  - [{label}] {}", c.front);
             }
         }
-        let _ = io::stdout().flush();
     }
+    if app.bookmark_count() > 0 {
+        println!("Bookmarked:");
+        for i in app.bookmarked_indices() {
+            if let Some(c) = app.cards().get(i) {
+                println!("  ★ {}", c.front);
+            }
+        }
+    }
+}
+
+fn run_plain(app: &mut QuizApp) {
+    let stdin = io::stdin();
+    let mut input = stdin.lock().lines();
+    let n = app.cards().len();
+    println!(
+        "Loaded {n} cards (source: {}, mode: {}).",
+        app.source_label(),
+        app.mode().label()
+    );
+    println!(
+        "Keys: Enter reveal · 1 Again / 2 Hard / 3 Good / 4 Easy (y=3, n=1) · b bookmark · q quit\n"
+    );
+
+    'outer: loop {
+        match app.phase() {
+            Phase::Question => {
+                let Some(card) = app.current().cloned() else {
+                    break 'outer;
+                };
+                let team = if app.is_pair() {
+                    format!(" [{}'s turn]", app.active_team_name())
+                } else {
+                    String::new()
+                };
+                println!(
+                    "─ Card {}/{}{}{} ─",
+                    app.index() + 1,
+                    n,
+                    team,
+                    if app.is_bookmarked(app.index()) {
+                        " ★"
+                    } else {
+                        ""
+                    }
+                );
+                println!("Q: {}", card.front);
+                print!("(Enter reveal, b bookmark, q quit) > ");
+                let _ = io::stdout().flush();
+                let Some(cmd) = read_line(&mut input) else {
+                    app.apply(Action::Quit);
+                    break 'outer;
+                };
+                match cmd.as_str() {
+                    "q" => {
+                        app.apply(Action::Quit);
+                        break 'outer;
+                    }
+                    "b" => {
+                        app.apply(Action::ToggleBookmark);
+                        println!("({})\n", app.status());
+                    }
+                    _ => {
+                        app.apply(Action::Reveal);
+                    }
+                }
+            }
+            Phase::Revealed => {
+                let Some(card) = app.current().cloned() else {
+                    break 'outer;
+                };
+                println!("A: {}", card.back);
+                if app.is_exam() {
+                    app.apply(Action::Next);
+                    println!();
+                    continue;
+                }
+                loop {
+                    print!("Grade [1 Again · 2 Hard · 3 Good · 4 Easy] (y=Good, n=Again, b bookmark, q quit) > ");
+                    let _ = io::stdout().flush();
+                    let Some(cmd) = read_line(&mut input) else {
+                        app.apply(Action::Quit);
+                        break 'outer;
+                    };
+                    let action = match cmd.as_str() {
+                        "1" | "n" | "N" => Some(Action::Rate(Rating::Again)),
+                        "2" => Some(Action::Rate(Rating::Hard)),
+                        "3" | "y" | "Y" => Some(Action::Rate(Rating::Good)),
+                        "4" => Some(Action::Rate(Rating::Easy)),
+                        "b" | "B" => {
+                            app.apply(Action::ToggleBookmark);
+                            println!("({})", app.status());
+                            None
+                        }
+                        "q" => {
+                            app.apply(Action::Quit);
+                            break 'outer;
+                        }
+                        _ => {
+                            println!("Please enter 1-4, y/n, b, or q.");
+                            None
+                        }
+                    };
+                    if let Some(action) = action {
+                        app.apply(action);
+                        println!();
+                        break;
+                    }
+                }
+            }
+            Phase::Summary => break 'outer,
+        }
+    }
+    print_plain_summary(app);
+}
+
+fn load_custom_decks(paths: &[PathBuf]) -> io::Result<(Vec<Card>, String)> {
+    let mut cards = Vec::new();
+    let mut names = Vec::new();
+    for path in paths {
+        let mut deck = load_deck_file(path)?;
+        if deck.is_empty() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("no cards parsed from {}", path.display()),
+            ));
+        }
+        names.push(
+            path.file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("deck")
+                .to_string(),
+        );
+        cards.append(&mut deck);
+    }
+    let label = format!("custom deck(s): {}", names.join(", "));
+    Ok((cards, label))
 }
 
 fn main() {
@@ -199,8 +420,12 @@ fn main() {
     let mut count = 0usize;
     let mut seed = 0u64;
     let mut exam = false;
+    let mut pair = false;
     let mut force_plain = false;
     let mut force_tui = false;
+    let mut decks: Vec<PathBuf> = Vec::new();
+    let mut export_path: Option<PathBuf> = None;
+    let mut color_mode = ColorMode::Auto;
 
     let mut i = 0;
     while i < args.len() {
@@ -214,39 +439,117 @@ fn main() {
             count = v.parse().unwrap_or(0);
         } else if let Some(v) = arg.strip_prefix("--seed=") {
             seed = v.parse().unwrap_or(0);
-        } else if arg == "--source" || arg == "--count" || arg == "--seed" {
+        } else if let Some(v) = arg.strip_prefix("--deck=") {
+            decks.push(PathBuf::from(v));
+        } else if let Some(v) = arg.strip_prefix("--export=") {
+            export_path = Some(PathBuf::from(v));
+        } else if let Some(v) = arg.strip_prefix("--color=") {
+            match ColorMode::parse(v) {
+                Some(mode) => color_mode = mode,
+                None => {
+                    eprintln!(
+                        "invalid --color value {v:?} (expected auto|always|never|truecolor|256|16)"
+                    );
+                    std::process::exit(2);
+                }
+            }
+        } else if arg == "--source"
+            || arg == "--count"
+            || arg == "--seed"
+            || arg == "--deck"
+            || arg == "--export"
+            || arg == "--color"
+        {
             if i + 1 < args.len() {
                 i += 1;
                 match arg.as_str() {
                     "--source" => source = args[i].clone(),
                     "--count" => count = args[i].parse().unwrap_or(0),
                     "--seed" => seed = args[i].parse().unwrap_or(0),
+                    "--deck" => decks.push(PathBuf::from(&args[i])),
+                    "--export" => export_path = Some(PathBuf::from(&args[i])),
+                    "--color" => match ColorMode::parse(&args[i]) {
+                        Some(mode) => color_mode = mode,
+                        None => {
+                            eprintln!("invalid --color value {:?} (expected auto|always|never|truecolor|256|16)", args[i]);
+                            std::process::exit(2);
+                        }
+                    },
                     _ => {}
                 }
             }
         } else if arg == "--exam" {
             exam = true;
+        } else if arg == "--pair" {
+            pair = true;
         } else if arg == "--plain" {
             force_plain = true;
         } else if arg == "--tui" {
             force_tui = true;
+        } else if arg == "--no-color" {
+            color_mode = ColorMode::Never;
         }
         i += 1;
     }
 
-    let mut session = build_session(&source, count, seed);
+    if exam && pair {
+        eprintln!("--exam and --pair cannot be combined");
+        std::process::exit(2);
+    }
+
+    let mut session = if decks.is_empty() {
+        build_session(&source, count, seed)
+    } else {
+        match load_custom_decks(&decks) {
+            Ok((mut cards, _)) => {
+                if seed != 0 {
+                    shuffle(&mut cards, seed);
+                }
+                if count > 0 && count < cards.len() {
+                    cards.truncate(count);
+                }
+                cards
+            }
+            Err(e) => {
+                eprintln!("failed to load deck: {e}");
+                std::process::exit(1);
+            }
+        }
+    };
     if session.is_empty() {
-        eprintln!("no cards found for source {source}");
+        if decks.is_empty() {
+            eprintln!("no cards found for source {source}");
+        } else {
+            eprintln!("no cards found in deck file(s)");
+        }
         std::process::exit(1);
     }
     if seed == 0 {
-        // Time-based seed for non-deterministic order when user didn't pass one.
         let t = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos() as u64)
             .unwrap_or(1);
         shuffle(&mut session, t);
     }
+
+    let source_label = if decks.is_empty() {
+        source.clone()
+    } else {
+        let names: Vec<String> = decks
+            .iter()
+            .filter_map(|p| p.file_stem().and_then(|s| s.to_str()).map(String::from))
+            .collect();
+        format!("custom: {}", names.join(" + "))
+    };
+    let mode = if pair {
+        StudyMode::Pair
+    } else if exam {
+        StudyMode::Exam
+    } else {
+        StudyMode::Solo
+    };
+    let mut app = QuizApp::with_mode(session, mode);
+    app.set_source_label(source_label);
 
     let use_tui = if force_plain {
         false
@@ -257,12 +560,19 @@ fn main() {
     };
 
     if use_tui {
-        let app = QuizApp::new(session, exam);
-        if let Err(err) = run_tui(app) {
+        let theme = Theme::resolve(color_mode);
+        if let Err(err) = run_tui(app, export_path.as_deref(), theme) {
             eprintln!("TUI error: {err}. Try --plain for line mode.");
             std::process::exit(1);
         }
     } else {
-        run_plain(&session, exam, &source);
+        run_plain(&mut app);
+        if let Some(path) = export_path.as_deref() {
+            if let Err(e) = save_report(&app, path) {
+                eprintln!("failed to write report: {e}");
+                std::process::exit(1);
+            }
+            println!("Session report saved to {}", path.display());
+        }
     }
 }
