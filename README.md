@@ -17,7 +17,11 @@ Rust practice repository: algorithms, Rust interview preparation, systems/perfor
 - **`projects/`** — portfolio projects: `task-cli` (std-only CLI + library), `tokio-service` (async Tokio key-value HTTP service), and `web-api` (Axum + Serde JSON task API), all with tests.
 - **`tools/quiz_cli/`** — std-only interactive quiz/flashcard/mock drill runner over the Q&A and flashcard banks.
 - **`grader/` + `submissions/`** — local grader for all 292 problems: write solutions in `submissions/`, run `./grader/grade grade` for hidden-test correctness, time-budget/complexity targets, and improvement hints.
-- **`embedded/`** — large **Embedded Rust & Robotics** section: 7 deep-dive guides (embedded Rust fundamentals & async/RTIC/Embassy, hardware/buses/drivers, robotics math/kinematics/control/estimation/SLAM/planning/ROS 2, Rust robotics ecosystem, 12-week project ladder, 60+ interview Q&A & debugging playbooks) plus `sim/` — a runnable host-side simulation crate (PID, kinematics/odometry, filters, quaternions, trapezoidal profiles, pure pursuit, closed-loop rover sim; 60 tests).
+- **`embedded/`** — large **Embedded Rust & Robotics** section:
+  - 7 deep-dive guides + hub: embedded Rust fundamentals, HAL/ownership/async/RTIC/DMA/real-time/safety, hardware/buses/drivers, robotics math/kinematics/control/estimation/SLAM/planning/ROS 2, Rust robotics ecosystem & architectures, 12-week project ladder, 60 interview Q&A + debugging playbooks
+  - `sim/` — simulation/algorithm crate (86 tests, `no_std` + `libm` core): PID, kinematics/odometry, filters, quaternions, profiles, pure pursuit, arm FK/IK, noise models, EKF, particle filter, A*/RRT*, closed-loop rover
+  - `drivers/` — generic `no_std` `embedded-hal` 1.0 driver crate (AS5600 + mock tests); `firmware-template/` — `no_std` COBS+CRC protocol, safety state machine, PWM abstraction, Cortex-M target check; `ros2-bridge/` — ROS 2/micro-ROS/Zenoh host bridge tutorial with fake-hardware integration tests
+  - `QUESTIONS.md` + `FLASHCARDS.md` — embedded/robotics banks in `tools/quiz_cli` (`--source embedded-questions|embedded-cards|embedded`)
 - **`sort-bench/`** — a parallel sorting benchmark (bubble sort vs merge sort) in C and Rust, with the optimization course (`JOURNEY.md`, `OPTIMIZATIONS.md`, `RUST_TECHNIQUES.md`, `C_TECHNIQUES.md`, `README.md`).
 - **`scripts/check_docs.py`** — documentation/link consistency validator.
 - **`.github/workflows/ci.yml`** — CI running docs checks, fmt, clippy, and tests for every crate (including easy_medium, web-api, quiz_cli, embedded/sim).
@@ -40,8 +44,12 @@ cd projects/task-cli && cargo test
 cd projects/tokio-service && cargo test
 cd projects/web-api && cargo test
 
-# Embedded Rust & robotics host simulation
+# Embedded Rust & robotics
 cd embedded/sim && cargo test && cargo doc --open
+cd embedded/drivers && cargo test
+cd embedded/firmware-template && cargo test
+cd embedded/ros2-bridge && cargo test && cargo run
+cd tools/quiz_cli && cargo run -- --source embedded-questions --count 15 --seed 7
 
 # Sort benchmark (ARM64 Linux/NEON)
 cd sort-bench

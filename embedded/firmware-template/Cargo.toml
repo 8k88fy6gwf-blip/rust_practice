@@ -1,0 +1,8 @@
+[package]
+name = "robot_firmware"
+version = "0.1.0"
+edition = "2021"
+description = "no_std robot firmware core: protocol framing, safety state machine, PWM abstraction"
+
+[dependencies]
+embedded-hal = "1.0"

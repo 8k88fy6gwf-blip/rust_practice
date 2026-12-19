@@ -1,0 +1,110 @@
+# ROS 2 / micro-ROS / Zenoh Bridge Tutorial Project
+
+A runnable Rust host-bridge project that demonstrates the **real-robot architecture** from [`../05_robotics_in_rust.md`](../05_robotics_in_rust.md) without requiring ROS 2 installed or physical hardware:
+
+```text
+ROS-style /cmd_vel (linear_m_s, angular_rad_s)
+        │  HostBridge::cmd_vel()  ── clamp, scale, COBS+CRC frame
+        ▼
+  byte stream (serial / CAN / UDP / Zenoh)  ◀── replace in-memory Vec in real deployment
+        ▼
+FakeFirmware [real `robot_firmware` protocol + safety app]  →  embedded_sim DiffDriveRobot
+        │  App: arm/disarm, lease timeout, slew limit, e-stop, zero on fault
+        └─ Odometry + Heartbeat + Fault frames ──► HostBridge::ingest()
+                                                       │
+                                                       ▼
+                              /odom, /imu-like telemetry, diagnostics, link watchdog
+```
+
+## Commands
+
+```bash
+cd embedded/ros2-bridge
+cargo test          # fake-hardware integration + protocol/bridge tests
+cargo run           # in-memory demo: arm, drive 2 s, lease timeout, safe stop
+```
+
+## What the tests prove (fake hardware, real protocol/app/sim)
+
+- **Arm → drive → telemetry roundtrip:** frames are encoded/decoded over COBS+CRC, firmware arms, setpoints are clamped/slew-limited, sim robot moves, host reconstructs odometry in SI units and sees liveness/heartbeat.
+- **Command lease timeout:** stop sending setpoints → firmware latches `CommandTimeout`, zeros motor command, emits `Fault{code=1}`, robot decelerates; host link stays alive because MCU heartbeat continues.
+- **Extreme/NaN `/cmd_vel`:** host clamps to configured limits and encodes zero for non-finite inputs; firmware/robot velocities stay bounded.
+- **Corrupted/garbage frames:** parser rejects bad frames with errors (no panic), ignores garbage/resyncs, recovers on the next valid frame; host counts errors and updates link liveness.
+- **Host watchdog:** no telemetry within `link_timeout_ms` → `HostWatchdogAction::StopAndAlert` (publish zero `/cmd_vel`, alert/reset).
+- **E-stop safety:** `set_estop(true)` latches `Fault`, ignores commands; releasing the button does not re-arm — explicit `clear_fault` + `arm` required.
+
+## Protocol summary (`robot_firmware::protocol`)
+
+| Message | Direction | Fields (scaled ints) |
+|---|---|---|
+| `Setpoint` | host → MCU | `seq: u16, linear_mm_s: i16, angular_mrad_s: i16, lease_ms: u16` |
+| `Arm` / `Disarm` | host → MCU | `seq: u16` |
+| `Odometry` | MCU → host | `seq, x_mm: i32, y_mm: i32, theta_mrad: i16, v_mm_s: i16, omega_mrad_s: i16` |
+| `Heartbeat` | MCU → host | `seq: u16, uptime_ms: u32` |
+| `Fault` | MCU → host | `code: u8` (1 timeout, 2 e-stop, 3 overcurrent) |
+
+Wire format: `COBS(type | payload | crc16_lo | crc16_hi) 0x00`, little-endian, CRC-16/CCITT-FALSE, fixed buffers (`MAX_FRAME_BYTES = 32`), streaming `FrameParser` with overflow/resync handling.
+
+## Mapping to ROS 2 topics / TF / QoS
+
+| ROS 2 interface | Direction | Bridge mapping | Recommended QoS |
+|---|---|---|---|
+| `/cmd_vel` (`geometry_msgs/Twist`) | subscribe | `linear.x` → `linear_m_s`, `angular.z` → `angular_rad_s` → `HostBridge::cmd_vel()`; publish watchdog zero if link stale | Reliable or best-effort depth 1–10 + velocity smoother + firmware lease |
+| `/odom` (`nav_msgs/Odometry`) | publish | `HostBridge::telemetry().odometry` → pose `(x, y, theta)` + twist `(v, omega)`; frame `odom`, child `base_link` | Best-effort/reliable depth 10–50; timestamps at receive |
+| `/diagnostics` / `/battery` / `/fault` | publish | `TelemetryState` fault code, errors, link liveness, heartbeat age | Reliable or best-effort low rate |
+| TF `odom → base_link` | broadcast | From odometry pose, timestamped with receive time; static `base_link → laser/imu_link` from URDF/calibration | TF2 healthy rate; never duplicate parents |
+| `/imu` (`sensor_msgs/Imu`) | publish | Extend protocol with IMU message if MCU reads IMU; keep calibration/frame conventions consistent | Best-effort depth 10–50 |
+
+**Control-loop rule:** ROS 2 `/cmd_vel` is soft real-time (typically 20–50 Hz). The hard real-time wheel loop stays on the MCU at 500 Hz–1 kHz; firmware lease timeout (e.g., 150–300 ms) stops the robot if the host hangs, network stalls, or ROS crashes. Never put raw PWM/current on ROS topics.
+
+### ROS 2 node skeleton (roslibrust via rosbridge)
+
+`roslibrust` is the easiest way to prototype a ROS 2 Rust node without building `rclrs`/`colcon`. Exact crate APIs/versions change — check `roslibrust` docs, but the structure is:
+
+```rust,ignore
+// Cargo.toml: roslibrust = "0.11" (version may differ); serde_json; tokio
+use roslibrust::ClientHandle;
+use roslibrust::codegen::integral_types::{Odometry, Twist};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let ros = ClientHandle::new("ws://localhost:9090").await?;
+    let mut cmd_vel = ros.subscribe::<Twist>("/cmd_vel").await?;
+    let odom_pub = ros.advertise::<Odometry>("/odom").await?;
+    // Spawn serial/Zenoh transport task bridging frames <-> HostBridge.
+    // On each Twist: host.cmd_vel(msg.linear.x, msg.angular.z, &mut frame) -> transport.send(frame)
+    // On telemetry bytes: host.ingest(bytes, now_ms); publish odom/TF/diagnostics.
+    // Watchdog timer (e.g., 50 ms): if host.host_watchdog(now) == StopAndAlert { publish zero cmd_vel; alert; }
+    loop { tokio::select! { /* cmd_vel, telemetry, watchdog tick */ } }
+}
+```
+
+### Native ROS 2 with `rclrs` (`ros2_rust`)
+
+With ROS 2 + `ros2_rust` installed and built via `colcon`, create a package with `rclrs` and:
+- a node `rover_bridge` declaring parameters `serial_port`/`zenoh_key`, `max_linear_m_s`, `max_angular_rad_s`, `lease_ms`, `odom_frame`, `base_frame`;
+- subscription `geometry_msgs/msg/Twist` on `/cmd_vel` (QoS depth 10) → `HostBridge::cmd_vel`;
+- publishers `nav_msgs/msg/Odometry` `/odom`, `sensor_msgs/msg/Imu` `/imu`, `diagnostic_msgs/msg/DiagnosticArray`; TF broadcaster for `odom → base_link`;
+- a 50 ms timer for telemetry ingest/watchdog checks and clean shutdown (send zero setpoint + disarm on shutdown).
+
+### Zenoh alternative
+
+For low-overhead pub/sub / remote fleets, replace the byte transport with `zenoh` on the host and `zenoh-pico`/embedded Zenoh or a TCP/UDP bridge on the MCU:
+- host subscriber `robot/command` receives JSON/postcard `Twist` → same `HostBridge` logic;
+- host publisher `robot/telemetry` sends `Odometry`/`Status` (or raw protocol frames) → bridge to ROS 2 via `zenoh-plugin-ros2dds` if Nav2/RViz needed;
+- Zenoh routers/peers handle discovery/reconnect; still keep firmware lease timeout, command clamping, and hardware e-stop.
+
+### micro-ROS comparison
+
+micro-ROS runs a ROS 2 node/executor directly on the MCU over serial/UDP; good for low-rate topics (`/odom`, `/range`) and configuration. This project's custom framed protocol + host bridge is typically simpler, deterministic, and lower-overhead for the **motor/safety loop**; micro-ROS can be added alongside for auxiliary topics if desired.
+
+## Connecting real hardware
+
+1. Replace `FakeFirmware` with a transport task (e.g., `serialport`/`tokio-serial`, UDP socket, Zenoh session, CAN via `socketcan`) that:
+   - writes host→MCU frames from `HostBridge` to the port;
+   - reads MCU→host bytes into `HostBridge::ingest`.
+2. On the MCU, use [`../firmware-template/README.md`](../firmware-template/README.md) (`robot_firmware::protocol` + `app` + HAL PWM/encoders/IMU) as the starting point; wire `FrameParser` on UART/CAN/USB and feed `RoverApp`.
+3. Keep hardware e-stop and motor power safe-state independent of the host; test command loss, host kill, cable disconnect, corrupted frames, and low battery.
+4. Use `~/cmd_vel`/Nav2 only after open-loop/firmware safety tests pass with wheels off the ground.
+
+See [`../06_projects_and_exercises.md`](../06_projects_and_exercises.md) (P8) for the full ROS 2 rover milestones and acceptance criteria.

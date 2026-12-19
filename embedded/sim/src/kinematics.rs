@@ -1,6 +1,7 @@
 //! Planar robot kinematics: differential drive, Ackermann bicycle model,
 //! encoder conversion, and pose integration.
 
+use crate::math;
 use core::f32::consts::{PI, TAU};
 
 /// 2D pose in a right-handed frame: x forward/right, y left, theta CCW radians.
@@ -139,12 +140,12 @@ impl DifferentialDrive {
         let theta = pose.theta;
         let (x, y) = if dtheta.abs() < 1e-5 {
             let mid = theta + 0.5 * dtheta;
-            (pose.x + ds * mid.cos(), pose.y + ds * mid.sin())
+            (pose.x + ds * math::cos(mid), pose.y + ds * math::sin(mid))
         } else {
             let radius = ds / dtheta;
             (
-                pose.x + radius * ((theta + dtheta).sin() - theta.sin()),
-                pose.y + radius * (theta.cos() - (theta + dtheta).cos()),
+                pose.x + radius * (math::sin(theta + dtheta) - math::sin(theta)),
+                pose.y + radius * (math::cos(theta) - math::cos(theta + dtheta)),
             )
         };
         Pose2D {
@@ -203,7 +204,7 @@ impl Ackermann {
         if self.wheel_base <= 0.0 {
             return 0.0;
         }
-        self.clamp_steer(steer).tan() / self.wheel_base
+        math::tan(self.clamp_steer(steer)) / self.wheel_base
     }
 
     /// Steering angle for a desired curvature (clamped to steering limits).
@@ -211,7 +212,7 @@ impl Ackermann {
         if self.wheel_base <= 0.0 || !curvature.is_finite() {
             return 0.0;
         }
-        self.clamp_steer((curvature * self.wheel_base).atan())
+        self.clamp_steer(math::atan(curvature * self.wheel_base))
     }
 
     /// Advance the rear-axle pose by `(speed, steer)` for `dt` seconds.
@@ -220,16 +221,16 @@ impl Ackermann {
             return pose;
         }
         let steer = self.clamp_steer(steer);
-        let dtheta = speed * steer.tan() / self.wheel_base * dt;
+        let dtheta = speed * math::tan(steer) / self.wheel_base * dt;
         let ds = speed * dt;
         let (x, y) = if dtheta.abs() < 1e-5 {
             let mid = pose.theta + 0.5 * dtheta;
-            (pose.x + ds * mid.cos(), pose.y + ds * mid.sin())
+            (pose.x + ds * math::cos(mid), pose.y + ds * math::sin(mid))
         } else {
             let radius = ds / dtheta;
             (
-                pose.x + radius * ((pose.theta + dtheta).sin() - pose.theta.sin()),
-                pose.y + radius * (pose.theta.cos() - (pose.theta + dtheta).cos()),
+                pose.x + radius * (math::sin(pose.theta + dtheta) - math::sin(pose.theta)),
+                pose.y + radius * (math::cos(pose.theta) - math::cos(pose.theta + dtheta)),
             )
         };
         Pose2D {

@@ -1,6 +1,7 @@
 //! Geometric pure-pursuit path following for planar robots.
 
 use crate::kinematics::Pose2D;
+use crate::math;
 
 /// Pure-pursuit controller parameters.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -24,7 +25,7 @@ impl PurePursuit {
     pub fn to_robot_frame(pose: Pose2D, point: (f32, f32)) -> (f32, f32) {
         let dx = point.0 - pose.x;
         let dy = point.1 - pose.y;
-        let (s, c) = pose.theta.sin_cos();
+        let (s, c) = math::sin_cos(pose.theta);
         (c * dx + s * dy, -s * dx + c * dy)
     }
 
@@ -95,7 +96,8 @@ pub fn select_lookahead(pose: Pose2D, path: &[(f32, f32)], lookahead: f32) -> Op
     let mut remaining = lookahead;
     let (ax, ay) = path[best_seg];
     let (bx, by) = path[best_seg + 1];
-    let seg_len = ((bx - ax).powi(2) + (by - ay).powi(2)).sqrt();
+    let (sx, sy) = (bx - ax, by - ay);
+    let seg_len = math::sqrt(sx * sx + sy * sy);
     let to_end = (1.0 - best_t) * seg_len;
     if remaining <= to_end && seg_len > 1e-9 {
         let dir_x = (bx - ax) / seg_len;
@@ -108,7 +110,8 @@ pub fn select_lookahead(pose: Pose2D, path: &[(f32, f32)], lookahead: f32) -> Op
     for i in (best_seg + 1)..(path.len() - 1) {
         let (ax, ay) = path[i];
         let (bx, by) = path[i + 1];
-        let len = ((bx - ax).powi(2) + (by - ay).powi(2)).sqrt();
+        let (sx, sy) = (bx - ax, by - ay);
+        let len = math::sqrt(sx * sx + sy * sy);
         if len < 1e-9 {
             continue;
         }

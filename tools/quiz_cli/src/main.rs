@@ -1,7 +1,7 @@
 //! Interactive quiz/mock runner over the Rust interview Q&A and flashcard banks.
 //!
 //! Usage:
-//!   quiz_cli [--source questions|cards|all] [--count N] [--seed S] [--exam]
+//!   quiz_cli [--source questions|cards|embedded-questions|embedded-cards|embedded|all] [--count N] [--seed S] [--exam]
 //!
 //! In quiz mode: read the prompt, think, press Enter to reveal, then answer
 //! `y`/`n` for whether you got it right. In `--exam` mode answers are shown

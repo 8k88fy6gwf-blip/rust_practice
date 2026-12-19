@@ -1,0 +1,8 @@
+[package]
+name = "robot_drivers"
+version = "0.1.0"
+edition = "2021"
+description = "Generic no_std embedded-hal sensor drivers for the robotics firmware template"
+
+[dependencies]
+embedded-hal = "1.0"

@@ -4,7 +4,13 @@ version = "0.1.0"
 edition = "2021"
 description = "Host-side simulation library for the embedded Rust & robotics section"
 
+[features]
+default = ["std"]
+std = []
+libm = ["dep:libm"]
+
 [dependencies]
+libm = { version = "0.2", optional = true }
 
 [lib]
 path = "src/lib.rs"

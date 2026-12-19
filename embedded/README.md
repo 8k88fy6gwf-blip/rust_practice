@@ -19,9 +19,24 @@ This section assumes you already know basic Rust (ownership, traits, generics, e
 | 5 | [`05_robotics_in_rust.md`](05_robotics_in_rust.md) | Rust robotics ecosystem (`nalgebra`, `glam`, `parry`/`rapier`, `rclrs`/`ros2_rust`, `roslibrust`, `zenoh`, `mavlink`, `rerun`, drivers), firmware/host split architectures, real-time control loops, no_std algorithm portability, ROS 2/micro-ROS/Zenoh/CAN integration, testing/CI/safety |
 | 6 | [`06_projects_and_exercises.md`](06_projects_and_exercises.md) | 12-week project ladder from host simulation → blinky → UART protocol → datasheet driver → PID motor loop → odometry/IMU → line follower → ROS 2 rover → arm IK/trajectory → CAN network/HIL capstone, with hardware tiers and acceptance criteria |
 | 7 | [`07_interview_review_resources.md`](07_interview_review_resources.md) | 60+ embedded/robotics interview Q&A, system-design prompts, debugging playbooks, code-review checklist, portfolio rubric, books/crates/communities, glossary |
-| ⚙ | [`sim/`](sim/README.md) | **Runnable std-only host simulation crate** — PID (anti-windup, derivative filter), differential-drive kinematics & odometry, quaternions/transforms, complementary/Kalman filters, moving average, trapezoidal profiles, pure pursuit, and a closed-loop robot simulation — all with tests and mapped 1:1 to embedded code |
+| ⚙ | [`sim/`](sim/README.md) | **Runnable simulation/algorithm crate (86 tests, `no_std` + `libm` core)** — PID, differential-drive/Ackermann kinematics, odometry, filters, quaternions, profiles, pure pursuit, arm FK/IK/Jacobian/DLS, noise models, EKF, particle filter, A*/RRT* planning, closed-loop rover sim |
+| 🔌 | [`drivers/`](drivers/README.md) | Generic `no_std` `embedded-hal` 1.0 driver crate (AS5600 magnetic encoder with status/error handling + mock-bus tests) |
+| 🧱 | [`firmware-template/`](firmware-template/README.md) | `no_std` firmware core: COBS+CRC protocol/framing/parser, safety state machine (arm/disarm/e-stop/lease timeout/slew/clamp), generic PWM `MotorPair`, target-checkable for Cortex-M |
+| 🌉 | [`ros2-bridge/`](ros2-bridge/README.md) | ROS 2 / micro-ROS / Zenoh host-bridge tutorial project: `/cmd_vel` ↔ firmware frames ↔ telemetry, host watchdog, fake-hardware integration tests, real ROS 2/Zenoh integration notes |
+| 🃏 | [`QUESTIONS.md`](QUESTIONS.md), [`FLASHCARDS.md`](FLASHCARDS.md) | 40 embedded/robotics Q&A cards + 66 flashcards loaded by [`tools/quiz_cli`](../tools/quiz_cli/README.md) (`--source embedded-questions`, `embedded-cards`, `embedded`) |
 
 ---
+
+## Hands-on crates in this section
+
+```bash
+cd embedded/sim              && cargo test && cargo doc --open   # 86 tests; no_std core check below
+cd embedded/drivers          && cargo test                       # 8 tests (AS5600 driver + mock I2C)
+cd embedded/firmware-template && cargo test                      # 18 tests (protocol + safety app + PWM)
+cd embedded/ros2-bridge      && cargo test && cargo run          # 11 tests + runnable fake-hardware demo
+cargo check --manifest-path embedded/sim/Cargo.toml --no-default-features --features libm --target thumbv7em-none-eabihf
+cargo check --manifest-path embedded/firmware-template/Cargo.toml --target thumbv7em-none-eabihf
+```
 
 ## Recommended path (12 weeks, ~8–10 h/week)
 
@@ -126,6 +141,7 @@ Start every firmware control algorithm here: write tests, verify edge cases (sat
 - **Sim-first, hardware second.** Model the plant/controller on host; add hardware only for the parts that need real physics (timing, noise, power, EMI, mechanical tolerances).
 - **Keep a lab notebook** (`embedded/notes/` in your own fork or a personal wiki): wiring, pin maps, measured jitter, PID gains, battery voltage, bus speeds, failure modes, oscilloscope captures, calibration constants.
 - **Safety is part of the lesson.** Motors and batteries can hurt people and start fires: secure the robot, use fuses/current limits, add a physical emergency stop that cuts motor power, keep a fire-safe battery setup, and never test untrusted code on hardware without limits.
+- **Active recall:** run `cd tools/quiz_cli && cargo run -- --source embedded-questions --count 15 --seed 7` and `--source embedded-cards`; combine with [`07_interview_review_resources.md`](07_interview_review_resources.md) for mock drills.
 - **Portfolio:** after weeks 6, 10, and 12 you should have (at least) a host-tested control library, a real-time motor controller, and an autonomous ROS 2 rover/arm project with architecture docs and measured results.
 
 ---

@@ -5,6 +5,7 @@
 //! parent frame), Euler conversion `from_euler_zyx(yaw, pitch, roll)` =
 //! `Rz(yaw) * Ry(pitch) * Rx(roll)` (intrinsic yaw-pitch-roll / ROS RPY order).
 
+use crate::math;
 use core::f32::consts::FRAC_PI_2;
 
 /// 3D vector (used for both points and directions; transforms are applied by caller).
@@ -37,7 +38,7 @@ impl Vec3 {
     }
 
     pub fn length(self) -> f32 {
-        self.length_squared().sqrt()
+        math::sqrt(self.length_squared())
     }
 
     pub fn scaled(self, s: f32) -> Self {
@@ -94,9 +95,9 @@ impl Quat {
         }
         let axis = axis.normalized()?;
         let half = angle * 0.5;
-        let s = half.sin();
+        let s = math::sin(half);
         Some(Self {
-            w: half.cos(),
+            w: math::cos(half),
             x: axis.x * s,
             y: axis.y * s,
             z: axis.z * s,
@@ -108,9 +109,9 @@ impl Quat {
         if !yaw.is_finite() || !pitch.is_finite() || !roll.is_finite() {
             return None;
         }
-        let (sy, cy) = (yaw * 0.5).sin_cos();
-        let (sp, cp) = (pitch * 0.5).sin_cos();
-        let (sr, cr) = (roll * 0.5).sin_cos();
+        let (sy, cy) = math::sin_cos(yaw * 0.5);
+        let (sp, cp) = math::sin_cos(pitch * 0.5);
+        let (sr, cr) = math::sin_cos(roll * 0.5);
         let qz = Self::new(cy, 0.0, 0.0, sy);
         let qy = Self::new(cp, 0.0, sp, 0.0);
         let qx = Self::new(cr, sr, 0.0, 0.0);
@@ -123,13 +124,22 @@ impl Quat {
         let q = self.normalize().unwrap_or_default();
         let sinp = (2.0 * (q.w * q.y - q.z * q.x)).clamp(-1.0, 1.0);
         if sinp.abs() < 0.999_999 {
-            let pitch = sinp.asin();
-            let yaw = (2.0 * (q.w * q.z + q.x * q.y)).atan2(1.0 - 2.0 * (q.y * q.y + q.z * q.z));
-            let roll = (2.0 * (q.w * q.x + q.y * q.z)).atan2(1.0 - 2.0 * (q.x * q.x + q.y * q.y));
+            let pitch = math::asin(sinp);
+            let yaw = math::atan2(
+                2.0 * (q.w * q.z + q.x * q.y),
+                1.0 - 2.0 * (q.y * q.y + q.z * q.z),
+            );
+            let roll = math::atan2(
+                2.0 * (q.w * q.x + q.y * q.z),
+                1.0 - 2.0 * (q.x * q.x + q.y * q.y),
+            );
             (yaw, pitch, roll)
         } else {
             let pitch = if sinp >= 0.0 { FRAC_PI_2 } else { -FRAC_PI_2 };
-            let roll = (2.0 * (q.w * q.x + q.y * q.z)).atan2(1.0 - 2.0 * (q.x * q.x + q.y * q.y));
+            let roll = math::atan2(
+                2.0 * (q.w * q.x + q.y * q.z),
+                1.0 - 2.0 * (q.x * q.x + q.y * q.y),
+            );
             (0.0, pitch, roll)
         }
     }
@@ -139,7 +149,7 @@ impl Quat {
     }
 
     pub fn length(self) -> f32 {
-        self.dot(self).sqrt()
+        math::sqrt(self.dot(self))
     }
 
     pub fn normalize(self) -> Option<Self> {
@@ -217,13 +227,13 @@ impl Quat {
             );
             return out.normalize().unwrap_or(a);
         }
-        let theta0 = dot.clamp(-1.0, 1.0).acos();
-        let sin0 = theta0.sin();
+        let theta0 = math::acos(dot.clamp(-1.0, 1.0));
+        let sin0 = math::sin(theta0);
         if sin0.abs() < 1e-6 {
             return a;
         }
-        let s0 = ((1.0 - t) * theta0).sin() / sin0;
-        let s1 = (t * theta0).sin() / sin0;
+        let s0 = math::sin((1.0 - t) * theta0) / sin0;
+        let s1 = math::sin(t * theta0) / sin0;
         let out = Self::new(
             a.w * s0 + b.w * s1,
             a.x * s0 + b.x * s1,

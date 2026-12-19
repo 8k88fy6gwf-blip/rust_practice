@@ -14,6 +14,8 @@ pub struct Card {
 
 const QUESTIONS_MD: &str = include_str!("../../../interview/QUESTIONS.md");
 const FLASHCARDS_MD: &str = include_str!("../../../leetcode/FLASHCARDS.md");
+const ROBOTICS_QUESTIONS_MD: &str = include_str!("../../../embedded/QUESTIONS.md");
+const ROBOTICS_FLASHCARDS_MD: &str = include_str!("../../../embedded/FLASHCARDS.md");
 
 /// Parse `<details><summary>Q</summary>A</details>` cards from QUESTIONS.md.
 pub fn parse_questions(md: &str) -> Vec<Card> {
@@ -105,6 +107,24 @@ pub fn embedded_cards() -> Vec<Card> {
     parse_cards(FLASHCARDS_MD)
 }
 
+/// Embedded Rust & robotics Q&A cards from `embedded/QUESTIONS.md`.
+pub fn robotics_questions() -> Vec<Card> {
+    let mut cards = parse_questions(ROBOTICS_QUESTIONS_MD);
+    for card in &mut cards {
+        card.source = "embedded-questions".to_string();
+    }
+    cards
+}
+
+/// Embedded Rust & robotics flashcards from `embedded/FLASHCARDS.md`.
+pub fn robotics_cards() -> Vec<Card> {
+    let mut cards = parse_cards(ROBOTICS_FLASHCARDS_MD);
+    for card in &mut cards {
+        card.source = "embedded-cards".to_string();
+    }
+    cards
+}
+
 /// Load banks from a directory (e.g., repo root) instead of the embedded copies.
 pub fn load_from_dir(root: &Path) -> std::io::Result<(Vec<Card>, Vec<Card>)> {
     let q = std::fs::read_to_string(root.join("interview/QUESTIONS.md"))?;
@@ -114,11 +134,20 @@ pub fn load_from_dir(root: &Path) -> std::io::Result<(Vec<Card>, Vec<Card>)> {
 
 pub fn combine(questions: &[Card], cards: &[Card], source: &str) -> Vec<Card> {
     match source {
-        "questions" => questions.to_vec(),
-        "cards" => cards.to_vec(),
+        "questions" | "rust-questions" => questions.to_vec(),
+        "cards" | "rust-cards" => cards.to_vec(),
+        "embedded-questions" | "robotics-questions" => robotics_questions(),
+        "embedded-cards" | "robotics-cards" => robotics_cards(),
+        "embedded" | "robotics" => {
+            let mut all = robotics_questions();
+            all.extend(robotics_cards());
+            all
+        }
         _ => {
             let mut all = questions.to_vec();
             all.extend_from_slice(cards);
+            all.extend(robotics_questions());
+            all.extend(robotics_cards());
             all
         }
     }
@@ -221,8 +250,52 @@ mod tests {
         let all = build_session("all", 0, 0);
         assert_eq!(
             all.len(),
-            embedded_questions().len() + embedded_cards().len()
+            embedded_questions().len()
+                + embedded_cards().len()
+                + robotics_questions().len()
+                + robotics_cards().len()
         );
+    }
+
+    #[test]
+    fn robotics_banks_parse_and_keep_sources() {
+        let q = robotics_questions();
+        assert!(q.len() >= 35, "parsed only {} robotics Q&A cards", q.len());
+        assert!(q.iter().all(|c| c.source == "embedded-questions"));
+        assert!(q.iter().any(|c| c.front.contains("no_std")));
+        assert!(q.iter().all(|c| !c.back.is_empty()));
+
+        let cards = robotics_cards();
+        assert!(
+            cards.len() >= 50,
+            "parsed only {} robotics flashcards",
+            cards.len()
+        );
+        assert!(cards.iter().all(|c| c.source == "embedded-cards"));
+        assert!(cards.iter().any(|c| c.front.contains("Differential drive")));
+        assert!(cards.iter().all(|c| !c.back.is_empty()));
+    }
+
+    #[test]
+    fn build_session_supports_robotics_sources() {
+        let q = build_session("embedded-questions", 0, 0);
+        assert!(!q.is_empty());
+        assert!(q.iter().all(|c| c.source == "embedded-questions"));
+        let c = build_session("embedded-cards", 0, 0);
+        assert!(!c.is_empty());
+        assert!(c.iter().all(|x| x.source == "embedded-cards"));
+        let both = build_session("embedded", 0, 0);
+        assert_eq!(
+            both.len(),
+            robotics_questions().len() + robotics_cards().len()
+        );
+        assert!(both.iter().any(|x| x.source == "embedded-questions"));
+        assert!(both.iter().any(|x| x.source == "embedded-cards"));
+        let limited = build_session("embedded", 5, 42);
+        assert_eq!(limited.len(), 5);
+        // Alias accepted.
+        let alias = build_session("robotics-questions", 0, 0);
+        assert_eq!(alias.len(), robotics_questions().len());
     }
 
     #[test]

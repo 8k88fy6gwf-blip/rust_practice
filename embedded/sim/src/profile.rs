@@ -3,6 +3,8 @@
 //! Useful for steppers/servos/arm joints and smoothing linear/angular setpoints
 //! under acceleration limits. Signed distances are supported.
 
+use crate::math;
+
 /// Precomputed trapezoidal/triangular profile from `0` to `distance`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct TrapezoidalProfile {
@@ -41,7 +43,7 @@ impl TrapezoidalProfile {
                 triangular: false,
             });
         }
-        let v_peak = (max_acceleration * d).sqrt().min(max_velocity);
+        let v_peak = math::sqrt(max_acceleration * d).min(max_velocity);
         let accel_time = v_peak / max_acceleration;
         let dist_accel = 0.5 * max_acceleration * accel_time * accel_time;
         let dist_flat = (d - 2.0 * dist_accel).max(0.0);

@@ -16,21 +16,27 @@ jobs:
         run: python3 scripts/check_docs.py
       - name: Grader selfcheck
         run: ./grader/grade selfcheck
+      - name: Embedded no_std target checks
+        run: |
+          rustup target add thumbv7em-none-eabihf
+          cargo check --manifest-path embedded/sim/Cargo.toml --no-default-features --features libm --target thumbv7em-none-eabihf
+          cargo check --manifest-path embedded/drivers/Cargo.toml --target thumbv7em-none-eabihf
+          cargo check --manifest-path embedded/firmware-template/Cargo.toml --target thumbv7em-none-eabihf
       - name: Format check
         run: |
-          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim; do
+          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do
             echo "== fmt $d"
             (cd "$d" && cargo fmt --check)
           done
       - name: Clippy
         run: |
-          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim; do
+          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do
             echo "== clippy $d"
             (cd "$d" && cargo clippy --all-targets -- -D warnings)
           done
       - name: Tests
         run: |
-          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim; do
+          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do
             echo "== test $d"
             (cd "$d" && cargo test)
           done

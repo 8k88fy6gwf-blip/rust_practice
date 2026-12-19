@@ -160,6 +160,11 @@ def check_repo_docs() -> None:
         "embedded/06_projects_and_exercises.md",
         "embedded/07_interview_review_resources.md",
         "embedded/sim/README.md",
+        "embedded/QUESTIONS.md",
+        "embedded/FLASHCARDS.md",
+        "embedded/drivers/README.md",
+        "embedded/firmware-template/README.md",
+        "embedded/ros2-bridge/README.md",
     ]:
         if not (ROOT / rel).exists():
             fail(f"missing {rel}")
@@ -184,6 +189,9 @@ def check_embedded() -> None:
         "06_projects_and_exercises.md",
         "07_interview_review_resources.md",
         "sim/README.md",
+        "drivers/README.md",
+        "firmware-template/README.md",
+        "ros2-bridge/README.md",
     ]
     for rel in docs:
         f = emb / rel
@@ -191,13 +199,30 @@ def check_embedded() -> None:
             fail(f"missing embedded/{rel}")
             continue
         text = f.read_text(encoding="utf-8")
-        # Section docs should be substantial (README index can be a bit smaller).
+        # Section docs should be substantial (index/small crate READMEs can be smaller).
         if rel in ("README.md", "sim/README.md"):
             min_lines = 60
+        elif rel.endswith("README.md"):
+            min_lines = 30
         else:
             min_lines = 120
         if len(text.splitlines()) < min_lines:
             fail(f"embedded/{rel} looks too small ({len(text.splitlines())} lines)")
+    # Embedded/robotics quiz banks
+    qa = emb / "QUESTIONS.md"
+    if qa.exists():
+        cards = len(re.findall(r"<details><summary>", qa.read_text(encoding="utf-8")))
+        if cards < 35:
+            fail(f"embedded/QUESTIONS.md has only {cards} cards (<35)")
+    fc = emb / "FLASHCARDS.md"
+    if fc.exists():
+        rows = [
+            l for l in fc.read_text(encoding="utf-8").splitlines()
+            if l.strip().startswith("|") and l.strip().endswith("|")
+        ]
+        # Subtract 2 header/separator rows per table section (2 sections => ~4).
+        if len(rows) - 4 < 55:
+            fail(f"embedded/FLASHCARDS.md has too few flashcard rows ({len(rows) - 4})")
     for rel in [
         "sim/Cargo.toml",
         "sim/src/lib.rs",
@@ -209,6 +234,28 @@ def check_embedded() -> None:
         "sim/src/profile.rs",
         "sim/src/pure_pursuit.rs",
         "sim/src/robot.rs",
+        "sim/src/arm.rs",
+        "sim/src/ekf.rs",
+        "sim/src/noise.rs",
+        "sim/src/particle_filter.rs",
+        "sim/src/planning.rs",
+        "sim/src/math.rs",
+        "drivers/Cargo.toml",
+        "drivers/src/lib.rs",
+        "drivers/src/as5600.rs",
+        "firmware-template/Cargo.toml",
+        "firmware-template/src/lib.rs",
+        "firmware-template/src/protocol.rs",
+        "firmware-template/src/app.rs",
+        "firmware-template/src/board.rs",
+        "ros2-bridge/Cargo.toml",
+        "ros2-bridge/src/lib.rs",
+        "ros2-bridge/src/bridge.rs",
+        "ros2-bridge/src/fake.rs",
+        "ros2-bridge/src/main.rs",
+        "ros2-bridge/tests/fake_hardware.rs",
+        "QUESTIONS.md",
+        "FLASHCARDS.md",
     ]:
         if not (emb / rel).exists():
             fail(f"missing embedded/{rel}")

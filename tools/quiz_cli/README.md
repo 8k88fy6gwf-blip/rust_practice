@@ -27,3 +27,15 @@ Controls: press **Enter** to reveal the answer, then **y**/**n** to self-grade (
 - **Cards are embedded at compile time** via `include_str!`, so the binary works from anywhere; `load_from_dir` lets library users reload from a repo checkout.
 - **Tests:** parser counts, deterministic shuffle, session building/filtering, score/missed tracking.
 - **Extend it:** add a timed mock mode (`--minutes 45`) with periodic alarms, parse `MOCK_SETS.md` to launch a problem set checklist, export missed cards to Anki CSV, or add weighted sampling by confidence/miss count persisted in a local file.
+
+## Sources
+
+- `questions` / `cards` — Rust interview Q&A and algorithm flashcards
+- `embedded-questions` / `embedded-cards` — embedded Rust & robotics banks from `embedded/QUESTIONS.md` and `embedded/FLASHCARDS.md`
+- `embedded` — both embedded/robotics banks
+- `all` (default) — every bank
+
+```bash
+cargo run -- --source embedded-questions --count 15 --seed 7
+cargo run -- --source embedded-cards --exam --count 30
+```
