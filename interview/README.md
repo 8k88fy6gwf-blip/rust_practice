@@ -4,7 +4,9 @@ A self-contained Rust interview course: language theory, runnable examples, Q&A 
 
 - [`../leetcode/`](../leetcode/) — 100 Hard algorithm problems + hints + deep dives
 - [`../sort-bench/`](../sort-bench/) — systems performance, NEON, concurrency, Rust/C deep dives
-- [`../projects/`](../projects/) — Tokio mini-service and CLI/library take-home projects
+- [`../projects/`](../projects/) — Tokio mini-service, Axum/Serde web API, and CLI/library take-home projects
+- [`../tools/quiz_cli/`](../tools/quiz_cli/README.md) — interactive quiz/flashcard runner for this Q&A bank
+- [`../ROADMAP.md`](../ROADMAP.md) — recommended end-to-end Rust proficiency roadmap
 
 ## Contents
 

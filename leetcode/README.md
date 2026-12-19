@@ -12,8 +12,9 @@ cargo test
 
 - **[HINTS.md](HINTS.md)** — per-problem hints, patterns, where-else-to-reuse notes, Rust twists, and C/Python contrasts for all 100 problems.
 - **[docs/](docs/README.md)** — deep dives on the recurring theory (DP, graphs, monotonic structures, data structure design, strings/tries/automata, bitmask & digit DP, geometry/sweep, backtracking/greedy/games, Rust patterns) with Rust-specific guidance.
-- **[WALKTHROUGHS](walkthroughs/README.md)** — full intuition → correctness → complexity → Rust notes for 30 core problems.
-- **[EASY_MEDIUM_LADDER.md](EASY_MEDIUM_LADDER.md)** — ~150 Easy/Medium problems by topic to build foundations before the Hard set.
+- **[walkthroughs/](walkthroughs/README.md)** — full intuition → correctness → complexity → Rust notes for all 100 problems.
+- **[easy_medium/](easy_medium/README.md)** — runnable std-only Rust solutions + tests for the entire Easy/Medium ladder (192 problems).
+- **[EASY_MEDIUM_LADDER.md](EASY_MEDIUM_LADDER.md)** — 192 Easy/Medium problems by topic to build foundations before the Hard set.
 - **[PROGRESS_TRACKER.md](PROGRESS_TRACKER.md)** — 8-week plan, confidence matrix, spaced-repetition schedule.
 - **[MOCK_SETS.md](MOCK_SETS.md)** — timed coding and full-loop mock interview sets.
 - **[FLASHCARDS.md](FLASHCARDS.md)** — algorithm + Rust flashcards for daily recall / Anki.

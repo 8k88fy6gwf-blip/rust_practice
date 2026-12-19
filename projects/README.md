@@ -1,11 +1,12 @@
 # Projects for Portfolio & Take-Home Interviews
 
-Two self-contained Rust projects (independent Cargo crates) to demonstrate practical interview skills. Both build/test offline with standard Rust; `tokio-service` pulls Tokio from crates.io.
+Three self-contained Rust projects (independent Cargo crates) to demonstrate practical interview skills. All build/test with standard Rust; `tokio-service` pulls Tokio and `web-api` pulls Axum/Serde from crates.io.
 
 | Project | What it shows | Build/test |
 |---|---|---|
 | [`task-cli`](task-cli/) | std-only library + binary design, typed errors, validation, escaped persistence, tests, CLI without external crates | `cd task-cli && cargo test` |
 | [`tokio-service`](tokio-service/) | async Tokio service, TCP/HTTP parsing, shared state, tasks, graceful shutdown, integration test | `cd tokio-service && cargo test` |
+| [`web-api`](web-api/) | Axum 0.8 + Serde JSON task CRUD API, validation, structured errors, graceful shutdown, router-level tests | `cd web-api && cargo test` |
 
 ## How to present these in interviews
 

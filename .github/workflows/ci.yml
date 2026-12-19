@@ -16,19 +16,19 @@ jobs:
         run: python3 scripts/check_docs.py
       - name: Format check
         run: |
-          for d in . leetcode interview projects/task-cli projects/tokio-service; do
+          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli; do
             echo "== fmt $d"
             (cd "$d" && cargo fmt --check)
           done
       - name: Clippy
         run: |
-          for d in . leetcode interview projects/task-cli projects/tokio-service; do
+          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli; do
             echo "== clippy $d"
             (cd "$d" && cargo clippy --all-targets -- -D warnings)
           done
       - name: Tests
         run: |
-          for d in . leetcode interview projects/task-cli projects/tokio-service; do
+          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli; do
             echo "== test $d"
             (cd "$d" && cargo test)
           done

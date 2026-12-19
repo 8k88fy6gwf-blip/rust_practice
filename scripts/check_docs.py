@@ -87,6 +87,31 @@ def check_leetcode() -> None:
         if f.name != "README.md" and text.count("\n## ") < 5:
             fail(f"walkthrough {f.name} looks too small")
 
+    # Walkthrough coverage: every one of the 100 problem numbers should appear.
+    covered: set[int] = set()
+    for f in walkthroughs.glob("0*.md"):
+        text = f.read_text(encoding="utf-8")
+        for m in re.finditer(r"^## (\d+)\.", text, flags=re.MULTILINE):
+            covered.add(int(m.group(1)))
+    all_problem_numbers = set()
+    for stem in problem_files:
+        m = re.match(r"p0*(\d+)", stem)
+        if m:
+            all_problem_numbers.add(int(m.group(1)))
+    missing_walkthroughs = sorted(all_problem_numbers - covered)
+    if missing_walkthroughs:
+        fail(f"walkthroughs missing problem numbers: {missing_walkthroughs}")
+
+    # Easy/medium runnable crate
+    em_src = leet / "easy_medium" / "src"
+    for module in [
+        "lib.rs", "arrays.rs", "strings_stack.rs", "linked.rs", "trees.rs",
+        "design.rs", "graphs.rs", "dp.rs", "heaps_intervals.rs",
+        "backtrack_bit_math.rs",
+    ]:
+        if not (em_src / module).exists():
+            fail(f"missing leetcode/easy_medium/src/{module}")
+
     # Required study files
     required = [
         "HINTS.md",
@@ -99,6 +124,7 @@ def check_leetcode() -> None:
         "CROSS_LANGUAGE.md",
         "docs/README.md",
         "walkthroughs/README.md",
+        "easy_medium/README.md",
     ]
     for rel in required:
         if not (leet / rel).exists():
@@ -112,9 +138,12 @@ def check_repo_docs() -> None:
         "interview/RUST_LANGUAGE_GUIDE.md",
         "interview/QUESTIONS.md",
         "interview/EXERCISES.md",
+        "ROADMAP.md",
+        "tools/quiz_cli/README.md",
         "projects/README.md",
         "projects/task-cli/README.md",
         "projects/tokio-service/README.md",
+        "projects/web-api/README.md",
         "sort-bench/README.md",
         "sort-bench/JOURNEY.md",
         "sort-bench/OPTIMIZATIONS.md",
