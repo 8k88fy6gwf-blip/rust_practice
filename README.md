@@ -5,6 +5,7 @@ Rust practice code and experiments.
 ## Contents
 
 - `src/` — small Rust exercises, including a generic quicksort implementation.
+- `leetcode/` — 100 LeetCode Hard problems solved in std-only Rust, each with tests, plus `HINTS.md` (hints, strategies, C/Python contrasts) and `docs/` deep dives on the underlying theory with Rust twists.
 - `sort-bench/` — a parallel sorting benchmark (bubble sort vs merge sort) with:
   - `generate.py` — random int32 input generator
   - `sort.c` — original sequential C baseline
