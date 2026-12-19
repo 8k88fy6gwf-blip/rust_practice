@@ -1,0 +1,6 @@
+numbers.bin
+*.bin
+sort
+sort_parallel
+sort_parallel_rs
+sort_parallel_simple_rs
