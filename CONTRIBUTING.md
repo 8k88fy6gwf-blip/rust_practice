@@ -38,7 +38,7 @@ Install `rustfmt`, `clippy`, and the `thumbv7em-none-eabihf` target via `rustup`
 
 | Area | Files | Notes |
 |---|---|---|
-| Rust/embedded/robotics docs | `embedded/*.md`, `interview/*.md`, `ROADMAP.md`, `README.md` | Keep links valid (`scripts/check_docs.py` validates relative markdown links); update the section README tables when adding pages |
+| Rust/embedded/robotics docs | `RUST_REFERENCES.md`, `embedded/*.md`, `interview/*.md`, `ROADMAP.md`, `README.md` | Keep links valid (`scripts/check_docs.py` validates relative markdown links); update the section README tables when adding pages |
 | Simulator/control math | `embedded/sim/src/*.rs` | Keep `no_std` core modules (`math`, `pid`, `kinematics`, `odometry`, `filters`, `transform`, `profile`, `pure_pursuit`, `arm`, `ekf`, `noise`) free of `std`/alloc; document units/frames/sign conventions; add deterministic tests |
 | Sensor drivers | `embedded/drivers/src/*.rs` | `#![no_std]`, generic over `embedded-hal` traits, fixed buffers, typed errors, mock-bus tests, datasheet references |
 | Firmware core | `embedded/firmware-template/src/*.rs` | `no_std`, bounded/no allocation in ISR/control paths, safety timeouts/latches, tests for protocol/framing/error paths; update protocol docs and `ros2-bridge` if messages change |

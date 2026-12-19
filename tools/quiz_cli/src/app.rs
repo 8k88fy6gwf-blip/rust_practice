@@ -127,6 +127,11 @@ pub enum Action {
     Restart,
     ReviewMissed,
     RequestExport,
+    /// Open/close the embedded Rust References library screen.
+    ToggleReferences,
+    /// Move to previous/next reference category while the library is open.
+    PrevCategory,
+    NextCategory,
 }
 
 /// Full study-session state (UI-independent and unit-testable).
@@ -153,6 +158,10 @@ pub struct QuizApp {
     status: String,
     export_requested: bool,
     is_review_session: bool,
+    references_open: bool,
+    references_category: usize,
+    references_scroll: u16,
+    viewport_height: u16,
 }
 
 impl QuizApp {
@@ -189,6 +198,10 @@ impl QuizApp {
             status: String::new(),
             export_requested: false,
             is_review_session: false,
+            references_open: false,
+            references_category: 0,
+            references_scroll: 0,
+            viewport_height: 24,
         };
         app.reset_round_state();
         app
@@ -324,6 +337,50 @@ impl QuizApp {
         req
     }
 
+    pub fn references_open(&self) -> bool {
+        self.references_open
+    }
+
+    pub fn references_category(&self) -> usize {
+        self.references_category
+    }
+
+    pub fn references_scroll(&self) -> u16 {
+        self.references_scroll
+    }
+
+    /// Renderer viewport height in rows (used to clamp library scrolling).
+    pub fn set_viewport_height(&mut self, height: u16) {
+        self.viewport_height = height.max(1);
+        self.references_scroll = self.references_scroll.min(self.references_max_scroll());
+    }
+
+    /// Maximum useful scroll offset (in 2-line entries) for the active reference category.
+    pub fn references_max_scroll(&self) -> u16 {
+        let cats = crate::references::categories();
+        if cats.is_empty() {
+            return 0;
+        }
+        let idx = self.references_category.min(cats.len() - 1);
+        let lines = cats[idx].entries.len() * 2;
+        let visible = (self.viewport_height as usize).saturating_sub(7).max(1);
+        lines.saturating_sub(visible) as u16
+    }
+
+    fn step_reference_category(&mut self, forward: bool) {
+        let count = crate::references::categories().len();
+        if count == 0 {
+            return;
+        }
+        let idx = self.references_category.min(count - 1);
+        self.references_category = if forward {
+            (idx + 1) % count
+        } else {
+            (idx + count - 1) % count
+        };
+        self.references_scroll = 0;
+    }
+
     pub fn scroll(&self) -> u16 {
         self.scroll
     }
@@ -437,20 +494,55 @@ impl QuizApp {
     pub fn apply(&mut self, action: Action) {
         // Transient status messages last until the next user action.
         self.status.clear();
-        if self.cards.is_empty() {
-            match action {
-                Action::Quit => self.quit = true,
-                Action::RequestExport => self.export_requested = true,
-                _ => {}
-            }
-            return;
-        }
         if self.help_visible {
             match action {
                 Action::Quit => self.quit = true,
                 Action::ToggleHelp | Action::Cancel | Action::Reveal | Action::Next => {
                     self.help_visible = false;
                 }
+                _ => {}
+            }
+            return;
+        }
+        if self.references_open {
+            match action {
+                Action::ToggleReferences | Action::Cancel => {
+                    self.references_open = false;
+                    self.references_scroll = 0;
+                }
+                Action::PrevCategory => self.step_reference_category(false),
+                Action::NextCategory => self.step_reference_category(true),
+                Action::ScrollUp => {
+                    self.references_scroll = self.references_scroll.saturating_sub(1)
+                }
+                Action::ScrollDown => {
+                    self.references_scroll = self
+                        .references_scroll
+                        .saturating_add(1)
+                        .min(self.references_max_scroll())
+                }
+                Action::PageUp => self.references_scroll = self.references_scroll.saturating_sub(8),
+                Action::PageDown => {
+                    self.references_scroll = self
+                        .references_scroll
+                        .saturating_add(8)
+                        .min(self.references_max_scroll())
+                }
+                Action::ToggleHelp => self.help_visible = true,
+                Action::Quit => self.quit = true,
+                _ => {}
+            }
+            return;
+        }
+        if matches!(action, Action::ToggleReferences) {
+            self.references_open = true;
+            self.references_scroll = 0;
+            return;
+        }
+        if self.cards.is_empty() {
+            match action {
+                Action::Quit => self.quit = true,
+                Action::RequestExport => self.export_requested = true,
                 _ => {}
             }
             return;
@@ -501,7 +593,10 @@ impl QuizApp {
                     self.rate(Rating::Again);
                 }
             }
-            Action::Cancel => {}
+            Action::Cancel
+            | Action::ToggleReferences
+            | Action::PrevCategory
+            | Action::NextCategory => {}
         }
     }
 
@@ -816,6 +911,61 @@ mod tests {
         assert!(!app.take_export_request());
         app.set_status("saved");
         assert_eq!(app.status(), "saved");
+    }
+
+    #[test]
+    fn references_library_open_navigate_scroll_and_close() {
+        let mut app = QuizApp::new(cards(), false);
+        app.set_viewport_height(30);
+        app.apply(Action::ToggleReferences);
+        assert!(app.references_open());
+        assert_eq!(app.references_category(), 0);
+        assert_eq!(app.phase(), Phase::Question); // session untouched
+        let first_cat = crate::references::categories()[0].title.clone();
+        assert_eq!(first_cat, "This repository");
+
+        app.apply(Action::Reveal); // ignored while library open
+        assert_eq!(app.phase(), Phase::Question);
+
+        app.apply(Action::NextCategory);
+        assert_eq!(app.references_category(), 1);
+        app.apply(Action::PrevCategory);
+        assert_eq!(app.references_category(), 0);
+        // Wraps backwards to the last category.
+        app.apply(Action::PrevCategory);
+        let last = crate::references::categories().len() - 1;
+        assert_eq!(app.references_category(), last);
+
+        // Scroll clamps using viewport height.
+        app.apply(Action::ScrollDown);
+        assert_eq!(app.references_scroll(), 1);
+        app.apply(Action::ScrollUp);
+        assert_eq!(app.references_scroll(), 0);
+        app.apply(Action::PageUp);
+        assert_eq!(app.references_scroll(), 0);
+
+        // Help opens over the library, closes back to library.
+        app.apply(Action::ToggleHelp);
+        assert!(app.help_visible());
+        assert!(app.references_open());
+        app.apply(Action::Cancel);
+        assert!(!app.help_visible());
+        assert!(app.references_open());
+
+        app.apply(Action::ToggleReferences);
+        assert!(!app.references_open());
+        assert_eq!(app.references_scroll(), 0);
+    }
+
+    #[test]
+    fn references_open_even_with_empty_deck_and_esc_cancels() {
+        let mut app = QuizApp::new(Vec::new(), false);
+        app.apply(Action::ToggleReferences);
+        assert!(app.references_open());
+        app.apply(Action::Cancel);
+        assert!(!app.references_open());
+        app.apply(Action::Quit);
+        assert!(app.should_quit());
     }
 
     #[test]

@@ -34,6 +34,7 @@ cargo run -- --source questions --count 10 --plain
 - **Session report export:** `--export FILE` and summary key `e` write a Markdown report (scores, rating breakdown, accuracy by source, team results, missed/bookmarked cards) to share with a group.
 - **Summary analytics:** color-coded score, team results, self-assessment bar chart, accuracy by source, missed/bookmarked lists.
 - **Timer & status messages:** elapsed mm:ss, transient status messages (bookmark/review/export).
+- **Rust References Library (`l`):** built-in browsable library parsed from [`../../RUST_REFERENCES.md`](../../RUST_REFERENCES.md) (189 curated links in 10 categories). Left category list with `▶` active marker, right pane with title + description + underlined URL and scrollbar; `←/→`/Tab switch categories, `↑/↓`/PgUp/PgDn scroll, `Esc/l` back, `?` help.
 - **Help overlay:** scrim-dimmed modal with grouped keyboard reference (`?`), opaque elevated card, two-column layout on wide terminals.
 - **Theme & accessibility:** semantic token themes with TrueColor / ANSI-256 / ANSI-16 / genuinely color-free `NO_COLOR` tiers; `--color auto|always|never|truecolor|256|16` and `--no-color`; respects `NO_COLOR`/`COLORTERM`/`TERM` in auto mode; state is conveyed by glyph + label + weight as well as color (e.g., `✓ ◆ ✗` progress dots, `▶` active team, `★` bookmarks).
 - **Calm redraws:** redraws only on input/status/resize or once per elapsed second (no continuous animation).
@@ -47,6 +48,7 @@ cargo run -- --source questions --count 10 --plain
 | `1` / `2` / `3` / `4` | Grade recall: Again / Hard / Good / Easy |
 | `y` / `n` | Quick aliases: Good / Again |
 | `b` | Toggle bookmark on current card |
+| `l` | Open Rust References Library (`←/→` category, `↑/↓` scroll, `Esc/l` back) |
 | `↑`/`k`, `↓`/`j` | Scroll content by one line |
 | `PgUp` / `PgDn` | Scroll by eight lines |
 | `?` | Toggle help overlay (`Esc`/`Enter`/`?` closes) |
@@ -113,6 +115,8 @@ Cards load with source tag `custom:<file-stem>` (shown in the UI/report). Share 
 - `src/app.rs` — TUI-independent state machine (`QuizApp`, `Phase`, `Action`): reveal/grade/advance/restart/scroll/help/quit, with unit tests.
 - `src/tui.rs` — responsive widgets/layout (`draw`/`draw_with_theme`), tested with `TestBackend` for question, revealed, exam, pair, summary, help/scrim, NO_COLOR, long-content scrollbar, narrow, and tiny terminals.
 - `src/theme.rs` — semantic `Theme` tokens + `ColorMode` resolution (`NO_COLOR`, `COLORTERM`, `TERM`, CLI override) with unit tests.
+- `src/references.rs` — parser for `RUST_REFERENCES.md` (categories/entries/descriptions) embedded at compile time via `include_str!`; unit tests for malformed input and real-file coverage.
+- **References content:** [`../../RUST_REFERENCES.md`](../../RUST_REFERENCES.md) (update that Markdown file; the TUI picks it up on rebuild).
 - `src/main.rs` — CLI parsing, crossterm event loop/key mapping, TUI init/restore, plain fallback.
-- **Tests:** 38 tests (parsers, sources, custom decks, shuffle, score, app state machine incl. ratings/pair/bookmarks/review/export, Markdown report, semantic themes/resolution, TUI rendering incl. wide/narrow/tiny/NO_COLOR/scrim/rating cards/stat cards); run `cargo test`.
+- **Tests:** 45 tests (parsers, sources, custom decks, shuffle, score, app state machine incl. ratings/pair/bookmarks/review/export/references library, Markdown report, semantic themes/resolution, TUI rendering incl. references library/scrolling/NO_COLOR/tiny); run `cargo test`.
 - **Extend it:** timed mock mode (`--minutes 45`) with countdown, export missed cards to Anki CSV, persist weighted confidence/miss counts, launch problem sets from `MOCK_SETS.md`, or add a charts view for score history.

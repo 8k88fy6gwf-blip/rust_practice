@@ -6,6 +6,7 @@
 //! cards, dashboard stat cards, scrim help modal, and disciplined overflow.
 
 use crate::app::{Phase, QuizApp, Rating, StudyMode};
+use crate::references;
 use crate::theme::Theme;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -51,6 +52,9 @@ pub fn draw_with_theme(frame: &mut Frame, app: &QuizApp, theme: &Theme) {
         draw_main(frame, cols[2], app, theme, true);
     } else {
         draw_main(frame, area, app, theme, false);
+    }
+    if app.references_open() {
+        draw_references(frame, area, app, theme);
     }
     if app.help_visible() {
         draw_help_overlay(frame, area, theme);
@@ -206,6 +210,36 @@ fn study_tip(app: &QuizApp) -> &'static str {
 // ---------------------------------------------------------------------------
 
 fn draw_tiny(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
+    if app.help_visible() {
+        let paragraph = Paragraph::new(
+            "Help: Enter reveal · 1-4 grade · b bookmark · l Library · r review · a restart · e export · ? help · q quit",
+        )
+        .style(theme.primary())
+        .wrap(Wrap { trim: false });
+        frame.render_widget(paragraph, area);
+        return;
+    }
+    if app.references_open() {
+        let cats = references::categories();
+        let cat = cats.get(app.references_category().min(cats.len().saturating_sub(1)));
+        let body = match cat {
+            Some(c) => format!(
+                "Rust References ({}/{}) — {}\n{} references\nEsc/l back · ←/→ category · ↑/↓ scroll",
+                app.references_category() + 1,
+                cats.len(),
+                c.title,
+                c.entries.len()
+            ),
+            None => "Rust References — none loaded".to_string(),
+        };
+        frame.render_widget(
+            Paragraph::new(body)
+                .style(theme.primary())
+                .wrap(Wrap { trim: false }),
+            area,
+        );
+        return;
+    }
     let mut text = format!(
         "{} · {} · Card {}/{}",
         app.mode().label(),
@@ -236,9 +270,6 @@ fn draw_tiny(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
                 app.score().total
             ));
         }
-    }
-    if app.help_visible() {
-        text = "Help: Enter reveal · 1-4 grade · b bookmark · r review · a restart · e export · q quit".to_string();
     }
     let paragraph = Paragraph::new(text)
         .style(theme.primary())
@@ -444,19 +475,21 @@ fn draw_footer(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme, show
             Phase::Question => vec![
                 ("Enter", "reveal"),
                 ("b", "bookmark"),
+                ("l", "Library"),
                 ("?", "help"),
                 ("q", "quit"),
             ],
             Phase::Revealed if app.is_exam() => vec![
                 ("Enter", "next"),
                 ("b", "bookmark"),
+                ("l", "Library"),
                 ("?", "help"),
                 ("q", "quit"),
             ],
             Phase::Revealed => vec![
                 ("1-4", "grade"),
-                ("y/n", "quick"),
                 ("b", "bookmark"),
+                ("l", "Library"),
                 ("?", "help"),
                 ("q", "quit"),
             ],
@@ -464,7 +497,7 @@ fn draw_footer(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme, show
                 ("r", "review"),
                 ("a", "restart"),
                 ("e", "export"),
-                ("?", "help"),
+                ("l", "Library"),
                 ("q", "quit"),
             ],
         }
@@ -708,7 +741,15 @@ fn draw_sidebar(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
             Span::styled(format!("{}", app.review_count()), theme.bold(theme.warning)),
             Span::styled(" !", theme.fg(theme.warning)),
         ]),
-        Row::from(""),
+        Row::from(vec![
+            key_chip(theme, "l"),
+            Span::raw(" "),
+            Span::styled("References", theme.primary()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "?"),
+            Span::raw(" "),
+            Span::styled("Help", theme.primary()),
+        ]),
     ];
     frame.render_widget(
         Paragraph::new(Text::from(session_lines)).style(theme.primary()),
@@ -1374,6 +1415,202 @@ fn draw_stat_cards(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) 
 }
 
 // ---------------------------------------------------------------------------
+// Rust References library screen
+// ---------------------------------------------------------------------------
+
+fn draw_references(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
+    apply_scrim(frame, area);
+    if area.width < 40 || area.height < 10 {
+        return;
+    }
+    let popup = Rect::new(
+        area.x + 2,
+        area.y + 1,
+        area.width.saturating_sub(4),
+        area.height.saturating_sub(2),
+    );
+    if popup.width < 30 || popup.height < 8 {
+        return;
+    }
+    frame.render_widget(Clear, popup);
+    let title = Row::from(vec![
+        Span::styled(" Rust References ", theme.bold(theme.brand)),
+        Span::styled(" · curated library ", theme.muted_style()),
+    ]);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(theme.fg(theme.border_focus))
+        .title_top(title)
+        .style(theme.overlay_style());
+    let inner = block.inner(popup);
+    frame.render_widget(block, popup);
+    if inner.width < 24 || inner.height < 4 {
+        return;
+    }
+
+    let rows = Layout::vertical([Constraint::Min(2), Constraint::Length(1)]).split(inner);
+    let body = rows[0];
+    let footer = rows[1];
+
+    let cats = references::categories();
+    if cats.is_empty() {
+        frame.render_widget(
+            Paragraph::new("No references loaded.")
+                .style(theme.primary())
+                .wrap(Wrap { trim: false }),
+            body,
+        );
+        return;
+    }
+    let active_idx = app.references_category().min(cats.len() - 1);
+    let active = &cats[active_idx];
+
+    let left_w = (body.width / 3).clamp(18, 26);
+    let cols = Layout::horizontal([
+        Constraint::Length(left_w),
+        Constraint::Length(1),
+        Constraint::Min(16),
+    ])
+    .split(body);
+    let left = cols[0];
+    let divider = cols[1];
+    let right = cols[2];
+
+    // Category list (left pane)
+    let mut cat_lines: Vec<Row> = Vec::new();
+    for (i, cat) in cats.iter().enumerate() {
+        let is_active = i == active_idx;
+        let marker = if is_active { "▶ " } else { "  " };
+        let style = if is_active {
+            theme.active_style(theme.accent)
+        } else {
+            theme.muted_style()
+        };
+        cat_lines.push(Row::from(vec![
+            Span::styled(marker, theme.bold(theme.accent)),
+            Span::styled(fit(&cat.title, left_w.saturating_sub(2) as usize), style),
+        ]));
+    }
+    frame.render_widget(
+        Paragraph::new(Text::from(cat_lines)).style(theme.primary()),
+        left,
+    );
+    frame.render_widget(
+        Block::new()
+            .borders(Borders::RIGHT)
+            .border_style(theme.fg(theme.border)),
+        divider,
+    );
+
+    // Right pane: category header + entries with a scrollbar.
+    let right_rows = Layout::vertical([Constraint::Length(2), Constraint::Min(1)]).split(right);
+    let header_lines = vec![
+        Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.accent)),
+            Span::styled(active.title.clone(), theme.bold(theme.accent)),
+            Span::styled(
+                format!(
+                    "   {} references  ·  {}/{}",
+                    active.entries.len(),
+                    active_idx + 1,
+                    cats.len()
+                ),
+                theme.muted_style(),
+            ),
+        ]),
+        rule_line(theme, right.width as usize),
+    ];
+    frame.render_widget(
+        Paragraph::new(Text::from(header_lines)).style(theme.primary()),
+        right_rows[0],
+    );
+
+    let entries_area = right_rows[1];
+    let needs_scroll = active.entries.len() * 2 > entries_area.height as usize;
+    let content_w = if needs_scroll {
+        entries_area.width.saturating_sub(2) as usize
+    } else {
+        entries_area.width as usize
+    };
+    let mut entry_lines: Vec<Row> = Vec::new();
+    for entry in &active.entries {
+        let title_budget = content_w
+            .saturating_sub(2)
+            .min(entry.title.chars().count().max(4));
+        let title = fit(&entry.title, title_budget.max(1));
+        let used_title = title.chars().count();
+        let remaining = content_w.saturating_sub(2 + used_title + 3);
+        let mut line = vec![
+            Span::styled("• ", theme.bold(theme.accent)),
+            Span::styled(title, theme.bold(theme.text)),
+        ];
+        if !entry.description.is_empty() && remaining >= 6 {
+            line.push(Span::styled(" — ", theme.fg(theme.border)));
+            line.push(Span::styled(
+                fit(&entry.description, remaining),
+                theme.muted_style(),
+            ));
+        }
+        entry_lines.push(Row::from(line));
+        entry_lines.push(Row::from(Span::styled(
+            format!("  {}", fit(&entry.url, content_w.saturating_sub(2))),
+            Style::default()
+                .fg(theme.accent)
+                .add_modifier(Modifier::UNDERLINED),
+        )));
+    }
+
+    let total_lines = entry_lines.len();
+    let max_scroll = total_lines.saturating_sub(entries_area.height as usize);
+    let scroll = (app.references_scroll() as usize).min(max_scroll);
+    frame.render_widget(
+        Paragraph::new(Text::from(entry_lines))
+            .style(theme.primary())
+            .scroll((scroll as u16, 0)),
+        entries_area,
+    );
+    if needs_scroll && max_scroll > 0 {
+        let mut state = ScrollbarState::new(total_lines)
+            .viewport_content_length(entries_area.height as usize)
+            .position(scroll);
+        let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight)
+            .thumb_symbol("█")
+            .track_symbol(Some("│"))
+            .begin_symbol(None)
+            .end_symbol(None)
+            .thumb_style(theme.bold(theme.accent))
+            .track_style(theme.fg(theme.border));
+        let sb_area = Rect::new(
+            entries_area.x + entries_area.width.saturating_sub(1),
+            entries_area.y,
+            1,
+            entries_area.height,
+        );
+        frame.render_stateful_widget(scrollbar, sb_area, &mut state);
+    }
+
+    // Footer key hints inside the modal.
+    let footer_line = Row::from(vec![
+        key_chip(theme, "←/→"),
+        Span::raw(" "),
+        Span::styled("category", theme.muted_style()),
+        Span::styled("  ·  ", theme.fg(theme.border)),
+        key_chip(theme, "↑/↓"),
+        Span::raw(" "),
+        Span::styled("scroll", theme.muted_style()),
+        Span::styled("  ·  ", theme.fg(theme.border)),
+        key_chip(theme, "PgUp/PgDn"),
+        Span::raw(" "),
+        Span::styled("page", theme.muted_style()),
+        Span::styled("  ·  ", theme.fg(theme.border)),
+        key_chip(theme, "Esc/l"),
+        Span::raw(" "),
+        Span::styled("back", theme.muted_style()),
+    ]);
+    frame.render_widget(Paragraph::new(footer_line).style(theme.primary()), footer);
+}
+
+// ---------------------------------------------------------------------------
 // Scrim + help modal
 // ---------------------------------------------------------------------------
 
@@ -1439,6 +1676,7 @@ fn help_right_lines(theme: &Theme) -> Vec<Row> {
         help_key_line(theme, &["↑", "k", "↓", "j"], "Scroll one line"),
         help_key_line(theme, &["PgUp", "PgDn"], "Scroll eight lines"),
         help_key_line(theme, &["b"], "Bookmark current card for review"),
+        help_key_line(theme, &["l"], "Open Rust References library (curated links)"),
         help_key_line(theme, &["?"], "Toggle this help"),
         Row::from(""),
         help_heading(theme, "Summary & collaboration"),
@@ -1612,6 +1850,7 @@ mod tests {
         assert!(text.contains('○'));
         assert!(text.contains("Reveal answer"));
         assert!(text.contains("retrieval check"));
+        assert!(text.contains("References"));
     }
 
     #[test]
@@ -1782,6 +2021,96 @@ mod tests {
         app.apply(Action::ToggleHelp);
         let _ = render_text(&app, 24, 8);
         let _ = render_text(&app, 44, 10);
+    }
+
+    #[test]
+    fn references_library_renders_categories_entries_and_urls() {
+        let mut app = sample_app(StudyMode::Solo);
+        app.set_viewport_height(36);
+        app.apply(Action::ToggleReferences);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Rust References"));
+        assert!(text.contains("curated library"));
+        assert!(text.contains("This repository"));
+        assert!(text.contains("ROADMAP.md"));
+        assert!(text.contains("category"));
+        assert!(text.contains("back"));
+
+        app.apply(Action::NextCategory);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Official documentation & books"));
+        assert!(text.contains("The Rust Programming Language"));
+        assert!(text.contains("doc.rust-lang.org/book"));
+
+        // Jump to embedded category via repeated NextCategory.
+        let cats = crate::references::categories();
+        let embedded_idx = cats
+            .iter()
+            .position(|c| c.title.contains("Embedded"))
+            .unwrap();
+        while app.references_category() != embedded_idx {
+            app.apply(Action::NextCategory);
+        }
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Embedded Rust & robotics"));
+        assert!(text.contains("The Embedded Rust Book"));
+        assert!(text.contains("docs.rust-embedded.org/book"));
+
+        app.apply(Action::ToggleReferences);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("What is ownership?"));
+    }
+
+    #[test]
+    fn references_library_scrolls_long_categories_with_viewport_clamp() {
+        let mut app = sample_app(StudyMode::Solo);
+        app.set_viewport_height(24);
+        let cats = crate::references::categories();
+        let embedded_idx = cats
+            .iter()
+            .position(|c| c.title.contains("Embedded"))
+            .unwrap();
+        app.apply(Action::ToggleReferences);
+        while app.references_category() != embedded_idx {
+            app.apply(Action::NextCategory);
+        }
+        assert!(app.references_max_scroll() > 0);
+        app.apply(Action::PageDown);
+        assert_eq!(app.references_scroll(), 8);
+        for _ in 0..50 {
+            app.apply(Action::PageDown);
+        }
+        assert_eq!(app.references_scroll(), app.references_max_scroll());
+        let text = render_text(&app, 100, 24);
+        // Deep entries in the embedded category are reachable after scrolling.
+        assert!(text.contains("Ferrocene") || text.contains("Ferrous Systems"));
+        app.apply(Action::PageUp);
+        assert!(app.references_scroll() < app.references_max_scroll());
+    }
+
+    #[test]
+    fn references_library_no_color_and_small_sizes_do_not_panic() {
+        let mut app = sample_app(StudyMode::Solo);
+        app.set_viewport_height(20);
+        app.apply(Action::ToggleReferences);
+        let theme = Theme::no_color();
+        let backend = TestBackend::new(100, 24);
+        let mut terminal = Terminal::new(backend).unwrap();
+        terminal.draw(|f| draw_with_theme(f, &app, &theme)).unwrap();
+        let buffer = terminal.backend().buffer();
+        for cell in buffer.content() {
+            let style = cell.style();
+            assert!(!matches!(
+                style.fg,
+                Some(Color::Rgb(..)) | Some(Color::Indexed(_))
+            ));
+            assert!(!matches!(
+                style.bg,
+                Some(Color::Rgb(..)) | Some(Color::Indexed(_))
+            ));
+        }
+        let _ = render_text(&app, 44, 10);
+        let _ = render_text(&app, 20, 8);
     }
 
     #[test]

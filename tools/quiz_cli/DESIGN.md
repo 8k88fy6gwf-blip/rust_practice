@@ -107,6 +107,7 @@ Reviewed the plan against the research and project constraints; adjustments:
 | Overflow discipline | wrapped text, scrollbar (`ratatui::widgets::Scrollbar`) inside body, tiny-terminal fallback |
 | Redundant state cues | glyph + label + color for teams, bookmarks, ratings, progress dots, missed list, modal titles |
 | Educational/collaborative UX | retrieval-first prompt, "explain aloud then grade" checklist, review queue, Pair Study handoff/turn badge, custom decks, export |
+| Reference library entry | `l` opens scrim modal with category sidebar + annotated links (`RUST_REFERENCES.md` → `src/references.rs`), reachable from footer/sidebar/help |
 
 ---
 
@@ -126,3 +127,7 @@ Implementation was reviewed with `TestBackend` frame dumps (wide 120×34, narrow
 10. **Remaining known trade-offs:** TrueColor palette is tuned for dark terminal backgrounds (primary text uses `Color::Reset`); light-theme users can choose `--color=16` or `--color=never`. Help modal is not scrollable on very short terminals (content clips gracefully; no panic). Scrollbar uses approximate scroll range derived from content length.
 
 All tests, clippy `-D warnings`, a PTY interaction run (reveal, grade, summary, quit), and the full repo validation pass after fixes.
+
+### Follow-up: References Library screen
+
+Added a curated [`RUST_REFERENCES.md`](../../RUST_REFERENCES.md) (189 annotated links across 10 categories including this repository's own docs) and a Library entry in the TUI: sidebar Session quick entry (`l References · ? Help`), contextual footer `l Library`, help overlay row, Library key. The screen uses a scrim + opaque modal with a selectable category list on the left and title/description/underline-URL entries on the right, scrollbar for long categories, and `←/→`/Tab + `↑/↓`/PgUp/PgDn + `Esc/l` navigation. Covered by parser tests and TestBackend render/scroll/NO_COLOR/tiny tests (45 total).

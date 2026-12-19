@@ -6,6 +6,7 @@ Rust practice repository: algorithms, Rust interview preparation, systems/perfor
 
 - **`src/`** — small Rust exercises, including a generic quicksort implementation.
 - **`ROADMAP.md`** — recommended end-to-end Rust proficiency roadmap (phases, weekly rhythm, specialization tracks, mastery rubric).
+- **`RUST_REFERENCES.md`** — curated master list of useful Rust references (189 annotated entries across official docs/books, ownership/language depth, async/concurrency, embedded & robotics, algorithms, performance/systems/unsafe, testing/safety/tooling, crates/ecosystem, community, and this repo's own docs). Browse it inside the quiz TUI Library screen with `l`.
 - **`leetcode/`** — 100 LeetCode Hard problems solved in std-only Rust (267 tests), plus an `easy_medium/` crate with 192 runnable Easy/Medium solutions/tests, and:
   - `HINTS.md` — hints, patterns, reuse notes, Rust twists, C/Python contrasts for all 100
   - `docs/` — deep dives on DP, graphs, monotonic/search structures, data-structure design, strings/tries/automata, bitmask/digit math, geometry/sweep, backtracking/greedy/games, Rust patterns
@@ -28,7 +29,7 @@ Rust practice repository: algorithms, Rust interview preparation, systems/perfor
   - `ros2-bridge/` — ROS 2/micro-ROS/Zenoh host bridge with in-memory fake firmware + real localhost UDP transport (`UdpLink`), fake-hardware integration tests (14 tests)
   - `QUESTIONS.md` + `FLASHCARDS.md` — embedded/robotics banks in `tools/quiz_cli` (`--source embedded-questions|embedded-cards|embedded`); `tools/quiz_cli` is now a polished **ratatui study workspace** (typographic sidebar + focus-ring workspace, 4-level Again/Hard/Good/Easy recall grading, review queue, bookmarks, streak/timer, Pair Study team mode, custom `--deck` community decks, Markdown report export, scrim help modal, TrueColor/256/16/NO_COLOR semantic themes with `--color`, calm redraws, 38 tests, `--plain` fallback; design notes in `tools/quiz_cli/DESIGN.md`)
 - **`sort-bench/`** — a parallel sorting benchmark (bubble sort vs merge sort) in C and Rust, with the optimization course (`JOURNEY.md`, `OPTIMIZATIONS.md`, `RUST_TECHNIQUES.md`, `C_TECHNIQUES.md`, `README.md`).
-- **`LICENSE` / `CONTRIBUTING.md`** — MIT license (Copyright 2026 rust_practice contributors) + contribution/check guide.
+- **`LICENSE` / `CONTRIBUTING.md`** — MIT license (Copyright 2026 rust_practice contributors) + contribution/check guide (see `RUST_REFERENCES.md` for the curated learning/reference map).
 - **`scripts/check_docs.py`** — documentation/link consistency validator.
 - **`.github/workflows/ci.yml`** — CI running docs checks, fmt, clippy, and tests for every crate (including easy_medium, web-api, quiz_cli, embedded/sim).
 
@@ -56,7 +57,7 @@ cd embedded/drivers && cargo test
 cd embedded/firmware-template && cargo test
 cd embedded/ros2-bridge && cargo test && cargo run -- --udp
 cd embedded/board-firmware && cargo build --release   # real STM32F411 ELF (thumbv7em-none-eabihf)
-cd tools/quiz_cli && cargo run -- --source embedded-questions --count 15 --seed 7   # ratatui TUI
+cd tools/quiz_cli && cargo run -- --source embedded-questions --count 15 --seed 7   # ratatui TUI (press l for References Library)
 
 # Sort benchmark (ARM64 Linux/NEON)
 cd sort-bench

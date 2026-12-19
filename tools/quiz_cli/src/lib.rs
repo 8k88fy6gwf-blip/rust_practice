@@ -4,11 +4,13 @@
 //! runtime via `load_from_dir` for editing while studying.
 
 pub mod app;
+pub mod references;
 pub mod report;
 pub mod theme;
 pub mod tui;
 
 pub use app::{Action, Phase, QuizApp, Rating, StudyMode};
+pub use references::{Reference, ReferenceCategory};
 pub use theme::{ColorMode, Theme};
 
 use std::path::Path;

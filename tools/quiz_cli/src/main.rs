@@ -44,8 +44,10 @@ TUI KEYS:
   1 / 2 / 3 / 4     Grade recall: Again · Hard · Good · Easy
   y / n             Quick aliases: Good / Again
   b                 Bookmark current card for review
+  l                 Open the Rust References library (curated links)
   ↑/k, ↓/j          Scroll by one line; PgUp/PgDn scroll 8 lines
   ?                 Toggle help overlay
+  Library: ←/→      Previous/next category; Esc/l returns to session
   Summary: r        Review missed + bookmarked cards
   Summary: a        Restart full deck
   Summary: e        Export Markdown report
@@ -92,12 +94,25 @@ fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
             _ => Action::Cancel,
         });
     }
+    if app.references_open() {
+        return Some(match code {
+            KeyCode::Esc | KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
+            KeyCode::Left | KeyCode::BackTab | KeyCode::Char('[' | 'h') => Action::PrevCategory,
+            KeyCode::Right | KeyCode::Tab | KeyCode::Char(']') => Action::NextCategory,
+            KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
+            KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
+            KeyCode::PageUp => Action::PageUp,
+            KeyCode::PageDown => Action::PageDown,
+            KeyCode::Char('?') => Action::ToggleHelp,
+            KeyCode::Char('q') => Action::Quit,
+            _ => return None,
+        });
+    }
     match app.phase() {
         Phase::Question => Some(match code {
-            KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Right | KeyCode::Char('l') => {
-                Action::Reveal
-            }
+            KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Right => Action::Reveal,
             KeyCode::Char('b') | KeyCode::Char('B') => Action::ToggleBookmark,
+            KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
             KeyCode::PageUp => Action::PageUp,
@@ -107,10 +122,9 @@ fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
             _ => return None,
         }),
         Phase::Revealed if app.is_exam() => Some(match code {
-            KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Right | KeyCode::Char('l') => {
-                Action::Next
-            }
+            KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Right => Action::Next,
             KeyCode::Char('b') | KeyCode::Char('B') => Action::ToggleBookmark,
+            KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
             KeyCode::PageUp => Action::PageUp,
@@ -129,6 +143,7 @@ fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
             }
             KeyCode::Char('4') => Action::Rate(Rating::Easy),
             KeyCode::Char('b') | KeyCode::Char('B') => Action::ToggleBookmark,
+            KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
             KeyCode::PageUp => Action::PageUp,
@@ -141,6 +156,7 @@ fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
             KeyCode::Char('r') | KeyCode::Char('R') => Action::ReviewMissed,
             KeyCode::Char('a') | KeyCode::Char('A') => Action::Restart,
             KeyCode::Char('e') | KeyCode::Char('E') => Action::RequestExport,
+            KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
             KeyCode::Enter | KeyCode::Char('q') | KeyCode::Esc => Action::Quit,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
@@ -183,6 +199,8 @@ fn run_tui(mut app: QuizApp, export_path: Option<&Path>, theme: Theme) -> io::Re
                 break;
             }
             if dirty || sec != last_sec {
+                let size = terminal.size()?;
+                app.set_viewport_height(size.height);
                 terminal.draw(|frame| tui::draw_with_theme(frame, &app, &theme))?;
                 last_sec = sec;
                 dirty = false;
