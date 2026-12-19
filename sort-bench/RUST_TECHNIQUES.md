@@ -1,220 +1,159 @@
 # Rust Techniques & Concepts Used in This Project
 
-This is a companion to `OPTIMIZATIONS.md`. That course teaches CPU, memory, SIMD, parallelism, and benchmarking concepts using the C, optimized Rust, and clean Rust implementations. **This document is specifically about Rust**: every Rust language feature, standard-library API, unsafe/soundness technique, FFI bridge, compiler knob, and FFI/macro trick used in `sort_parallel.rs` (the optimized port) and `sort_parallel_simple.rs` (the clean variant), what it does, why it is there, and how to use it safely.
+This is the Rust companion to [OPTIMIZATIONS.md](OPTIMIZATIONS.md) (the main course on CPU, hardware, and software optimization) and [C_TECHNIQUES.md](C_TECHNIQUES.md) (the C-side companion). It teaches every Rust-specific concept used in this repository's two Rust implementations:
 
-> Files covered:
-> - `sort_parallel.rs` — faithful Rust port of the optimized C implementation (~1,731 lines).
-> - `sort_parallel_simple.rs` — simplified self-contained Rust version (~418 lines).
-> - `generate.py` (Python) creates inputs; the Rust binaries read the same format and print the same CLI output as the C program: `./binary [numbers.bin] [threads]`.
+- `sort_parallel.rs` — optimized port of `sort_parallel.c` (~1,731 lines)
+- `sort_parallel_simple.rs` — clean, readable rewrite (~418 lines)
 
----
-
-## 1. Build and crate setup without Cargo
-
-### What is used
+Build command for both:
 
 ```bash
 rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C codegen-units=1 -C panic=abort \
-      -o sort_parallel_rs sort_parallel.rs
+      -o <binary> <source.rs>
 ```
-
-- **Single-file crate; no `Cargo.toml`, no external crates.** Everything comes from `std`, `core`, and the compiler-builtin NEON intrinsics in `std::arch::aarch64`. This keeps the benchmark self-contained and makes builds reproducible with one command.
-- **`--edition 2021`** selects the language edition. The files use edition-2021 idioms (`unsafe fn` bodies still require explicit `unsafe` blocks, `std::thread::scope` is available, etc.).
-- **`-C opt-level=3`** is LLVM's standard aggressive optimization level (analogous to `-O3` in GCC), enabling loop vectorization, unrolling, inlining, SLP, etc.
-- **`-C target-cpu=native`** enables all ISA/scheduling features of the host CPU (on this machine ARM64 with NEON, CRC, AES, etc.). NEON is mandatory on AArch64, so intrinsics compile even without a special flag, but `target-cpu=native` tunes scheduling and enables any additional features. Note: a binary built with `target-cpu=native` may not run on a different CPU model.
-- **`-C codegen-units=1`** compiles the entire crate as one codegen unit, giving LLVM a whole-crate view for cross-function optimization and inlining. The default for non-incremental builds is already 16 units; `1` removes barriers between functions like `sort16_network_to`, `merge_seq_to`, and their callers.
-- **`-C panic=abort`** makes panics abort the process instead of unwinding. This avoids landing-pad/unwind tables and reduces code around every panicking operation. Our hot paths avoid indexing panics by construction, and the harness expects a failing run to report non-zero exit anyway.
-- **No unstable Rust features are used.** Although a nightly compiler is installed, the code itself uses stable APIs. The only nightly-adjacent knobs are standard `-C` codegen options.
-
-### Why it matters
-
-Rust's default build settings (debug mode, 16 codegen units, unwinding, no target-cpu) are unsuitable for performance work. Understanding the exact flags is important because, as in C, compiler code generation differences of 5–25% were observed between innocuous source/flag changes. The clean variant uses the identical command.
-
-### Pitfalls
-
-- `-C target-cpu=native` produces non-portable binaries; for distribution, use baseline AArch64 or runtime feature detection.
-- `panic=abort` changes behavior: `catch_unwind` no longer catches panics, and destructors do not run on panic. Be sure your program does not rely on those.
-- Without Cargo there is no profile system; you must pass all `-C` flags yourself.
 
 ---
 
-## 2. `unsafe` Rust, raw pointers, and manual memory control
+## How to read this guide
+
+This guide is organized as a progression: **how Rust differs from C → safe Rust patterns → unsafe Rust and FFI → concurrency and atomics → SIMD intrinsics → compiler/codegen craft → macros → review and exercises**. Each section states **what** the feature is, **where** it appears in the code, **why** it matters, **pitfalls**, and a **checkpoint**.
+
+- Icons: 💡 key idea · ⚠️ trap · ✅ checkpoint · 🧪 exercise.
+- Companion docs:
+  - [README.md](README.md) — quickstart, repo map, syllabus
+  - [OPTIMIZATIONS.md](OPTIMIZATIONS.md) — main course (pipelines, caches, SIMD theory, parallel algorithms, profiling, labs)
+  - [C_TECHNIQUES.md](C_TECHNIQUES.md) — C equivalents and system interfaces
+
+### Mental model: where Rust sits relative to C
+
+```text
+                   ┌─────────────────────────────────────┐
+                   │           Safe Rust                 │
+                   │  ownership, borrowck, slices, Vec,  │
+                   │  threads::scope, iterators, Mutex   │
+                   │  (compiler enforces memory safety)  │
+                   └──────────────────┬──────────────────┘
+                                      │ explicit `unsafe` boundary
+                   ┌──────────────────▼──────────────────┐
+                   │          Unsafe Rust                │
+                   │  raw pointers, UnsafeCell,          │
+                   │  static mut, intrinsics, FFI,       │
+                   │  manual Sync/Send promises          │
+                   │  (same low-level power as C)        │
+                   └──────────────────┬──────────────────┘
+                                      │
+                              machine code / NEON
+```
+
+The **clean Rust** file stays mostly in the top box (with raw pointers only in the hot merge loop and NEON kernel). The **optimized Rust** file lives deliberately in the bottom box for its hot paths, recreating C's manual control while using Rust's type system for structure and safety where it doesn't cost performance.
+
+### Table of contents
+
+- [1. Build setup without Cargo](#1-build-setup-without-cargo)
+- [2. Ownership, borrowing, and slices — safe Rust in practice](#2-ownership-borrowing-and-slices--safe-rust-in-practice)
+- [3. Scoped threads and closures](#3-scoped-threads-and-closures)
+- [4. Unsafe Rust: raw pointers, `UnsafeCell`, `static mut`, and `Sync`](#4-unsafe-rust-raw-pointers-unsafecell-static-mut-and-sync)
+- [5. Atomics, memory ordering, and the persistent work pool](#5-atomics-memory-ordering-and-the-persistent-work-pool)
+- [6. FFI and system interfaces (`extern "C"`)](#6-ffi-and-system-interfaces-extern-c)
+- [7. NEON intrinsics in Rust](#7-neon-intrinsics-in-rust)
+- [8. Macros and code-generation idioms](#8-macros-and-code-generation-idioms)
+- [9. Compiler craft: attributes, inlining, alias checks, codegen](#9-compiler-craft-attributes-inlining-alias-checks-codegen)
+- [10. Standard library and language inventory](#10-standard-library-and-language-inventory)
+- [11. Correctness, testing, and a soundness audit checklist](#11-correctness-testing-and-a-soundness-audit-checklist)
+- [12. The two Rust files compared](#12-the-two-rust-files-compared)
+- [13. Exercises](#13-exercises)
+- [14. Glossary of Rust-specific terms](#14-glossary-of-rust-specific-terms)
+- [15. Further Rust reading](#15-further-rust-reading)
+
+---
+
+## 1. Build setup without Cargo
 
 ### What is used
 
-Rust's core promise is memory safety with compile-time borrow checking. Hot sorting kernels need direct memory access and pointer arithmetic, so the optimized file wraps those operations in `unsafe` functions and blocks:
-
-```rust
-#[inline(always)]
-unsafe fn avec(base: *mut i32, v: usize, p: usize) -> *mut i32 {
-    base.add((v * BP + p) * 4)
-}
-```
-
-Features used:
-
-- **Raw pointers**: `*mut i32`, `*const i32`, `*mut c_void`, null pointers (`ptr::null()`, `ptr::null_mut()`).
-- **Pointer arithmetic**: `.add(n)`, `.sub(n)`, `.offset(n)` (signed offset), casting pointers to/from `usize` for alignment math and index extraction:
-  ```rust
-  let base = (((mp as usize) + 63) & !63usize) as *mut i32;
-  let idx = ((p as usize) - (base as usize)) / std::mem::size_of::<i32>();
-  ```
-- **Raw memory copy**: `ptr::copy_nonoverlapping(src, dst, count)` — the Rust equivalent of `memcpy`; requires non-overlapping and initialized source; it is immediate UB if ranges overlap (use `ptr::copy` for overlapping ranges).
-- **Raw writes**: `ptr::write(ptr, value)` writes without reading/dropping the old value; used when filling task slots in the pool and writing struct fields through raw pointers.
-- **`unsafe fn` declarations** and explicit `unsafe { ... }` blocks: in edition 2021, the body of an `unsafe fn` does not silently allow unsafe operations; the calls are still wrapped in `unsafe` blocks, which keeps the unsafe surface auditable with `grep`.
-- **Integer/pointer casts**: `t.src as *mut i32` (reinterpreting a const pointer as mutable because the bubble worker mutates the chunk), `mp as usize == usize::MAX` to detect `MAP_FAILED` returned as `-1` cast to a pointer.
-- **`std::mem::transmute` in `const` context** for SIMD constant masks, e.g.:
-  ```rust
-  const NET_M_ALT: uint32x4_t =
-      unsafe { std::mem::transmute::<[u32; 4], uint32x4_t>([0, 0xffff_ffff, 0, 0xffff_ffff]) };
-  ```
-  `int32x4_t`/`uint8x16_t` are compiler SIMD types with the same layout as `[i32;4]`/`[u8;16]`. Transmute in a `const` is evaluated at compile time. If the sizes differ, the compiler rejects it.
-- **`std::mem::size_of::<T>()`** for byte offsets.
-- **Raw pointer closures/index helper** in `merge_seq_to`:
-  ```rust
-  let idx = |p: *const i32, base: *const i32| -> usize {
-      ((p as usize) - (base as usize)) / std::mem::size_of::<i32>()
-  };
-  ```
-  This mirrors C pointer subtraction but bypasses provenance rules; it is only used for pointers within the same allocation. The safer alternative is `p.offset_from(base) as usize` (also unsafe, requires same allocation).
+- **Single-file crates compiled with `rustc` directly; no `Cargo.toml`, no external crates.** All functionality comes from `std`, `core`, and compiler-builtin NEON intrinsics (`std::arch::aarch64`).
+- **`--edition 2021`**: language edition; uses edition-2021 rules (`unsafe fn` bodies require explicit `unsafe` blocks, `std::thread::scope` available).
+- **`-C opt-level=3`**: LLVM O3-style optimization: loop vectorization, unrolling, SLP, inlining.
+- **`-C target-cpu=native`**: enables host ISA features/scheduling (AArch64 NEON mandatory; native tuning; binary may not run on other CPUs).
+- **`-C codegen-units=1`**: whole-crate LLVM view, improving cross-function inlining (default is often 16 units).
+- **`-C panic=abort`**: panics abort instead of unwinding; smaller/faster code, no landing pads. Our hot paths avoid panics, and failures exit non-zero anyway.
 
 ### Why it matters
 
-- Bounds checking in safe indexing (`slice[i]`) can add comparisons/branches in hot loops and prevent some vectorization. Raw pointer loops let the compiler emit the same tight `ldp/stp`, pointer-increment, and vector code as C.
-- The optimized bubble kernel, sorting networks, and merge inner loops are all pointer-based and match or slightly exceed C's throughput.
-- `ptr::copy_nonoverlapping` maps directly to the optimized `memcpy` path.
+Rust's default debug build (overflow checks, bounds checks, 16 codegen units, unwinding, generic target) is not suitable for kernel benchmarking. These flags mirror C's `-O3 -march=native` performance posture. No unstable language features are needed despite a nightly compiler being installed.
 
-### Safety invariants you must uphold (and where they are upheld)
+### Pitfalls
+- `target-cpu=native` is non-portable; use baseline AArch64 or runtime feature detection for distribution.
+- `panic=abort` disables `catch_unwind` and destructors-on-panic.
+- Without Cargo there is no profile abstraction; every `-C` flag must be specified manually.
 
-1. **In-bounds**: every pointer offset must stay within the allocation (or one-past-end for arithmetic before use). The code carefully sizes scratch buffers with sentinel/padding blocks; e.g., the P=8 kernel accesses `(load_block*8 + p)*4` for blocks up to `V + 2`, and allocation is sized for `V + 6` blocks plus 16 extra ints for 64-byte alignment slack.
-2. **Alignment**: NEON loads intrinsically handle unaligned element addresses on AArch64; buffers are manually aligned to 64 bytes (`(ptr + 63) & !63`) for cache friendliness, with enough slack in the `Vec`/`mmap` allocation that aligning forward never exceeds bounds.
-3. **Initialization**: `ptr::copy_nonoverlapping` and raw reads require full initialization. Merge buffers are allocated uninitialized via `malloc`/`Vec::with_capacity` only where every written output is produced before reading on later levels; scratch sentinel regions are initialized to `i32::MAX`. Careless use of `Vec::set_len` on uninitialized memory would be UB; the code avoids that and instead uses raw allocations/FFI where needed.
-4. **Aliasing**: never create a `&mut T` while another reference to the same memory is live. Hot loops use raw pointers within `unsafe` functions to avoid creating aliasing references; the parallel task structure partitions indices so different threads touch disjoint elements.
-5. **Thread crossing**: raw pointers are not `Send`/`Sync` by default; the work pool deliberately wraps shared task data in `UnsafeCell` inside a type with a manually justified `unsafe impl Sync` (see §4).
-6. **`offset` direction**: `merge_seq_to` moves pointers backward by `nx` elements (`$pa.offset(-(nx as isize))`) only while the loop guard ensures the pointer stays within its input range.
-
-### Common traps
-
-- Treating `as usize` pointer differences as automatically sound when pointers are from different allocations — that is UB in Rust's provenance model (though it works in common implementations); use `offset_from` only on same-allocation pointers.
-- Using `ptr::copy_nonoverlapping` on same-array overlapping ping-pong? Our ping-pong buffers are distinct allocations (`a` vs `tmp`/`scratch`), so non-overlapping holds for full-buffer copies; partial merges write disjoint ranges.
-- Assuming `unsafe` removes aliasing rules. Rust's `&mut` aliasing model is stricter than C; keep aliasing pointers in raw form across races/overlaps.
-- Forgetting that Rust may optimize based on `noalias` of `&mut` parameters. Functions taking `&mut [i32]`/`&mut T` promise exclusivity; raw pointers inside them must not alias other live references. The merge code respects disjoint slice partitions, and kernels use raw pointers without holding conflicting references.
+✅ **Checkpoint:** What does `codegen-units=1` change, and why does `panic=abort` shrink code?
 
 ---
 
-## 3. `static`, interior mutability (`UnsafeCell`), and `static mut`
+## 2. Ownership, borrowing, and slices — safe Rust in practice
+
+The clean file `sort_parallel_simple.rs` is the best place to learn idiomatic safe Rust performance.
 
 ### What is used
 
-- **`static mut` globals** for single-threaded/one-time setup state:
+- **`Vec<i32>` ownership**:
+  - `let original = read_file(path);`
+  - `let mut merge_copy = original.clone();`
+  - `let mut bubble_copy = original.clone();`
+  - `merge_copy == bubble_copy` uses `PartialEq` for slices/vecs.
+- **Slices `&[i32]` / `&mut [i32]`**:
+  - `insertion_sort(a: &mut [i32])`
+  - `merge_into(left: &[i32], right: &[i32], out: &mut [i32])`
+  - `a.windows(2).all(|w| w[0] <= w[1])` sorted check
+  - `a.chunks_exact(4).map(|b| i32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect()` file decoding
+  - `a.chunks_mut(RUN)` split into mutable base runs
+  - `dst[left..right].copy_from_slice(&src[left..right])`
+- **`split_at_mut(take)`**: safe way to produce two disjoint `&mut [i32]` halves for threading:
   ```rust
-  static mut G_CPUS: [i32; 1024] = [0; 1024];
-  static mut G_NCPUS: i32 = 0;
-  static mut G_MERGE_SCRATCH: *mut i32 = ptr::null_mut();
+  let (head, tail) = rest.split_at_mut(take);
   ```
-  Access happens through `unsafe` blocks. At the top of the file:
+- **Borrow-checker and ping-pong buffers**: you cannot hold `&a` and `&mut a` at once. The merge sort alternates reading from one buffer and writing to the other using a flag:
   ```rust
-  #![allow(static_mut_refs, dead_code)]
-  ```
-  because modern Rust lints against creating references to `static mut` (the 2024 edition migration wants raw pointers or synchronization primitives).
-- **Interior mutability with `UnsafeCell`** for the persistent work pool:
-  ```rust
-  struct PoolShared {
-      tasks: [PoolTask; MAX_POOL_TASKS],
-      ntasks: i32,
-      nworkers: i32,
-      chunk_a: *mut i32,
-      chunk_scratch: *mut i32,
-      chunk_out: *mut i32,
+  let mut in_a = true;
+  while width < n {
+      if in_a { merge_level(&*a, &mut buf, width); }
+      else    { merge_level(&buf, &mut *a, width); }
+      in_a = !in_a;
+      width *= 2;
   }
-  struct Pool {
-      shared: UnsafeCell<PoolShared>,
-      epoch: AtomicI32,
-      next_task: AtomicI32,
-      completed: AtomicI32,
-      stop: AtomicI32,
-      ready: AtomicI32,
-  }
-  struct PoolWrap(UnsafeCell<Pool>);
-  unsafe impl Sync for PoolWrap {}
-  static G_POOL: PoolWrap = PoolWrap(UnsafeCell::new(Pool { ... }));
+  if !in_a { a.copy_from_slice(&buf); }
   ```
-- **`const` constructors**: `AtomicI32::new(0)`, `UnsafeCell::new(...)`, `ptr::null_mut()`, `Mutex::new(Vec::new())`, `[NULL_TASK; MAX_POOL_TASKS]` all work in `static`/`const` initialization. `PoolTask` derives `Copy, Clone` so const arrays can repeat `NULL_TASK` and pointers can be copied by value.
-- **`static` atomics and mutexes**:
-  ```rust
-  static POOL_INITED: AtomicBool = AtomicBool::new(false);
-  static POOL_NWORKERS: AtomicI32 = AtomicI32::new(0);
-  static POOL_HANDLES: Mutex<Vec<JoinHandle<()>>> = Mutex::new(Vec::new());
-  ```
-- **`global_pool()` helper** returns `&'static Pool` via `unsafe { &*G_POOL.0.get() }`.
+  Each branch creates short-lived reborrows; ownership rules keep buffers valid. In the optimized file, raw pointers bypass this friction for the same ping-pong scheme.
+- **`merge_all_runs(a: &mut [i32], mut bounds: Vec<usize>)`**: takes ownership of `bounds`, creates `next_bounds`, alternates calls with `&*/&mut` reborrows.
+- **`merge_into` pointer fast path inside safe signatures**: converts slices via `as_ptr()`/`as_mut_ptr()` and uses raw pointer ops inside `unsafe`, but keeps loop bounds from `.len()`. Safety contract: `out.len() == left.len() + right.len()` and indices in range; callers satisfy it via slice construction.
+- **`clamp`, `min`, `max`, `Option/Result`**:
+  - `threads.clamp(1, 64)`
+  - `(left + width).min(n)`
+  - `std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)`
+  - `std::fs::read` `match` with `eprintln!` + `std::process::exit(1)`
 
 ### Why it matters
 
-Rust forbids shared mutable state at compile time unless you use `UnsafeCell` (the language primitive behind `Cell`, `RefCell`, atomics, mutexes). The work pool must be visible to worker threads and mutated by main/workers under a hand-built synchronization protocol; `UnsafeCell` is the sanctioned escape hatch, and `unsafe impl Sync for PoolWrap` is the programmer's promise that concurrent access is synchronized by the atomic protocol (not by the type system).
-
-`static mut` is used for simple globals that are initialized/accessed in controlled phases (CPU list initialized once before threads; merge scratch only main thread; `G_MERGE_SCRATCH_CAP` etc.), mirroring C globals without imposing atomic overhead.
-
-### Soundness argument for the pool's `UnsafeCell` sharing
-
-The pool is sound only if:
-
-1. Main writes `PoolShared` (`tasks`, `ntasks`, chunk pointers) while all workers are parked spinning on `epoch` and do not read `shared`.
-2. Main publishes those writes with `release` semantics via `epoch.fetch_add(1, Ordering::Release)`; workers observe the new epoch with `Acquire` before reading `shared`.
-3. Workers finish reading/executing all tasks and signal `completed` (`Release`); main waits until all `nworkers + 1` participants observed (`Acquire`) before overwriting `shared` for the next batch.
-4. Shutdown sets `stop` then bumps `epoch` so parked workers wake and exit; main joins all handles.
-
-The type system cannot verify these invariants, so they are documented and exercised by stress tests/TSan. If someone mutated `shared` while a worker was reading it, the code would have a data race (UB), even though Rust would not catch it at compile time.
+Safe slices/iterators let the compiler prove bounds and optimize most loops; `split_at_mut` gives thread-safe disjoint chunks without `unsafe`; `copy_from_slice` maps to memcpy. The merge sort stays clean and correct while still running in ~13–16 ms at 1M (deliberately slower than the heavily SIMD optimized ~1 ms, but only ~1% of end-to-end benchmark time since bubble dominates).
 
 ### Pitfalls
+- Trying to hold multiple mutable borrows of a slice (e.g., passing `&mut a[..mid]` and `&mut a[mid..]` while `a` is borrowed) requires `split_at_mut`, not index slicing.
+- `copy_from_slice` panics on length mismatch.
+- Never call `Vec::set_len` on uninitialized `i32` values to skip zeroing; reading uninitialized memory is UB even if C code "gets away with it". The optimized file uses FFI `malloc`/mmap for raw scratch; the clean file uses initialized `vec![i32::MAX; need]` and `vec![0i32; n]`.
+- Safe indexing in the tightest scalar merge costs a little vs raw pointer indexing; if you need C-level speed, localize `unsafe` carefully (as `merge_into` does with pointers but still safe loop bounds).
 
-- Creating `&mut *pool.shared.get()` and holding it across a call that wakes workers would violate aliasing/soundness; the code scopes the raw access or uses raw pointer writes (`ptr::write`) when workers could be awake but parked.
-- `unsafe impl Sync` is a promise; if the protocol breaks, behavior is undefined. Prefer standard primitives (`Mutex`, channels) unless performance demands a custom pool.
-- `static mut` references can alias; keep accesses short and synchronized externally.
+✅ **Checkpoint:** Why does `split_at_mut` allow sending chunks to threads without `Arc<Mutex<_>>`? Why can't a simple `let mut s = &mut a;` loop split chunks by slicing?
 
 ---
 
-## 4. Concurrency: `std::thread`, scoped threads, atomics, and memory ordering
+## 3. Scoped threads and closures
 
-### 4.1 Persistent thread pool (`sort_parallel.rs`)
-
-APIs and features used:
-
-- **`std::thread::Builder::new().spawn(move || pool_worker(id))`** creates worker threads with a `move` closure capturing `id: i32`; `.expect("pthread_create failed")` unwraps the `io::Result`. `Builder` is used instead of plain `thread::spawn` to control failure messages/stack options if needed.
-- **`std::thread::JoinHandle<()>`** handles stored in `Mutex<Vec<JoinHandle<()>>>`; `pool_shutdown` drains and joins them (`h.join()` returns `Result`, ignored).
-- **Atomics**:
-  - `AtomicI32` for `epoch`, `next_task`, `completed`, `stop`, `ready`, `ntasks`-adjacent coordination fields.
-  - `AtomicBool` for `POOL_INITED`.
-  - `AtomicUsize` for `G_M4_MIN_TOTAL` (replacing C `__thread` threshold).
-  - `Ordering::{Relaxed, Acquire, Release}` memory orderings:
-    - `Release` on `epoch.fetch_add(1)` / `completed.fetch_add(1)` / `ready.fetch_add(1)` publishes prior writes.
-    - `Acquire` on loads synchronizes with those releases before reading shared state.
-    - `Relaxed` is used for `next_task.fetch_add(1)` because each worker only needs an atomic unique index; task fields are already published by the epoch release/acquire pair, and increments don't order other memory.
-- **`fetch_add` returns the old value**; workers do:
-  ```rust
-  let idx = pool.next_task.fetch_add(1, Ordering::Relaxed);
-  if idx >= sh.ntasks { break; }
-  ```
-- **Spin-wait with CPU hint**:
-  ```rust
-  #[inline(always)]
-  fn spin_yield() {
-      unsafe { core::arch::asm!("yield"); }
-  }
-  ```
-  `asm!("yield")` emits the AArch64 yield hint inside a tight loop. (Rust's `std::hint::spin_loop()` also emits an architecture yield hint; inline `asm!` mirrors the C `__asm__ volatile("yield" ::: "memory")`.)
-- **`std::sync::Mutex`** protects the join-handle vector only during ensure/shutdown (cold paths), not in the timed hot loop.
-- **Epoch participant-arrival barrier**:
-  - Workers wait for `epoch != my_epoch`, then drain tasks, then `completed.fetch_add(1, Release)`.
-  - Main runs its share of tasks, increments `completed`, and spins until `completed.load(Acquire) >= nworkers + 1`.
-  - This replaced an earlier reset-based scheme that had a rare stale-task race.
-
-Why custom pool instead of `std::thread::scope` per merge level in the optimized file? Thread creation/join costs hundreds of microseconds and merge levels can be sub-millisecond; keeping `T-1` threads parked and waking them via an atomic epoch is much cheaper. In the clean simple file, simplicity wins: it uses `std::thread::scope` directly because bubble dominates and merge-level spawning is acceptable there.
-
-### 4.2 Scoped threads and generic closures (`sort_parallel_simple.rs`)
+### What is used
 
 ```rust
 fn run_on_chunks<F: Fn(&mut [i32]) + Sync>(a: &mut [i32], t: usize, f: F) -> Vec<usize> {
-    // split `a` with split_at_mut into disjoint &mut [i32] chunks
+    // build disjoint chunks via split_at_mut
     std::thread::scope(|scope| {
         for c in chunks {
             let f = &f;
@@ -225,183 +164,321 @@ fn run_on_chunks<F: Fn(&mut [i32]) + Sync>(a: &mut [i32], t: usize, f: F) -> Vec
 }
 ```
 
-- **`std::thread::scope`** borrows local variables (`a`, `f`) for the duration of the scope; child threads are guaranteed to be joined before `scope` returns, so borrowed data need not be `'static` and we avoid `Arc`/`Box::leak`.
+- **`std::thread::scope`**: child threads borrow local data; guaranteed joined before scope returns. No `'static` bound, no `Arc`.
 - **Trait bounds**:
-  - `F: Fn(&mut [i32])` = callable via shared reference `&F`, does not mutate captured state.
-  - `+ Sync` makes `&F` `Send`, allowing it to be shared across spawned threads.
-  - The closure body captures `c: &mut [i32]`. Because `split_at_mut` guarantees each chunk is disjoint, sending `&mut [i32]` to different threads is sound; `&mut [i32]` is `Send` since `i32: Send`.
-- **`move` closure** takes ownership of `c` and the copied reference `f = &f` (references are `Copy`).
-- **`JoinHandle` not needed explicitly** inside `scope`; the scope automatically joins before returning (a panic in a child propagates when scope exits).
+  - `F: Fn(&mut [i32])` — callable through shared reference, no interior mutation of captures.
+  - `+ Sync` — `&F` is `Send`, so the shared reference can be captured by each spawned thread.
+  - `&mut [i32]` is `Send` because `i32: Send`.
+- **`move` closure**: captures `c` (the disjoint mutable chunk) and the copied reference `f = &f` by value.
+- **Threads in the optimized file** use `std::thread::Builder::new().spawn(move || pool_worker(id)).expect(...)`; `id: i32` is copied into the closure. Handles are stored as `JoinHandle<()>` in `Mutex<Vec<JoinHandle<()>>>`, and `pool_shutdown` drains/joins them.
 
-### 4.3 Thread affinity through FFI
+### Why scoped threads in the simple file and a pool in the optimized file?
 
-`std::thread` has no stable API to pin threads to CPUs, so the optimized file declares libc functions via `extern "C"`:
+- Simple file: scoped threads make chunk sorting concise and safe; spawn/join per sort call is negligible relative to ~1 s bubble sort.
+- Optimized file: merge levels run in ~1 ms total; creating/joining OS threads per level would dominate. Persistent workers wait on an atomic epoch, and scoped borrowing is impossible for threads that outlive a call — hence global static pool + atomics + raw pointers.
+
+### Pitfalls
+- `scope.spawn` requires closure `Send`; capturing non-`Send` types (like `Rc`) fails to compile.
+- A panicking child propagates on scope exit; with `panic=abort` the process aborts.
+- `Mutex::lock().unwrap()` panics only if poisoned (another thread panicked holding it); our cold-path usage is safe in practice.
+
+✅ **Checkpoint:** Why doesn't the scoped closure need `'static`? What does `F: Sync` guarantee about `&f`?
+
+---
+
+## 4. Unsafe Rust: raw pointers, `UnsafeCell`, `static mut`, and `Sync`
+
+The optimized file uses `unsafe` for C-level performance. Each unsafe capability is paired with a manual invariant.
+
+### 4.1 Raw pointers and pointer arithmetic
+
+```rust
+#[inline(always)]
+unsafe fn avec(base: *mut i32, v: usize, p: usize) -> *mut i32 {
+    base.add((v * BP + p) * 4)
+}
+```
+
+- Types `*mut i32`, `*const i32`, `*mut c_void`; null via `ptr::null()/null_mut()`.
+- `.add(n)`, `.sub(n)`, `.offset(signed)`, `ptr::read`/`ptr::write`, `ptr::copy_nonoverlapping`.
+- Casts: `t.src as *mut i32` (const→mut reinterpretation where ownership is known); alignment via `usize` casts:
+  ```rust
+  let base = (((mp as usize) + 63) & !63usize) as *mut i32;
+  ```
+- `idx` closure in `merge_seq_to` converts pointers to relative indices: `((p as usize) - (base as usize)) / size_of::<i32>()`. This bypasses provenance checks but stays within the same allocation; `offset_from` is the safer API.
+- **Invariants:** in-bounds offsets, same allocation for pointer differences, non-overlap for `copy_nonoverlapping`, valid/initialized reads, no aliasing `&mut` alongside other live references. Kernel sizes include padding blocks (`V + BBK + 4`) and +16 ints alignment slack so lookahead/processing stays in-bounds.
+- `unsafe fn` bodies require explicit `unsafe { ... }` blocks in edition 2021; this keeps all unsafe operations visible to grep/audit.
+
+### 4.2 Const `transmute` for NEON masks
+
+```rust
+const NET_M_ALT: uint32x4_t =
+    unsafe { std::mem::transmute::<[u32; 4], uint32x4_t>([0, 0xffff_ffff, 0, 0xffff_ffff]) };
+```
+
+- SIMD vector types are target-specific compiler types with fixed layout matching arrays of lanes; transmute in const context is evaluated at compile time.
+- Compile-time length check prevents size mismatch.
+- Target/endianness-specific; portable code would construct via intrinsics from arrays.
+
+### 4.3 Global mutable state: `static mut` and `UnsafeCell`
+
+- `static mut G_CPUS: [i32; 1024]`, `G_NCPUS`, `G_MERGE_SCRATCH`, `G_MERGE_SCRATCH_CAP` — accessed in `unsafe`, initialized/used in controlled phases (before threads for CPU list; main-only for merge scratch).
+- `#![allow(static_mut_refs, dead_code)]` at crate root silences migration/dead-code lints.
+- **`UnsafeCell`** is the language primitive permitting mutation through a shared reference. The work pool is structured as:
+
+```rust
+struct PoolShared { tasks: [PoolTask; MAX_POOL_TASKS], ntasks: i32, nworkers: i32,
+                    chunk_a: *mut i32, chunk_scratch: *mut i32, chunk_out: *mut i32 }
+struct Pool { shared: UnsafeCell<PoolShared>, epoch: AtomicI32, next_task: AtomicI32,
+              completed: AtomicI32, stop: AtomicI32, ready: AtomicI32 }
+struct PoolWrap(UnsafeCell<Pool>);
+unsafe impl Sync for PoolWrap {}
+static G_POOL: PoolWrap = PoolWrap(UnsafeCell::new(Pool { ... }));
+```
+
+- `PoolWrap` needs `unsafe impl Sync` because `UnsafeCell` is `!Sync` and raw pointers are neither `Send` nor `Sync`. The promise: access to `PoolShared` is synchronized by the epoch protocol (§5), not by the type system.
+- `PoolTask` derives `Copy, Clone`; raw pointers are `Copy`, so tasks can be copied out and const-initialized (`NULL_TASK`).
+
+### Why `UnsafeCell` is necessary
+
+A `static` in Rust must be `Sync` (shared across threads). Without interior mutability, you cannot have worker threads read task data written by main. `UnsafeCell` lets us keep task fields in a compact contiguous array (like C) while atomics handle publication/completion. All aliasing and ordering obligations are manual; see §11.
+
+### Pitfalls
+- `static mut` references can alias; keep access single-threaded or synchronized.
+- `unsafe impl Sync` on the wrapper is only sound as long as main never mutates `PoolShared` while workers read it; the epoch barrier enforces that.
+- Creating `&mut` from raw pointer while another live reference exists is UB even in `unsafe`; keep access scoped or use raw pointer reads/writes.
+
+✅ **Checkpoint:** Why can't `Pool` be `Sync` automatically? What exact invariant makes `unsafe impl Sync for PoolWrap` sound?
+
+---
+
+## 5. Atomics, memory ordering, and the persistent work pool
+
+### 5.1 Atomics used
+
+- `std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering}`.
+- `AtomicI32` fields: `epoch`, `next_task`, `completed`, `stop`, `ready`.
+- `AtomicBool` `POOL_INITED`; `AtomicUsize` `G_M4_MIN_TOTAL` (replacing C `__thread`).
+- Static initializers: `AtomicI32::new(0)`, `Mutex::new(Vec::new())` are const.
+- Operations: `load`, `store`, `fetch_add`, `swap` with explicit orderings.
+- `std::sync::Mutex` protects only the cold join-handle vector; not a hot path.
+
+### 5.2 Pool lifecycle and thread creation
+
+```rust
+fn pool_ensure(nworkers: i32) {
+    if POOL_INITED.load(Relaxed) && POOL_NWORKERS.load(Relaxed) == nworkers { return; }
+    pool_shutdown();
+    // reset pool atomics/shared fields
+    POOL_INITED.store(true, Relaxed);
+    let mut handles = POOL_HANDLES.lock().unwrap();
+    for i in 0..nworkers {
+        let id = i + 1;
+        let h = std::thread::Builder::new()
+            .spawn(move || pool_worker(id))
+            .expect("pthread_create failed");
+        handles.push(h);
+    }
+    while pool.ready.load(Acquire) < nworkers { spin_yield(); }
+}
+```
+
+Worker:
+```rust
+fn pool_worker(id: i32) {
+    unsafe {
+        set_self_affinity_slot(id);
+        let pool = global_pool();
+        pool.ready.fetch_add(1, Release);
+        let mut my_epoch = 0;
+        loop {
+            let e;
+            loop {
+                let cur = pool.epoch.load(Acquire);
+                if cur != my_epoch { e = cur; break; }
+                if pool.stop.load(Acquire) != 0 { return; }
+                spin_yield();
+            }
+            my_epoch = e;
+            if pool.stop.load(Acquire) != 0 { return; }
+            pool_drain(pool);
+            pool.completed.fetch_add(1, Release);
+        }
+    }
+}
+```
+
+### 5.3 Submission protocol and memory ordering
+
+```rust
+unsafe fn pool_submit(pool: &Pool, ntasks: i32) {
+    let sh = &mut *pool.shared.get();
+    sh.ntasks = ntasks;                              // write tasks & fields first
+    pool.next_task.store(0, Relaxed);
+    pool.completed.store(0, Relaxed);
+    pool.epoch.fetch_add(1, Release);                // publish to workers
+    pool_drain(pool);                                 // main participates
+    pool.completed.fetch_add(1, Release);
+    let participants = sh.nworkers + 1;
+    while pool.completed.load(Acquire) < participants { spin_yield(); }
+}
+```
+
+- **Release on epoch** makes all prior task/field writes visible to any worker that loads the new epoch with **Acquire**.
+- **Relaxed `next_task.fetch_add(1)`** only hands out unique indices; task contents are already published, and the atomic operation's uniqueness doesn't need ordering with other memory.
+- **Release `completed.fetch_add(1)`** + **Acquire check** create happens-before from all workers' task completions to main's next batch writes/overwrites.
+- **`stop` + epoch bump** in `pool_shutdown` wakes parked workers so they can see `stop` and exit; `JoinHandle::join` waits for termination.
+- **`spin_yield`** uses inline asm:
+  ```rust
+  fn spin_yield() { unsafe { core::arch::asm!("yield"); } }
+  ```
+  Equivalent to C's `__asm__ volatile("yield" ::: "memory")`; default `asm!` acts as a compiler barrier and emits the ARM yield hint.
+- **Epoch barrier history:** an earlier pool reset task counters without an epoch participant barrier. A slow worker could fetch a stale index after main reset the queue, causing duplicate/premature task completion and rare mismatched outputs. The epoch/participants design fixes this; stress tests and ThreadSanitizer validated it.
+
+### Why not `thread_local!` for the merge threshold?
+
+The Rust port initially used:
+```rust
+thread_local! { static G_M4_MIN_TOTAL: Cell<usize> = const { Cell::new(128) }; }
+```
+C's `static __thread` is a fast local-exec TLS access. Rust's `thread_local!` can involve more machinery; since the merge threshold only selects 64 vs 128 and races on it are benign, it was replaced with `static G_M4_MIN_TOTAL: AtomicUsize` accessed with `Ordering::Relaxed` (single instruction load/store on ARM64).
+
+### Pitfalls
+- `Ordering::Relaxed` everywhere breaks the publication protocol: workers could see stale task fields.
+- Spinning without a yield/compiler barrier can burn cycles or let compiler hoist loads.
+- Holding `&mut *pool.shared.get()` while workers might run is aliasing UB; main must only mutate while workers are parked in epoch wait, before the Release that wakes them.
+- Don't use a plain `Cell`/non-atomic across threads; Rust forbids it for types lacking `Sync`.
+
+✅ **Checkpoint:** Explain which happens-before edges the pool relies on. What race would occur if `epoch` were stored with `Relaxed`? Why is `next_task` relaxed safe?
+
+---
+
+## 6. FFI and system interfaces (`extern "C"`)
+
+Rust's standard library doesn't expose CPU affinity, raw `mmap`, or glibc `mallopt`; the optimized file declares C functions directly.
 
 ```rust
 extern "C" {
     fn sched_getaffinity(pid: i32, cpusetsize: usize, mask: *mut u8) -> i32;
     fn pthread_self() -> usize;
     fn pthread_setaffinity_np(thread: usize, cpusetsize: usize, cpuset: *const u8) -> i32;
+    fn mmap(addr: *mut c_void, len: usize, prot: i32, flags: i32, fd: i32, offset: i64) -> *mut c_void;
+    fn munmap(addr: *mut c_void, len: usize) -> i32;
+    fn malloc(size: usize) -> *mut c_void;
+    fn free(ptr: *mut c_void);
+    fn mallopt(param: i32, value: i32) -> i32;
 }
 ```
 
-- **`cpu_set_t` replacement**: glibc's `cpu_set_t` is a 1024-bit mask (128 bytes on this system). Rust uses `let mut set = [0u64; 16];` and sets bit `cpu` with `set[cpu / 64] |= 1u64 << (cpu % 64)`. This is an ABI-level assumption specific to glibc/Linux; a production portable version would use the `libc` crate or `core::ffi` bindings generated from headers.
-- **`pthread_t` as `usize`** on AArch64 glibc: `pthread_self()` returns `unsigned long`. Hard-coding `usize` is target/ABI-specific and works here.
-- **`c_void`** from `std::ffi::c_void` for `mmap`/`malloc` signatures.
-- Every FFI call is inside `unsafe`, and return values are checked or intentionally ignored (`let _ = pthread_setaffinity_np(...)`).
-- **`std::thread::available_parallelism()`** is used as the fallback CPU count in `init_cpu_list` and as the default thread count in the simple file; it returns `io::Result<NonZeroUsize>`, handled with `.map(|x| x.get()).unwrap_or(1)`.
+- **`c_void`** from `std::ffi` for `void*`.
+- **`cpu_set_t` replacement**: `[u64; 16]` (1024 bits = glibc `CPU_SETSIZE`) with bit ops; call `sched_getaffinity(0, 128, set.as_mut_ptr() as *mut u8)`; set bit for chosen CPU; `pthread_setaffinity_np(pthread_self(), 128, set.as_ptr() as *const u8)`. `pthread_t` mapped to `usize` (glibc AArch64 = unsigned long). These are ABI/glibc-specific assumptions; portable code should use the `libc` crate.
+- **`mmap` constants**: `PROT_READ=1`, `PROT_WRITE=2`, `MAP_PRIVATE=0x02`, `MAP_ANONYMOUS=0x20`; check `mp as usize == usize::MAX` (i.e., `MAP_FAILED == (void*)-1`). `offset` declared `i64` (`off_t` on 64-bit Linux). `munmap` must receive the original `mp`, not the 64B-aligned base.
+- **Allocator**: `malloc`/`free` for scratch; `mallopt(-3, 128*1024)` sets glibc `M_MMAP_THRESHOLD` (param `-3` is glibc's constant). Do not deallocate FFI `malloc` memory with `Vec`/`drop`, or vice versa; each stays in its own domain.
+- **Fallback CPU count**: `std::thread::available_parallelism().map(|x| x.get()).unwrap_or(1)` when affinity call fails.
+- All FFI calls are inside `unsafe`; return values checked or intentionally `let _ = ...` for best-effort affinity. No Rust callbacks are passed to C, so unwinding across FFI is not a concern; `panic=abort` gives additional safety.
+- **Clean variant** avoids FFI entirely (no pinning/mmap/mallopt); it uses `available_parallelism` and safe `Vec` allocations.
 
-### 4.4 Other FFI declarations in the optimized file
-
-- `mmap`, `munmap` for per-chunk page-rounded 64-byte-aligned scratch mappings. In Rust:
-  ```rust
-  const PROT_READ: i32 = 1;
-  const PROT_WRITE: i32 = 2;
-  const MAP_PRIVATE: i32 = 0x02;
-  const MAP_ANONYMOUS: i32 = 0x20;
-  fn mmap(addr: *mut c_void, len: usize, prot: i32, flags: i32, fd: i32, offset: i64) -> *mut c_void;
-  ```
-  Constants and `off_t` (`i64`) are Linux/glibc-specific. `MAP_FAILED` is `(void*)-1`, checked here as `mp as usize == usize::MAX`.
-- `malloc`, `free` for merge scratch and bubble temp; `mallopt(-3, 128 * 1024)` to set glibc `M_MMAP_THRESHOLD` (the numeric param `-3` is glibc-specific; a portable program would use libc constants).
-- `free` must not be called on null harmlessly? In our code `merge_prepare` calls `free(G_MERGE_SCRATCH as *mut c_void)` where initial pointer is `ptr::null_mut()`, matching C's `free(NULL)` no-op. Rust's global allocator is not involved for these FFI allocations; do not mix them with `Vec` deallocation.
-- **FFI panic safety**: unwinding across an FFI boundary is undefined behavior; our main runs all FFI calls on the main thread (no callbacks into Rust from C), and `panic=abort` removes unwinding concerns.
-
----
-
-## 5. Ownership, borrowing, slices, and the borrow checker in practice
-
-### 5.1 Safe slice operations used in `sort_parallel_simple.rs`
-
-The simple Rust file is mostly safe Rust and demonstrates idiomatic ownership/borrowing:
-
-- **`Vec<i32>`** owns the input copies; `original.clone()` duplicates the loaded data for merge and bubble runs before timing.
-- **Slices** `&[i32]`, `&mut [i32]` are borrowed views:
-  - `a.chunks_mut(RUN)` yields mutable chunks for insertion-sort base runs.
-  - `bytes.chunks_exact(4)` iterates 4-byte groups; `.map(|b| i32::from_le_bytes([b[0], b[1], b[2], b[3]]))` builds `Vec<i32>`.
-  - `a.windows(2).all(|w| w[0] <= w[1])` checks sortedness.
-  - `dst[left..right].copy_from_slice(&src[left..right])` copies ranges with bounds checks.
-  - `slice.len()`, `.min()`, `.clamp(1, 64)`.
-- **`split_at_mut(take)`** splits `&mut [i32]` into two disjoint mutable slices. This is the key safe primitive that lets you hand disjoint `&mut` chunks to different threads without `unsafe`.
-- **Borrow-checker workaround for ping-pong buffers**:
-  ```rust
-  let mut in_a = true;
-  let mut width = RUN;
-  while width < n {
-      if in_a {
-          merge_level(&*a, &mut buf, width);
-      } else {
-          merge_level(&buf, &mut *a, width);
-      }
-      in_a = !in_a;
-      width *= 2;
-  }
-  if !in_a {
-      a.copy_from_slice(&buf);
-  }
-  ```
-  At any call, one buffer is borrowed immutably and the other mutably. You cannot hold both `&a` and `&mut a`, nor swap `&mut`/`&` bindings of different types in one variable, so the code tracks which buffer holds sorted data with a `bool` and reborrows in each branch. In the optimized file, raw pointers avoid this friction.
-- **`merge_all_runs(a: &mut [i32], mut bounds: Vec<usize>)`** passes ownership of the bounds vector, mutates it locally (`next_bounds`), and alternates `merge_run_pairs(&*a, &mut tmp, &bounds)` / `merge_run_pairs(&tmp, &mut *a, &bounds)` using the same `in_a` flag.
-- **`run_on_chunks` closure**: `let f = &f; scope.spawn(move || f(c));` — borrowing a local closure and sharing references across scoped threads; no `Arc` needed because the borrow ends at scope exit.
-- **`merge_into` pointer fast path**: safe slices are converted with `.as_ptr()`/`.as_mut_ptr()`; the loop bounds still use `.len()`, and the caller guarantees `out.len() == left.len() + right.len()` (from `merge_level` slicing), which is the safety invariant for the raw pointer writes inside.
-
-### 5.2 Why the optimized file drops safe slices in hot paths
-
-In the optimized file, most merge functions take `*const i32`/`*mut i32` and indices `usize`. This avoids:
-
-- bounds checks the optimizer cannot always hoist in branchless/vector loops;
-- borrow-checker constraints when pointer ranges overlap or ping-pong (e.g., `merge_range_seq` writes to `dst` while reading `src`, both potentially slices of the same logical array but distinct buffers);
-- `&mut` aliasing issues with the work pool (tasks point into shared buffer ranges from multiple workers).
-
-The cost is that all safety obligations are manual; correctness tests and stress tests replace compiler guarantees.
-
-### Common traps
-
-- Trying to split a slice into chunks for threads by slicing indices in a loop on `&mut` — borrowck rejects holding multiple mutable borrows; use `split_at_mut`/`chunks_mut`/`split_first_mut`.
-- Calling `Vec::set_len` on uninitialized `i32` memory to avoid zeroing; reading uninitialized data is UB in Rust even if the C code would "work". Use raw allocation (`alloc::alloc`/FFI `malloc`) or initialize; our merge scratch uses FFI/`Vec` correctly.
-- `copy_from_slice` panics if lengths differ — in benchmark code, verify slice lengths beforehand (they are structurally equal in merge_level).
-
----
-
-## 6. Macros (`macro_rules!`) and hygiene
-
-### What is used
-
-The optimized file relies heavily on declarative macros for compile-time unrolled SIMD kernels and networks:
-
-- **`do_step!`** inside `bubble_kernel_p8`: expands one 32-element block step of the two-fused-cycle P=8 kernel. It takes parameters `($ev:ident, $hp:ident, $ld:expr, $st:expr, $do_store:expr)`:
-  - `$ev` and `$hp` pass the local state arrays by identifier.
-  - `$ld/$st` are block indices (expressions).
-  - `$do_store` is a bool literal used in an `if` that constant-folds away in prologue steps (`false`) versus the main loop (`true`).
-- **`merge_step!`** inside `merge_seq_to`: one 8-output NEON merge step updating pointer variables `$pa`, `$pb`, `$kp` (declared `mut` by caller). The macro mutates them via assignment; callers invoke it four times per loop (4-way interleaved chains).
-- **`cmpxchg_v!`**, **`bitonic_merge32!`** for sorting networks: expand min/max compare-exchange patterns over vector locals `v0..v7`/`l0..l7`.
-- **`cs16!(x,y)`** inside `sort16_network_to`: expands scalar compare-exchange on array elements `v[x]`, `v[y]` for constant indices; the fixed network is 60 comparators.
-- **`merge_step!`/`cs16!` hygiene behavior**: identifiers used in the macro body resolve at the macro *definition* site. `cs16!` can see `v` because `let mut v = [0i32; 16];` is declared before the macro definition in the same function scope. In `bubble_kernel_p8`, `ev`/`hp` are declared inside the `for _pass` loop *after* `macro_rules! do_step` is defined, so the compiler first rejected bare `ev`/`hp` references in the macro body with "cannot find value `ev` in this scope... not accessible due to macro hygiene." The fix was to pass them as `$ev:ident`/`$hp:ident` arguments rather than relying on outer scope.
-
-### Why macros instead of functions?
-
-- **Full unrolling/constant propagation**: `$do_store` being a literal lets LLVM eliminate stores in the two prologue steps; expressions like `i + BBK + k` are substituted directly; helper macros avoid function-call/borrow overhead and let all vector locals live in registers.
-- **Code generation convenience**: the sorting network and merge steps would be verbose and error-prone to write manually; macros keep the source compact while expanding to straight-line vector code.
-- **No function-call boundary**: `#[inline(always)]` functions usually work equally well (see the clean simple file, which rewrote `do_step!` as `bubble_step(...)` and achieved the same throughput). Macros are not inherently faster; they were a stylistic/codegen control choice in the optimized port.
-
-### Trade-offs and pitfalls
-
-- Macros are hard to debug; errors point inside expanded code, and variable hygiene surprises (as above).
-- Large expansions can blow up compile time/code size and hurt register allocation (LLVM registers a larger live range set in fully unrolled loops). The clean variant's function version is easier to read and equally fast for this kernel.
-- Macro arguments that are expressions are re-evaluated every use; pass identifiers or simple expressions to avoid repeated side effects (use `let` bindings if needed).
-- Reading disassembly of macro-heavy functions requires mapping addresses back by symbol/loop structure.
-
----
-
-## 7. NEON intrinsics in Rust (`std::arch::aarch64`)
-
-### Types and signatures
-
-- Vector types: `int32x4_t`, `uint32x4_t`, `uint64x2_t`, `uint8x16_t`, and tuple structs like `uint8x16x2_t(val0, val1)`.
-- Loads/stores: `vld1q_s32(*const i32) -> int32x4_t`, `vst1q_s32(*mut i32, int32x4_t)`.
-- Arithmetic: `vminq_s32`, `vmaxq_s32`, `vaddq_u32`, `vaddvq_s32` (horizontal add).
-- Comparisons: `vcgeq_s32(a,b) -> uint32x4_t` gives all-ones lanes where true.
-- Permutes: `vrev64q_s32`, `vzip1q_s32`, `vzip2q_s32`, `vuzp1q_s32`, `vuzp2q_s32`, `vtrn1q_u64`, `vtrn2q_u64`, `vqtbl1q_u8(table, idx)`, `vqtbl2q_u8(tv, idx)`.
-- **Const generic immediates**: `vextq_s32::<1>(a, b)` (the `<N>` is a const generic lane offset; Rust syntax differs from C's function-style `vextq_s32(a,b,1)`). Similarly `vextq_s32::<3>` for 3-lane shift.
-- **Reinterpret casts**: `vreinterpretq_s32_u8`, `vreinterpretq_u8_s32`, `vreinterpretq_u64_s32`, `vreinterpretq_s32_u64`, `vreinterpretq_s32_u32`.
-- **Bitwise select**: `vbslq_s32(mask: uint32x4_t, if_true: int32x4_t, if_false: int32x4_t)`.
-- **Vector struct construction**: `uint8x16x2_t(vreinterpretq_u8_s32(mn), vreinterpretq_u8_s32(mx))` for `vqtbl2q_u8`.
-- **Const vector constants**: defined at module scope with `transmute::<[u32;4], uint32x4_t>` etc. and referenced directly in intrinsics; LLVM materializes them as constant pool loads or registers.
-- **`Copy` arrays of vectors**: NEON vector types implement `Copy`; the kernel uses `[vmin; 8]` and `[[vmin; 8]; 2]` initialized from `vdupq_n_s32(i32::MIN)`.
-- **Target API**: NEON intrinsics live in `std::arch::aarch64::*` on AArch64 and are unsafe functions; they map to LLVM NV intrinsics and the same instructions as C's `<arm_neon.h>`.
-
-### What was learned porting C intrinsics to Rust
-
-- `vextq`'s C signature becomes const-generic Rust syntax (`vextq_s32::<2>`).
-- `vqtbl2q_u8` needs the `uint8x16x2_t` tuple-struct wrapper; `vqtbl1q_u8` takes a 16-byte index vector built via const `transmute`.
-- LLVM sometimes combined C `vrev64 + vext` into a single `tbl`, while Rust kept two instructions; replacing `rev4_lanes` with `vqtbl1q_u8(..., REV4_IDX)` produced the one-instruction table lookup explicitly. (In our merge benchmark, the difference was modest; the big gap was elsewhere — see §9.)
-- C `__attribute__((aligned(64)))` has no stable Rust equivalent on functions; `-C llvm-args=--align-all-functions=6` was tested but didn't close the observed gaps.
-- `gcc` pragmas (`_Pragma("GCC unroll 16")`) have no direct Rust attribute; the clean kernel uses ordinary constant-bound loops, which LLVM unrolls where profitable. The optimized Rust keeps the rolled outer block loop and matches C per-chunk throughput; manual unrolling in Rust was slower due to spills.
-- **Intrinsics require `unsafe`**: the compiler cannot prove preconditions like lane validity/alignment in general; `vld1q_s32` requires a valid non-null pointer for 4 ints.
+### Why it matters
+Affinity pinning reduced timing variance on the shared VM; per-chunk `mmap` significantly improved the 5-thread bubble kernel by avoiding cache-set/bank conflicts from contiguous shared scratch (the same finding as C); `mallopt` kept large allocations page-aligned.
 
 ### Pitfalls
+- Wrong FFI signature/types cause UB (e.g., `pthread_t` is not always `usize` across platforms).
+- `mmap` flags/constants differ across OSes (not portable to macOS/Windows as written).
+- `free(NULL)` is a no-op in C, used intentionally when scratch is null; don't pass Rust-allocated pointers to `free`.
+- `std::process::exit` skips destructors; manually free/unmap/join before exiting if needed.
 
-- Misusing `vextq` indices (immediate 0..=3 for 4-lane vectors) or confusing lane order vs byte order for `vqtbl`.
-- Assuming NEON always wins: data layout and shuffle count can make scalar branchless code competitive or faster (our early attempts).
-- Forgetting `unsafe` wrappers around intrinsics in Rust edition 2021 (`unsafe fn` doesn't make body implicitly unsafe).
-- Endianness/layout assumptions when transmuting constants or using byte tables; this code is explicitly AArch64/little-endian oriented.
+✅ **Checkpoint:** Why does `mmap` need the original pointer for `munmap`? Which parts of the FFI declarations would change on x86-64 Linux or macOS?
 
 ---
 
-## 8. Optimization attributes and compiler-facing Rust
+## 7. NEON intrinsics in Rust
 
-### Attributes used
+### Types and APIs
 
-| Attribute | Where | Purpose |
+- `std::arch::aarch64::*` provides `int32x4_t`, `uint32x4_t`, `uint64x2_t`, `uint8x16_t`, `uint8x16x2_t`, etc.
+- Loads/stores: `vld1q_s32(*const i32)`, `vst1q_s32(*mut i32, int32x4_t)`.
+- Arithmetic/compare: `vminq_s32`, `vmaxq_s32`, `vcgeq_s32` (→ mask), `vaddq_u32`, `vaddvq_s32` (horizontal sum).
+- Permutes: `vrev64q_s32`, `vzip1q_s32/vzip2q_s32`, `vuzp1q_s32/vuzp2q_s32`, `vtrn1q_u64/vtrn2q_u64`, `vqtbl1q_u8/vqtbl2q_u8`.
+- **Const generic immediate**: `vextq_s32::<1>(a, b)` (Rust syntax for `vextq_s32(a,b,1)` in C).
+- Bitwise select: `vbslq_s32(mask: uint32x4_t, if_true, if_false)`.
+- Reinterprets: `vreinterpretq_s32_u8`, `vreinterpretq_u8_s32`, `vreinterpretq_u64_s32`, `vreinterpretq_s32_u64`, `vreinterpretq_s32_u32`.
+- **`uint8x16x2_t`** tuple struct for `vqtbl2q_u8`:
+  ```rust
+  let tv = uint8x16x2_t(vreinterpretq_u8_s32(mn), vreinterpretq_u8_s32(mx));
+  *pa = vreinterpretq_s32_u8(vqtbl2q_u8(tv, BM4_IDX_LO));
+  ```
+- **Arrays of vectors**: NEON types are `Copy`; `[vmin; 8]`, `[[vmin; 8]; 2]`, `[vmin; 3]` work.
+- All intrinsics are `unsafe` functions; calls live inside `unsafe` blocks.
+
+### Constants and tables
+
+```rust
+const REV4_IDX: uint8x16_t = unsafe {
+    std::mem::transmute::<[u8; 16], uint8x16_t>([12,13,14,15, 8,9,10,11, 4,5,6,7, 0,1,2,3])
+};
+```
+
+Rust had no direct C-style `static const uint32x4_t` initializer syntax; const `transmute` from same-sized arrays works and evaluates at compile time. Table-driven permutations (`vqtbl1q_u8`) can replace multi-instruction shuffles: we used `REV4_IDX` for reversing 4 lanes and `BM4_IDX_LO/HI` for paired bitonic merge permutations.
+
+### What porting taught
+
+- C `vextq_s32(a,b,N)` → Rust `vextq_s32::<N>(a,b)`; `uint8x16x2_t` constructed positionally.
+- `rev4_lanes`: C GCC combined `vrev64+vext` into one `tbl`, Rust emitted two instructions; explicit `vqtbl1q_u8` matched C (though the main merge gap turned out to be sort16 alias fallback).
+- `vld1q_s32` allows unaligned addresses on AArch64; k/scratch alignment is for cache performance.
+- `vextq_s32` immediate N must be constant; const generics enforce it at compile time.
+- `vmin`/`vmax` are the core of branchless SIMD compare-exchange: 4 pairs per instruction over lanes.
+
+### Pitfalls
+- Wrong lane index/table order silently corrupts sorting; test small sizes and duplicates.
+- Endianness assumptions in byte tables; this code is little-endian AArch64-specific.
+- Not having a stable `#[repr(align)]`-style attribute for functions or `_Pragma unroll`; LLVM behavior differs from GCC.
+
+✅ **Checkpoint:** When should you write a custom `vqtbl` table vs rely on `vext/rev/zip`? Why are Rust intrinsics `unsafe`?
+
+---
+
+## 8. Macros and code-generation idioms
+
+### `macro_rules!` used in the optimized file
+
+- **`do_step!`** inside `bubble_kernel_p8`:
+  ```rust
+  macro_rules! do_step {
+      ($ev:ident, $hp:ident, $ld:expr, $st:expr, $do_store:expr) => {{ ... }};
+  }
+  ```
+  Expands one 32-element block step for the two fused cycles. Special parameter `$do_store` is a literal bool; `if $do_store` constant-folds away in the two prologue calls (`do_step!(ev, hp, n, 0, false)`), while the main loop passes `true`.
+- **Hygiene lesson:** Originally the macro referred directly to local `ev` and `hp`. Rust's macro hygiene resolves identifiers at definition site (and locals must be in scope there); since `ev`/`hp` are declared inside the loop after the macro definition, the compiler rejected it with "not accessible due to macro hygiene." Fix: pass `$ev:ident, $hp:ident` explicitly. (In contrast, `cs16!` can reference the local array `v` because `v` is declared before the macro definition in the same function scope.)
+- **`merge_step!`** inside `merge_seq_to`: updates pointer variables `$pa`, `$pb`, `$kp` (declared `mut` by caller) with one 8-output vector merge step; invoked four times per loop for 4-way interleaving. Macro parameters are expressions; mutating them requires identifiers/lvalues.
+- **`cmpxchg_v!`, `bitonic_merge32!`**: expand repeated vector min/max compare-exchanges over `v0..v7` / `l0..l7` locals.
+- **`cs16!(x, y)`**: expands scalar compare-exchange over array elements with constant indices in `sort16_network_to`; 60 comparators.
+- **`macro_rules!` hygiene and scoping details:**
+  - Metavariables `$x:ident`, `$x:expr`; repetition not heavily used here.
+  - Identifiers introduced inside macro body don't collide with caller identifiers; identifiers referenced from macro body resolve at definition site (hence `$ev` passing).
+  - Macros allow arbitrary token manipulation (e.g., statements/mutations) with zero runtime abstraction, at cost of readability and diagnostics.
+
+### Functions vs macros
+
+The clean Rust file rewrote `do_step!` as a normal `#[inline(always)]` function `bubble_step(...)`, achieving the same per-chunk bubble performance (slightly faster in one measurement) and much better readability. Conclusion: macros are a codegen control/style choice here, not inherently faster; use functions when they optimize equally well.
+
+✅ **Checkpoint:** Why did `do_step!` need `$ev`/`$hp` passed in, while `cs16!` could see `v`? When would you prefer an inline function over a macro?
+
+---
+
+## 9. Compiler craft: attributes, inlining, alias checks, codegen
+
+### Attributes
+
+| Attribute | Examples | Purpose |
 |---|---|---|
-| `#[inline(always)]` | `avec`, `copy_i32`, `spin_yield`, `pool_drain`, `pool_run_task`, `merge_range_seq`, `merge_path_find`, vector network helpers, etc. | Force inlining of tiny hot helpers; ensure vector ops appear inline in kernels |
-| `#[inline(never)]` | `bubble_kernel_p8`, `merge_seq_2w`, `merge_seq_to` (after tuning), `merge64_vec`, `bitonic_merge64_inplace`, `sort16_blocks`/`sort16_blocks_inplace` | Match C outlining decisions, prevent code bloat/register pressure, isolate vectorizable loops so LLVM's alias analysis works in a clean context |
-| `#[derive(Clone, Copy)]` | `PoolTask` | Cheap task copying for const arrays and worker reads |
-| `#[allow(static_mut_refs, dead_code)]` | crate root | Silence migration/dead-code lints for C-ported helpers |
-| `#[inline(never)]` on `merge_seq_to` | optimized | Prevent inlining into many callers (code bloat/icache/register pressure) |
+| `#[inline(always)]` | `avec`, `copy_i32`, `spin_yield`, `pool_drain`, `pool_run_task`, `merge_range_seq`, `merge_path_find`, network helpers | Force inline tiny hot helpers |
+| `#[inline(never)]` | `bubble_kernel_p8`, `merge_seq_2w`, `merge_seq_to`? (`merge_seq_to` was tuned), `merge64_vec`, `bitonic_merge64_inplace`, `sort16_blocks` / `sort16_blocks_inplace` | Prevent code bloat, match C outlining, isolate vectorization/alias analysis |
+| `#[derive(Clone, Copy)]` | `PoolTask` | Cheap bit copies for const arrays/worker reads |
+| `#[allow(static_mut_refs, dead_code)]` | crate root | Lint control for C-ported/global code |
 
-### The in-place `sort16` alias-check story (critical Rust/LLVM lesson)
+### The in-place sort16 alias-check case (key LLVM/Rust lesson)
 
-LLVM's loop vectorizer emitted runtime alias checks for:
+LLVM vectorized this loop with a runtime alias check:
 
 ```rust
 unsafe fn sort16_blocks(dst: *mut i32, src: *const i32, blen: usize) {
@@ -413,185 +490,171 @@ unsafe fn sort16_blocks(dst: *mut i32, src: *const i32, blen: usize) {
 }
 ```
 
-For the real chunk-sort parity, `dst == src` (in-place). LLVM's vectorized version had two paths: a fast SIMD path when `dst` and `src` provably don't overlap, and a scalar fallback when the runtime check fails. With in-place pointers the check failed → scalar fallback → block sorting ~26% slower (2.82 ms vs 2.20 ms for 1M). The fix was to add a dedicated `sort16_blocks_inplace(p, blen)` (single pointer, calls `sort16_network_to(p+s, p+s)`) and dispatch on `init == a`. The one-pointer loop lets LLVM prove iterations disjoint per 16-element block and vectorize in place. This is a Rust/LLVM-specific codegen behavior: GCC vectorized the C in-place loop without falling back.
-
-### Dead-code elimination in microbenchmarks
-
-A Rust microbenchmark that timed `sort16_network_to` writing into a `Vec` whose contents were never read produced ~0.22 ms — spuriously fast because LLVM could eliminate or drastically simplify unused writes. Only when the result was consumed (checksum or sortedness assertion) did real timing appear. Always sink results in performance harnesses, in Rust and C alike.
-
-### Bounds checks and safe indexing
-
-- Safe indexing `slice[i]` inserts bounds checks unless LLVM proves them redundant (loop bounds `i < slice.len()` often eliminate them, but not always across complex loops).
-- The optimized Rust uses raw pointer arithmetic in hot kernels/merges; the clean Rust keeps safe slices in merge loops and pays a small penalty (the clean merge is intentionally simple anyway) while its bubble kernel uses raw pointers inside the kernel.
-- `chunks_exact(4)` + `.map` in file reading is a clean safe pattern where bounds checks are trivially optimized away.
-
-### TLS vs atomics (`thread_local!` → `AtomicUsize`)
-
-C's `static __thread size_t g_m4_min_total` gave each thread a fast TLS variable. The Rust port first mirrored this with:
+In the real chunk-sort parity, `dst == src` (in-place). The runtime alias check failed when pointers overlapped/equaled, so LLVM took a **scalar fallback** → block sorting at 1M slowed from 2.23 ms to 2.82 ms (~26%). Fix: add a dedicated in-place function:
 
 ```rust
-thread_local! {
-    static G_M4_MIN_TOTAL: Cell<usize> = const { Cell::new(128) };
+#[inline(never)]
+unsafe fn sort16_blocks_inplace(p: *mut i32, blen: usize) {
+    let mut s = 0;
+    while s + 16 <= blen {
+        sort16_network_to(p.add(s), p.add(s));
+        s += 16;
+    }
 }
 ```
 
-and later replaced it with `static G_M4_MIN_TOTAL: AtomicUsize` accessed with `Ordering::Relaxed`. Rationale: `thread_local!` access in Rust may use more elaborate TLS machinery than C's initial-exec `__thread`, and the threshold (64 vs 128) only affects merge granularity, not correctness; an atomic relaxed load/store is a single instruction on ARM64. The perf difference was small but simpler codegen.
+and dispatch on `init == a`. GCC vectorized the C in-place version directly; Rust needed this source-shaping.
 
-### `core::arch::asm!`
+### Dead-code elimination in microbenchmarks
 
-Used only for `yield` in spin loops:
+Timing a function whose output is never read lets LLVM eliminate/simplify work; a Rust `sort16` microbenchmark appeared mysteriously ~0.22 ms until a checksum/sortedness check forced the writes to matter. Always consume results.
 
-```rust
-core::arch::asm!("yield");
-```
+### Bounds checks and raw pointer trade-off
 
-`asm!` is stable on AArch64; no `options(...)` means default compiler memory barrier/side effects, matching the C volatile yield loop's intent. For a pure hint, `std::hint::spin_loop()` is the safe idiomatic alternative (it compiles to `yield`/`pause` as appropriate).
+- Safe indexing `slice[i]` adds bounds checks unless LLVM proves them; in hot kernels/merges, raw pointers avoid checks.
+- Clean file uses safe indexing in merge loops (acceptable cost given simplicity) and raw pointer only in the inner merge/NEON kernel.
+- `chunks_exact(4)` + map reads files cleanly with trivial bounds optimizations.
 
----
+### TLS vs atomics
 
-## 9. Compiler output comparison: Rust vs C (specific findings)
+C `static __thread size_t g_m4_min_total` was mirrored with `thread_local!` + `Cell<usize>` (`const` init) and later replaced with `AtomicUsize` (`Relaxed`) for simpler codegen; merge threshold semantics tolerate this.
 
-| Aspect | C (`gcc`) | Rust (`rustc`/LLVM) | Lesson |
-|---|---|---|---|
-| P=8 bubble kernel size | ~0xea8 bytes (unroll 8 pragma) | ~0x1ec bytes (rolled) after tuning | Code size not speed; per-chunk throughput equal/slightly better in Rust |
-| `rev4_lanes` | compiled to single `tbl` | `rev64 + ext` (2 instructions) | Explicit `vqtbl1q_u8` can match; effect on total merge was minor |
-| `sort16` in-place loop | vectorized | initial alias check fell back to scalar when `dst == src` | Split into `sort16_blocks`/`sort16_blocks_inplace`; fixed ~26% block-sort gap |
-| Hot function outlining | `merge_seq_to`, `merge64_vec`, `bitonic_merge64_inplace` separate | initially `inline(always)` merged into big chunk function | `#[inline(never)]` matched C layout/scheduling |
-| Function alignment | `aligned(64)` attribute on four functions | no stable attribute; tried LLVM `--align-all-functions=6` | Layout effects are compiler/toolchain-specific; measure, don't assume |
-| Unroll pragmas | `#pragma GCC unroll 8/16` effective for bubble | no attribute; manual unroll slower (register pressure) | LLVM vs GCC scheduling/register allocation differ; rely on measured codegen |
-| TLS | `__thread` | `thread_local!` then replaced by `AtomicUsize` | Simpler atomic had adequate cost; avoid complex TLS in hot paths if semantics allow |
-| Manual `unsafe` | raw pointers + `restrict` | raw pointers; no stable `restrict` for raw params | Alias assumptions must be built into function structure (in-place vs out-of-place) |
-| Merge parity fix | final memcpy eliminated via buffer parity | ported same parity logic | Same algorithm, language-independent |
+### C vs Rust codegen comparison summary
 
-Parity results after fixes (in-process harnesses): block sort C 2.220 ms vs Rust 2.232 ms; full merge 1M 5-thread C 0.939 ms vs Rust 0.951 ms; single-thread merge Rust 3.97 ms vs C 4.09 ms; 100k merge C 0.089 vs Rust 0.090 ms; per-chunk bubble equal/slightly faster in Rust.
-
----
-
-## 10. Standard library and language features inventory
-
-A checklist of every notable Rust item used across the two files:
-
-### Language core
-- `pub`/`fn`, modules single-file; `const`, `static`, `static mut`; integer types `i32`, `i64`, `u8`, `u32`, `u64`, `usize`, `isize`; `bool`; arrays `[T; N]`; tuples; `Option`/`Result`; `match`, `if let`, `loop`, `while`, `for`, ranges; closures and `move` closures; generics + trait bounds (`Fn`, `Sync`); references/lifetimes (`&'static Pool`); `unsafe impl Sync`; unsafe functions/blocks; raw pointers; `as` casts; `std::mem::{transmute, swap, size_of}`; `std::ptr::{null, null_mut, copy_nonoverlapping, write}`.
-- `#[derive(Clone, Copy)]`; attributes `#[inline(always)]`, `#[inline(never)]`, `#[allow(...)]`; `macro_rules!` with `:ident`/`:expr` fragment specifiers and `$` metavariables; `#![allow(...)]` crate attribute.
-- `Vec<T>`: `Vec::new`, `with_capacity`, `vec![...]`, `.push`, `.len`, `.as_ptr`, `.as_mut_ptr`, `.copy_from_slice`, `.clone`, `.with_capacity`; `Box` not used; `String` from `env::args`.
-- Iterators/adapters: `bytes.chunks_exact(4).map(...).collect()`, `a.chunks_mut(RUN)`, `a.windows(2).all(...)`, `(0..n)` ranges, `.clamp()`, `.max()`, `.min()`, `.map().unwrap_or()`.
-- Slices: `&[i32]`, `&mut [i32]`, `.split_at_mut`, `.copy_from_slice`, `.len`, indexing/slicing `left[i]`, `dst[left..right]`; slicing in safe merge code; pointer extraction `.as_ptr()/.as_mut_ptr()`.
-- `std::env::args()`; `std::fs::read`; `std::io::Write` for `.flush()`; `std::time::Instant::{now, elapsed, as_secs_f64}`; `std::thread::{available_parallelism, scope, spawn, Builder, JoinHandle}`; `std::sync::{Mutex, atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering}}`; `std::cell::UnsafeCell`; `std::ffi::c_void`; `std::process::exit`; `eprintln!`, `println!` with `{:10.3}` width/precision formatting.
-- `core::arch::asm!` for `yield`; `std::arch::aarch64::*` intrinsics.
-
-### Notable semantics
-- **`std::process::exit(code)`** terminates immediately without running destructors for locals still alive (at end of `main` this is fine; both files explicitly call exit after flushing/comparison). It returns the required status code (0 success, 1 mismatch/error), which the test scripts check.
-- **`Vec<T>` drop**: scratch buffers/merge temp are freed at scope end, measuring allocation/free inside the timed region (timing integrity). The optimized file's main manually frees `G_MERGE_SCRATCH` after the merge timer to avoid affecting the bubble stage's cache; then frees again at program exit (null check + free null is a no-op via C `free`).
-- **Panics**: parsing invalid thread argument uses `.unwrap_or(0)` then clamps to 1 (no panic); file errors print and exit. Hot code avoids indexing that could panic (pointer loops) or has structurally valid slice indices.
-- **Integer arithmetic**: `usize` indices; release mode wraps on overflow only in `wrapping_*`; our size computations fit in `usize` for realistic `n`; `(len + BBK - 1)` is safe.
-- **FFI types**: `c_void` for `void*`; `i64` offset for `mmap`'s `off_t`; `usize` for `pthread_t`; bit-mask arrays mirror `cpu_set_t`. These are Linux/glibc/AArch64 assumptions and are the least portable parts of the file.
-
----
-
-## 11. Correctness, testing, and soundness audit checklist
-
-### How correctness is checked in these programs
-
-- Inside `main`: `is_sorted` on both output vectors; `merge_copy == bubble_copy` (Rust's `Vec<i32>` `PartialEq` does elementwise comparison); final exit code 1 on any failure.
-- External scripts: generated edge files across sizes (`0,1,2,3,...,10007`), thread counts `1,2,3,5`; many agents also ran multiset checks against `qsort` in test harnesses; stress loops and TSan for the pool.
-- In-process benchmark harnesses call the sort functions repeatedly with `copy_from_slice(&original)` between reps and assert sortedness, which both checks correctness and prevents dead-code elimination of the timed work.
-
-### Soundness review checklist for unsafe code in this project
-
-- Every `unsafe` block should have an implicit or explicit invariant:
-  - pointer in-bounds for count/offset;
-  - non-overlap for `copy_nonoverlapping`;
-  - alignment/validity for typed loads/stores (int32 is POD; any 4-byte aligned address is valid; NEON `vld1q_s32` accepts unaligned addresses on AArch64);
-  - `ptr::write` target not currently initialized/needed (writing fresh task slots);
-  - FFI argument ABI matches libc signature, return checked;
-  - raw pointer stays within same allocation when using pointer differences;
-  - synchronization ordering guarantees no data races on `UnsafeCell<PoolShared>` and `static mut` merge scratch (main-only).
-- The `unsafe impl Sync for PoolWrap` is the highest-risk promise; its protocol is documented in §3 and validated with stress tests/TSan.
-- `static mut G_CPUS` initialized before threads start; read-only afterwards while workers pin themselves; no concurrent writes.
-- `G_MERGE_SCRATCH`/cap accessed only from main thread (merge_sort_parallel/main), and freed after merge phase before bubble phase; no worker uses it afterward (pool workers only run tasks inside `pool_submit` and no merge tasks remain).
-- Mmap per-chunk scratch: each chunk task owns its own mapping and chunk slice; no sharing across workers. After `pool_submit` returns (participants barrier), main may `munmap` them safely; all workers are parked again.
-
----
-
-## 12. Comparing the two Rust files: which concepts appear where
-
-| Concept / API | `sort_parallel.rs` (optimized) | `sort_parallel_simple.rs` (clean) |
+| Aspect | C (GCC) | Rust (LLVM) |
 |---|---|---|
-| NEON intrinsics | yes (P=8 kernel, merge networks, streaming merge) | yes (P=8 kernel only) |
-| `unsafe` pointer kernels | extensive | kernel raw pointers + pointer-based safe-slice merge | 
-| Custom work pool | yes (`Pool`, atomics, epoch barrier, `UnsafeCell`, `Mutex<Vec<JoinHandle>>`, `Atomic*`) | no — `std::thread::scope` per chunk-sort call |
-| `static mut` / globals | CPU list, pool, merge scratch, thread handles | only local state; no global unsafe state |
-| FFI/libc | affinity, mmap/munmap, malloc/free, mallopt | none |
-| Threads | persistent workers + main | `thread::scope`, `split_at_mut`, generic `F: Fn + Sync` |
-| Merge sort | ping-pong bottom-up, Batcher sort16, bitonic networks, 8-wide SIMD, merge-path splits, pool | safe-style ping-pong bottom-up, insertion runs 32, branchless pointer merge, sequential run merge |
-| Macros | `do_step!`, `merge_step!`, `cmpxchg_v!`, `bitonic_merge32!`, `cs16!` | none (clean functions/loops) |
-| `#[inline]` attributes | many, tuned | a few (`inline(always)` on step, `inline(never)` kernel) |
-| `AtomicUsize` threshold | yes (replaces C TLS) | not needed (fixed run 32) |
-| Manual alignment | mmap page rounding + 64B base; aligned functions via attrs in C, LLVM experiments in Rust | 64B alignment of Vec scratch computed by offset |
+| Bubble kernel size | ~0xea8 (unroll pragma) | ~0x1ec rolled; equal/slightly better throughput |
+| `rev4_lanes` | single `tbl` | `rev64+ext`; explicit `vqtbl1q_u8` matched |
+| Sort16 in-place | vectorized | alias check → scalar fallback; fixed with in-place function |
+| Outlining | kept merge64/bitonic separate | initially inline(always); `#[inline(never)]` matched C |
+| Function align | `aligned(64)` restored merge speed after code shifts | no stable attr; `--align-all-functions=6` less effective |
+| Unrolling | pragma unroll8 helped | manual 2/4/8 slower (spills); rolled kept |
+| TLS | `__thread` | replaced with `AtomicUsize` |
+| Parity results (in-process) | block 2.220 ms; merge 1M T5 0.939 ms; T1 4.09 ms; 100k T5 0.089 ms | block 2.232 ms; merge 0.951 ms; T1 3.97 ms; 100k 0.090 ms |
+
+✅ **Checkpoint:** Why does a runtime alias check hurt in-place loops? Why is `#[inline(never)]` sometimes a performance win? What does dead-code elimination do to a microbenchmark lacking a sink?
+
+---
+
+## 10. Standard library and language inventory
+
+- **Types/traits:** `i32`, `i64`, `u8`, `u32`, `u64`, `usize`, `isize`, `bool`, `Option`, `Result`, arrays, tuples, references, closures, generics, `Fn`, `Sync`, `Send`, `Copy`, `Clone`, `PartialEq`.
+- **Memory:** `std::mem::{transmute, swap, size_of}`, `std::ptr::{null, null_mut, copy_nonoverlapping, write}`, `Vec::{new, with_capacity, copy_from_slice, as_ptr, as_mut_ptr, len, push, drain}`, slices `split_at_mut`, `chunks_mut`, `chunks_exact`, `windows`, `copy_from_slice`.
+- **Concurrency:** `thread::{available_parallelism, scope, spawn, Builder, JoinHandle}`, `sync::Mutex`, `sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering}`, `cell::UnsafeCell`.
+- **System/IO/time:** `std::env::args`, `std::fs::read`, `std::io::Write::flush`, `std::time::Instant::{now, elapsed, as_secs_f64}`, `std::ffi::c_void`, `std::process::exit`, `extern "C"` FFI.
+- **Architecture:** `std::arch::aarch64::*`; `core::arch::asm!`.
+- **Formatting:** `println!` / `eprintln!`, format spec `{:10.3}` (width 10, 3 decimals), `{:?}` debug printing rarely used.
+- **Attributes/macros:** `#[inline(always)]`, `#[inline(never)]`, `#[derive(...)]`, `#[allow(...)]`, `#![allow(...)]`, `macro_rules!`.
+- **Language semantics to remember:** `process::exit` skips destructors/cleanup; `Vec` drops/frees at scope exit; safe indexing panics on out-of-bounds while raw pointers don't; integer overflow in release wraps (debug panics); `panic=abort` avoids unwinding; `usize` pointer differences for same allocation.
+
+---
+
+## 11. Correctness, testing, and a soundness audit checklist
+
+### How correctness is verified
+
+- Inside `main`: `is_sorted` on both output vectors; `merge_copy == bubble_copy` elementwise equality; exit code 1 on mismatch.
+- External test scripts: edge sizes `0,1,2,3,5,7,8,9,15,16,17,31,32,33,63,64,65,101,127,128,129,255,256,257,1000,10007`; threads 1,2,3,5; distributions: random, duplicates, sorted, reverse, `INT32_MIN/MAX`.
+- Agent verification suites: multiset equality vs `qsort`, thousands of stress runs, ThreadSanitizer clean state for the pool after the epoch fix.
+- In-process benchmark harnesses assert sortedness after every repetition (also avoids DCE).
+
+### Soundness audit of unsafe areas
+
+1. **Raw pointer kernels:** in-bounds due to padding equations (`V + BBK + 4` blocks + alignment slack); every offset within allocation; sentinel initialization of all accessed lanes; no overlapping stores within a kernel step.
+2. **`ptr::copy_nonoverlapping`:** source/destination are distinct buffers in ping-pong merges or disjoint ranges; `copy_nonoverlapping` callers respect non-overlap.
+3. **`static mut` globals:** `G_CPUS`/`G_NCPUS` written before pool creation, read-only afterward; merge scratch and cap touched only by main thread; flags/counters atomic where threads interact.
+4. **`UnsafeCell<PoolShared>` + `unsafe impl Sync for PoolWrap`:** the single highest-risk promise. Soundness rests on: main writes tasks only before epoch Release while workers are parked; workers Acquire epoch before reading; main waits for all participants' completed Release/Acquire before next write or shutdown; worker `stop` released with epoch bump; handles joined before pool reinit. Any future change must preserve these edges.
+5. **`transmute` masks:** same-size lane arrays to vector types; safe on this target; const compile-time checked size.
+6. **NEON intrinsics:** valid pointers and lane indices; no aliasing overlap; table indices semantics verified by tests.
+7. **FFI:** ABI-compatible declarations on this target; returned pointers checked (`mmap` vs `usize::MAX`), allocations freed with matching deallocator; no unwinding across FFI.
+8. **Pointer-to-index arithmetic:** only within same allocation (merge source/dest arrays); `usize` subtraction order valid.
+9. **Rust aliasing:** no `&mut` created while another reference to the same memory is live; raw pointer/`UnsafeCell` used for shared concurrent state; `pool_drain` copies tasks by value before running.
+
+### Sanitizers/testing tools
+
+- ThreadSanitizer on nightly (`-Zsanitizer=thread`) on small inputs/stress loops.
+- AddressSanitizer/Miri where applicable (Miri doesn't support arbitrary FFI/asm; use native ASan).
+- Stress loops: repeated sorts with varied inputs, sizes, thread counts; verify every output.
+
+✅ **Checkpoint:** List three ways the pool protocol could be broken by an innocent-looking source edit, and the test that would catch each.
+
+---
+
+## 12. The two Rust files compared
+
+| Concept / technique | `sort_parallel.rs` (optimized) | `sort_parallel_simple.rs` (clean) |
+|---|---|---|
+| NEON intrinsics | P=8 bubble kernel, merge networks, 8-wide streaming merge | P=8 bubble kernel only |
+| Unsafe/raw pointers | Extensive (kernels, merges, pool, FFI) | Kernel internals + pointer-based branchless merge only |
+| Threads | Persistent pool (`Pool`, atomics, epoch barrier, `Mutex<Vec<JoinHandle>>`) | `std::thread::scope` per call, `split_at_mut`, generic `F: Fn + Sync` |
+| Global mutable state | CPU list, pool, merge scratch (`static mut`/`UnsafeCell`) | None (all per-call/local) |
+| FFI/libc | Affinity, mmap/munmap, malloc/free, mallopt | None |
+| Merge sort | Ping-pong bottom-up + sort16 + bitonic + 8-wide SIMD + merge-path parallel tree + pool | Safe-style ping-pong bottom-up, insertion runs 32, branchless pointer merge, sequential run merge |
+| Macros | `do_step!`, `merge_step!`, `cmpxchg_v!`, `bitonic_merge32!`, `cs16!` | None (plain functions/loops) |
+| Inlining attributes | Many tuned `inline(always)` / `inline(never)` | Minimal |
+| TLS→atomic threshold | `AtomicUsize` | Fixed run 32 |
 | Code size | ~1,731 lines | ~418 lines |
-| Performance | merge ~1 ms, bubble ~1 s per 1M | merge ~13–16 ms, bubble ~same (0–5%) |
+| Performance (1M, 5 threads) | merge ~0.95–1.3 ms; bubble ~1 s | merge ~13–16 ms; bubble within 0–5% of optimized |
 
-### Why both files are educational
+**Why both matter:** optimized Rust shows how to reach C/ISA limits with localized `unsafe`; simple Rust shows the 80/20 design: keep the dominant hotspot fast (the quadratic bubble kernel), use safe idiomatic code for the secondary stage, and retain ~99% overall runtime with ~4× less code.
 
-- The optimized file shows what it takes to approach the hardware roofline in Rust: intrinsics, raw pointers, custom synchronization, macros, compiler-directed inlining/outlining, FFI for OS-level behavior.
-- The simple file shows the 80/20 engineering choice: keep the one truly dominant optimization (the NEON bubble kernel for the quadratic hotspot), use safe scoped threads and readable scalar merge sort for everything else; overall benchmark time remains ~99% dominated by bubble, so end-to-end performance stays within a few percent while the code shrinks by ~4×.
-- They demonstrate Rust's dual nature: safe abstractions (`Vec`, slices, scoped threads, closures, iterators) are fast for most code, and localized `unsafe` with clear invariants unlocks C-level kernel performance when needed.
+✅ **Checkpoint:** Which techniques from the optimized file would you add first to the simple file if merge were the priority, and what complexity/safety costs would each add?
 
 ---
 
 ## 13. Exercises
 
-1. **Ownership/borrows.** Rewrite `merge_sort_slice`'s ping-pong loop without the `in_a` bool by using two `Vec`s and `std::mem::swap` on `&mut [i32]` references. Why does the borrow checker complain if you try to hold `a: &mut [i32]` and `&mut buf` and swap them? (Hint: reborrow lifetimes.)
-2. **Unsafe invariants.** For `merge_into`'s pointer version in `sort_parallel_simple.rs`, list every safety precondition. What happens if `out.len() < left.len() + right.len()`? Can that occur through `merge_level`?
-3. **Atomics.** In `pool_submit`, why is `next_task.store(0, Ordering::Relaxed)` safe before `epoch.fetch_add(1, Release)`? What could go wrong if `completed` were loaded with `Relaxed` instead of `Acquire`?
-4. **Macros vs functions.** Convert `merge_step!` in `sort_parallel.rs` into an inline function taking mutable pointers. Would LLVM generate the same code? Measure/inspect.
-5. **Intrinsics const generics.** Write a Rust function that uses `vextq_s32::<2>` in a loop over a slice and verify the immediate is encoded in the instruction. What happens if you pass a runtime variable instead?
-6. **Alias analysis.** Reproduce the in-place `sort16` issue: write both an in-place and out-of-place loop, compile with `-C target-cpu=native -C opt-level=3`, inspect assembly for alias-check branches, and confirm the fix used in the project.
-7. **FFI.** Explain why `mmap` returns `*mut c_void` but we immediately cast it to `*mut i32` after alignment. Why must `munmap` receive the original pointer and length, not the aligned pointer?
-8. **UnsafeCell/Sync.** Sketch the happens-before edges in the pool's epoch barrier using release/acquire. Identify which accesses would race if `pool_submit` didn't wait for `completed`.
-9. **Safe vs unsafe merge.** Compare the clean safe `merge_into` with the pointer version and with the C version. Where do bounds checks appear in assembly? How much time do they cost?
+1. **Ownership/borrowing:** Rewrite `merge_sort_slice` without the `in_a` bool using two mutable slice references and `std::mem::swap`; explain why the borrow checker rejects the naive version and how reborrowing fixes it.
+2. **Unsafe invariants:** For `merge_into` in `sort_parallel_simple.rs`, list all preconditions and show how `merge_level` guarantees them.
+3. **Atomics:** In `pool_submit`, what breaks if `epoch.fetch_add(1, Release)` is changed to `Relaxed`? What breaks if `completed` is loaded `Relaxed`?
+4. **Macros vs functions:** Rewrite `merge_step!` as an `#[inline(always)]` function operating on pointer refs; inspect assembly and benchmark.
+5. **Intrinsics const generics:** Write a Rust function using `vextq_s32::<2>` on a vector loop; verify the immediate appears in assembly. Try passing a variable offset (compile error).
+6. **Alias analysis:** Reproduce the sort16 in-place alias fallback: compile both loop variants, inspect for alias-check branches, confirm speed difference and fix.
+7. **FFI correctness:** Explain why `mmap`'s return is checked against `usize::MAX` and why `munmap` needs the original pointer/length; what happens on x86-64 Linux (types unchanged?) vs macOS (flags differ?).
+8. **UnsafeCell/Sync:** Draw the happens-before graph for `pool_submit`/`pool_worker`/`pool_shutdown`; identify which accesses would race if main didn't wait for `completed`.
+9. **Safe vs unsafe merge:** Compare instruction counts/bounds checks in disassembly for safe `merge_into` vs pointer version vs C; relate to measured time.
+10. **Design trade-off:** Modify the simple Rust merge sort to parallelize top-level merges with scoped threads (or add a 2-way interleaved branchless merge), measure gain and code-size/safety cost.
 
 ---
 
 ## 14. Glossary of Rust-specific terms
 
-- **Borrow checker**: compile-time ownership/borrowing validity analysis; prevents use-after-free and aliasing `&mut`.
-- **`Copy`**: types that can be duplicated by simple bit copies; NEON vectors and `PoolTask` are `Copy`.
-- **`Send` / `Sync`**: marker traits; `Send` = safe to transfer across threads, `Sync` = `&T` is `Send`. Raw pointers are neither by default, so shared pointer structures need `UnsafeCell` + explicit `unsafe impl Sync` with invariants.
-- **`UnsafeCell`**: the only legal way to mutate data through a shared reference; foundation for interior mutability primitives.
-- **Interior mutability**: mutation through `&T` via `UnsafeCell`/`Cell`/`RefCell`/atomics/`Mutex`.
-- **`static mut` / `static`**: global storage; `static mut` requires unsafe, `static` requires `Sync` or `const`-initialized interior mutability.
-- **`unsafe fn` / `unsafe {}`**: marking a function that requires caller-enforced invariants; block permits unsafe operations.
-- **Pointer provenance**: the abstract origin/allocation that a pointer belongs to; pointer arithmetic/comparisons across allocations are UB (use `offset_from`/`add` within the same allocation).
-- **`ptr::copy_nonoverlapping`**: memcpy equivalent requiring non-overlapping ranges.
-- **`std::mem::transmute`**: bit reinterpretation between same-size types; compiling-time const evaluation possible; inherently unsafe and layout-dependent.
-- **Hygiene (macro)**: macro identifiers resolve at definition site; local variables cannot be captured implicitly if not in scope there — pass them as macro arguments.
-- **`macro_rules!`**: declarative macro system with fragment specifiers (`ident`, `expr`, `ty`) and repetition.
-- **`#[inline(always)]` / `#[inline(never)]`**: inlining hints (not mere suggestions for `always`/`never`).
-- **Const generics**: compile-time parameters (e.g., `vextq_s32::<1>` lane shifts).
-- **`std::thread::scope`**: scoped threads whose child borrows are guaranteed joined before return; no `'static` requirement.
-- **`Split_at_mut`**: safe split of `&mut [T]` into disjoint mutable halves; enables safe multithreaded chunking.
-- **`Atomic*` / `Ordering`**: lock-free atomics and memory orderings (`Relaxed`, `Acquire`, `Release`, etc.).
-- **`Asm!`**: inline assembly macro; used for `yield` spin hint.
-- **`Panic=abort`**: codegen mode where panics terminate immediately instead of unwinding; smaller/faster code, no destructors on panic.
-- **`codegen-units`**: partitioning of LLVM compilation; 1 gives whole-crate optimization at cost of compile time/memory.
-- **`target-cpu=native`**: codegen tuned for the current CPU's ISA and scheduling model.
-- **`c_void`**: Rust's FFI-compatible `void` type for raw C pointers.
-- **`extern "C"`**: FFI block declaring C ABI functions; calls are `unsafe`.
+- **Borrow checker:** compile-time ownership/lifetime checker preventing use-after-free and mutable aliasing.
+- **`Copy` / `Clone`:** bitwise-copyable types (`PoolTask`, SIMD vectors) vs explicit duplication.
+- **`Send` / `Sync`:** marker traits for thread transfer / shared-reference safety; raw pointers are neither by default.
+- **`UnsafeCell`:** the only legal way to mutate through a shared reference; foundation of interior mutability.
+- **Interior mutability:** mutation via `&T` through `UnsafeCell`, `Cell`, `RefCell`, atomics, `Mutex`.
+- **`static` / `static mut`:** global storage; `static` requires `Sync`/const interior mutability; `static mut` is unsafe.
+- **`unsafe fn` / `unsafe {}`:** caller-enforced invariants; blocks mark unsafe operations in edition 2021.
+- **Raw pointers / provenance:** `*const T`/`*mut T`; arithmetic/comparison valid only within the same allocation; `offset_from` vs integer casts.
+- **`ptr::copy_nonoverlapping`:** memcpy-like copy requiring non-overlapping, initialized memory.
+- **`std::mem::transmute`:** same-size bit reinterpretation; usable in const; layout-dependent/unsafe.
+- **Const generics:** compile-time parameters (e.g., `vextq_s32::<1>`).
+- **Macro hygiene:** definition-site resolution of identifiers; locals must be in scope at definition or passed as macro args.
+- **`macro_rules!`:** declarative token macros with fragment specifiers (`ident`, `expr`).
+- **`#[inline(always)]` / `#[inline(never)]`:** strong inlining hints.
+- **`std::thread::scope`:** scoped threads borrowing locals; no `'static` requirement.
+- **`split_at_mut`:** safe split of mutable slice into disjoint halves.
+- **`Atomic*` / `Ordering`:** lock-free atomics and memory orderings (`Relaxed`, `Acquire`, `Release`).
+- **`core::arch::asm!`:** inline assembly; here `yield` spin hint with compiler barrier.
+- **`panic=abort`:** abort on panic, no unwinding/destructors; smaller code.
+- **`codegen-units`:** LLVM partitioning; `1` = whole-crate optimization.
+- **`target-cpu=native`:** native ISA/scheduling codegen; non-portable.
+- **`c_void` / `extern "C"`:** FFI `void` pointer and C ABI declarations; calls are unsafe.
+- **Thread-local storage (`thread_local!`)**: per-thread variables; replaced by atomic here.
 
 ---
 
 ## 15. Further Rust reading
 
-- The Rust Programming Language (book) — ownership, borrowing, lifetimes, smart pointers, concurrency.
-- Rustonomicon — `unsafe`, `UnsafeCell`, raw pointers, aliasing, FFI, undefined behavior.
-- `std::arch` / `std::arch::aarch64` module docs — NEON intrinsics and target features.
-- `std::sync::atomic` docs — memory ordering explanation with happens-before rules.
-- Mara Bos, *Rust Atomics and Locks* — practical atomics, memory ordering, lock-free patterns.
-- Rust reference on `macro_rules!` hygiene and fragment specifiers.
-- Rustc book: codegen options (`-C opt-level`, `target-cpu`, `codegen-units`, `panic`, `llvm-args`).
+- *The Rust Programming Language* — ownership, borrowing, lifetimes, smart pointers, concurrency.
+- *The Rustonomicon* — `unsafe`, `UnsafeCell`, raw pointers, aliasing, FFI, UB.
+- `std::arch` / `std::arch::aarch64` docs — NEON intrinsics and target features.
+- `std::sync::atomic` docs — memory ordering and happens-before.
+- Mara Bos, *Rust Atomics and Locks* — practical atomics and lock-free patterns.
+- Rust Reference on `macro_rules!` hygiene and fragment specifiers.
+- The rustc book — codegen options (`opt-level`, `target-cpu`, `codegen-units`, `panic`, `llvm-args`).
 
 ---
 
-*This document complements `OPTIMIZATIONS.md`; for the CPU/hardware/algorithm theory behind the kernels (pipelines, cache, NEON lane layouts, algorithm complexity, benchmarking methodology), read that course first and use this file as the Rust-specific reference.*
+*Companion reading: [OPTIMIZATIONS.md](OPTIMIZATIONS.md) for CPU/algorithm/hardware theory and labs; [C_TECHNIQUES.md](C_TECHNIQUES.md) for the C side of every equivalent.*

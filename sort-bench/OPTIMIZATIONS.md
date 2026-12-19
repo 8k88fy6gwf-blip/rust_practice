@@ -1,997 +1,1181 @@
 # Performance Engineering on Modern CPUs
-## A Hands-On Course in Software, CPU, and Hardware Optimization — Built from a Parallel Sorting Case Study
+## A Hands-On Course in CPU, Software, and Hardware Optimization
 
-> **What this is.** A self-contained course that teaches how modern CPUs actually execute code, why some "obvious" optimizations fail, and how to engineer software that runs near the hardware's limits. Every idea is tied to a concrete, measured case study: turning a 939-second parallel-in-name-only 1M-element bubble sort into a ~1-second ARM64 NEON implementation, and a 60-millisecond merge sort into a ~1.3-millisecond one — plus a Rust port and a clean simplified rewrite.
+> **The story.** A sequential C program bubble-sorts 1,000,000 integers in **939 seconds** and merge-sorts them in **60 milliseconds**. Over fourteen rounds of analysis, measurement, and independent optimization attempts, bubble sort drops to about **1 second** and merge sort to about **1.3 milliseconds** — while bubble stays Θ(n²) and merge stays Θ(n log n). The optimized program is then ported to Rust at the same speed, and a separate **418-line clean Rust version** keeps almost all of the end-to-end performance.
 >
-> **Who it is for.** Programmers who know C, Rust, or a similar language at an intermediate level and want to understand performance at the level of pipelines, caches, SIMD lanes, memory ordering, and compilers. No prior computer-architecture course is assumed.
->
-> **How to use it.** Read the modules in order, but keep the lab files open next to the text. Each lesson ends with "Key takeaways", "Common traps", and "Exercises". The final module contains a full lab sequence, quiz, glossary, and reading list.
+> This document is the course that explains *why* each optimization works, how to discover it yourself, and how to prove it really worked.
 
-### The lab repository (the case study)
+**Companion documents:** [README.md](README.md) (quickstart, syllabus, repo map) · [RUST_TECHNIQUES.md](RUST_TECHNIQUES.md) (Rust language deep-dive) · [C_TECHNIQUES.md](C_TECHNIQUES.md) (C language deep-dive).
 
-| File | Description |
-|---|---|
-| `generate.py` | Python data generator: writes `N` random `int32` values to a binary file |
-| `sort.c` / `sort` | Original sequential C bubble-sort vs merge-sort benchmark |
-| `sort_parallel.c` / `sort_parallel` | Heavily optimized C implementation (ARM64 NEON, work pool) |
-| `sort_parallel.rs` / `sort_parallel_rs` | Faithful Rust port of the optimized C implementation |
-| `sort_parallel_simple.rs` / `sort_parallel_simple_rs` | Clean/simple Rust implementation preserving overall benchmark performance |
-| `run.sh`, `run_parallel.sh`, `run_parallel_rs.sh`, `run_parallel_simple_rs.sh` | Build/run scripts |
-| `numbers.bin` | A 1M-element sample input (4 MB) |
+---
 
-The machine used throughout: ARM64 Linux VM, 5 vCPUs, GCC 15.2, Rust nightly 1.102, Python 3.14. The shared VM was often noisy (other user workloads), which itself became a core lesson in measurement methodology.
+## How to read this course
 
-### Course outcomes
+- Each lesson follows a simple arc: **question → theory → code → measurement → reflection**. Keep the lab files open: `generate.py`, `sort.c`, `sort_parallel.c`, `sort_parallel.rs`, `sort_parallel_simple.rs`.
+- Icons: 🎯 **Objectives** · 💡 **Key idea** · 🧪 **Experiment** · ⚠️ **Common trap** · ✅ **Checkpoint**.
+- **Numbers are conditional.** All timings come from a shared 5-vCPU ARM64 Linux VM (GCC 15.2, Rust 1.102, Python 3.14) and fluctuated heavily with other workloads. Focus on *ratios and reasoning*, not the last digit. Lesson 4 teaches how to measure anyway.
+- Everything here is backed by the files in this repository. When you see a function name, grep for it.
 
-By the end you should be able to:
+### Table of contents
 
-1. Explain how pipelining, branch prediction, instruction-level parallelism (ILP), caches, and SIMD shape performance.
-2. Estimate whether a loop will be bound by branches, dependency chains, instruction issue, cache bandwidth, memory bandwidth, or synchronization.
-3. Read enough assembly and compiler output to diagnose spills, bad inlining, unvectorized code, and alias checks.
-4. Design branchless code, cache-friendly data layouts, SIMD kernels, and parallel work-distribution schemes.
-5. Distinguish genuine algorithmic improvements from benchmark artifacts, and defend complexity constraints.
-6. Design honest benchmarks under noise, including interleaved A/B testing, fresh inputs, microbenchmark isolation, and correctness checks.
-7. Write parallel code with correct memory ordering, and recognize race conditions such as stale task fetches and aliasing bugs.
-8. Understand the trade-off space between "maximally optimized" (~1,700 lines of Rust) and "clean and simple" (~420 lines) while preserving almost all end-to-end performance.
+- [Lesson 0 — Orientation: meet the programs](#lesson-0--orientation-meet-the-programs)
+- **Part I — Foundations**
+  - [Lesson 1 — What does "fast" mean?](#lesson-1--what-does-fast-mean)
+  - [Lesson 2 — The CPU under the hood](#lesson-2--the-cpu-under-the-hood)
+  - [Lesson 3 — The memory hierarchy](#lesson-3--the-memory-hierarchy)
+  - [Lesson 4 — Measuring honestly](#lesson-4--measuring-honestly)
+  - [Lesson 5 — Profiling and hardware counters](#lesson-5--profiling-and-hardware-counters)
+- **Part II — Algorithms and parallel thinking**
+  - [Lesson 6 — Sorting theory you need for kernel work](#lesson-6--sorting-theory-you-need-for-kernel-work)
+  - [Lesson 7 — Parallel patterns and synchronization](#lesson-7--parallel-patterns-and-synchronization)
+  - [Lesson 8 — Branchless code, ILP, and roofline analysis](#lesson-8--branchless-code-ilp-and-roofline-analysis)
+- **Part III — SIMD and kernel engineering**
+  - [Lesson 9 — SIMD and data layouts on ARM64 NEON](#lesson-9--simd-and-data-layouts-on-arm64-neon)
+  - [Lesson 10 — Case study: building the bubble kernel](#lesson-10--case-study-building-the-bubble-kernel)
+  - [Lesson 11 — Case study: building the merge sort](#lesson-11--case-study-building-the-merge-sort)
+  - [Lesson 12 — Compilers, disassembly, and codegen craft](#lesson-12--compilers-disassembly-and-codegen-craft)
+- **Part IV — Engineering and capstone**
+  - [Lesson 13 — Cross-architecture and portability](#lesson-13--cross-architecture-and-portability)
+  - [Lesson 14 — Robustness, safety, and undefined behavior](#lesson-14--robustness-safety-and-undefined-behavior)
+  - [Lesson 15 — The full campaign, results, and what remains](#lesson-15--the-full-campaign-results-and-what-remains)
+- **Part V — Course materials**
+  - [Labs](#part-v--labs)
+  - [Lab answer keys and hints](#lab-answer-keys-and-hints)
+  - [Quiz and answers](#quiz-and-answers)
+  - [Cheat sheet](#cheat-sheet)
+  - [Glossary](#glossary)
+  - [Further reading](#further-reading)
+
+---
+
+## Lesson 0 — Orientation: meet the programs
+
+🎯 **Objectives:** map every file and function in the lab; understand the two algorithms' dataflow; run all implementations and read their output.
+
+### 0.1 The two pipelines
+
+**Merge sort path** (optimized C/Rust):
+
+```text
+main
+ ├─ read_file(path) → original Vec<i32>
+ ├─ merge_copy = original.clone()          bubble_copy = original.clone()
+ ├─ (create persistent worker pool before timer — baseline convention)
+ ├─ t0 = now(); merge_sort_parallel(merge_copy, n, threads); t_merge
+ │     ├─ merge_prepare(n)                 ← persistent scratch buffer
+ │     ├─ choose k runs (adaptive: 8 / 16 / 32 for small / medium / large n)
+ │     ├─ pool_submit: type-2 tasks → merge_sort_chunk_to per chunk
+ │     │       └─ merge_sort_block_to: sort16 network + NEON bitonic merges + merge_seq_to
+ │     ├─ merge_runs_pooled_from: levels of pairwise merges
+ │     │       ├─ merge_path_find splits pair output into 2/4 independent ranges
+ │     │       └─ pool tasks run merge_seq_to (4-way vector streaming merge)
+ │     └─ parity ensures last level writes into `a` (no final full copy)
+ ├─ check sorted & print
+ ├─ t0 = now(); bubble_sort_parallel(bubble_copy, n, threads); t_bubble
+ │     ├─ per-chunk mmap scratch (64B aligned, page rounded)
+ │     ├─ pool tasks (type 3): bubble_sort_p8_chunk
+ │     │       ├─ pack chunk into P=8 stream-block layout + INT32_MAX padding
+ │     │       ├─ bubble_kernel_p8: NEON, 2 fused odd-even cycles per pass
+ │     │       └─ unpack back to natural order
+ │     └─ merge_sorted_runs_parallel: merge the 5 sorted chunks
+ └─ compare outputs, summary, shutdown
+```
+
+**Bubble path core idea:** five chunks are sorted independently (total work `n²/(2·5)`, still Θ(n²)), then merged. Everything else is making the per-chunk odd-even transposition kernel run at the NEON instruction-issue limit.
+
+### 0.2 Source map
+
+| Concept | C (`sort_parallel.c`) | Optimized Rust (`sort_parallel.rs`) | Clean Rust (`sort_parallel_simple.rs`) |
+|---|---|---|---|
+| CPU affinity / environment | `init_cpu_list`, `set_self_affinity_slot`, `reset_self_affinity` | same functions via `extern "C"` FFI | omitted |
+| NEON P=8 bubble kernel | `bubble_kernel_p8` (macro `DO_STEP`) | `bubble_kernel_p8` (macro `do_step!`) | `bubble_step` + `bubble_kernel` (plain functions) |
+| Chunk pack/unpack & scratch | `bubble_sort_p8_chunk`, `mmap` in `bubble_sort_parallel` | same, via FFI `mmap` | `bubble_chunk`, `Vec` scratch |
+| Persistent worker pool | `pool_ensure`, `pool_submit`, `pool_worker`, `pool_drain` | same with `Atomic*`/`UnsafeCell` | replaced by `std::thread::scope` |
+| Merge-path splitting | `merge_path_find`, `merge_seq_2w`, `merge_seq_to` | same functions (raw pointers) | not needed |
+| NEON merge networks | `sort16_network_to`, `merge16..256_vec`, `bitonic_merge64_inplace`, `bitonic_merge_n_inplace` | same intrinsics | replaced by scalar merge |
+| 8-wide streaming vector merge | `MERGE_STEP` inside `merge_seq_to` | `merge_step!` macro | replaced by `merge_into` (branchless pointer loop) |
+| Chunk sort / tiling | `merge_sort_block_to`, `merge_sort_chunk_to` | same; `sort16_blocks_inplace` added | `merge_sort_slice` (safe, insertion base 32) |
+| Parallel merge tree | `merge_runs_pooled_from`, `merge_sorted_runs_parallel` | same | `merge_all_runs` (sequential levels) |
+| Parallel driver API | `merge_sort_parallel`, `bubble_sort_parallel` | safe `&mut [i32]` wrappers internally raw | safe slice functions |
+| Report/CLI | `main`, `read_file`, `is_sorted` | same output format, `Instant` timing | same CLI/output |
+
+Dedicated language guides: [RUST_TECHNIQUES.md](RUST_TECHNIQUES.md) and [C_TECHNIQUES.md](C_TECHNIQUES.md).
+
+### 0.3 First contact: run the program
+
+```bash
+python3 generate.py -n 1000000 -o numbers.bin
+./run_parallel_rs.sh 1000000 5      # optimized Rust
+./run_parallel_simple_rs.sh 1000000 5
+```
+
+The output reports merge sort time, bubble sort time, sorted status, whether the two outputs match, and their ratio. The program exits non-zero if anything is wrong.
+
+✅ **Checkpoint:** Which function produces the actual pairwise compare-exchange in the bubble kernel? Where is `INT32_MAX` used and why is it safe? What is the purpose of `merge_path_find`? (Answers are in Lessons 9–11 and 7.)
 
 ---
 
 # Part I — Foundations
 
-## Lesson 1 — Performance Thinking: What Are We Actually Measuring?
+## Lesson 1 — What does "fast" mean?
 
-### 1.1 Latency, throughput, work, and span
+🎯 **Objectives:** separate latency, throughput, work, and span; read a complexity contract; apply Amdahl's law; explain why chunking bubble sort is legitimate but increasing chunk count indefinitely is not.
 
-Performance is not one number. Four quantities matter:
+### 1.1 Four metrics, four different questions
 
-- **Latency**: wall-clock time for one operation from start to finish (what `clock_gettime` measures in our benchmark).
-- **Throughput**: how many operations or bytes complete per unit time (e.g., 13–17 G vector ALU ops/s measured in our bubble kernel).
-- **Work (total operations)**: total instructions or comparisons executed across all workers. For our 1M bubble sort, roughly `n²/2 = 5 × 10¹¹` pair compare-exchanges.
-- **Span (critical-path depth)**: the longest dependency chain if unlimited processors were available. Parallel speedup is bounded by work/span.
+| Metric | Question it answers | Our example |
+|---|---|---|
+| Latency | How long does one operation take? | merge sort 1M: ~1.3 ms |
+| Throughput | How much work per second? | bubble kernel: ~13–17 G vector min/max ops/s |
+| Work | How many total operations across all workers? | bubble 1M: ~`n²/2 = 5×10¹¹` pair compares before chunking |
+| Span | Longest dependency chain with unlimited workers? | bubble: ~`n` phases; merge level: merge latency of one run pair |
 
-A simple model of runtime:
+Useful model:
 
-```
-T ≈ max( Work_issue / Issue_rate,  Data_movement / Bandwidth,  Span_latency,  Synchronization )
-```
-
-Every optimization in this course attacks one of these terms: reduce work (chunking, better algorithms), improve issue rate (SIMD, unrolling, avoiding stalls), reduce data movement (fusing phases, cache tiling, ping-pong buffers), shorten the critical path (software pipelining, interleaved merge chains), or reduce synchronization (persistent pools, fewer barriers).
-
-### 1.2 The metric chain: algorithm → work → instructions → cycles → time
-
-For a loop, a useful chain is:
-
-1. **Algorithmic work**: `n²/2` compare-exchanges for bubble, `n log n` comparisons for merge sort.
-2. **Memory/vector operations**: how many loads, stores, min/max operations the compiler emits.
-3. **Instructions**: scalar vs SIMD, branch vs conditional select, loop overhead.
-4. **Cycles**: instruction count divided by achieved issue rate, plus stall cycles (dependencies, cache misses, mispredictions).
-5. **Wall time**: cycles / clock frequency, modified by OS scheduling, frequency scaling, hypervisor contention, and power limits.
-
-Our own optimization journey is a tour through this chain:
-
-- **Algorithm-level**: sorting 5 chunks of `n/5` instead of one array of `n` cuts bubble's quadratic work by 5× (total `n²/(2T)`).
-- **Instruction-level**: replacing unpredictable branches with conditional selects (cmov/csel/smin/smax) gave ~5× at 100k.
-- **Dependency-level**: switching from stride-1 bubble passes (store→load dependency) to stride-2 odd-even phases gave ~3.5× per comparison.
-- **SIMD-level**: 4-lane NEON min/max does 4 comparisons per instruction.
-- **Memory-level**: fusing even+odd phases into one streaming pass halves loads/stores per cycle; cache tiling and per-chunk mappings avoid conflicts and misses.
-- **Parallel-level**: 5 threads for the bubble chunks and a balanced parallel merge tree.
-- **Synchronization-level**: a persistent atomic work pool avoids repeatedly spawning/joining threads.
-
-### 1.3 Complexity constraints and the "gaming" boundary
-
-The project had a deliberate rule: bubble sort must stay **Θ(n²)** and merge sort **Θ(n log n)**. Why does this matter?
-
-Suppose you split the input into `k` fixed chunks and bubble-sort each. Total bubble comparisons are:
-
-```
-k * (n/k)² / 2 = n² / (2k)  = Θ(n²)   for fixed k
+```text
+T ≈ max( work / issue_rate , bytes_moved / bandwidth , span_latency , sync_overhead )
 ```
 
-So chunking by a fixed number `k` (equal to the thread count, 5) preserves the asymptotic complexity while dividing the constant by `k`. But if you let `k` grow with `n` — say `k = n/1000` — the "bubble" stage becomes `O(n)` plus a merge tree, and you have quietly replaced bubble sort with merge sort. Even choosing an arbitrarily large *fixed* `k` (like 10,000) technically keeps `Θ(n²)` asymptotically but shifts essentially all practical work into the merge, which is gaming the intent. We therefore fixed `k = number of threads`. This is a lesson in itself: **complexity claims are only meaningful together with what counts as the algorithm and which parameters are fixed.**
+Every technique in this course attacks one term: fewer operations (chunking, better merge), higher issue rate (SIMD, branchless, ILP), lower traffic (fusion, tiling, ping-pong), shorter span (pipelining, interleaved merge chains), less sync (persistent pool, merge-path splits).
 
-### 1.4 Amdahl's law and its friends
+### 1.2 The complexity contract
 
-**Amdahl's law** bounds speedup when a fraction `s` of work is serial:
+Earlier lessons in this project came with a rule: bubble must remain Θ(n²), merge Θ(n log n). Splitting into a fixed `k` chunks and bubble-sorting each gives:
 
+```text
+comparisons = k * (n/k)² / 2 = n² / (2k) = Θ(n²)   for fixed k
 ```
+
+With `k = 5` (one chunk per thread), we reduce work 5× while staying quadratic. Letting `k` grow with `n` (e.g., `k = n/1000`) turns the "bubble" stage into `O(n)` plus a merge tree — quietly replacing the algorithm. Even an arbitrarily large fixed `k` makes the "bubble sort" practically dead code. This is a lesson in evaluation: **complexity claims depend on which parameters are fixed and what counts as the algorithm.**
+
+💡 **Key idea:** always state the algorithm, the fixed parameters, and the metric before declaring an improvement.
+
+### 1.3 Amdahl's law and scaling intuition
+
+With serial fraction `s`, speedup on `P` processors is bounded by:
+
+```text
 Speedup(P) ≤ 1 / ( s + (1-s)/P )
 ```
 
-If 10% is serial, even infinite cores give at most 10×. In our merge sort, the parallel merge tree has serial components (task creation, barrier waits, final copies); at 1M, merge time fell from ~69 ms single-thread (optimized Rust harness) to ~1 ms at 5 threads — better than 5× apparent scaling because the single-thread path also had different chunking/pool behavior and cache effects, but the ceiling remains constrained by synchronization and by memory bandwidth.
+Even `s = 0.10` caps speedup at 10×. In practice, our merge sort has serial costs (task publication, barrier spin, final checks) and shared-memory bandwidth limits; measuring scaling means measuring both wall time and serial overhead, not just dividing by threads.
 
-**Gustafson's law** observes that we usually scale the problem size with the machine rather than fixing `n`; for fixed 1M, Amdahl-like reasoning applies.
+### 1.4 A first cost estimate
 
-**Work/span (Brent's theorem)** for parallel algorithms: with `W` total work and span `D`, runtime on `P` processors is in `[W/P, W/P + D]`. Our odd-even transposition over the whole array has work `n²/2` and span `~n`; the chunked version has work `n²/(2T)` and span `~n/T` for the bubble stage plus merge-tree span `O(log T) · merge-time`.
+For 1M elements split into 5 chunks of 200k, bubble runs `ceil(200k/2)` even+odd cycles. Each cycle processes ~200k pair comparisons. In the P=8 kernel, 32 vector min/max instructions cover a 32-element block over 2 cycles (i.e., 0.5 vector instructions per compare per cycle pair), plus shifts. At ~15 G vector ops/s, the rough single-thread compute time is seconds-scale; five threads cut it, leaving ~1 s wall clock. Notice we did not need exact cycles to know the order of magnitude or that SIMD + chunking are the big levers.
 
-### Lesson 1 — Key takeaways
-- Always name the metric: latency, throughput, work, span, cycles, bytes.
-- Most optimizations move one of four levers: fewer operations, better issue rate, less data movement, less synchronization.
-- Complexity constraints need precise definitions; otherwise constant-factor tricks slide into changing the algorithm.
+✅ **Checkpoint:** If chunk count `T` doubles from 5 to 10 with fixed algorithm rules, what happens to total comparisons and asymptotic class? Why did we forbid it?
 
-### Common traps
-- Comparing single runs on a noisy machine.
-- Measuring one stage while optimizing total runtime (or vice versa).
-- Assuming speedup scales linearly with threads.
-- Ignoring initialization/allocation/page-fault costs that are inside the timer (see Lesson 4).
-
-### Exercises
-1. For `n = 1,000,000` and `T = 5`, compute bubble pair comparisons for one whole array vs five equal chunks. How many total compare-exchanges, and what is the theoretical work ratio?
-2. If 4% of a task is serial and the rest perfect, what is the maximum speedup at 5 threads? At infinite threads?
-3. In the clean Rust file, merge sort costs ~13 ms and bubble ~1,000 ms. If we speed merge sort up by 10× (to ~1.3 ms), what happens to total runtime? What does this say about where engineering effort should go?
+⚠️ **Common trap:** optimizing the wrong stage because you looked at percentages without knowing total times. At the end, merge is ~1 ms while bubble is ~1000 ms; a 10× merge improvement changes total runtime by ~0.1%.
 
 ---
 
-## Lesson 2 — How a CPU Executes Your Loop
+## Lesson 2 — The CPU under the hood
 
-### 2.1 Pipelines, issue width, and out-of-order execution
+🎯 **Objectives:** explain how superscalar out-of-order execution changes loop cost; identify dependency chains and store-to-load forwarding hazards; explain branch misprediction and why branchless code wins on random data; understand issue-width/roofline limits.
 
-A modern ARM64 core is **superscalar**: it can fetch/decode/issue several instructions per cycle (commonly 4–8 wide depending on core), with an out-of-order engine that executes ready instructions while earlier independent ones wait. Key consequences:
+### 2.1 The pipeline picture
 
-- **Instruction-level parallelism (ILP)**: independent operations overlap. A loop with 4 independent adds can run ~4× faster than a chain of 4 dependent adds, even on one core.
-- **Latency vs throughput**: an instruction may have latency (say 4 cycles for an integer ALU op, 10+ cycles for a load) but a throughput of 1/cycle or higher. Keep enough independent work in flight to cover latencies.
-- **Register file pressure**: vector code has 32 NEON registers (`v0`–`v31`, 128-bit each). Trying to keep too many vectors live forces **spills** to the stack, turning registers into memory traffic.
-
-Our P=8 bubble kernel was explicitly analyzed for this: with P=8 streams and 2 fused cycles it achieves a tight loop with no vector spills; increasing fused cycles to 3–4 or streams to 10+ caused heavy spilling and slowdowns. “More aggressive” was not better.
-
-### 2.2 Dependencies: the hidden serialization in "parallel" code
-
-Three dependency kinds:
-
-- **Read-After-Write (RAW)** true dependency: `a = x + 1; b = a * 2;`
-- **Write-After-Read (WAR)** / **Write-After-Write (WAW)**: handled by register renaming on out-of-order CPUs.
-- **Memory dependencies**: the CPU must preserve load/store ordering to the same address unless it can prove independence. **Store-to-load forwarding** lets a load immediately after a store read the stored value, but it adds latency (~4–5 cycles on many cores) and creates a serial chain if every iteration stores an address the next iteration loads.
-
-This is exactly why classic stride-1 bubble sort was 3.5× slower per comparison than odd-even phases:
-
-```c
-/* stride 1: iteration i+1 loads a[i+1], which iteration i just stored */
-for (size_t i = lo; i + 1 < end; i++) cmp_swap(a, i);
-
-/* stride 2: consecutive pairs are disjoint, so iterations do not depend */
-for (size_t i = lo; i + 1 < hi; i += 2) cmp_swap(a, i);
+```text
+ instruction stream
+       │
+       ▼
+┌───────────┐   ┌───────────┐   ┌───────────┐   ┌─────────────────────────┐
+│  fetch    │──►│  decode   │──►│  rename   │──►│ out-of-order scheduler  │
+└───────────┘   └───────────┘   └───────────┘   │  (waits on operands,    │
+                                                │   issues multiple ops)  │
+                                                └───────┬─────────┬───────┘
+                                                        ▼         ▼
+                                                ┌──────────┐ ┌──────────┐
+                                                │ ALU 0..k │ │ load/store│ ...
+                                                └──────────┘ └──────────┘
 ```
 
-In the stride-2 loop, iteration `k` touches `a[2k], a[2k+1]`; iteration `k+1` touches `a[2k+2], a[2k+3]`. There is no cross-iteration dependency, so the CPU can overlap multiple iterations and even vectorize them. We fused this observation with the odd-even transposition algorithm: alternating even/odd disjoint pair phases is both **parallelizable across threads** and **friendly to ILP/SIMD within a thread**.
+A modern ARM64 core issues several instructions per cycle and executes instructions out of order as soon as their operands are ready. Performance depends on having enough **independent** instructions in flight to cover latencies:
 
-### 2.3 Branch prediction: the 50% misprediction disaster
+- ALU ops: ~1–4 cycle latency, multiple per cycle;
+- loads: several cycles to L1, tens to main memory;
+- vector ops: 4 lanes at a time, similar issue-width constraints.
 
-Conditional branches are speculated using a branch predictor. On random data, a comparison like `a[i] > a[i+1]` is ~50% true/false, which is effectively unpredictable. Each misprediction flushes the pipeline and costs roughly 10–25 cycles on modern cores. For several hundred million compares, this dominates.
+### 2.2 Data dependencies are the real loop limit
 
-The fix — **branchless compare-exchange** — has no data-dependent control flow:
+```c
+/* stride-1 bubble pass */
+for (size_t i = 0; i < n - 1; i++)
+    if (a[i] > a[i+1]) swap(&a[i], &a[i+1]);
+```
+
+Iteration `i` writes `a[i+1]`; iteration `i+1` reads `a[i+1]`. Store-to-load forwarding lets it proceed, but each iteration waits on the previous store's data (~4–5 cycles), serializing the loop.
+
+Odd-even transposition alternates **disjoint** pairs:
+
+```text
+Even phase:  [0,1] [2,3] [4,5] [6,7] ...
+Odd phase:      [1,2] [3,4] [5,6] ...
+```
+
+Each phase's pairs do not overlap, so iterations are independent: the CPU overlaps them, and SIMD can process several pairs per instruction. This one structural change was ~3.5× faster per comparison than stride-1 bubble.
+
+### 2.3 Branches, speculation, and branchless code
+
+Random compare results are ~50/50 unpredictable:
+
+```text
+                  branch predicted
+                       │
+        ┌──────────────┴──────────────┐
+        ▼                             ▼
+   continue straight           flush pipeline,
+   speculatively               restart at other path
+                                  (~10–25 cycles lost)
+```
+
+On 100k elements, replacing the conditional swap with branchless min/max:
 
 ```c
 int swapped = x > y;
-a[i]     = swapped ? y : x;   // conditional select (csel/cmov)
+a[i]     = swapped ? y : x;
 a[i + 1] = swapped ? x : y;
 ```
 
-At 100k elements, this changed single-threaded bubble from ~4.08 s to ~0.78 s (~5.2×). It also enables SIMD: `smin`/`smax` do the same thing on 4 lanes at once with no branches.
+reduced single-thread bubble time from ~4.08 s to ~0.78 s (~5×). It also makes vectorization possible: NEON `smin/smax` performs four branchless compare-exchanges per instruction.
 
-**When branches are fine:** predictable patterns (sorted input, fixed loop bounds), cold code, or when a branch skips substantial work. Early-exit on random data in bubble sort was rejected: random arrays need ~99.6–99.8% of the worst-case `n` phases, so swap tracking only added overhead. This is a recurring theme: **measure data-dependent algorithms on realistic data distributions**.
+⚠️ **Trap:** branchless always stores both elements even when unchanged, increasing store traffic. On random data, avoiding mispredictions wins; on nearly sorted data, a predictable branch may be faster. Always consider the distribution.
 
-### 2.4 Instruction mix and issue rate
+### 2.4 Instruction mix and the issue limit
 
-Our final bubble kernel's inner step processes a 32-element block for two odd-even cycles with about:
+Our final bubble kernel's inner step (one 32-element block over two fused odd-even cycles) contains roughly:
 
-- 32 `vmin`/`vmax` vector ALU instructions (8 per cycle computation phase ×4 phases across two cycles),
-- 4 `vext` shuffle instructions,
-- loads/stores for 8 stream vectors per block.
+- 32 `vmin/vmax` vector ALU ops (4 lanes each),
+- 4 `vext` shuffle ops,
+- vector loads and stores (8 stream vectors in, 8 out).
 
-At 4 lanes per vector, the theoretical minimum is **0.5 vector min/max per scalar compare-exchange**. Measured throughput was ~13.7–15.8 G min/max ops/s against an estimated issue peak of ~13–17 G/s, i.e. ~97% of the vector instruction-issue roofline. When you reach that point, the only remaining wins are fewer operations, not "writing it tighter".
+Since a scalar compare-exchange needs 0.5 vector min/max on average (4 lanes per instruction), the kernel executes close to the theoretical minimum instruction count. Measured issue rate was ~13.7–15.8 G min/max/s vs a ~13–17 G/s peak estimate: ~97% of the vector-issue roofline.
 
-### 2.5 Clock frequency, power, and virtualization
+### 2.5 Frequency, power, and virtualization reality
 
-Performance in real environments also depends on:
+- Sustained vector load can lower clocks via power/thermal management.
+- On a shared VM, other tenants compete for CPU time and caches; observed timings varied up to ~2×.
+- Thread pinning (`pthread_setaffinity_np`) reduces migration variance; in our data it helped consistency, though the simple version omits it with little average impact.
+- 5 vCPUs may be 5 cores or 5 threads on fewer cores depending on host topology; check `lscpu`, but note VMs may hide cache sizes.
 
-- **Dynamic frequency scaling and thermal limits**: sustained vector workloads can lower clocks; shared VMs may schedule other tenants on the same physical resources.
-- **vCPU topology**: 5 vCPUs may map to physical cores or hyperthreads unpredictably. In our environment `Thread(s) per core: 1`, `Core(s) per cluster: 5`, but hidden cache sizes and host contention made timings vary 2× or more.
-- **Pinning**: binding threads to distinct CPUs (`pthread_setaffinity_np`) reduced migration and some variance; for bubble chunks it was kept in optimized versions, omitted in the simple version without a major penalty.
+✅ **Checkpoint:** Why did stride-1 bubble sort suffer on an out-of-order CPU? Draw the data dependency. Why does branchless code also help SIMD?
 
-### Lesson 2 — Key takeaways
-- The CPU overlaps independent work; feed it independent chains and avoid long dependency paths.
-- Memory ordering and store-to-load forwarding create hidden serial chains; stride-2 disjoint loops avoid them.
-- Branch misprediction is often the single largest scalar bottleneck; replace 50/50 branches with conditional selects or SIMD min/max.
-- Roofline reasoning: find whether you are bound by issue width, dependency latency, memory bandwidth, or synchronization.
-
-### Common traps
-- Assuming `-O3` fixes everything; LLVM/GCC make different trade-offs and sometimes generate worse code after a small source change.
-- Unrolling "because unrolling is faster": it can increase register pressure and spills (we measured manual unrolling of the P=8 kernel at 2/4/8 to be slower in Rust).
-- Using `volatile` or atomics in hot data loops (kills optimization).
-- Measuring peak throughput on data that fits in L1 and assuming it holds for 4 MB arrays.
-
-### Exercises
-1. Rewrite a conditional swap loop in branchless form. Why does the compiler sometimes still emit a branch? (Hint: NaN for floats, signed vs unsigned, compiler flags, `if` with side effects.)
-2. Construct a loop with an accidental loop-carried dependency (e.g., sum accumulating in one variable). How would you add ILP? (Hint: multiple accumulators.)
-3. Estimate cycles for 1M bubble compare-exchanges at ~13.7 G vector min/max/s vs a scalar branchy implementation with 50% mispredictions at ~25 cycles each.
+🧪 **Experiment:** Write a micro-loop with (a) dependent accumulation, (b) four independent accumulators. Measure. Explain the cycle difference.
 
 ---
 
-## Lesson 3 — The Memory Hierarchy
-
-### 3.1 Caches in one page
-
-A cache stores recently used data in fixed-size **cache lines** (typically 64 bytes on ARM64, though our VM hides exact geometry). Access hits in L1 (~3–4 cycles), L2 (~10–20), L3 (~30–50), and DRAM (~100–300+ cycles) vary across chips. Caches are set-associative: an address maps to a set; multiple lines can live in a set; conflicts cause evictions.
-
-Key effects relevant to this project:
-
-- **Spatial locality**: sequential scans stream through cache lines efficiently; prefetchers recognize strides.
-- **Temporal locality**: data reused quickly stays in cache. Cache tiling (sorting 8192-element blocks fully before merging top levels) keeps each tile hot across all internal merge levels.
-- **Cache set/bank conflicts**: two threads scanning buffers whose addresses differ by a problematic stride can hammer the same sets or banks. In the project, allocating all five chunks' scratch in one contiguous mapping made the 5-thread bubble kernel ~2× slower than giving each chunk its own page-rounded `mmap`; separate mappings changed the address interleaving across sets/banks. (Exact cache geometry was unknown; the effect was measured directly.)
-- **False sharing**: two threads writing to different variables that share a cache line bounce the line between cores, costing 10s–100s of cycles. Per-thread flags were padded to 64 bytes; contiguous chunk assignments avoid boundary false sharing except at the few boundary elements.
-
-### 3.2 Memory traffic of bubble sort
-
-A naïve two-phase odd-even implementation streams through the entire array once per even phase and once per odd phase, reading and writing every element each time. At `n = 1M`, one full sweep is 4 MB read + 4 MB written; there are ~`n` phases. That is terabytes of traffic over a 1-second run.
-
-Two attacks were used:
-
-1. **Fusion**: combine the even and odd phases of one cycle into a single streaming pass (each element read/written once per cycle instead of twice). Early scalar fusion failed because of a serial carry dependency; the vectorized P=8 kernel succeeded because it processed 32-element blocks with a pipelined state, keeping the algorithm exact while halving traffic.
-2. **Chunking**: sort five chunks independently. Each thread scans only its own 800 KB chunk, which also improves locality; the final merge traverses each element only a few times.
-
-Note the subtlety: the final kernel was reported by its authors to be **primarily ALU-bound** (L1-resident vs streaming differed only ~3% in a microbenchmark) — fusion's main win in the final kernel was enabling fewer shuffle instructions and better register reuse, not dramatically less DRAM traffic. Always check which roof you are hitting; don't optimize memory blindly.
-
-### 3.3 Allocators, page faults, mmap, and huge pages
-
-- Large `malloc` allocations (like 4 MB buffers) in glibc are usually served via `mmap`, which returns zeroed pages that are **faulted in on first touch**. First-touch page faults can cost milliseconds for a 4 MB buffer — significant compared to a 1.3 ms merge sort.
-- `mallopt(M_MMAP_THRESHOLD, 128*1024)` prevents glibc's dynamic threshold from rising after large frees, keeping the per-chunk bubble scratch as fresh page-aligned mmap regions (measured faster than recycled heap memory for that streaming kernel).
-- **Pre-touching scratch** (writing one byte per page) before the timer gives apparent speedups but is a **timing-integrity violation** if the baseline paid those faults inside the timed region. In the optimized Rust/C files, scratch preparation stays inside the timed sort call (except pool creation, which was the original harness convention).
-- **Huge pages / THP / `MAP_POPULATE`** were tried: neutral or slower in this environment. TLB pressure for sequential 4 MB scans was evidently not the bottleneck, and pre-faulting added cost.
-
-### 3.4 Streaming hints, alignment, and code placement
-
-- 64-byte alignment of buffers and hot functions was used. Aligned vector loads/stores and code alignment can matter (see Lesson 11 on the Rust port and function alignment experiments), but only some alignment changes were real wins; always measure.
-- **Write-allocate**: stores bring cache lines into cache; unconditional branchless stores every pair dirty cache lines even when no swap occurs. Removing them would require branches (bad on random data); in our workload the vectorized writeback was still fastest.
-- **Non-temporal stores** were not used: data is reused throughout the sort, so bypassing cache would hurt.
-
-### Lesson 3 — Key takeaways
-- Caches reward sequential access, reuse, and tiling; they punish false sharing and address conflicts.
-- Page faults and allocator behavior belong to your performance model, not just algorithm textbooks.
-- Cache geometry may be hidden in clouds/VMs; infer effects experimentally rather than assuming textbook numbers.
-- Keep memory traffic measurements tied to the actual bottleneck (ALU vs memory vs latency).
-
-### Common traps
-- Allocating one big shared scratch region for multiple threads doing synchronized identical strides (cache-set/bank interplay).
-- Warming up/pre-touching data outside the benchmarked region without running the same setup for the baseline.
-- Assuming huge pages always help.
-- Mixing up latency (one pointer chase) with bandwidth (streaming scans).
-
-### Exercises
-1. Why does sorting 8192-element tiles keep data in cache better than running a global bottom-up merge across all 1M elements?
-2. Design a false-sharing microbenchmark: two threads increment adjacent `AtomicUsize` vs padded counters 64 bytes apart. Predict the result and test it.
-3. What changes in the benchmark if scratch allocation is moved before `t0 = Instant::now()`? List both the measured effect and why it is or isn't fair.
-
----
-
-## Lesson 4 — Measurement Science and Honest Benchmarking
-
-### 4.1 Noise is the enemy
-
-Our machine was a shared 5-vCPU VM with other workloads (pytest at ~100% CPU, browser processes). Consequence: the same program varied from ~1.0 s to ~2.1 s on the 1M bubble stage; merge varied from ~1 ms to several milliseconds. Lessons learned:
-
-- **Single runs lie.** Use many repetitions and report min/median/percentiles.
-- **Interleave A/B runs** (alternate baseline and candidate in randomized order per round) so slow periods hit both equally. Compute paired ratios (`cand/base`) and take their median.
-- **Pin threads** where the environment is noisy to reduce migration variance.
-- **Isolate stages** with in-process repeated-call harnesses (calling `merge_sort_parallel` 100–2,000 times in one process) so sub-millisecond kernels can be measured despite process startup and scheduling noise. Harness results must keep setup semantics equal for C and Rust.
-
-### 4.2 Fresh inputs, not one fixed sample
-
-Early rounds reused a single fixed `numbers.bin` and `t_100k.bin`. The user rightly caught this: optimizing/benchmarking on one fixed random sample risks overfitting (even if sorting's operation count is data-independent in our branchless code, cache/branch/timing behavior can vary). The corrected protocol:
-
-- Generate a **new random file** every paired A/B round (`generate.py` with a fresh seed or OS randomness).
-- Run baseline and candidate on the same fresh file.
-- Validate across multiple fresh files (e.g., 10+ fresh 100k files, 4+ fresh 1M files, several repetitions each).
-- Reject outliers; require a consistent >3% paired median improvement.
-
-This protocol caught two false leads: agent 10's retuned merge constants looked faster in a small sample but did not replicate (>3%) in a larger fresh-file test; agent 14's large-chunk bubble tweak was only ~1.9% median (below threshold) and was not adopted.
-
-### 4.3 Correctness is part of performance
-
-Speed with wrong output is worthless. Every version was checked for:
-
-- **Sortedness** of both output arrays.
-- **Output equality**: bubble and merge outputs identical (ensures no element loss/duplication).
-- **Multiset equality vs `qsort`** in agent harnesses.
-- **Edge cases**: `n = 0, 1, 2, 3, …` odd/tiny sizes, non-multiples of tile/vector sizes, duplicates, sorted, reverse-sorted, `INT32_MIN`/`INT32_MAX`.
-- **Thread counts 1–5** (and larger in stress tests), plus stress loops and ThreadSanitizer for the concurrent pool.
-
-A subtle concurrency bug (stale task fetch after the pool reset its queue) produced rare mismatches; the fix was an epoch/participant barrier. A subtle Rust codegen issue (sort16 scalar alias fallback) produced correct but 26%-slower results until isolated. Both show why rigorous verification is continuous, not a final checkbox.
-
-### 4.4 Timing integrity rules
-
-When comparing implementations:
-
-- All work a sort call requires (scratch allocation, page faults, thread creation unless part of a shared pool established by the harness before timing) stays inside the timed region for both baseline and candidate.
-- Don't move setup to `main` before the timer to "win" a benchmark.
-- Don't change dataset difficulty between candidates.
-- Don't change complexity or violate the stated algorithm rules (e.g., secretly swapping bubble for merge).
-
-### 4.5 The experimental loop
-
-Our autonomous optimization campaign ran 14 independent agents in rounds. Each fresh agent received the current best source and attempted improvements; candidates were adopted only after independent reproduction (fresh inputs, paired A/B, correctness). Improvements were found repeatedly (NEON bubble layouts, merge networks, pool design), then tapered off as both kernels approached hardware issue limits. The loop was capped at agent 14 after two final unsuccessful rounds (agent 13 no improvement; agent 14 ~1.9% median, below threshold), though the strict "three consecutive failures" condition had not yet been reached.
-
-### Lesson 4 — Key takeaways
-- Measure with repeated, interleaved, paired trials on fresh random inputs.
-- Separate noise from signal with min/median and paired ratios; isolate kernels with in-process harnesses.
-- Enforce correctness and timing integrity before believing any speedup.
-
-### Common traps
-- Optimizing to a benchmark's noise (accepting a "win" that doesn't replicate).
-- Reporting best-case numbers without noting variance or competing load.
-- Changing the dataset or moving setup outside the timer.
-- Confusing median improvements on one input with general speed.
-
-### Exercises
-1. Design an A/B experiment to detect a 5% improvement in a 1 ms kernel under ±50% noise. How many paired samples? Why does a paired design help?
-2. Write a checklist to review a benchmark claim for timing-integrity violations.
-3. Why is `n=0` and `n=1` testing important for pointer/mmap/threading code? (Hint: zero-length allocations, tasks with empty ranges, barrier participation.)
-
----
-
-# Part II — Algorithms and Parallelism
-
-## Lesson 5 — Sorting Theory You Need for Kernel Work
-
-### 5.1 Comparison lower bound and why algorithms matter
-
-Any comparison-based sort requires **Ω(n log n)** comparisons in the worst case (information-theoretic decision-tree argument: `n!` permutations require `log₂(n!) ≈ n log₂ n − 1.44n` bits). Merge sort achieves `O(n log n)`; bubble/insertion have worst-case `Θ(n²)`.
-
-For `n = 1,000,000`: `n²/2 = 5×10¹¹` pair compare-exchanges vs `n log₂ n ≈ 2×10⁷` — a factor ~25,000 in work. Even perfect SIMD/parallel constant-factor engineering can't close an asymptotic gap of that size; that's why the final benchmark still shows merge sort ~800–1000× faster than bubble sort, and why "optimizing bubble" is an exercise in constant-factor and parallel engineering, not in beating merge sort.
-
-### 5.2 Bubble sort and odd-even transposition
-
-Classic bubble sort repeatedly scans adjacent pairs and swaps out-of-order neighbors. It is inherently serial per pass because pair `(i, i+1)` overlaps `(i+1, i+2)`.
-
-**Odd-even transposition sort** alternates:
-
-- even phase: pairs `(0,1), (2,3), (4,5), …`
-- odd phase: pairs `(1,2), (3,4), (5,6), …`
-
-Within a phase, every pair is disjoint — parallelizable with no locks on the data. Why does it sort?
-
-- **0-1 principle:** A comparison network sorts all inputs iff it sorts all 0-1 inputs. For odd-even transposition, consider any 0-1 input: each phase moves 0s left across boundaries and 1s right; after `n` phases all 0s precede all 1s.
-- Equivalently, after `k` phases, every element is within `k` positions of its final sorted position; after `n` phases it is sorted.
-- **Phase count:** at most `n` phases; one even+odd cycle is 2 phases; with `K` cycles fused per memory pass, passes = `ceil(ceil(n/2)/K)` (our final kernel uses `K=2`, so `ceil(ceil(n/2)/2)` passes over the chunk). This worst-case fixed pass count allows removing swap flags entirely from the hot loop.
-
-Odd-even transposition performs the same worst-case `Θ(n²)` comparisons as bubble and is a genuine bubble-sort-family algorithm; it is also vectorizable because each phase is a stride-2 disjoint access pattern.
-
-### 5.3 Merge sort
-
-Bottom-up merge sort:
-
-- Treat the array as `n` runs of length 1 (or sort small runs directly with insertion sort / a sorting network).
-- Repeatedly merge adjacent runs of width `w` into runs of width `2w`.
-- Each level does `O(n)` work and there are `O(log n)` levels: `O(n log n)`.
-
-Recursive merge sort commonly merges into a temp buffer then copies back — **two** writes per element per level. A **ping-pong** implementation merges from buffer A into B, swaps roles next level, and (with correct parity) finishes in the desired buffer, making one read + one write per element per level. This simple change reduces memory traffic significantly.
-
-### 5.4 Sorting networks
-
-A **sorting network** is a fixed sequence of compare-exchange operations (comparators) independent of data. Examples:
-
-- **Batcher's odd-even mergesort** and **bitonic sort** give networks of size `O(n log² n)` (bitonic) or slightly better with odd-even merge.
-- For small sizes (8, 16, 32, 64, 128, 256), networks are ideal for SIMD: the same comparator pattern can be applied across vector lanes or across multiple independent blocks in parallel, and there are no branches.
-
-Our merge implementation uses:
-
-- Batcher network sort16 for base runs (16 elements),
-- bitonic merge networks for widths 16/32/64/128/256 built from min/max and lane-permutation primitives,
-- branchless streaming merge for larger widths.
-
-Sorting networks are data-independent — a double-edged sword: no branch misprediction, but you always perform all comparators even on nearly sorted data.
-
-### 5.5 Parallel work/depth of our two sorts
-
-- **Chunked bubble:** split into `T` chunks. Each chunk of size `n/T` does `Θ((n/T)²)` work; total `Θ(n²/T)`; for fixed `T` still `Θ(n²)`. Depth (span) per chunk `Θ(n/T)` phases, parallel wall clock `~n/T` phases. At `n=1M`, `T=5`, chunk=200k: phase count ~200k, each phase processing ~100k pair comparisons per thread (vectorized/parallelized inside).
-- **Merge sort:** chunk sort work `Θ(n log(n/T))`, merge tree work `Θ(n log T)`, total `Θ(n log n)`. Depth `Θ(log n · merge-span)` with split merges parallelized.
-
-### Lesson 5 — Key takeaways
-- Asymptotics bound what constant-factor work can achieve; always know your `n` and complexity class.
-- Odd-even transposition is the parallel-friendly form of bubble sort; fixed `n` phases suffice, enabling branchless/vectorized kernels.
-- Ping-pong buffers and cache tiling are standard merge-sort engineering.
-- Sorting networks trade data-independence (no branches) for fixed comparator counts; they vectorize beautifully for small sizes.
-
-### Common traps
-- Equating "parallel bubble sort" with "fast sort"; it's still quadratic.
-- Trying to skip compare-exchange logic with special-case branches that mispredict on random data.
-- Forgetting stability/duplicate semantics (our output checks ensure correctness; equal elements compare `<=` consistently).
-
-### Exercises
-1. Prove (or sketch) that odd-even transposition sorts a 0-1 sequence in at most `n` phases.
-2. Why does an even-length chunk need `len/2` cycles and an odd-length chunk need `(len+1)/2`? Test your formula on `n=3` and `n=5` by hand.
-3. Count comparisons for bottom-up merge sort with an initial run size of 32 on 1M elements; compare with run size 1.
-
----
-
-## Lesson 6 — Parallel Patterns, Synchronization, and Load Balancing
-
-### 6.1 Threads, scoped lifetimes, and work partitioning
-
-Our parallelization structure:
-
-1. **Data-parallel chunks:** split `n` elements into `T` contiguous chunks (recall contiguous chunks avoid false sharing; strided interleaving would put adjacent threads on the same cache lines).
-2. **Fork/join:** chunk sort runs in `T` threads; join; then merge levels.
-3. **Dynamic task pool (optimized versions):** workers loop over an atomic task index. This absorbs slight per-core speed differences and OS scheduling jitter. The simple Rust variant instead uses `std::thread::scope` and spawns `T` threads per chunk sort.
-
-Why contiguous chunks? Sequential scans per thread maximize prefetching and spatial locality; each thread owns its chunk's cache lines. In a **chunked bubble**, pair boundaries are confined to one chunk; each chunk is sorted independently and then merged.
-
-### 6.2 Work-pool design and memory ordering
-
-The optimized implementation uses a persistent pool:
-
-- `nworkers = T-1` worker threads plus main.
-- Main fills `tasks[0..ntasks]`, stores `ntasks`, resets `next_task`/`completed`, then increments `epoch` with `Release` ordering.
-- Workers spin-wait on `epoch` with `Acquire` loads (emitting `yield` inside the spin), then loop fetching `task = next_task.fetch_add(1, Relaxed)` until all tasks are drained. Each worker increments `completed` with `Release` when done.
-- Main also drains tasks; after its own work it increments `completed` and spins until `completed == nworkers + 1` (Acquire).
-
-**Memory-model theory:** release/acquire pairs establish happens-before: main's writes to task fields happen-before each worker's reads after observing the new epoch; worker task side effects happen-before main observes `completed`. Without such ordering, the CPU/compiler could reorder task writes past the epoch store or cache reads.
-
-**Race case study:** an earlier pool version reset the task array after main saw a completed count, without an epoch/participant barrier. A lingering worker could wake late, fetch a stale task index or race with the next batch, causing duplicate work or missing work. Rare intermittent mismatches exposed it; the epoch participant-arrival barrier fixed it and ThreadSanitizer + stress tests confirmed.
-
-**False sharing in synchronization:** `epoch`, `next_task`, and `completed` are hot atomics. They are separate fields; in C, barrier flags were padded to 64 bytes per thread to avoid adjacent flags sharing cache lines. High-frequency atomic contention on a shared line can dominate; our bubble loop's barrier version showed ~0.46 µs per barrier at 5 threads, which became negligible once phases were fused/chunks reduced passes.
-
-### 6.3 Merge-path splitting: parallel merging without locks
-
-Merging two sorted arrays `A[a0..a1)` and `B[b0..b1)` in parallel is non-trivial because output positions depend on both inputs. The **merge-path** trick splits the merged output at a rank `left_total`:
-
-Find `x` from `A` and `y = left_total - x` from `B` such that the smallest `left_total` elements are exactly `A[a0..a0+x)` plus `B[b0..b0+y)`. A binary search finds `x` in `O(log lenA)`:
-
-```
-low = max(0, left_total - lenB)
-high = min(left_total, lenA)
-while low < high:
-    x = low + (high - low)/2
-    y = left_total - x
-    if A[a0 + x] < B[b0 + y - 1]: low = x + 1   # x too small
-    else:                         high = x
+## Lesson 3 — The memory hierarchy
+
+🎯 **Objectives:** reason about cache lines, locality, false sharing, cache-set conflicts, page faults, and allocator behavior; explain why per-chunk `mmap` mattered for the bubble kernel and why cache tiling helps merge sort.
+
+### 3.1 The hierarchy
+
+```text
+ core 0                 core 1                core 2 ...
+┌─────────┐            ┌─────────┐
+│ L1I/L1D │            │ L1I/L1D │        ~3–5 cycles, tens of KB
+└────┬────┘            └────┬────┘
+     ▼                      ▼
+┌─────────┐            ┌─────────┐        ~10–20 cycles, hundreds of KB–MB
+│   L2    │            │   L2    │
+└────┬────┘            └────┬────┘
+     └──────────┬───────────┘
+                ▼
+          ┌──────────┐                    ~30–50 cycles, MBs, shared
+          │    L3    │
+          └────┬─────┘
+               ▼
+          ┌──────────┐                    ~100–300+ cycles, GB/s bandwidth
+          │   DRAM   │
+          └──────────┘
 ```
 
-Then left output `[out0, out0+left_total)` comes from `A[a0..a0+x), B[b0..b0+y)`, and right output from the remainders. The sub-merges write disjoint output ranges and read disjoint input slices → thread-safe with zero locks. Applying it recursively (1 split = 2-way, 3 splits = 4-way) lets the merge tree keep all `T` threads busy; in the optimized code the split point is also aligned to 4 elements for vector-friendliness.
+Caches move data in **cache lines** (typically 64 bytes on ARM64; the VM hides exact geometry). Algorithms that scan sequentially get prefetched and use each line fully. Irregular or conflicting access patterns waste bandwidth and stall.
 
-**Complexity note:** each split costs `O(log n)` binary search but total merge work remains `O(n log n)`; the log overhead is tiny relative to the `O(n)` merge at large sizes and pays off through parallelism and latency hiding.
+### 3.2 False sharing and address conflicts
 
-### 6.4 Latency hiding in merges: interleaving chains
+```text
+Thread A writes flag[0]  ─┐   same 64-byte cache line
+Thread B writes flag[1]  ─┘   → line ping-pongs between cores
+```
 
-A scalar merge has a dependency chain: each output requires loading `src[i]` and `src[j]`, comparing, selecting, and updating pointers. Load-to-use latency plus pointer update serializes progress. Two remedies:
+- **False sharing:** pad per-thread data to cache-line size (our per-thread flags use a 64-byte stride).
+- **Cache set/bank conflicts:** in the 5-thread bubble kernel, allocating all five chunks' scratch in one contiguous mapping made it ~2× slower than giving each chunk its own page-rounded `mmap`. Synchronized threads scanning addresses with the same low-order bits can collide in caches/banks/DRAM channels. Separate allocations change the mapping and eliminate the interference. Lesson: **memory layout across threads is part of the algorithm's performance model.**
+- **Contiguous chunks per thread** (not strided/interleaved) minimize sharing and maximize sequential locality.
 
-- **2-way / 4-way split inside a single merge** (our `merge_seq_2w` and 4-way vector loop): independent pointer chains alternate, giving the out-of-order engine multiple loads in flight.
-- **8-output vector steps**: process 8 outputs per loop iteration with compare masks and pointer advances; latency of `addv` is hidden by 4 independent chains.
+### 3.3 Memory traffic in bubble and merge
 
-This is a general technique: when a loop is latency-bound, create independent instances of the chain (loop unrolling with independent accumulators, split ranges, multiple streams) rather than merely increasing instruction count.
+- Bubble: each whole-array phase reads and writes 4 MB at n=1M; with ~n phases that is terabytes of traffic. Fusing even+odd phases into a single streaming pass halves traffic (one read/write per element per cycle instead of two). The final kernel was primarily ALU-bound (~3% difference between L1-hot and streaming in a microbenchmark), so fusion's main payoff was also fewer shuffle ops and better register reuse. Don't assume the bottleneck — measure it.
+- Merge: recursive merge + copy-back writes each element twice per level. **Ping-pong** merges write each element once per level into the alternate buffer and swap roles. Sorting 8192-element tiles completely before top-level merges keeps tiles cache-resident (cache tiling).
 
-### 6.5 Load balance and adaptive chunk counts
+### 3.4 Allocators, page faults, mmap, and timing integrity
 
-For merge sort, using exactly `T` runs can underutilize threads during merge levels (a level might have 2 merges, leaving threads idle). Fine-grained chunking (e.g., `k = 8·T`, capped, or adaptive `k=8/16/32` by `n`) gives the dynamic pool enough independent tasks per level. The total comparison work `O(n log n)` stays the same; we trade a few extra merge levels for better parallelism. For bubble sort, chunk count must remain `T` (increasing it would reduce the quadratic work and violate the algorithmic intent).
+- Large `malloc` allocations (4 MB buffers) typically use `mmap`; pages are zeroed and **faulted on first touch**. First touch of a 4 MB buffer can cost milliseconds — comparable to an entire optimized merge sort.
+- `mallopt(M_MMAP_THRESHOLD, 128 * 1024)` keeps glibc from raising the mmap threshold after frees, keeping per-chunk buffers page-aligned; measured faster than recycled heap regions for the streaming kernel.
+- **Pre-touching scratch** before the timer looks like a speedup but violates **timing integrity** if the baseline paid page faults inside the timer. The optimized programs keep scratch preparation inside the timed call (pool thread creation is the one pre-timer setup in the original harness convention and is identical across versions).
+- Huge pages / THP / `MAP_POPULATE` were tested and gave no consistent gain here; pre-faulting work added cost.
+- 64-byte alignment of buffers and hot functions was measured; some gains were code-layout noise/sensitivity rather than inherent alignment wins. Measure.
 
-### 6.6 Asynchronous subtleties: buffer parity and copies
+✅ **Checkpoint:** Why does sorting 8192-element tiles beat a single global bottom-up merge pass for cache behavior? Why could one contiguous scratch mapping slow down five synchronized threads?
 
-- **Ping-pong parity:** with a merge tree of `levels` depth, if the starting buffer parity is wrong, the final sorted result lands in the scratch buffer and requires an extra `O(n)` copy. The optimized merge sort computes the level parity and writes the final level directly into `a`. Even better, chunk sorting can target the buffer that makes the merge tree land in `a` without a final copy — an agent found and fixed a ~6–17% loss at 100k from that single final copy.
-- **Odd leftover runs** in unbalanced merge trees are simply copied to the next buffer (`memcpy`) while pairs are merged; alignment and parity alignment keep vector loads aligned at split points.
-
-### Lesson 6 — Key takeaways
-- Contiguous chunks maximize locality; dynamic task pools improve load balancing; scoped threads are cleaner when overhead is negligible.
-- Atomics and barriers need a memory-ordering argument: release/acquire, epoch barriers, participant counts.
-- Merge-path binary search partitions merge output into disjoint ranges, enabling lock-free parallel merges.
-- Independent pointer chains hide load-to-use latency; interleaving is often the real speedup in scalar merges.
-- Parities and copies matter: a hidden full-array copy can cost more than the algorithm's merge work at small `n`.
-
-### Common traps
-- Assuming `as_slice()`/raw pointer writes are synchronized without atomics/fences.
-- Spinning on a non-atomic flag (data race, optimizer may hoist).
-- Over-packing atomics/flags on one cache line.
-- Spawning threads inside inner loops; or using `thread::scope` per merge level for sub-millisecond kernels without measuring spawn overhead.
-- Forgetting the final parity copy or handling odd leftover runs incorrectly.
-
-### Exercises
-1. Simulate the epoch barrier protocol with two workers and one main thread. What goes wrong if main resets `next_task` while a worker is still between `fetch_add` and reading `tasks[idx]`?
-2. Given two sorted 1M-element halves, compute merge-path split positions for `left_total = n/2` by hand reasoning; why is `A[x] < B[y-1]` the right comparison?
-3. Design a parallel merge tree for 5 runs using scoped threads; how would you avoid copying leftover runs? (Hint: triple buffer or parity tracking.)
+⚠️ **Trap:** mixing up latency (one pointer chase) with bandwidth (large sequential copies). Both appear in caches but need different fixes.
 
 ---
 
-## Lesson 7 — Branchless Code, ILP, and Roofline Analysis
+## Lesson 4 — Measuring honestly
 
-### 7.1 Conditional selects and min/max
+🎯 **Objectives:** design and interpret benchmarks under noise; use paired interleaved runs and fresh inputs; compute useful statistics; enforce timing integrity and correctness.
 
-On ARM64, `csel` selects between two registers based on flags; `smin`/`smax` compute vector min/max. LLVM/GCC choose these for branchless ternaries. Sometimes the compiler can generate branches where you expect selects: check assembly if it matters.
+### 4.1 The noise story
 
-Our branchless compare-exchange:
+During this project the shared VM ran other workloads (one at ~100% CPU), making the same 1M bubble run vary from ~1.0 s to ~2.1 s and merge from ~1 ms to several ms. A single timing is almost meaningless. Rules learned:
 
-- Scalar: `int swap = x > y; a[i] = swap ? y : x; a[i+1] = swap ? x : y;`
-- Vector NEON: `mn = vminq(a, b); mx = vmaxq(a, b)` applied to lanes.
+1. **Many repetitions**, report minimum, median, p25/p75.
+2. **Interleave A and B** in randomized order per round, and analyze the **paired ratio** `candidate / baseline`; both see the same load.
+3. **Isolate short kernels** with in-process repeated-call harnesses (call `merge_sort_parallel` 100–2,000 times inside one process, copying the fresh input outside the timer each rep). Process startup/scheduling noise stops swamping a 1 ms kernel.
+4. **Use CPU pinning** when appropriate; avoid running benchmarks while doing other heavy work.
 
-Subtle cost: branchless unconditional stores write both elements even when no swap is needed, dirtying cache lines; branchy code stores only on swaps. On random data the branch misprediction penalty dominates the extra store traffic; on nearly sorted data a branchy/early-exit version could win. Always consider the distribution.
+### 4.2 Fresh inputs: the fixed-dataset mistake
 
-### 7.2 Data-dependent loops and early exit
+Early rounds reused one fixed `numbers.bin` and `t_100k.bin`. Even though sorting work is data-independent in our branchless kernels, reusing one file risks overfitting to cache/branch/timing quirks. The corrected protocol: **generate a new random file every paired A/B round**, run baseline and candidate on the same file, and validate over multiple fresh files (10+ at 100k, 4+ at 1M, multiple reps). Two "wins" disappeared under this protocol (agent 10's retuned merge constants were only ~1.5–2.4% median; agent 14's bubble tweak ~1.9%, below the 3% threshold) and were not adopted.
 
-Odd-even transposition always runs the worst-case pass count in the final kernel. Early termination would require tracking whether a cycle swapped, adding vector compare/OR/reduce work inside the hot loop plus periodic synchronization. Measurement showed the savings are ~0.2–0.4% of phases on random data (min phases ≈ 0.996–0.998 of `n`), while the tracking costs more than it saves — so tracking was dropped.
+### 4.3 Statistics for performance engineers
 
-In a different workload (already sorted, or mostly sorted arrays), an early exit check could be a huge win, and the optimal choice reverses. This illustrates **distribution-aware engineering**.
+- **Use paired differences/ratios**, not independent means: timing drift affects both runs similarly. Report median paired ratio and how many pairs favored the candidate.
+- **Median** is robust to scheduling spikes; **min** approximates best achievable clean hardware; **mean** is dominated by outliers on noisy VMs. Report all three when possible.
+- **Confidence intervals / bootstrap:** resample paired ratios to get a range. With 12–50 pairs and ±20% noise, a true 5% effect needs many pairs to distinguish from noise.
+- **Nonparametric test:** a sign test / Wilcoxon signed-rank on paired ratios tests whether the median ratio differs from 1 without normality assumptions.
+- **Effect size and practical significance:** a 1% win is usually not worth complexity; predeclare a threshold (we used >3% consistent paired median) and stick to it.
+- **Cold vs warm:** first call includes allocation/page faults; repeated-call harnesses measure steady state. Report which one you are comparing, and keep allocation semantics identical between C and Rust or baseline and candidate.
+- **Page cache / file state:** reading input outside the timer is fine and identical; make sure file caching, CPU frequency, and background load are comparable.
+- **Cgroups/quota/VMs:** `nproc` may not reflect available CPU quota; a "5-vCPU" VM may effectively deliver fewer cores under host contention. Check with a parallel scaling microbenchmark (ours showed ~4.2× with 5 threads in idle conditions).
 
-### 7.3 Roofline analysis of the bubble kernel
+### 4.4 Correctness is part of benchmarking
 
-The roofline model plots achievable performance vs arithmetic intensity, bounded by memory bandwidth and peak compute. For our ARM64 NEON core:
+Every candidate was checked for: both outputs sorted; bubble output == merge output; edge sizes `0,1,2,3,5,7,8,9,15,16,17,31,32,33,63,64,65,101,…10007`; duplicates, sorted/reverse arrays, `INT32_MIN/MAX`; thread counts 1–5; plus agent suites comparing multisets against `qsort`, stress loops, and ThreadSanitizer. A rare pool race and a Rust codegen regression were both caught this way.
 
-- Vector ALU ops (min/max) issue peak measured/estimated ~13–17 G ops/s (each op handles 4 int32 lanes).
-- The P=8/BBK=2 kernel executes per 32-element-two-cycle block step:
-  - 32 `vmin`/`vmax` instructions,
-  - 4 `vext` shuffle instructions (which share the vector issue pipeline),
-  - load/store instructions for 8 vectors (two per stream? 8 loads of stream vectors per block, 8 stores when output).
-- Per scalar compare-exchange, that's 0.5 vector min/max instructions theoretically minimal (4 lanes each).
-- Measured throughput ~13.7–15.8 G min/max/s ≈ 97% of vector issue peak.
+### 4.5 Timing integrity checklist
 
-What remains? Removing a shuffle (`vext`) per cycle via more streams/layouts was tried (P=4/4, 6/3, 8/1, 10/2, 12/2, 16/1, etc.) and either added shifts or spilled registers; microbenchmark variants (L1 cache blocking with halo and ping-pong buffers, unaligned-load/store kernels, hand-written asm rewrites, aligned-store representations) were slower. That is what "at the roofline" means in practice: further gains require changing the algorithm or violating constraints, not tweaking the same loop.
+- All required setup (scratch allocation, page faults, thread creation unless the harness convention pre-creates a shared pool) happens inside the timed region.
+- Baseline and candidate pay the same costs.
+- Dataset generation/distribution is not made easier for the candidate.
+- Complexity/algorithm rules are preserved.
+- Reported output includes correctness checks and exit status.
 
-### Lesson 7 — Key takeaways
-- Prefer conditional selects/min-max over 50/50 branches on random data.
-- Don't unroll/bloat blindly; watch spills and issue saturation.
-- Early exit profitability depends on data distribution; measure it.
-- Roofline tells you which optimization class can still help and when to stop.
+✅ **Checkpoint:** Why is median paired ratio better than comparing two single medians? Why did a 35% GPU/merge "speedup" from pre-touching scratch get rejected?
 
-### Common traps
-- Using branchless code on sorted data where branches are perfectly predictable (could be slower due extra work).
-- Treating compiler flags as a substitute for understanding codegen.
-- Chasing instruction counts without checking dependency or memory stalls.
-
-### Exercises
-1. Write a branchless `min`/`max` compare-exchange in C and inspect the AArch64 assembly for `csel`/`smin`/`smax`.
-2. Estimate bubble runtime at `n=1M`, 5 threads, if every chunk kernel ran at exactly 15 G min/max ops/s. Compare with observed ~1.0–1.4 s (load-dependent).
-3. Design an experiment to determine whether a loop is ALU-issue-bound or load/store-bound (hint: keep data in L1 vs stream arrays; vary one operation; check instruction counts).
+⚠️ **Trap:** accepting an improvement that only appears in one noisy run or on one fixed input; declaring victory before correctness checks.
 
 ---
 
-# Part III — SIMD, Kernels, and Compiler Craft
+## Lesson 5 — Profiling and hardware counters
 
-## Lesson 8 — SIMD and ARM64 NEON Programming
+🎯 **Objectives:** use standard profiling tools to find whether code is branch-bound, dependency-bound, issue-bound, cache-bound, or bandwidth-bound; read hardware counters; use debuggers/sanitizers; know what is unavailable in a VM.
 
-### 8.1 The NEON model
+### 5.1 The toolbox
 
-NEON is ARM's 128-bit SIMD: each vector register holds 4 × `int32` lanes (or other lane shapes). Three ingestion paths:
-
-1. **Compiler auto-vectorization** (GCC/LLVM): can generate `ld2`/`st2` or shuffles. In our early C code, GCC auto-vectorized the odd-even stride-2 loop using `ld2`/`st2` (de-interleaving even/odd elements into two vectors), giving a 5× speedup vs scalar branchy. Not all loops vectorize: alias checks, unknown strides, reductions, and control flow can block it.
-2. **Intrinsics** (`arm_neon.h` in C, `std::arch::aarch64::*` in Rust): explicit control, same instruction set. Our final kernels and merge networks use intrinsics for predictable codegen.
-3. **Hand-written assembly**: considered (and one agent hand-tuned a BK=2 loop); performance was equal to the compiler because both were ALU-issue-bound. Assembly is the last resort for rare instruction-level tricks, not a magic speedup.
-
-### 8.2 Core NEON primitives used in the course
-
-| Intrinsic | Meaning | Use in our code |
+| Tool | What it tells you | Typical command |
 |---|---|---|
-| `vld1q_s32` / `vst1q_s32` | load/store 4×i32 | vector loads/stores |
-| `vminq_s32`, `vmaxq_s32` | lane-wise min/max | branchless compare-exchanges |
-| `vrev64q_s32` | reverse lanes within each 64-bit half | pair swaps, bitonic steps |
-| `vextq_s32::<N>(a,b)` | extract 4 lanes from concatenation `a||b` shifted by N lanes | lane shifts across boundaries, carries |
-| `zip1/zip2`, `uzp1/uzp2`, `trn1/trn2` | interleave/deinterleave/transpose | 4×4 transposes, bitonic shuffles |
-| `vqtbl1q_u8`, `vqtbl2q_u8` | byte-wise table lookup (16B from 1 or 2 source vectors) | arbitrary lane permutation macros (e.g., bitonic merge pair) |
-| `vcgeq_s32`, `vaddq_u32`, `vaddvq_s32` | vector compare → all-ones mask; add; horizontal add | count how many elements taken from one stream in a merge step |
-| `vld2q_s32`, `vst2q_s32` | structured load/store de-interleave/interleave even/odd | two-phase bubble streaming (agent 1) |
-| `vbslq_s32` | bitwise select using mask | conditional lane merge after min/max |
+| `perf stat` | cycles, instructions, IPC, branch misses, cache misses, stalls | `perf stat -e cycles,instructions,branches,branch-misses,L1-dcache-load-misses ./sort_parallel numbers.bin 5` |
+| `perf record` / `perf report` | where time is spent (sampling stack PCs) | `perf record -g ./sort_parallel numbers.bin 5; perf report` |
+| Flame graphs | aggregated call-stack view | `perf script | flamegraph.pl > out.svg` |
+| `callgrind` / `cachegrind` | deterministic instruction/cache simulation | `valgrind --tool=callgrind ./sort_parallel ...` |
+| `strace` | syscalls, allocations/mmap patterns | `strace -f -e trace=mmap,munmap,clone ./sort_parallel ...` |
+| `taskset` | pin process/threads to CPUs to reduce variance | `taskset -c 0-4 ./sort_parallel ...` |
+| `/usr/bin/time -v` | wall/user/system time, context switches, max RSS | `/usr/bin/time -v ./sort_parallel ...` |
+| `objdump`, `nm -S` | disassembly, symbol sizes, inlining/spills | see Lesson 12 |
+| `perf c2c` (if available) | cache-line contention / false sharing | `perf c2c record ...` |
+| Sanitizers | memory/UB/thread bugs | C: `gcc -fsanitize=address,undefined` / `thread`; Rust: `-Zsanitizer=address` or `cargo +nightly` with sanitizer flags |
+| `gdb`/`lldb`, `rr` | exact state, replay debugging | breakpoints, watchpoints |
 
-### 8.3 Layouts: SoA vs AoS vs multi-stream
+### 5.2 Turning counters into hypotheses
 
-Vector algorithms require data in suitable lanes. Three layouts matter:
+- **High IPC (instructions/cycle) + low branch-miss rate + high vector execution** → compute/issue bound. In our bubble kernel, ~97% of vector issue peak explained why asm rewrites and more unrolling failed.
+- **High branch-misses** → branchless/min-max or data layout change (our 4.08 s → 0.78 s scalar win).
+- **High L1/L2 miss rate, low IPC** → locality/tiling/alignment or false sharing (our 5.2 s → 1.3 s merge and per-chunk mmap wins).
+- **High stalled cycles (memory/frontend)** → dependency chains, pointer-chasing, or instruction cache pressure; split chains or restructure.
+- **Low instructions per element** → vectors/wide merges (merge8/16-wide kernel).
+- **System time high / context switches** → thread creation, page faults, oversubscription; fix pool/allocator behavior.
 
-- **SoA (split arrays):** e.g., `E[i] = A[2i]`, `O[i] = A[2i+1]`. Even pairs are `(E[i], O[i])` (aligned lane-wise min/max), odd pairs connect `O[i]` with `E[i+1]` (needs a lane shift `vext`). This is clean and was agent 2's design: one `vext` per cycle per vector plus shift-form `H` to save another; with BK=2 fusion, 1.35–1.42 s at 1M.
-- **AoS interleaved:** `ld2` de-interleaves two vectors from contiguous pairs; the fused even+odd streaming pass with `INT32_MAX` sentinels was agent 1's design (2.0 s).
-- **P=8 multi-stream AoS blocks:** 8 streams interleaved so that one block of 32 elements holds 4 groups × 8 stream vectors. Within a group, even pairs are lane-wise between stream pairs (no shuffle!); odd pairs mostly lane-wise with only boundary stream `S7`/`S0` needing a `vext`. This amortizes shuffle cost over 8 streams and gave the final ~1.0 s kernel.
+**Example reasoning with `perf stat` (conceptual, since VM counters may be restricted):**
 
-The trade: more streams lower shuffle amortization but raise register pressure (32 vector registers). P=8/BBK=2 was the spill-free sweet spot; P=10/12/16 spilled.
+```text
+# baseline branchy bubble (scalar)
+instructions ~ n², branch-misses ~0.5*n² → IPC low, stalls huge
+# branchless bubble
+instructions similar, branch-misses ~0      → IPC jumps, ~5× speedup
+# NEON P8 kernel
+vector instructions per element ~0.5 min/max → issue peak ~97% → stop optimizing loop structure
+```
 
-### 8.4 Sentinel padding
+If `perf` is unavailable in your VM/container (common in cloud sandboxes), fall back to:
+- **wall-time microbenchmarks** (`Instant`/`clock_gettime`) with controlled in-process loops,
+- **assembly inspection** to count instructions and look for spills,
+- **controlled data-size sweeps** to infer cache effects (1k fits L1, 1M spills to L3/DRAM),
+- **valgrind/callgrind** where installed (slow but deterministic instruction/cache models).
 
-To vectorize over a chunk without scalar tail branches, round the chunk length up to a multiple of 32 and fill the extra positions with `INT32_MAX`. Because sentinels are the maximum possible signed 32-bit value, compare-exchange min/max can never push them into a lower position than real data; they stay at the tail. Pack/unpack loops touch only `q < len`, so the logical chunk is unaffected. This lets the kernel run a uniform vector loop without any bounds checks, while preserving exact correctness.
+### 5.3 Sanitizers and debug builds
 
-For NB: `INT32_MIN` sentinels were tested for a left-halo cache-blocking variant and a correctness issue was caught/fixed; on the right side, max sentinels are safe by monotonicity. Sentinels must match the comparison direction and edge.
+- **ThreadSanitizer** on the pool's stress tests verified the epoch barrier after the stale-task race fix. Race bugs can be rare; TSan + stress loops are necessary for custom synchronization.
+- **AddressSanitizer / UBSan** catch out-of-bounds, misaligned access, signed overflow, invalid pointers in test runs. Use during development, not on final performance binaries (overhead 2–20×).
+- **Rust equivalents:** `-Zsanitizer=address|thread` on nightly or cargo-fuzz/Miri for programs without FFI; our code uses raw pointers/FFI so tests must exercise both native and sanitizer builds.
+- **Fuzzing ideas:** random sizes/distributions, malformed input files (short/odd byte length), extreme thread counts, zero-length inputs, memory pressure.
 
-### 8.5 Auto-vectorization pitfalls: alias checks and in-place loops
+### 5.4 Profiling workflow recipe
 
-In the Rust port, `sort16_blocks(dst, src)` (sorting 16-element base runs) was auto-vectorized by LLVM, but LLVM inserted a runtime alias check. In the real chunk-sort parity, `dst == src` (in-place), so the check failed and execution fell back to a scalar path — ~26% slowdown in block sorting. C's GCC vectorized the in-place loop without that fallback. Fix: split into `sort16_blocks` (out-of-place) and `sort16_blocks_inplace(p)` (known single pointer), allowing the vectorizer to handle it. This is a prime example of why **performance is compiler- and context-dependent**; a microbenchmark `net_rs` had even been dead-code-eliminated because its output was unused, hiding the issue.
+1. Reproduce with a stable, in-process harness.
+2. Check correctness first.
+3. Measure wall time baseline (paired).
+4. Inspect disassembly and counters: candidate bottleneck category.
+5. Hypothesize one change; make it; verify; benchmark paired.
+6. If improved, re-profile; if not, log the result and revert.
+7. Stop when repeated approaches hit the roofline and counters show the limiting resource.
 
-### 8.6 Register pressure, spills, and instruction scheduling
+🧪 **Experiment:** Run a simple loop on your machine and inspect `perf stat` (or time + objdump if permission is denied). List IPC, branch-misses, cache-misses. Explain which lesson's optimization would help.
 
-- Every vector you keep live across a block step competes for 32 architectural registers (often fewer available after compiler temporaries). Spills show up as `str qN, [sp, #offset]` / `ldr qN` inside hot loops.
-- Software pipelining (loading next block while computing current) hides load latency but increases live state (our kernel keeps `EV[2][8]`, `h0/hp` arrays). Fusing 2 cycles with 8 streams sits at the edge; 3+ spilled.
-- Unrolling a huge vector body (our kernel's macro-based 8× outer unroll in C) was beneficial in GCC but made LLVM's Rust version slower due to pressure; it was reverted in Rust, with per-chunk throughput matching anyway. The C kernel is larger (0xea8 bytes) vs Rust rolled (0x1ec bytes) yet similar throughput — instruction scheduling matters more than code size here.
-
-### Lesson 8 — Key takeaways
-- Choose a data layout that aligns the bulk of comparisons lane-wise and minimizes shuffles; amortize unavoidable shifts across streams.
-- Sentinel padding enables branchless vector loops; choose sentinel values carefully.
-- Explicit intrinsics give deterministic codegen; auto-vectorization depends on alias analysis and function context.
-- Watch register pressure: more fusion/streams can spill and lose.
-
-### Common traps
-- Forgetting that vectorization across loop iterations requires disjoint iterations (or alias proofs).
-- Microbenchmarks whose results are dead-code-eliminated (always use a sink/checksum).
-- Using a sentinel that can be swapped into real data (e.g., MIN sentinel with ascending sort).
-- Assuming NEON is always faster: for some access patterns/dispatch (our early `ld2`/`st2` attempts) scalar branchless code was competitive.
-
-### Exercises
-1. Implement `rev4_lanes` (reverse the 4 lanes of an `int32x4_t`) via `vrev64q`+`vextq` and via `vqtbl1q_u8`. Which is fewer instructions? Why did C choose `tbl` while LLVM kept two instructions in Rust? (Hint: compiler cost models and instruction availability.)
-2. Why does P=8 AoS need only a shift at stream boundaries? Draw a 32-element block and mark which pairs are compared in each phase.
-3. Write a small C/Rust harness to time a vector kernel with an output checksum, and verify via disassembly that the loop is not eliminated.
-
----
-
-## Lesson 9 — Case Study: Building the Bubble Kernel
-
-This lesson walks the evolution of the bubble sort kernel, linking each step to the theory:
-
-### Step 0 — Naive sequential bubble (baseline)
-- `if (a[i] > a[i+1]) swap` → branch mispredictions on random data.
-- Stride-1 scan → store-to-load forwarding dependency.
-- Whole array one thread.
-- 1M result: **939 s**.
-
-### Step 1 — Branchless, parallel odd-even over whole array
-- Branchless compare-exchange (cmin/cmax) → ~5× at 100k.
-- Odd-even transposition phases → disjoint pairs; two phases per cycle; 5 threads + spin barrier; thread pinning; unrolling.
-- 1M: **31.4 s**. Still `5×10¹¹` pair operations; parallel scaling limited by barrier overhead and memory contention.
-
-### Step 2 — Parallel chunking + merge of runs
-- Split into `T=5` chunks; each thread runs odd-even transposition on `n/5` elements → total work `n²/(2T)` (still `Θ(n²)`), 5× less.
-- Merge sorted runs with parallel merge tree.
-- Fixed pass count (`ceil(len/2)` cycles; later `ceil(ceil(len/2)/BK)` passes for BK fused cycles).
-- 1M: **~5.2 s**.
-
-### Step 3 — Vectorization experiments
-- **Plain fused scalar odd-even with padding**: candidate layout with sentinels; initially slower (1.28 s vs 0.78 s single-thread at 100k) due to serial carry dependency.
-- **NEON `ld2`/`st2` fused stream over padded chunk** (agent 1): loads 8 elements de-interleaved, even min/max, odd with `vext`, stores interleaved; tracks swap masks every 64 cycles for early exit. 1M: **~2.02 s**.
-- **Split E/O arrays with software-pipelined K-cycle kernel** (agent 2): keeping E in shifted form H saves one shuffle; BK=2 optimal; per-chunk `mmap` scratch crucial for cache/bank behavior. 1M: **~1.35–1.42 s** (merge simultaneously improved).
-- **P=8 multi-stream AoS kernel** (agent 11): reorganizes into 8 streams × 4-lane vectors; one `vext` per group boundary amortized over 8 streams; two cycles fused per pass; no spills; unroll8 + code alignment tuning later. 1M: **~1.0 s** (fresh-input verified ~0.96–1.03 s).
-
-### Step 4 — Rejected bubble ideas and why
-- Larger fusion K/BBK (3,4,6,8) → register spills, 1.2–2.6× slower.
-- More/fewer streams (P=4/6/10/12/16) → worse shuffle amortization or spills.
-- Hand-written asm post-index rewrite of BK2 → neutral (already issue-bound).
-- Early-exit sortedness checks → random data needs ~99.7% of phases; overhead > gain.
-- L1 temporal cache blocking with halo + ping-pong buffers → 2–20% slower (more memory ops/pack overhead).
-- Aligned-store representation with extra shift → slower.
-- Explicit manual Rust unroll 2/4/8 → slower (LLVM register pressure).
-- `-mcpu=apple-m1/m2, cortex-a76, neoverse-n1` sweeps → no gain over `-march=native`.
-- THP/`MAP_POPULATE` → slower/neutral.
-- Fixed pass count vs periodic early exit → fixed passes slightly won for the final kernel (~0.5–1%).
-
-### Lesson 9 — Key takeaways
-- Optimize in layers: algorithm/parallelization, data representation, dependence structure, vectorization, then micro-tuning.
-- Most "clever" extensions beyond the sweet spot (K, streams, unroll) lose to spills or dependencies.
-- Keep an experiment log of rejected approaches; it prevents loops and documents why the design is at its limit.
-
-### Exercises
-1. For a chunk of length 200,000 with P=8 layout and BK=2, compute: groups, blocks `V`, scratch elements, number of passes.
-2. Explain why sentinels in the P=8 layout must be written before the first pass and why `INT32_MAX` cannot migrate into valid data.
-3. Estimate the kernel's minimum time: 200,000 elements, 2 cycles fused, 32 min/max + 4 vext per 32 elements per 2-cycle step, ~16 G issue/s. Compare with the observed ~0.75–0.8 s single-chunk time (consider only the pair-work term; note thread's clock/issue estimate uncertainties).
+✅ **Checkpoint:** If a merge kernel spends time in pointer-chasing with low IPC, high load-use stalls, and ~100% L1 hits, what category of fix applies? (Answer: latency/ILP hidden by interleaving chains or 8-wide steps, not memory bandwidth.)
 
 ---
 
-## Lesson 10 — Case Study: Building the Merge Sort
+# Part II — Algorithms and parallel thinking
 
-### Step 0 — Sequential merge sort baseline
-- Recursive merge into temp + `memcpy` back each level: two writes per element per level.
-- Branchy merge loop: unpredictable on random runs.
-- 1M: **60.4 ms**.
+## Lesson 6 — Sorting theory you need for kernel work
 
-### Step 1 — Parallel chunks + ping-pong + branchless merges
-- Bottom-up ping-pong levels: one read/write per element per level.
-- Using chunking + parallel merge tree, initial improvements brought merge to ~4–15 ms across iterations.
-- **Parallel merge-path splits**: each pair's output partitioned into 2 or 4 disjoint ranges via binary search; independent pointer chains interleaved (`merge_seq_2w`, 4-way vector merge).
-- **Persistent worker pool**: avoids `pthread_create`/`join` per merge level and absorbs load imbalance; atomic task queue + epoch barrier.
-- **Finer chunking**: adaptive `k` (8 for small n, 16/32 for larger) for pool load balance.
+🎯 **Objectives:** connect complexity bounds to optimization limits; prove odd-even transposition correctness intuition; understand sorting networks and the 0-1 principle; analyze work/span of chunked bubble and merge tree.
 
-### Step 2 — NEON base networks and vector merges
-- **Base runs:** Batcher odd-even **sort16** network; initial insertion sort replaced. C auto-SLP-vectorized sort16 across 4 blocks when inlining context allowed; Rust needed explicit in-place/out-of-place split to avoid LLVM's scalar alias fallback.
-- **Bitonic merge networks** for widths 16, 32, 64, 128, 256:
-  - `sort4_asc`, `bitonic_merge4_asc`, `bitonic_merge4_pair_asc` (final lane permutation fused via `vqtbl2q_u8` table lookups instead of 4 zip/trn shuffles in the optimized C/Rust).
-  - `merge16_vec`, `merge32_vec`, `merge64_vec`, `merge128_vec`, `merge256_vec`, `merge_vec_n`; generic vector bitonic merges disabled for widths ≥512 because the streaming merge is faster there.
-- **8-wide branchless streaming merge** for large pair merges:
-  - Load 4 vectors from each run; compute mins/maxes with reversed B lanes;
-  - Emit 8 outputs via paired `bitonic_merge4_pair_asc` and pointer advance computed from comparison masks (`cmge` + lane add + horizontal add): the mask count tells how many A elements were consumed; B advances by the complement; each chain independent across 4-way splits;
-  - Remaining tails merged by scalar branchless `merge_range_seq`.
-- **Cache tiling 8192** in chunk sort; aligned bounds/split cut points; parity alignment eliminates final copy.
-- **Persistent scratch** allocated and touched inside the timed call (timing integrity maintained).
-- Result: 1M **~1.2–1.4 ms** across 5 threads (fresh-input median ~1.3 ms).
+### 6.1 The comparison lower bound
 
-### Step 3 — What didn't help
-- 5–8 stream merges, 16-output steps, alternative bitonic4 shuffle networks: faster in L1-hot microbenchmarks but slower in full cache-cold parallel runs (spills/loads/tails).
-- Larger vector bitonic widths (>256): slower than streaming merge.
-- 8-way chain splitting: register spills in full workload.
-- Hugepages/MAP_POPULATE/pre-touch outside timer: neutral or unfair.
-- Pre-touching scratch before timer: apparent 14–20% gain, rejected as timing-integrity violation; inside-timed variant kept.
-- Moving thread pool creation before timer was baseline convention; kept consistent.
-- Agent 10's retuned constants/alignment and agent 14's BP6/BBK3 variant: below 3% threshold on fresh inputs; not adopted.
+There are `n!` permutations; a comparison decision tree needs `log₂(n!) ≈ n log₂ n − 1.44n` comparisons in the worst case. At `n = 1M`: `~2×10⁷` comparisons for merge vs `5×10¹¹` for bubble. No constant-factor work can close a 25,000× asymptotic gap — hence the final ratio of ~800–1000×.
 
-### Lesson 10 — Key takeaways
-- Ping-pong + cache tiling + sorting networks + streaming vector merge form a layered performance stack; each addresses a different bottleneck.
-- Split-based parallel merge keeps O(n log n) work and makes threads independent without locks.
-- Buffer parity/alignment can matter more than expected (final-copy elimination).
-- Microbenchmark wins don't always survive full cache/parallel conditions; validate in context.
+### 6.2 Bubble sort → odd-even transposition
 
-### Exercises
-1. Show why ping-pong merge sort with correctly chosen start buffer avoids a final copy. Derive the parity for `k = 5` runs and a 5-thread merge tree.
-2. Work out the lane arrangement in `merge16_vec`: given sorted `a[0..8)` and `b[0..8)`, why does reverse-lane `b` plus min/max halves produce a bitonic merge? Sketch for 4 elements.
-3. Write a small harness comparing branchy vs branchless merge on random equal-length runs; explain variance across sorted vs random data.
+Classic bubble scans `(0,1), (1,2), …`: overlapping pairs, serial dependency. Odd-even transposition alternates disjoint pair phases:
 
----
+```text
+cycle c, even phase:  (0,1) (2,3) (4,5) (6,7) ...
+cycle c, odd phase:     (1,2) (3,4) (5,6) ...
+```
 
-## Lesson 11 — Compilers, Toolchains, and Debugging Performance
+Why it sorts (0-1 principle intuition): for any 0-1 input, every phase moves 0s left and 1s right across pairs; after at most `n` phases all 0s are left of all 1s. By the 0-1 principle, a comparator network that sorts all 0-1 sequences sorts all sequences. Work: `n` phases × `n/2` pairs = `Θ(n²)`. Phase bound: after `k` phases each element can move at most `k` positions toward its sorted position, so `n` phases suffice. One even+odd cycle = 2 phases; with `BK=2` cycles fused per memory pass, passes = `ceil(ceil(len/2)/BK)`. This fixed count removes swap checks from the hot loop (early exit saves little on random data: ~0.2–0.4% of phases).
 
-### 11.1 Compiler flags that mattered
+### 6.3 Merge sort and ping-pong buffers
 
-Optimized builds used:
+Bottom-up merge sort merges runs of width `w` into `2w`. Naive implementation merges into temp and copies back = 2 writes/element/level. Ping-pong alternates source/destination buffers between levels; total work `O(n log n)`, memory traffic reduced. Cache tiling sorts small blocks (8192 elements) completely while resident, then merges top levels.
 
-- C: `gcc -O3 -march=native -funroll-loops -pthread -Wall -Wextra`
-- Rust: `rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C codegen-units=1 -C panic=abort`
-  - `codegen-units=1` improves cross-function inlining optimization.
-  - `panic=abort` avoids unwinding overhead.
-  - `target-cpu=native` enables the native ISA features (NEON is baseline on AArch64; native also tunes scheduling).
+```text
+level 1: [sorted run] [sorted run] ... → merge pairs into B
+level 2: B → merge pairs into A
+level 3: A → ...
+parity choice: ensure final level writes directly into target buffer (no final full copy)
+```
 
-Flag experiments that did NOT help or hurt:
-- LLVM `--unroll-count=4`, runtime-unroll flags: bigger code, neutral/slower or heavier spills.
-- `--align-all-functions=6`: aligned hot functions but did not close the Rust merge gap; the real issue was alias/vectorization and inlining choices.
-- `-mcpu=apple-m1/m2`, `cortex-a76`, `neoverse-n1`: no gain over native.
-- clang vs gcc comparisons: no clear win in the bubble kernel sweeps.
-- `-Ofast` / `-fno-tree-vectorize`: neutral/slower for our integer kernels.
+### 6.4 Sorting networks
 
-### 11.2 Reading assembly and symbol sizes
+A sorting network is a fixed sequence of compare-exchanges. Batcher's odd-even mergesort and bitonic sort build networks of `O(n log² n)` comparators. For small runs (8/16/32/…) networks are ideal for SIMD: no branches, predictable instruction sequence. Bitonic merge: given a bitonic sequence (increasing then decreasing, or created by reversing one sorted half), compare elements `dist` apart and min/max them; repeat with halving distance.
 
-Tools used repeatedly:
+Our merge stack uses:
+- Batcher **sort16** for 16-element base runs (C auto-SLP-vectorized across 4 blocks; Rust uses a dedicated in-place helper),
+- NEON bitonic merges for 16/32/64/128/256 (`merge16_vec`…`merge256_vec`),
+- branchless streaming merge beyond that.
 
-- `objdump -d binary | awk '/<func>:/,/^$/'` to isolate a function.
-- `nm -S --size-sort binary | grep func` to see whether functions were inlined or outlined, and relative code size.
-- Counting `smin/smax/vext/tbl/ldp/stp` to verify vectorization and look for spills (`ldr q, [sp]` inside hot loops).
-- Comparing compiler output across C and Rust to find codegen differences.
+### 6.5 Work and span of our parallel algorithms
 
-Key findings from disassembly:
-- C `rev4_lanes` compiled to one `tbl` while Rust emitted `rev64 + ext` (2 instructions). Replacing Rust's implementation with `vqtbl1q_u8` matched C, though the merge gap turned out to be dominated by the sort16 alias fallback.
-- C `merge_seq_to` was ~2.9× larger than Rust's due to GCC's aggressive loop unrolling; Rust heat was actually in sort16, not merge loops.
-- Rust `bubble_kernel_p8` is much smaller than C's (rolled vs GCC unroll8) but per-chunk throughput is equal/slightly better — code size ≠ speed.
-- Basis for choosing `#[inline(never)]` on Rust hot functions (`merge_seq_to`, `merge64_vec`, `bitonic_merge64_inplace`, `sort16_blocks`) to match C outlining and avoid register-pressure/code-bloat issues.
+| Stage | Work | Span / parallel wall |
+|---|---|---|
+| Odd-even whole array | `Θ(n²)` | `Θ(n)` phases |
+| Chunked bubble (fixed T) | `Θ(n²/T)` = Θ(n²) | `~n/T` phases on T threads |
+| Merge sort chunks | `Θ(n log(n/T))` | chunk sort single-thread path |
+| Merge tree | `Θ(n log T)` | parallel split levels |
+| Total merge | `Θ(n log n)` | depth + merge latency |
 
-### 11.3 Safety vs performance in Rust
-
-Rust's default bounds checks can slow loops if not hoisted/eliminated:
-
-- Our optimized Rust uses raw pointers and slices only where needed; `get_unchecked`/pointer arithmetic inside hot kernels and merge loops.
-- The clean Rust uses safe slices in the merge and packing loops and still reaches ~same bubble performance; merge sort pays a modest cost (13–16 ms vs C's ~10–13 ms for scalar merge? Actually optimized NEON merge is ~1 ms; clean scalar merge is ~13–16 ms).
-- Aliasing and auto-vectorization differ from C: LLVM's runtime alias checks can deoptimize in-place loops; explicit in-place/out-of-place functions (as done for sort16) restore vectorization.
-- TLS vs atomics: C's `__thread` threshold variable became an `AtomicUsize` in Rust; measurable but secondary.
-- `std::thread::scope` gives safe scoped threads; `Vec` safe allocation replaced `mmap` in the simple version without huge performance damage for bubble chunks (per-chunk allocations are still separate and page-backed by glibc for 800 KB buffers).
-
-### 11.4 Inlining, outlining, and code placement
-
-- GCC chose to outline `merge64_vec` and `bitonic_merge64_inplace`; Rust's `inline(always)` inlined them into `merge_sort_chunk_to`, producing a larger function and different scheduling. Matching C's outline decisions helped Rust merge performance.
-- Marking four hot merge functions `aligned(64)` in C compensated for code-address shifts after the bubble kernel grew; in Rust, `align-all-functions` was less effective, highlighting that layout effects are compiler-specific and noisy.
-- Outlining `merge_seq_to` (`#[inline(never)]`) matched C; inlining huge functions everywhere can hurt I-cache and register allocation.
-
-### Lesson 11 — Key takeaways
-- Inspect generated code; don't guess. `nm` and `objdump` are lightweight, fast analysis tools.
-- Understand your compiler's vectorization and alias behavior; shape source to help it (separate in-place/out-of-place, restrict/noalias, outlining).
-- Flags are fine-tuning; algorithmic and data-layout choices dominate.
-- Rust safety is compatible with high performance if hot spots use controlled unsafe or iterator patterns the optimizer understands.
-
-### Common traps
-- Adding `#[inline(always)]` everywhere (code bloat, I-cache misses, compile time).
-- Treating compiler flags as portable across GCC/LLVM.
-- Assuming Rust `unsafe` automatically matches C performance; LLVM still needs alias/vectorization-friendly code.
-- Forgetting that function addresses/layout can change performance by several percent (discovered via aligned(64) experiments).
-
-### Exercises
-1. Take a simple C loop and compile with `-O3 -S`; identify vectorization, unrolling, and blocking. Then compile with `-fno-tree-vectorize` and compare runtime.
-2. In the Rust port, find `sort16_blocks_inplace`; inspect the generated code for both alias-check branches. Explain why the in-place version is fast now.
-3. Compare symbol sizes of `merge_seq_to` in C vs Rust. Which has more instructions? Run both in the block-sort harness and explain why instruction count alone doesn't predict speed.
+✅ **Checkpoint:** Why does `n` phases (not `log n`) apply to odd-even transposition? Why is sorting-network code branchless even though it does many comparisons?
 
 ---
 
-# Part IV — The Campaign, Methodology, and Course Materials
+## Lesson 7 — Parallel patterns and synchronization
 
-## Lesson 12 — The Full Optimization Campaign and Results
+🎯 **Objectives:** choose chunking and scheduling strategies; explain memory-ordering requirements in a custom work pool; use merge-path splitting for lock-free parallel merges; hide merge latency with multiple chains; handle buffer parity and load balance.
 
-### 12.1 Progression table (1,000,000 int32, 5 threads, ARM64 5-vCPU VM)
+### 7.1 Data-parallel chunking
 
-Intermediate numbers are from the round where adopted; machine noise varied absolute times by up to ~2×, so ratios/trends matter more than individual digits.
+```text
+ array: [ chunk 0 | chunk 1 | chunk 2 | chunk 3 | chunk 4 ]  = 5 contiguous chunks
+ thread:    T0        T1        T2        T3        T4
 
-| Version / round | Key technique | 1M bubble | 1M merge |
+contiguous: sequential accesses, few cache-line boundaries, no false sharing
+strided:    thread i takes elements i, i+T, ... → every cache line shared → bad
+```
+
+Contiguous chunks maximize prefetching and locality and make each thread independent for chunk sort. Balanced splitting (`split_at_mut` in Rust; bounds array in C) ensures equal sizes. For merge sort, finer chunking (`k = nthreads * 8` or adaptive 8/16/32) gives the dynamic work pool enough independent tasks per merge level while preserving total `O(n log n)` work; bubble must keep exactly `nthreads` chunks per the complexity contract.
+
+### 7.2 Persistent work pool and memory ordering
+
+```text
+ main thread                                  workers (T-1)
+ ───────────                                  ───────────────
+ write tasks[0..ntasks]                       spin: acquire(epoch) == my_epoch?
+ store next_task = 0                                 │
+ store completed = 0                                 │
+ epoch.fetch_add(1, Release) ──────────────────────► observe new epoch (Acquire)
+ drain tasks (fetch_add next_task, Relaxed)          drain tasks
+ completed.fetch_add(1, Release)                     completed.fetch_add(1, Release)
+ wait acquire(completed) >= nworkers+1                spin for next epoch
+ repeat next level
+```
+
+- **Release/acquire** establishes happens-before: task-field writes by main are visible to workers that observe the new epoch; worker writes to output/scratch are visible before main observes completion.
+- **Relaxed `next_task`** is safe because it only allocates unique task indices; task contents are already published by epoch release/acquire, and completion is tracked separately.
+- **Epoch participant barrier** fixed a real race: an earlier version reset task counters and could race with a late worker fetching a stale index, causing duplicate/missing tasks. The fix uses an epoch number so workers only read tasks for their current epoch and main waits for all participants.
+- **False sharing:** atomic counters on the same cache line are hot; keep hot atomics separated/padded. Spin loops execute `yield` (`__asm__ volatile("yield")` in C, `core::arch::asm!("yield")` in Rust) to be power-friendly and let sibling threads run.
+- **Why a persistent pool?** `pthread_create`/`join` per level costs ~tens to hundreds of microseconds; merge levels at 1M run in ~1 ms, so pool reuse is essential in the optimized file. The clean Rust file uses `std::thread::scope` per chunk-sort call (acceptable overhead there; merge is intentionally simple).
+
+### 7.3 Merge-path splitting: parallel merge without locks
+
+Problem: merging two sorted runs writes outputs in an interleaved order, so two threads can't naively take different input halves. Solution: find a **rank split** so each thread gets a contiguous output range:
+
+```text
+A: [ sorted A left ][ sorted A right ]
+B: [ sorted B left ][ sorted B right ]
+          Output split at rank R = total/2
+
+Find x in [0, lenA], y = R - x in [0, lenB] such that:
+  max(A[a0+x-1], B[b0+y-1]) <= min(A[a0+x], B[b0+y])
+Binary search on x:
+  low  = max(0, R - lenB)
+  high = min(R, lenA)
+  while low < high:
+    x = (low + high) / 2; y = R - x
+    if A[a0+x] < B[b0+y-1]: low = x+1    # take more from A
+    else:                   high = x
+```
+
+Worked example: `A=[1,4,7]`, `B=[2,3,9]`, `R=3` → `low=0, high=3`:
+- x=1,y=2: A[1]=4 < B[1]=3? no → high=1
+- x=0,y=3: A[0]=1 < B[2]=9? yes → low=1
+- result x=1,y=2: left output = A[0..1]=[1] + B[0..2]=[2,3] → [1,2,3]; right = [4,7,9]. No locks; each side reads disjoint slices and writes disjoint outputs.
+
+Recursively split into 4 ranges for 4-way parallelism inside a single merge (`merge_seq_to` vector loop runs 4 independent pointer chains). Split cuts aligned to 4 elements for vector loads. Complexity remains `O(n log n)`; binary search overhead is tiny.
+
+### 7.4 Latency hiding: independent chains
+
+A scalar merge has a serial chain: load both candidates → compare → select → advance pointer. Splitting the output into 2 or 4 interleaved chains gives the out-of-order core multiple independent loads in flight, hiding load-to-use latency. The optimized 4-way merge (`merge_seq_2w` for medium sizes, 4-way vector loop for large sizes) improved single-thread merge throughput substantially. General principle: **if low IPC with high load-use stalls, create independent chains rather than reducing instruction count.**
+
+### 7.5 Buffer parity and leftovers
+
+- In a merge tree with `L` levels, starting in the wrong buffer means final output lands in scratch and needs a full `memcpy` back. Compute `L` and choose the starting buffer so the last level writes into `a`. At 100k this saved ~6–17% of merge time (a single copy).
+- When the number of runs is odd, the unpaired run is copied to the destination for the next level (`memcpy`); alignment and parity must be handled for the leftover run too.
+- Split cut points aligned to 4 elements reduce vector misalignment.
+
+### 7.6 Load balancing
+
+- Adaptive chunk count for merge (8 small, 16 medium, 32 large `n`; capped by `MAX_THREADS`) balances merge-tree tasks across 5 workers. A dynamic atomic task index balances uneven chunks/slow cores; scoped threads in the simple file each take equal chunks.
+- For bubble, chunk sizes are exact `n/T` (balanced by arithmetic); five threads each own one chunk.
+
+✅ **Checkpoint:** In the epoch protocol, which operations need release vs acquire and why? Where might false sharing occur in a pool? Why does merge-path splitting avoid data races even though both threads read the same source arrays?
+
+⚠️ **Trap:** spinning on non-atomic flags (compiler may hoist the load, data race). Forgetting `Release` on task publication can let workers see stale task pointers. Assuming locking is needed for parallel merges when rank splitting works.
+
+---
+
+## Lesson 8 — Branchless code, ILP, and roofline analysis
+
+🎯 **Objectives:** quantify branch misprediction cost; write branchless compare-exchange/merge; identify dependency chains; perform a roofline estimate for a vector kernel.
+
+### 8.1 Branches vs conditional selects
+
+A branch on random data mispredicts ~50% of the time; each misprediction flushes the pipeline (~10–25 cycles), dominating arithmetic. Branchless form uses `csel`/`cmov` or SIMD `smin`/`smax`:
+
+```c
+int swap = x > y;
+a[i] = swap ? y : x;
+a[i+1] = swap ? x : y;
+```
+
+Branchless code also enables vectorization because every iteration executes the same operations. Trade-off: it always stores, even when no swap occurs.
+
+### 8.2 ILP and loop structure
+
+```text
+stride-1 compare-exchange:
+  a[0]..a[1] → store → a[1]..a[2] (waits for store) → ...   serialize
+
+odd-even stride-2:
+  (0,1)  (2,3)  (4,5) ... → all independent → overlap/SIMD
+```
+
+ILP techniques used:
+- stride-2 disjoint pairs,
+- processing multiple vectors/streams per iteration (P=8 streams),
+- 4 independent pointer chains in merge,
+- software pipelining across blocks in the bubble kernel (keeps state for 2 fused cycles while streaming blocks; delays stores by 2 blocks).
+
+### 8.3 Early exit depends on data
+
+Random data needs ~99.6–99.8% of worst-case `n` phases in odd-even transposition; swap tracking added vector compares/reductions and synchronization overhead for ≤0.4% savings — dropped. On sorted data, an early check would win. **Always know your data distribution.**
+
+### 8.4 Roofline calculation for the bubble kernel
+
+- Work per 32-element block per 2 fused cycles: 32 min/max + 4 `vext` vector ops (+ loads/stores).
+- 4 lanes per vector, so ~0.5 vector min/max per compare-exchange average.
+- Measured NEON vector issue peak ~13–17 G ops/s (shared across vector ALU/ext/load-store issue ports).
+- Measured kernel throughput ~13.7–15.8 G min/max/s → ~97% of issue peak; L1-hot vs streaming difference only ~3%; no spills.
+- Conclusion: to go faster you must reduce instruction count or use a wider/different ISA (SVE). Further unrolling/stream tweaks were slower or neutral. This is what "hitting the roofline" means.
+
+### 8.5 Why unrolling can lose
+
+- Fusing more cycles (BK=3/4/6/8) or streams (P=10/12/16) caused register spills (32 NEON registers) and 1.2–2.6× slowdowns.
+- Manual Rust outer-loop unrolling by 2/4/8 increased code size and register pressure and was slower; GCC's pragma unroll 8 helped the C kernel slightly, but LLVM scheduling differed. Always measure; don't cargo-cult unrolling.
+
+✅ **Checkpoint:** Why did branchless code help bubble but not necessarily sorted data? Why can two independent accumulators or 4-way merge chains speed up code without fewer instructions?
+
+---
+
+# Part III — SIMD and kernel engineering
+
+## Lesson 9 — SIMD and data layouts on ARM64 NEON
+
+🎯 **Objectives:** understand NEON lane model and key intrinsics; choose layouts that minimize shuffles; use sentinel padding for branchless vector tails; diagnose alias/vectorization issues; manage register pressure.
+
+### 9.1 NEON basics
+
+- 32 vector registers (`v0`–`v31`), 128 bits = 4 × `int32` lanes.
+- Intrinsics live in `<arm_neon.h>` (C) / `std::arch::aarch64` (Rust).
+- Min/max are branchless lane-wise:
+  ```c
+  int32x4_t mn = vminq_s32(a, b);
+  int32x4_t mx = vmaxq_s32(a, b);
+  ```
+- See the intrinsics table and Rust/FI details in the language guides; key operations: `vld1q/vst1q`, `vminq/vmaxq`, `vextq`, `vrev64q`, `zip/uzp/trn`, `vqtbl1q/vqtbl2q`, `vbslq`, `vcgeq`, `vaddvq`, `vld2q/vst2q`.
+
+### 9.2 Layouts: SoA, AoS, and multi-stream
+
+We tried three layouts for the bubble kernel:
+
+**SoA (split even/odd):** `E[i]=A[2i]`, `O[i]=A[2i+1]`.
+- Even pairs are lane-wise `min(E,O)` — no shuffle.
+- Odd pairs need shift `O[i]` vs `E[i+1]` (`vextq`), one per vector per cycle.
+- Keeping `H = shiftL(E)` saved an extra shift; agent 2 got ~1.35–1.42 s at 1M.
+
+**AoS interleaved (ld2/st2):** stream pairs are contiguous; `vld2q` de-interleaves into even/odd vectors, `vst2q` interleaves back.
+- Fused even+odd streaming pass with `INT32_MAX` sentinels gave ~2.0 s at 1M (agent 1).
+
+**P=8 multi-stream AoS blocks (final):** 8 streams interleaved so a 32-element block contains 4 groups × 8 streams, laid out as `[S0 lanes0..3][S1 lanes0..3]...[S7 lanes0..3]`.
+
+```text
+logical positions:  group0: 0 1 2 3 4 5 6 7   group1: 8 9 10 ... 15  group2 ... group3 ...
+vector block:       S0 = [pos0, pos8, pos16, pos24]   (lane l = group l's stream 0)
+                    S1 = [pos1, pos9, pos17, pos25]
+                    ...
+                    S7 = [pos7, pos15, pos23, pos31]
+
+even phase:  compare streams (S0,S1),(S2,S3),(S4,S5),(S6,S7) lane-wise   ← no shuffle!
+odd phase:   compare (S1,S2),(S3,S4),(S5,S6) lane-wise + boundary S7/S0 via vext
+```
+
+Within-group odd pairs need no shuffles; only the boundary pair S7 of group `l` with S0 of group `l+1` uses `vext`, amortizing shuffle cost over 8 streams. This was the fastest layout (~1 s) and uses 2 fused cycles per streaming pass with software pipelining across blocks.
+
+### 9.3 Sentinel padding
+
+Round each chunk up to a full block multiple and fill unused slots with `INT32_MAX`. Since min/max never moves the maximum earlier than real data in ascending compare-exchange, sentinels stay at the tail and never corrupt valid data. Pack/unpack loops copy only `q < len`. This removes tail handling from the vector loop. A `INT32_MIN` left-halo idea in a cache-blocking experiment had a correctness fix required; direction of sentinels matters.
+
+### 9.4 Register pressure and spills
+
+There are 32 NEON registers; each array of vectors (`EV[2][8]`, `in[8]`, `B[8]`, ...) must live in registers across steps to avoid spills. The P=8/2-cycle configuration is spill-free; adding streams/cycles crosses the limit. Spills show in disassembly as stack loads/stores inside loops (`ldr q, [sp, ...]`). Unrolling giant bodies increases live ranges; sometimes smaller rolled code is faster.
+
+### 9.5 Auto-vectorization pitfalls
+
+- Compilers vectorize loops only when legal/profitable; runtime **alias checks** may be inserted if pointers might overlap. In the Rust port, `sort16_blocks` was vectorized with an alias check that failed when `dst == src` (the real in-place chunk parity), silently falling back to scalar → 26% slower block sorting. Fix: dedicated `sort16_blocks_inplace` (one pointer) + out-of-place version.
+- Microbenchmark dead-code elimination: timing a function whose output is never used can measure nothing. Always consume results (checksum/sorted assert).
+- Hand-written intrinsics vs auto-vectorization: GCC auto-vectorized our simple odd-even stride-2 C loop with `ld2/st2` in early experiments; explicit intrinsics gave deterministic P=8 behavior.
+
+✅ **Checkpoint:** Why does the P=8 layout need fewer shuffles than split E/O? Why is `INT32_MAX` the right padding value for ascending sorts? Why did Rust's `sort16_blocks` fall back to scalar?
+
+---
+
+## Lesson 10 — Case study: building the bubble kernel
+
+🎯 **Objectives:** follow an optimization campaign step by step, understanding what each experiment revealed and why most "more aggressive" variants failed.
+
+### 10.1 The journey
+
+```text
+939 s  sequential bubble
+  │  1. branchless compare-exchange        (~5× at 100k)
+  │  2. odd-even transposition phases (parallel + stride-2 ILP)
+  │  3. 5-thread parallel + spin barrier + unroll
+  ▼
+31 s   whole-array parallel odd-even
+  │  4. chunk into 5 chunks (work n²/(2T)) + merge runs
+  ▼
+5.2 s  chunked parallel bubble
+  │  5. NEON fused padded ld2/st2 streaming kernel (agent 1)
+  ▼
+2.0 s
+  │  6. split E/O arrays, software-pipelined BK=2 cycles, per-chunk mmap
+  │     (agent 2)
+  ▼
+1.35–1.42 s
+  │  7. P=8 multi-stream AoS, 2 fused cycles, no spills (agent 11)
+  │  8. unroll/pragma + alignment tuning (agent 12)
+  ▼
+~0.96–1.03 s  final (fresh-input quiet median; noisy machine ~1.2–1.6 s)
+```
+
+### 10.2 What each step teaches
+
+1. **Branchless:** 50% mispredicts dominate scalar random-data compare-exchange. Conditional selects/min-max remove them.
+2. **Odd-even phases:** disjoint pairs unlock multi-thread parallelism and intra-thread ILP. Fixed phase count removes swap tracking.
+3. **Chunking:** algorithmic work reduction within complexity contract; each thread works independently; merge cost lower order.
+4. **Fusion:** combining phases halves passes; vectorized/pipelined version avoids the serial carry trap of naive scalar fusion.
+5. **Padding/sentinels:** uniform vector loops without tails.
+6. **Layout:** P=8 amortizes the unavoidable shuffle; more streams spill registers.
+7. **Memory allocation:** per-chunk mmap avoids cache/bank conflicts; page-aligned, 64B aligned scratch.
+8. **Micro-tuning:** unroll/pragma/alignment can give a few percent but are compiler-dependent; measure.
+
+### 10.3 Rejected ideas (and why)
+
+- Scalar fused streaming: serial carry dependency made it slower (1.28 s vs 0.78 s at 100k).
+- Explicit NEON `vrev64/min/max/vbsl` per 4 elements: slower than compiler `ld2/st2` structure at the time (1.25 s vs 0.78 s).
+- `P`/`BBK` sweeps: spills or extra shifts per element.
+- Hand-written AArch64 asm BK=2 rewrite: neutral; ALU issue bound.
+- Early exit/swap tracking: random data needs ~99.7% of phases; tracking overhead > savings.
+- L1 temporal blocking with halo/ping-pong global buffers: 2–20% slower.
+- Aligned-store buffer shift, `ld1/st1` pair variants, prefetch, hugepages: neutral/slower.
+- Manual Rust unroll 2/4/8: slower due register pressure; kept rolled kernel.
+- Larger chunk count: disallowed (would erode quadratic complexity intent).
+
+✅ **Checkpoint:** What is the ALU-issue roofline calculation for the P=8 kernel? Why did "more fusion" hurt? Which optimization gave the largest single reduction in *work* vs *instruction cost*?
+
+---
+
+## Lesson 11 — Case study: building the merge sort
+
+🎯 **Objectives:** follow merge sort from 60 ms sequential to ~1.3 ms parallel; understand ping-pong, sorting networks, branchless SIMD streaming merge, parallel splitting, pool design, parity, and cache tiling.
+
+### 11.1 The journey
+
+```text
+60 ms sequential recursive merge + branchy merge + copy-back
+  │  ping-pong bottom-up, branchless merge, insertion base
+  ▼
+~15 ms parallel chunk sort + parallel merge tree (pthreads)
+  │  4-way split merges, interleaved chains, persistent atomic work pool,
+  │  finer chunking (8/16/32 adaptive), cache tiling 8192
+  ▼
+~4–5 ms
+  │  Batcher sort16 base runs, NEON bitonic merges 16..256,
+  │  branchless 8-wide streaming merge, vqtbl2 shuffles, alignment/parity
+  ▼
+~1.2–1.4 ms at 1M (fresh-input median ~1.3 ms)
+```
+
+### 11.2 Key building blocks
+
+**Ping-pong bottom-up sort** (per chunk): insertion/base network sorts small runs, then iterate widths doubling, alternating `src`/`dst` buffers. Avoids copies; parity choice ensures result ends in target.
+
+**Sorting networks**:
+- Batcher **sort16** for 16-element runs; fixed comparator sequence, data-independent, branchless; SIMD-friendly.
+- NEON **bitonic merges** for 16/32/64/128/256:
+  - `sort4_asc`, `bitonic_merge4_asc`, `bitonic_merge4_pair_asc` (paired permutation via `vqtbl2q_u8`),
+  - `merge16_vec`, `merge32_vec`, `merge64_vec`, `merge128_vec`, `merge256_vec`, `merge_vec_n`.
+- Widths ≥512 use the streaming merge instead of larger bitonic networks (measured faster).
+
+**Branchless merge**:
+```c
+int take = a[i] <= b[j];
+out[k++] = take ? a[i] : b[j];
+i += take; j += !take;
+```
+No unpredictable branch.
+
+**8-wide streaming SIMD merge** (large widths):
+```text
+load A0..A3 (4x4 ints), load B0..B3 reversed-lane pairs
+m0 = min(A0, rev(B3)), m1 = min(A1, rev(B2)), ...
+lo = min(m0,m1), hi = max(m0,m1)
+bitonic_merge4_pair_asc(lo, hi) → emit 8 sorted outputs
+count mask lanes where B >= A → advance A by count, B by 8-count
+```
+Four independent chains (from 2/4-way split) interleave to hide latency. The comparison mask count is computed via `cmge` + `add` + horizontal `addv`.
+
+**Merge-path parallel splits** (Lesson 7.3) partition each pair merge into 2 or 4 disjoint output ranges; split-cut alignment (4 ints) helps vector loads.
+
+**Pool**: explicit epoch protocol with release/acquire and participant barrier; persistent threads pre-created before timer; type-0 merge tasks, type-2 chunk-sort tasks (bubble uses type-3). A rare stale-task race was fixed by epoch barrier; verified with TSan.
+
+**Buffer parity/alignment**: compute level count, choose starting buffer so final result is in `a` without a final full copy; align chunk bounds and split cuts; tile chunks 8192.
+
+### 11.3 Rejected ideas
+
+- 5–8-stream merges, 16-output steps, alternative bitonic4 shuffles: faster in L1-hot microbench but slower in full cold parallel runs (spills/tails).
+- Larger vector bitonic widths (>256): slower.
+- 8-way scalar chain splits: register spills in full workload.
+- Hugepages/THP/`MAP_POPULATE`/pre-touch outside timer: neutral or timing-integrity violation.
+- Larger/smaller `k`, thresholds: adaptive 8/16/32 best; k>64 slower.
+- Branchy scalar tail: faster on sorted/repeated-data microbench due branch-training, slower on fresh random data.
+- Additional tuning rounds (agents 10, 14): below 3% threshold on fresh inputs.
+
+✅ **Checkpoint:** Why is ping-pong better than merge+copy-back? Why does 8-wide vector merge compute pointer advance from comparison masks? Why does the pool's epoch barrier prevent stale task reads?
+
+---
+
+## Lesson 12 — Compilers, disassembly, and codegen craft
+
+🎯 **Objectives:** choose compiler flags; inspect assembly/symbol sizes; diagnose inlining, spills, alias checks, and layout effects; compare C and Rust codegen.
+
+### 12.1 Flags that mattered
+
+- C: `gcc -O3 -march=native -funroll-loops -pthread` (plus `-Wall -Wextra`).
+- Rust: `rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C codegen-units=1 -C panic=abort`.
+- `-march=native`/`target-cpu=native` enables native ISA/scheduling; non-portable binary.
+- `codegen-units=1` gives LLVM whole-crate inlining; `panic=abort` removes unwind overhead.
+- Tested and mostly neutral/slower: LLVM unroll-count/runtime-unroll flags, `-Ofast`, `-fno-tree-vectorize`, `-mcpu=apple-m1/m2|cortex-a76|neoverse-n1`, `-C llvm-args=--align-all-functions=6`.
+
+### 12.2 Reading the machine code
+
+Tools: `objdump -d binary | awk '/<func>:/,/^$/'`, `nm -S --size-sort binary`, `grep` for `smin/smax/vext/tbl/ldp/stp` and spills (`[sp`).
+
+What we learned by looking:
+- **C vs Rust bubble kernel:** C compiled 0xea8 bytes (GCC unroll pragma), Rust 0x1ec bytes rolled; per-chunk throughput equal/slightly better in Rust — code size ≠ speed.
+- **Rust `rev4_lanes`:** C single `tbl`, Rust `rev64+ext`; explicit `vqtbl1q_u8` matched, though merge gap was elsewhere.
+- **Sort16 alias fallback:** LLVM's alias check fell back to scalar for in-place pointers (Rust) — fixed with separate in-place function. GCC vectorized C in-place loop directly.
+- **Outlining:** C kept `merge_seq_to`, `merge64_vec`, `bitonic_merge64_inplace` out-of-line; Rust `inline(always)` merged into a huge function; `#[inline(never)]` matched C codegen and helped merge performance. Conversely `#[inline(always)]` is right for tiny hot helpers.
+- **TLS vs atomics:** C `__thread` threshold → Rust `thread_local!` was replaced by `AtomicUsize`; simple and fast for a numeric threshold.
+- **Dead-code elimination** in microbenchmarks: always consume output with a checksum or sortedness assert.
+
+### 12.3 Compiler-specific source shaping
+
+- Split in-place vs out-of-place loops to help vectorizers prove disjointness (`sort16_blocks` / `sort16_blocks_inplace`).
+- Keep hot loops in separate `#[inline(never)]`/noinline functions to isolate alias analysis and avoid caller register pressure.
+- Avoid `restrict`/raw pointer aliasing hazards: C used `restrict` in kernel signatures; Rust relies on raw pointer separation and per-buffer functions (Rust has no stable `restrict` keyword for raw pointer params).
+- Use constant-loop bounds / const generics (`vextq_s32::<1>`) so compilers materialize immediates.
+- Measure layout/alignment effects; they can shift performance a few percent and are compiler/toolchain-specific.
+
+✅ **Checkpoint:** What does `nm -S` tell you that `objdump` alone does not? Why can `#[inline(always)]` make code slower? What is a runtime alias check and when does it hurt?
+
+---
+
+# Part IV — Engineering and capstone
+
+## Lesson 13 — Cross-architecture and portability
+
+🎯 **Objectives:** understand what is ARM64/NEON-specific, map techniques to other ISAs (AVX2/AVX-512, SVE/SVE2), use runtime dispatch, and audit portability assumptions.
+
+### 13.1 ISA mapping table
+
+| Concept | ARM64 NEON (this repo) | ARM64 SVE/SVE2 | x86 AVX2 / AVX-512 |
+|---|---|---|---|
+| Vector width | 128-bit: 4×i32 | scalable: 128–2048-bit (VL-dependent) | 256-bit 8×i32 / 512-bit 16×i32 |
+| Intrinsics | `std::arch::aarch64::*`, `<arm_neon.h>` | `svint32_t` ACLE/SVE intrinsics | `std::arch::x86_64::*`, `<immintrin.h>` |
+| Min/max | `vminq_s32`/`vmaxq_s32` | `svmin_s32`/`svmax_s32` | `_mm256_min_epi32`/`max` |
+| Compare mask | `vcgeq_s32` (vector mask) | predicate registers (`svcmpge`) | `_mm256_cmpgt_epi32` |
+| Horizontal count | `vaddvq_s32` | `svcntp`/reduction | `_mm256_movemask_epi8` or horizontal add |
+| Lane permute | `vext`, `zip/uzp/trn`, `tbl` | `svtbl`, permute intrinsics | `vpermq`, `vpshufb`, `vpermd` |
+| Shuffle-table | `vqtbl1q/vqtbl2q_u8` | `svtbl`/`svtbl2` | `vpshufb` (+ `vpermd`) |
+| Vector ALU lanes | 4 | scalable | 8 or 16 |
+
+Porting the P=8 kernel in principle: the algorithm is layout-driven; on AVX2 you can keep 8 streams as 8-lane vectors or use 4-stream 8-lane layouts, but register file is 16 YMM registers (32 ZMM on AVX-512) changing spill thresholds. SVE's predicate registers change mask counting and allow vector-length-agnostic kernels.
+
+### 13.2 Runtime dispatch
+
+- **AArch64 feature detection:** `is_aarch64_feature_detected!("neon")` (always true on AArch64 baseline? NEON is mandatory; optional features like SVE, AES, dotprod need checks). Use `#[target_feature(enable = "sve")]` unsafe functions and dispatch at runtime, or `-C target-feature=+sve` for a specialized binary.
+- **x86:** `is_x86_feature_detected!("avx2")`; compile baseline + `#[target_feature(enable = "avx2")]` variants; runtime select. Avoid global `target-cpu=native` binaries for distribution.
+- **Build portability:** this repo targets AArch64 Linux with glibc assumptions (pthread_t layout, `mallopt` constants, `cpu_set_t` 128 bytes, MAP_ANONYMOUS=0x20, little-endian). For other targets, replace FFI with `libc` crate/cross-platform APIs and provide NEON/AVX/SVE or scalar kernels.
+
+### 13.3 Portability audit checklist
+
+- [ ] Is CPU feature use gated or documented as a hard requirement?
+- [ ] Are FFI ABI types/constants target-specific? (pthread_t, off_t, cpu_set_t, mmap flags, mallopt)
+- [ ] Is endianness assumed? (`i32::from_le_bytes`, vector table byte order)
+- [ ] Is thread count detection safe in containers/cgroups?
+- [ ] Does the algorithm still meet complexity/performance requirements with narrower/wider vectors?
+- [ ] Are clean/simple fallbacks available where intrinsics are unavailable?
+
+✅ **Checkpoint:** Which parts of the code would change first on x86-64? Which would stay identical? (Hint: merge-path split, parity, pool; only vector kernels and syscall FFI change.)
+
+---
+
+## Lesson 14 — Robustness, safety, and undefined behavior
+
+🎯 **Objectives:** enumerate failure modes (malformed input, OOM, integer limits, data races, UB), understand language-specific safety differences, and use sanitizers/tests appropriately.
+
+### 14.1 Input and resource robustness
+
+- **Malformed files:** size not multiple of 4 → error and exit; empty file (n=0) → valid (both sorts return immediately); huge file → allocation failure prints "out of memory"/Rust `expect`/`process::exit(1)`.
+- **Thread counts:** clamp to `[1, 64]`; parse failures fall back to default/1 rather than panic; tasks handle `n < threads` by clamping chunks to `n` and treating empty/size-1 chunks correctly.
+- **Size arithmetic:** `n * size_of::<i32>()` on 64-bit for realistic 1M is safe; a hardened version would check overflow/allocation sizes before casting to `usize`/`i32` task indices (our task bounds use `i32` in places, limiting n < 2³¹; fine for benchmark, worth noting).
+- **Cleanup/exit:** main flushes output, checks outputs, frees/unmaps scratch, joins pool workers, returns status 0/1; Rust `process::exit` does not run destructors, so manual cleanup precedes it in the optimized file.
+
+### 14.2 Undefined behavior in C/Rust kernels
+
+- **C:** out-of-bounds pointer arithmetic, signed overflow, misaligned typed access, strict aliasing/effective type violations, data races on non-atomic shared data, `restrict` violations, calling FFI with wrong ABI/types. Our C uses raw pointers + `restrict` carefully; sentinel sizes guarantee in-bounds; `-fsanitize=address,undefined` and `-fsanitize=thread` should be run on tests.
+- **Rust:** `unsafe` blocks must uphold pointer validity, in-bounds, initialization, no aliasing violations (`&mut` exclusivity), and no data races on `UnsafeCell`/`static mut`. `ptr::offset`/`offset_from` same-allocation requirement; `transmute` layout requirement; `copy_nonoverlapping` non-overlap. The `unsafe impl Sync for PoolWrap` is the key soundness promise.
+- **Both:** mirror-sentinel reasoning for correctness (max sentinel with ascending compare-exchange; left-halo min sentinel experiments needed careful handling); race conditions in custom pools (fixed epoch barrier); panic/unwind across FFI boundaries (Rust uses `panic=abort`; C has no exceptions).
+
+### 14.3 Verification strategy
+
+1. Edge-case suite (sizes, threads, distributions).
+2. Differential testing vs a trusted sort (multiset equality / `qsort`).
+3. Stress loops (many repeated calls, varied sizes) for allocator/pool bugs.
+4. Sanitizers: ASan/UBSan + TSan on test builds.
+5. Fuzz targets: random binary files, random thread counts, malformed sizes.
+6. Deterministic replay if a race surfaces (thread scheduler stress, `rr` if available).
+
+⚠️ **Trap:** performance testing with sanitizers enabled misunderstands speed; use sanitizers for correctness campaigns and release flags for benchmarks.
+
+---
+
+## Lesson 15 — The full campaign, results, and what remains
+
+🎯 **Objectives:** connect every technique to measured outcomes; understand trade-offs among optimized C, optimized Rust, and clean Rust; recognize when to stop optimizing.
+
+### 15.1 Results table (1M ints, 5 threads; noisy VM)
+
+| Version | Key techniques | 1M bubble | 1M merge |
 |---|---|---:|---:|
-| Original sequential (`sort.c`) | plain C bubble / merge | 939.360 s | 60.409 ms |
-| First parallel (odd-even whole array) | branchless, spin barrier, pinning, unroll | 31.443 s | 15.2–38 ms |
-| Chunked parallel bubble | 5 chunks bubble-sorted in parallel + merge tree | 5.24 s | 15–26 ms |
-| Agent 1 | NEON fused padded bubble cycle (`ld2`/`st2`/`vext`) | 2.021 s | ~11.3 ms |
-| Agent 2 | split E/O layout, BK=2 pipeline, per-chunk mmap; NEON merge networks, split merges, work pool | ~1.35–1.42 s | ~4–5 ms |
-| Agent 3 | wider NEON merges, worker pool race fix | ~1.28 s | ~3.0–3.8 ms |
-| Agent 4 | finer merge chunking, persistent scratch timed | ~1.18–1.23 s | ~2.3–2.5 ms |
+| Original `sort.c` | branchy scalar, sequential | 939.36 s | 60.40 ms |
+| Parallel odd-even whole array | branchless, parity phases, spin barrier, pinning | 31.44 s | 15.2–38 ms |
+| Chunked bubble + merge tree | 5 chunks, bubble chunks + merge | 5.24 s | 15–26 ms |
+| Agent 1 | NEON fused padded bubble kernel (`INT32_MAX`, `ld2/st2/vext`) | 2.02 s | ~11.3 ms |
+| Agent 2 | split E/O BK=2 pipeline, per-chunk mmap; NEON merge networks, split merges, work pool | ~1.35–1.42 s | ~4–5 ms |
+| Agent 3 | wider NEON merges, pool race fix | ~1.28 s | ~3.0–3.8 ms |
+| Agent 4 | finer merge chunking, persistent timed scratch | ~1.18–1.23 s | ~2.3–2.5 ms |
 | Agent 5 | NEON 4-way streaming merge, paired bitonic, parity | ~1.20 s | ~1.7–2.2 ms |
 | Agent 7 | 8-wide SIMD merge, cache tiling, fixed bubble cycles | ~1.16 s | ~1.37–1.5 ms |
-| Agent 8 | parity-aligned chunk output (no final memcpy) | ~1.16 s | ~1.3 ms (100k −16%) |
-| Agent 9 | width-specialized loops, Batcher sort16, vqtbl2 | ~1.2 s | fresh 1.31 vs 1.47 ms (~6–11%) |
-| Agent 10 | retuned k/alignment/block size | not adopted | not robustly >3% |
-| Agent 11 | P=8 multi-stream AoS bubble kernel; aligned merges | −5–15% bubble | −9% at 1M (merge-only) |
+| Agent 8 | parity-aligned chunks (no final memcpy) | ~1.16 s | ~1.3 ms |
+| Agent 9 | width-specialized loops, Batcher sort16, vqtbl2 | ~1.2 s | fresh 1.31 vs 1.47 ms |
+| Agent 10 | retuned k/alignment/block | not adopted | below threshold |
+| Agent 11 | P=8 multi-stream AoS bubble; aligned merge splits | −5–15% bubble | −9% at 1M |
 | Agent 12 | unroll 8 + aligned(64) hot merge functions | −7–9% bubble | neutral |
-| Agent 13 | extensive sweeps | no improvement | no improvement |
-| Agent 14 | BP6/BBK3 large-chunk only | ~1.9% median (below threshold) | neutral |
-| Final C / Rust port | agent 12 version + Rust parity fixes | ~0.96–1.03 s quiet (fresh) | ~1.2–1.4 ms |
-| Clean simple Rust | compact kernel + scalar merge + scoped threads | ~same bubble (within 0–5%) | ~13–16 ms |
+| Agent 13 | broad sweep | no improvement | no improvement |
+| Agent 14 | BP6/BBK3 large-chunk | ~1.9% med (below 3%) | neutral |
+| Final C/Rust port | agent 12 + Rust parity fixes | ~0.96–1.03 s | ~1.2–1.4 ms |
+| Clean Rust | compact kernel, scoped threads, scalar merge | within 0–5% | ~13–16 ms |
 
-Overall: bubble ~930–950× faster than the original sequential program; merge ~45× faster; merge is ~800–1000× faster than bubble at 1M.
+Overall: bubble ~930–950× faster than sequential baseline; merge ~45× faster; merge vs bubble ratio ~800–1000×.
 
-### 12.2 Why the bubble work reduction is legitimate and bounded
+### 15.2 What Rust taught
 
-- Fixed 5 chunks: comparisons = `n²/(2·5)`, asymptotic `Θ(n²)`. In the clean simple variant, bubble is within 0–5% of the optimized one on fresh inputs (single chunk 200k ~750–820 ms across noisy runs; in-process best 1.39–1.53 s vs optimized 1.41–1.45 s for 5 threads).
-- Increasing chunks beyond threads was deliberately forbidden; otherwise the "bubble" stage could be reduced toward a merge sort.
+- Same intrinsics → same ISA; performance differences came from **compiler codegen**: in-place sort16 alias fallback (~26% of block sort), inlining/outlining and scheduling, TLS vs atomic threshold, register-pressure response to unrolling.
+- The optimized Rust matches or slightly beats C on the kernels in in-process harnesses (block sort 2.232 vs 2.220 ms; merge 0.951 vs 0.939 ms; single-thread merge 3.97 vs 4.09 ms), and the clean Rust trades merge speed for 4× smaller code while keeping overall runtime nearly identical because bubble dominates.
+- Details are in [RUST_TECHNIQUES.md](RUST_TECHNIQUES.md); C-side details in [C_TECHNIQUES.md](C_TECHNIQUES.md).
 
-### 12.3 Why merge improvements are mostly codegen/parallelism, not asymptotics
+### 15.3 Remaining ideas and boundaries
 
-- Merge sort stayed `O(n log n)`. Gains came from:
-  - halving memory writes per level (ping-pong),
-  - branchless comparisons (removing ~50% mispredicts),
-  - vector sorting networks for small runs and merge levels,
-  - 8-wide streaming vector merge (fewer instructions and pointer updates),
-  - merge-path parallel decomposition (all threads busy without locks),
-  - persistent pool + dynamic tasks + finer chunking (load balance, no spawn overhead),
-  - eliminating final memcpy via parity alignment,
-  - cache tiling and alignment.
-- The result is ~1 ms for 1M ints on 5 vCPUs; the remaining time is split among memory traffic, task scheduling, and vector issue limits.
+**Out of scope / forbidden by the complexity contract:**
+- Replacing bubble sort with a faster algorithm, increasing chunk count with `n` (turns quadratic into O(n log n)-ish), radix/counting sorts for merge.
 
-### 12.4 The Rust port: what differed from C
+**Unexplored / possible future work within constraints:**
+- **ARM SVE/SVE2** kernels (vector-length-agnostic P=stream layouts; predicate masks for compares), or x86 AVX2/AVX-512 ports (8/16-lane vectors; 32 zmm registers change spill thresholds).
+- **Better clean simple merge:** parallel top-level merges with scoped threads, safe chunk count tuning, simple 2-way interleaved scalar merge to hide latency (still clean, maybe 2× faster merge), while keeping bubble kernel.
+- **Cache geometry measurement:** pointer-chasing latency benchmark, per-core cache size sweeps, to understand the per-chunk mmap/bank effect quantitatively on a given machine.
+- **Alternative synchronization:** lock-free task queues or smaller atomic handshakes for the pool; test on more topologies (hyperthreading, NUMA). Currently the fixed 5-vCPU VM limits these insights.
+- **Huge pages with `madvise`/THP tuning**, non-temporal stores (likely not useful: data reused), prefetch hints in merge tails (previous attempts neutral/slower).
+- **Rust nightly `portable_simd`** to express kernels once and generate NEON/SVE/AVX code, checking codegen quality vs intrinsics.
+- **Autotuning** chunk counts/thresholds at runtime based on measured hardware (careful: thresholds must not encode complexity changes; bubble chunk count fixed to thread count).
+- **Formal verification** of sentinel/layout invariants and pool protocol with model checking (e.g., loom-style exploration for Rust), plus fuzzing for input robustness.
 
-- Language doesn't change the ISA: NEON intrinsics map to the same instructions.
-- The C source is the reference; Rust porting issues were:
-  1. **sort16 in-place alias fallback** (biggest: ~26% of block sort); fixed with separate in-place function.
-  2. Outlining hot merge functions to match C codegen/register pressure.
-  3. `thread_local!` vs C `__thread` threshold → atomic replacement.
-  4. Manual unroll experiments showed LLVM's register pressure behavior differs from GCC; kept rolled kernel.
-- Verified parity (in-process harnesses): transfer block sort C 2.220 ms vs Rust 2.232; merge 1M 5-thread C 0.939 vs Rust 0.951 ms; single-thread Rust 3.97 vs C 4.09 ms; 100k merge C 0.089 vs Rust 0.090 ms; per-chunk bubble equal/slightly better.
+### 15.4 When to stop
 
-### 12.5 The clean simple variant: engineering trade-offs
-
-- ~420 lines vs ~1,730 for optimized Rust; same CLI/outputs and full edge correctness.
-- Bubble: same P=8 kernel logic, but simplified driver (scoped threads, `Vec` scratch instead of mmap/pool/macro); performance within ~0–5% (overall benchmark still bubble-dominated).
-- Merge: deliberately simple scalar branchless bottom-up merge sort; ~13–16 ms at 1M vs ~1 ms optimized. End-to-end runtime remains within a few percent of optimized (since bubble ~1 s dominates); overall benchmark >90% performance.
-- Lesson: clean/simple can preserve overall performance when the hotspot is preserved; but per-stage performance on secondary components may be intentionally traded off. Engineering specs should say **which metric** must meet 90% and under what inputs.
-
-### Lesson 12 — Key takeaways
-- Track experiments and results with context; numbers without conditions are meaningless.
-- Most of the 900× bubble gain is algorithmic work reduction + branchless SIMD + parallel chunking; merge's 45× is mostly memory/write reduction, SIMD networks, and parallel split merging.
-- Porting optimized code across compilers/languages often reveals hidden assumptions; validate with microbenchmarks and disassembly.
-
-### Exercises
-1. Recompute the speedup factors in the table relative to the original sequential version. Which factor came from chunking, which from SIMD?
-2. Explain why the merge sort ratio `bubble/merge` grows from ~15,500× (original) to ~950× at the end? (Careful: it's still huge because bubble is quadratic; the ratio changed mostly because bubble improved more.)
-3. Design a 1M-input test suite (seeds, distributions) that would catch a candidate that only works on sorted data or only for even `n`.
+Stop when: correctness is fully verified, counters/disassembly show you are at a hardware roofline (vector issue, memory bandwidth, or latency ceiling), further micro-ideas are consistently below your practical-significance threshold on fresh inputs, and independent reviewers fail to find improvements. Then document the roofline, the rejected paths, and the trade-offs — that documentation is the final optimization deliverable.
 
 ---
 
-## Lesson 13 — The Methodology of Optimization
+# Part V — Course materials
 
-### 13.1 The optimization loop (practical recipe)
+## Labs
 
-1. **Define the contract**: algorithms allowed, asymptotic constraints, correctness (all edge sizes/threads/distributions), timing integrity rules, CLI/output stability.
-2. **Baseline and harness**: clean build, representative data generator, timed regions, correctness assertions inside benchmark.
-3. **Measure the baseline** under paired, repeated runs; note noise level.
-4. **Profile/analyze** the bottleneck with microbenchmarks and disassembly: is it work, branch prediction, dependency, vectorization, memory, synchronization?
-5. **Form a hypothesis** for one change, implement on a copy, verify correctness first, then benchmark against baseline on fresh inputs (paired repeats).
-6. **Accept only reproducible > threshold improvements**; log rejected ideas with reasons.
-7. **Repeat**; after major wins, re-measure roofline to know when to stop.
-8. **Independent attempts** (fresh agents/colleagues): they may spot overlooked assumptions (like in-place alias vectorization). Stop when repeated independent attempts find no improvement (plus hard cap if desired).
-9. **Re-validate final** with fresh data, all edge cases, and timing-integrity review.
+**Lab 0 — Build and baseline.** Generate 100k and 1M inputs; run all four binaries; record CLI output and verify sorted/match flags. Write a script that runs a binary 5 times and prints min/median of both stages.
 
-### 13.2 Pitfall catalog (from this project)
+**Lab 1 — Measurement under noise.** Run two versions (e.g., compiled with/without `-funroll-loops`) interleaved on 10 fresh 100k files; compute paired ratio medians and count wins. Explain why min vs median differ under load.
 
-- **Fixed dataset bias:** reusing one random file; corrected to fresh inputs per round.
-- **Noise as signal:** small apparent wins that vanish in larger fresh-file tests (agents 10, 14).
-- **Timing-integrity drift:** pre-touched scratch outside timer in one candidate; strictly disallowed/reverted.
-- **Complexity loophole:** increasing chunk counts in "bubble" to shift work into merge; disallowed; chunk count fixed to threads.
-- **Microbenchmark distortion:** dead-code elimination (unused sort16 output in a Rust probe made it appear magically fast); L1-hot vs full-cache mismatch (5–8-stream merges faster in isolation, slower in real use).
-- **Concurrency races:** pool epoch reset bug; found via intermittent mismatch; fixed with participant barrier; TSan.
-- **Compiler version/layout sensitivity:** alignment changes shifting code; Rust alias fallback.
-- **Workarounds that move cost:** huge pages/pre-faulting sometimes just move page-fault work; measure complete timed region.
-- **API/credit failures in autonomous loop:** salvage intermediate work files; instruct agents to write durable reports.
+**Lab 2 — Branchless & ILP.** Write a microbenchmark comparing:
+- (a) branchy swap loop,
+- (b) branchless min/max swap loop,
+- (c) stride-2 odd-even phases.
+Use random data; verify states/checksums; inspect assembly for `csel`/`smin/smax`; explain speed ratios.
 
-### 13.3 Checklist for reviewing a performance claim
+**Lab 3 — Parallel chunks.** Implement 5-thread chunked bubble (scoped threads) and merge the 5 sorted runs. Measure 1..5 thread scaling and total work reduction. Verify edge sizes.
 
-- [ ] Is the timed region identical in baseline and candidate?
-- [ ] Are all required allocations/setup inside the timer (or identically outside)?
-- [ ] Are inputs fresh/representative and identical for both?
-- [ ] Are there enough paired repetitions? What are median/min/p25 ratios?
-- [ ] Is correctness verified on edge sizes, duplicates, extremes, all thread counts?
-- [ ] Is the complexity class preserved? Does chunking/algorithm change violate the intent?
-- [ ] Are improvements reproducible across multiple fresh files and quiet/noisy conditions?
-- [ ] Is the benchmark stable when rerun on another machine / cgroup limit?
-- [ ] If concurrency changed, were memory ordering and races audited?
+**Lab 4 — SIMD layout.** Implement a NEON/auto-vectorized even-odd phase loop over a padded chunk with `INT32_MAX` sentinels. Compare scalar branchless vs vectorized; verify correctness on odd/small sizes.
 
-### Lesson 13 — Key takeaways
-- Good optimization is experimental science: hypothesis, controlled A/B, fresh data, verification, logging.
-- Performance claims need a contract and an audit trail.
-- The end of optimization is when you hit a roofline and repeated independent attempts fail; document it.
+**Lab 5 — Cache & allocator.** For the 5-thread bubble kernel, compare one contiguous scratch allocation vs per-chunk aligned allocations/mmap. Measure with in-process repetitions; explain differences via cache/bank conflicts and alignment.
 
-### Exercises
-1. Invent a benchmark cheat that moves work outside the timed region. How would you detect it in review?
-2. A candidate improves merge by 4% and bubble by 0.2% on one fresh file, but 1% merge on five others. Do you accept it? What statistical test/repetition strategy would you use?
-3. Reconstruct the fastest and slowest runtimes you've seen in this session and discuss how to estimate effect sizes under that variance.
+**Lab 6 — Parallel merge.** Implement merge-path split (binary search) to split a pair merge into 4 output ranges; verify disjointness and sortedness; compare with sequential merge. Extend: build a simple persistent work pool with an epoch barrier; stress test + TSan if available.
+
+**Lab 7 — Disassembly diagnosis.** Reproduce the Rust sort16 alias fallback: compile `sort16_blocks` loop with in-place pointers; inspect disassembly for alias-check branches; implement `sort16_blocks_inplace`; measure the difference.
+
+**Lab 8 — Profiling.** Use `perf stat` (or fallback timing/size sweeps) on 100k/1M sorts. Identify IPC, branch-miss, cache-miss behavior for branchy vs branchless vs SIMD. Write a short bottleneck diagnosis.
+
+**Lab 9 — Portability planning.** Take the P=8 bubble kernel and sketch the equivalent AVX2 and SVE layouts (lane count, register count, masks, permutes). What code changes are needed? Which parts of the program are already portable?
+
+**Lab 10 — Clean vs optimized trade-off.** Measure your clean Rust implementation vs optimized on fresh inputs; report per-stage ratios and end-to-end ratio; write a recommendation for a library use case (latency-sensitive vs maintainability-sensitive).
 
 ---
 
-## Lesson 14 — Labs, Quiz, Glossary, and Reading
+## Lab answer keys and hints
 
-### 14.1 Lab sequence (do these on the repo)
+- **Lab 0:** Use `Instant`/`clock_gettime`; don't include input generation or file reading in timings; ensure both outputs pass checks. Min ≈ best clean run; median ≈ typical noisy; report variance.
+- **Lab 1:** Paired ratios cancel load drifts; with 10–20 pairs expect noise ±10–20% on a shared VM. A 3% effect likely needs more reps or quieter conditions. Use bootstrap CI.
+- **Lab 2:** (b) removes ~50% branch mispredicts (~5× on 100k scalar). (c) removes store→load dependency (~3.5× per compare vs stride-1). Check checksum to prevent DCE.
+- **Lab 3:** Total comparisons drop from `n²/2` to `n²/(2T)`; runtime should approach ~work reduction + merge cost; verify with `T=1..5`.
+- **Lab 4:** Sentinels must be `INT32_MAX`; padding to 8/32-element block alignment; pack/unpack only `q < len`. Check odd lengths (`101`, `1001`) and threads 1–5.
+- **Lab 5:** Contiguous shared scratch can cause same-set/bank conflicts across synchronized threads (~2× slower in our run); separate page-rounded mappings fixed it. Alignment to 64 bytes also matters for vector loads and cache lines.
+- **Lab 6:** Split condition: find `x,y` with `x+y=R`, `low=max(0,R-lenB)`, `high=min(R,lenA)`, binary search `A[a0+x] < B[b0+y-1]`. Output ranges `[out0,out0+R)` and `[out0+R,out0+total)` disjoint. Pool protocol needs epoch Release/Acquire, `completed` participant count, stop flag.
+- **Lab 7:** LLVM inserts runtime checks when it can't prove `dst` and `src` ranges don't overlap; with equal pointers the check fails and it takes the scalar fallback. Separate in-place function (single pointer) lets it vectorize; block sort improved from 2.82 to 2.23 ms.
+- **Lab 8:** Branchy bubble: high branch-misses/low IPC; branchless: low branch-misses/higher IPC; SIMD kernel: high vector issue, near-peak ops/s, ~3% L1 vs streaming delta. Merge: cache misses/latency in scalar merges → split chains/vectorization/tiling.
+- **Lab 9:** AVX2: 8×i32 lanes, 16 YMM regs; AVX-512: 16 lanes, 32 zmm; SVE: vector-length-agnostic predicates, `svtbl`. Reusable: algorithms, chunking, merge path, pool, parity. Changes: intrinsics, mask handling (`movemask` vs predicates vs `addv`), table shuffles, FFI/syscalls, build flags.
+- **Lab 10:** Clean Rust keeps bubble within ~0–5% (dominates total); merge ~13–16 ms vs ~1 ms so overall ~99% but per-stage merge is traded for simplicity. Recommend optimized for latency-critical merge; clean for maintainability when total runtime is bubble-dominated.
 
-**Lab 1 — Baseline and measurement.** Build `sort.c` and `run.sh`; generate a 1M input. Time the sequential version on smaller `n` (100k is enough to avoid 15 minutes) and verify bubble vs merge complexity scaling. Write a tiny benchmark script reporting min/median.
+---
 
-**Lab 2 — Branchless + ILP.** Replace the branchy swap with branchless min/max; compile with `-O3 -march=native`; compare runtime; inspect assembly for `csel`. Then implement stride-2 odd-even phases vs stride-1 bubble passes in a microbenchmark; measure the store-to-load dependency effect.
+## Quiz and answers
 
-**Lab 3 — Parallel chunks.** Add `std::thread::scope` (Rust) or pthreads (C) to sort 5 chunks in parallel; merge runs with a simple branchless merge. Measure scaling 1→5 threads and verify work reduction `n²/(2T)`.
+1. **Why does branchless compare-exchange beat a branch on random data?**
+   ~50% branch misprediction costs 10–25 cycles each; conditional selects/min-max execute with fixed cost and enable SIMD.
+2. **Why can odd-even phases run in parallel and how many phases are needed?**
+   Pairs in a phase are disjoint; at most `n` phases (n/2 even+odd cycles) sort by the 0-1 principle / displacement argument.
+3. **What is the purpose of `INT32_MAX` padding in the bubble chunk?**
+   Inert maximum sentinels let vector blocks run without scalar tails; min/max with ascending order never moves max into the valid prefix.
+4. **Latency vs throughput example from this project?**
+   Interleaving 2/4 merge chains hides load-to-use latency (throughput improves without fewer instructions); branchless/SIMD improves issue throughput.
+5. **Why did per-chunk `mmap` beat contiguous scratch?**
+   Avoids cache set/bank conflicts from synchronized same-stride addresses across threads; page-rounded separate mappings also give alignment/isolation.
+6. **What does the pool epoch barrier guarantee, and what race did it fix?**
+   Release/acquire publishes tasks to workers and completion back to main; prevents stale task fetch/reset races between batches.
+7. **How does merge-path splitting allow lock-free parallel merge?**
+   Binary-search rank split divides output into disjoint ranges with disjoint input slices, so threads read/write independently.
+8. **Why ping-pong merge sort over merge+copy-back?**
+   Each level writes each element once instead of merge write + copy write; parity eliminates final copy.
+9. **State the 0-1 principle and its use.**
+   A comparator network sorts all inputs iff it sorts all 0-1 inputs; proves bitonic/odd-even networks and justifies SIMD sorting networks.
+10. **Why did Rust's sort16 loop fall back to scalar, and how was it fixed?**
+    LLVM runtime alias check failed for in-place `dst==src`; split into out-of-place and in-place functions, allowing vectorization.
+11. **Why is clean Rust still ≥90% overall performance despite slower merge?**
+    Bubble (~1 s) dominates ~99.9% of total; extra 12 ms merge is ~1%; overall stays comparable. Per-stage merge is intentionally traded for simplicity.
+12. **Name three benchmark pitfalls and mitigations.**
+    Fixed dataset → fresh random files per round; noise → interleaved paired ratios/medians + in-process harnesses; timing integrity → identical timed regions/setup (no pre-touch outside timer); microbenchmark DCE/L1 distortion → checksums + full-workload validation.
+13. **Why does unrolling sometimes slow code?**
+    Register pressure/spills, increased live ranges, instruction cache; our manual Rust unroll 2/4/8 on P=8 kernel was slower than rolled.
+14. **What is a roofline and what were our two ceilings?**
+    Performance bound by compute issue vs memory bandwidth/latency; bubble hit ~97% vector issue peak; merge hit memory/issue plateau with 8-wide loop and ~134-instruction no-spill body.
+15. **What portability assumptions exist?**
+    AArch64 NEON baseline, glibc FFI signatures/constants (`pthread_t=usize`, 128-byte cpu_set_t, mallopt=-3, mmap flags), little-endian, `target-cpu=native` non-portable binaries, `i32` task bounds limits n.
 
-**Lab 4 — SIMD.** Write a NEON/auto-vectorized compare-exchange loop; try `ld2`/`st2` or split even/odd arrays. Use sentinel padding to remove tails. Inspect vector instruction counts and measure against scalar.
+---
 
-**Lab 5 — Cache and allocator effects.** Compare a single contiguous scratch buffer across threads vs per-thread separate allocations for the bubble kernel; observe the effect (this reproduces the ~2× cache-set/bank story). Try cache tiling in merge sort.
+## Cheat sheet
 
-**Lab 6 — Parallel merge.** Implement parallel merge-path splitting of a merge into 4 disjoint output ranges; verify results and measure against sequential merge. Implement a simple persistent pool with atomic task queue and epoch barrier; test with stress runs and optionally TSan.
+### Formulas
 
-**Lab 7 — Disassembly diagnosis.** Given a function that "should" be vectorized, use `objdump` to find why it isn't (alias check, spills, scalar tail). Fix the Rust sort16 alias-fallback issue yourself in a copy.
+- Bubble work whole array: `n(n-1)/2 ≈ n²/2` compare-exchanges (pair comparisons).
+- Odd-even phases: ≤ `n`; cycles = `ceil(n/2)`; fused passes with K cycles `= ceil(ceil(n/2)/K)`.
+- Chunked bubble (T chunks): total work `n²/(2T)` = Θ(n²) for fixed T; per chunk ~`n/T` phases.
+- Merge comparison lower bound: `log₂(n!) ≈ n log₂ n − 1.44n`; merge levels `ceil(log₂ n)`.
+- P=8 block step (2 cycles): 32 vector min/max (4 lanes each) + 4 `vext` per 32 elements; ~0.5 vector min/max per compare-exchange.
+- Amdahl: `S(P) ≤ 1 / (s + (1-s)/P)`.
+- Ping-pong: each element read+write once per merge level (vs twice with copy-back).
+- False sharing padding: 64 bytes (typical cache line).
+- Alignment of scratch: `(ptr + 63) & !63`; allocate `+16` i32 slack.
 
-**Lab 8 — Rust parity.** Port a small kernel from C to Rust intrinsics; benchmark with in-process harnesses; explain any gap via compiler output.
+### Commands
 
-**Lab 9 — Build the clean variant.** Strip the optimized implementation to a simple one while choosing what to keep (e.g., keep the hot kernel; simplify merging). Measure and report per-stage vs overall performance trade-offs.
+```bash
+# Generate input
+python3 generate.py -n 1000000 -o numbers.bin [--seed N]
+# C builds
+gcc -O3 -march=native -pthread -o sort sort.c
+gcc -O3 -march=native -funroll-loops -pthread -Wall -Wextra -o sort_parallel sort_parallel.c
+# Rust builds
+rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C codegen-units=1 -C panic=abort \
+  -o sort_parallel_rs sort_parallel.rs
+rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C codegen-units=1 -C panic=abort \
+  -o sort_parallel_simple_rs sort_parallel_simple.rs
+# Disassembly / symbols
+objdump -d binary | awk '/<func>:/,/^$/' | less
+nm -S --size-sort binary | grep -E 'merge|bubble|pool'
+# Profiling / tools
+perf stat -e cycles,instructions,branches,branch-misses,L1-dcache-load-misses ./sort_parallel numbers.bin 5
+perf record -g ./sort_parallel numbers.bin 5 && perf report
+taskset -c 0-4 ./sort_parallel numbers.bin 5
+valgrind --tool=callgrind ./sort_parallel_rs numbers.bin 5
+strace -f -e trace=mmap,munmap,clone ./sort_parallel numbers.bin 5
+gcc -O1 -g -fsanitize=address,undefined -pthread -o sp_asan sort_parallel.c
+gcc -O1 -g -fsanitize=thread -pthread -o sp_tsan sort_parallel.c
+```
 
-**Lab 10 — Honest evaluation.** Design and run a fresh-input paired benchmark for two implementations under current machine noise; compute medians/paired ratios; decide adoption with a pre-declared threshold.
+### Optimization decision tree
 
-### 14.2 Quiz (answers/hints below)
+```text
+Slow loop?
+ ├─ Many branches on unpredictable data?       → branchless / min-max / sorting network
+ ├─ Loop-carried dependency / low ILP?         → split chains, stride-disjoint phases, interleave
+ ├─ Issue-bound with scalar instructions?       → SIMD vectors, reduce ops (P=8 layout, 8-wide merge)
+ ├─ Spills / register pressure?                 → reduce fusion/unroll/live state, outline functions
+ ├─ Cache misses / low IPC with memory stalls?  → tile, contiguous chunks, alignment, prefetch,
+ │                                                fix false sharing/set conflicts
+ ├─ Sync overhead / thread idle?                → persistent pool, finer tasks, merge-path splits
+ └─ Hidden copies/parity/page faults?           → ping-pong parity, alignment, check allocator/mmap
+```
 
-1. Why does `if (a[i] > a[i+1]) swap` cost more than branchless min/max on random data?
-2. In odd-even transposition, why can all pairs in one phase run in parallel? What is the worst-case phase count?
-3. What does `INT32_MAX` padding do in the bubble kernel? Why must sentinels be larger than all data?
-4. Explain the difference between latency and throughput; give one example from the project where fixing latency (not instruction count) helped.
-5. Why did per-chunk `mmap` improve the 5-thread bubble kernel relative to one contiguous scratch allocation?
-6. What memory-ordering guarantee does the pool's epoch barrier provide? What race does it prevent?
-7. How does merge-path binary search let two threads merge without locks?
-8. Why is ping-pong merge sort faster than merge + copy-back?
-9. What is the 0-1 principle and how does it justify sorting networks?
-10. Why might LLVM not vectorize an in-place sort16 loop while GCC does? How was it fixed?
-11. Why is total benchmark runtime still ≥90% of optimized in the clean Rust version even though its merge sort is ~10× slower?
-12. Name three benchmark pitfalls from the project and how each was mitigated.
+### Review checklist for any performance claim
 
-**Answers/hints.** 1: ~50% misprediction; pipeline flush 10–25 cycles; branchless uses conditional selects (or SIMD min/max). 2: Disjoint index pairs; ≤ n phases (= n/2 even+odd cycles). 3: Sentinel never swapped into the real prefix because min/max never moves max earlier; allows full-block vector loop without tail handling; MIN would not be safe for ascending data. 4: Latency=delay of one operation, throughput=rate; interleaving 2-way/4-way merge chains hid load-to-use latency and sped up merges. 5: Avoids cache set/bank conflicts from synchronized same-stride addresses across threads; separate page-rounded mappings change address mapping and reduce contention. 6: Release/acquire happens-before task publication and completion; prevents stale task reads/reset races between batches. 7: Split output at a rank found by binary search so each half uses disjoint input/output ranges. 8: Ping-pong reads/writes each element once per level; copy-back writes twice. 9: A comparator network sorts all inputs iff it sorts all 0-1 inputs; bitonic/odd-even networks are proven via this; enables fixed branchless vector schedules. 10: Runtime alias check fails when `dst==src`; split into dedicated in-place and out-of-place functions. 11: Bubble dominates ~99.9% of runtime; merge extra ~12 ms on ~1 s is ~1%; per-stage merge performance is traded for simplicity. 12: Fixed dataset→fresh random files per round; timing-integrity→all setup inside timer for both; microbenchmark dead-code/L1 distortion→sink checksums, full workload verification, in-process harnesses.
+- [ ] Same timed region and setup in baseline/candidate
+- [ ] Fresh random inputs per paired round; same file for both at each round
+- [ ] Multiple intervals; paired ratio median/min reported; noise acknowledged
+- [ ] Correct on edge sizes, duplicates, extremes, thread counts
+- [ ] Complexity/algorithm constraints respected
+- [ ] Codegen inspected if a micro-optimization is claimed
+- [ ] Concurrency changes audited for races/memory ordering
 
-### 14.3 Glossary
+---
 
-- **ALU**: arithmetic/logic unit; also vector ALU pipelines handling SIMD.
-- **Amdahl's law**: serial-fraction bound on speedup.
-- **AoS / SoA**: array-of-structures vs structure-of-arrays data layout.
-- **Branch misprediction**: penalty when speculative branch direction is wrong; pipeline flush.
-- **Cache line**: transfer unit between memory levels (typically 64 B).
-- **CPI / IPC**: cycles per instruction / instructions per cycle.
-- **False sharing**: threads writing different data on the same cache line, causing coherence traffic.
-- **ILP**: instruction-level parallelism; independent instructions overlapped by out-of-order core.
-- **Load-to-use latency**: delay from load issue to data available for dependent instructions.
-- **Mmap / page fault**: anonymous mapping; first-touch zero-page fault costs.
-- **Merge-path split**: rank-based partition of two sorted inputs into disjoint output ranges.
-- **NEON**: ARM Advanced SIMD, 128-bit vectors (4×i32).
-- **Odd-even transposition**: parallel bubble-sort variant alternating disjoint pair phases.
-- **Ping-pong buffer**: alternate two buffers between levels to avoid copies.
-- **Release/acquire**: memory-ordering pair establishing happens-before via atomics.
-- **Roofline model**: performance bound by max of compute issue and memory bandwidth.
-- **Sentinel padding**: inert max/min values at tails enabling branchless vector loops.
-- **SIMD / SLP**: single instruction multiple data / superword-level parallelism (vectorizing straight-line code).
-- **Software pipelining**: overlap multiple loop iterations/loads to hide latency.
-- **Sorting network**: fixed comparator sequence sorting all inputs (0-1 principle).
-- **Span (depth)**: longest dependency chain of a parallel computation.
-- **Store-to-load forwarding**: forwarding a just-stored value to a subsequent load; latency + dependency risks.
-- **Thread pool**: persistent worker threads consuming tasks; avoids repeated creation overhead.
-- **Timing integrity**: timed region includes the same required work in baseline and candidate.
-- **TLB**: translation lookaside buffer for virtual→physical pages; huge pages reduce misses.
-- **Work**: total operations across all processors.
+## Glossary
 
-### 14.4 Further reading
+- **ALU/vector ALU**: execution pipelines for scalar/128-bit SIMD arithmetic.
+- **Amdahl's law**: speedup bound from serial fraction.
+- **AoS / SoA**: array-of-structs vs structure-of-arrays layouts.
+- **Alias check**: compiler-inserted runtime pointer overlap test guarding vectorization.
+- **Branch misprediction**: wrong speculative direction → pipeline flush.
+- **Cache line / set / bank**: cache transfer block; mapping/conflict structures.
+- **CPI/IPC**: cycles per instruction / instructions per cycle.
+- **Dead-code elimination (DCE)**: compiler removes unused work; hazard for microbenchmarks.
+- **Epoch barrier**: generation-number synchronization in the pool.
+- **False sharing**: threads write distinct data sharing a cache line.
+- **Fused cycles**: performing multiple odd-even cycles per memory pass.
+- **ILP / span / work**: instruction-level parallelism; longest dependency chain; total ops.
+- **Lane**: one element of a SIMD vector (e.g., int32 lane of a 128-bit NEON register).
+- **Load-to-use latency**: delay between load and dependent use.
+- **Merge path**: rank partition of two sorted inputs via binary search.
+- **NEON**: ARM Advanced SIMD (128-bit, 4×i32).
+- **Ping-pong**: alternating buffers between merge levels.
+- **Release/acquire**: atomic ordering pair establishing happens-before.
+- **Roofline**: bound by max(issue/compute, memory bandwidth).
+- **Sentinel padding**: inert boundary values avoiding tails.
+- **Sorting network / 0-1 principle**: fixed comparator sequence; correctness test on 0-1 inputs.
+- **Store-to-load forwarding**: CPU forwards just-stored data to a dependent load.
+- **Timing integrity**: equivalent required work inside timed region for both versions.
+- **TLS (thread-local storage)**: per-thread variables (`__thread` / `thread_local!`).
+- **TLB / huge pages**: page translation cache; larger pages reduce misses.
+- **Work/span**: total ops / critical path.
 
-- John L. Hennessy & David A. Patterson, *Computer Architecture: A Quantitative Approach* — pipelines, memory hierarchy, ILP, multicore.
-- Ulrich Drepper, *What Every Programmer Should Know About Memory* — cache hierarchy, NUMA, allocator/memory details.
-- Agner Fog, *Optimizing software in C++* / instruction tables — microarchitecture, branchless code, vectorization.
-- ARM Architecture Reference Manual / Arm Neon Programmer's Guide — NEON intrinsics, instruction semantics.
-- Intel/ARM optimization manuals for instruction latencies and port mappings (adapt principles to ARM64).
-- Gene M. Amdahl, “Validity of the single processor approach to achieving large scale computing capabilities” (1967).
-- Kenneth E. Batcher, “Sorting Networks and Their Applications” (1968).
-- Michael D. Lam, et al., “The Roofline Model: A Practical Guide for Program Performance Evaluation” (2009).
-- Donald Knuth, *The Art of Computer Programming, Vol. 3: Sorting and Searching* — sorting theory and networks.
-- Mara Bos, *Rust Atomics and Locks* — memory ordering and concurrent data structures.
-- Rust `std::arch::aarch64` intrinsics documentation and `std::thread::scope` docs.
-- GCC/LLVM optimization flag and loop-vectorizer documentation.
+---
+
+## Further reading
+
+- Hennessy & Patterson, *Computer Architecture: A Quantitative Approach* — pipelines, memory hierarchy, ILP, parallelism.
+- Ulrich Drepper, *What Every Programmer Should Know About Memory* — caches, memory systems, allocators.
+- Agner Fog, *Optimizing Software in C++* and instruction tables — branchless patterns, microarchitecture.
+- ARM Architecture Reference Manual / Arm NEON Programmer's Guide — NEON semantics and intrinsics.
+- K. E. Batcher, “Sorting Networks and Their Applications” (1968).
+- G. M. Amdahl, “Validity of the single processor approach…” (1967).
+- Lam, Rothberg & Wolf, “The Roofline Model: A Practical Guide for Program Performance Evaluation” (2009).
+- Donald Knuth, *The Art of Computer Programming, Vol. 3: Sorting and Searching*.
+- Mara Bos, *Rust Atomics and Locks* — memory ordering and concurrency (Rust specifics in [RUST_TECHNIQUES.md](RUST_TECHNIQUES.md)).
+- GCC/LLVM optimization and loop-vectorizer documentation; Rust `std::arch` docs; C companion details in [C_TECHNIQUES.md](C_TECHNIQUES.md).
+
+---
 
 ### Closing note
 
-The deepest lesson of this project is that optimization is layered and empirical: a 5× branchless win, a 5× chunk-work reduction, a 4× SIMD width gain, a ~2× layout/cache win, and micro-level compiler fixes compound only when each is measured against a clean baseline and matched to the actual bottleneck. When both kernels saturate their hardware issue limits and independent attempts fail to find improvements, the right next step is not another flag — it is to document the roofline, verify correctness, and choose the right trade-off (maximal speed vs clean maintainable code) for the job.
+Performance engineering is layered and empirical. Branchless code, chunked work, SIMD width, cache layout, parallel splitting, and compiler codegen compound only when each is measured honestly and matched to the actual bottleneck. The final lesson is knowing when to stop: when both kernels sit at their hardware rooflines, further attempts yield sub-threshold gains, and the engineering choice becomes one of **trade-offs** — maximum speed versus clean, maintainable code — documented with reproducible evidence.
