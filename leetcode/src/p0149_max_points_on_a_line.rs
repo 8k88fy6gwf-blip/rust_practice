@@ -70,14 +70,7 @@ mod tests {
     #[test]
     fn example_2() {
         assert_eq!(
-            Solution::max_points(points(&[
-                [1, 1],
-                [3, 2],
-                [5, 3],
-                [4, 1],
-                [2, 3],
-                [1, 4],
-            ])),
+            Solution::max_points(points(&[[1, 1], [3, 2], [5, 3], [4, 1], [2, 3], [1, 4],])),
             4
         );
     }
@@ -87,10 +80,7 @@ mod tests {
         assert_eq!(Solution::max_points(Vec::new()), 0);
         assert_eq!(Solution::max_points(points(&[[0, 0]])), 1);
         assert_eq!(Solution::max_points(points(&[[0, 0], [1, 1]])), 2);
-        assert_eq!(
-            Solution::max_points(points(&[[0, 0], [0, 0], [0, 0]])),
-            3
-        );
+        assert_eq!(Solution::max_points(points(&[[0, 0], [0, 0], [0, 0]])), 3);
         assert_eq!(
             Solution::max_points(points(&[[1, 1], [1, 1], [2, 2], [2, 2]])),
             4

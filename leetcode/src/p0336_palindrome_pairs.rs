@@ -98,16 +98,14 @@ mod tests {
     #[test]
     fn edge_cases() {
         // Single word: no distinct pair.
-        assert_eq!(Solution::palindrome_pairs(words(&["a"])), Vec::<Vec<i32>>::new());
+        assert_eq!(
+            Solution::palindrome_pairs(words(&["a"])),
+            Vec::<Vec<i32>>::new()
+        );
 
         // Empty string pairs with every palindromic word in both orders.
         let input = words(&["a", "", "aba"]);
-        let mut expected = vec![
-            vec![0, 1],
-            vec![1, 0],
-            vec![1, 2],
-            vec![2, 1],
-        ];
+        let mut expected = vec![vec![0, 1], vec![1, 0], vec![1, 2], vec![2, 1]];
         expected.sort_unstable();
         assert_eq!(Solution::palindrome_pairs(input), expected);
 

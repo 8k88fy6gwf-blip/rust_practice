@@ -28,9 +28,9 @@ impl Solution {
         let masks: Vec<usize> = people
             .iter()
             .map(|skills| {
-                skills.iter().fold(0usize, |mask, s| {
-                    mask | (1usize << skill_id[s.as_str()])
-                })
+                skills
+                    .iter()
+                    .fold(0usize, |mask, s| mask | (1usize << skill_id[s.as_str()]))
             })
             .collect();
 
@@ -70,9 +70,7 @@ impl Solution {
                 let person_mask = masks[i - 1];
                 let mut pre = 0usize;
                 while pre < size {
-                    if prev[pre] != INF
-                        && (pre | person_mask) == mask
-                        && prev[pre] + 1 == cur[mask]
+                    if prev[pre] != INF && (pre | person_mask) == mask && prev[pre] + 1 == cur[mask]
                     {
                         break;
                     }
@@ -104,7 +102,11 @@ mod tests {
 
     #[test]
     fn example_1() {
-        let req = vec!["java".to_string(), "nodejs".to_string(), "reactjs".to_string()];
+        let req = vec![
+            "java".to_string(),
+            "nodejs".to_string(),
+            "reactjs".to_string(),
+        ];
         let people = vec![
             vec!["java".to_string()],
             vec!["nodejs".to_string()],
@@ -126,8 +128,16 @@ mod tests {
             "aws".to_string(),
         ];
         let people = vec![
-            vec!["algorithms".to_string(), "math".to_string(), "java".to_string()],
-            vec!["algorithms".to_string(), "math".to_string(), "reactjs".to_string()],
+            vec![
+                "algorithms".to_string(),
+                "math".to_string(),
+                "java".to_string(),
+            ],
+            vec![
+                "algorithms".to_string(),
+                "math".to_string(),
+                "reactjs".to_string(),
+            ],
             vec!["java".to_string(), "csharp".to_string(), "aws".to_string()],
             vec!["reactjs".to_string(), "csharp".to_string()],
             vec!["csharp".to_string(), "math".to_string()],
@@ -144,7 +154,10 @@ mod tests {
 
     #[test]
     fn edge_cases() {
-        assert_eq!(Solution::smallest_sufficient_team(Vec::new(), Vec::new()), Vec::<i32>::new());
+        assert_eq!(
+            Solution::smallest_sufficient_team(Vec::new(), Vec::new()),
+            Vec::<i32>::new()
+        );
         let req = vec!["a".to_string(), "b".to_string()];
         let people = vec![vec!["a".to_string(), "b".to_string()]];
         assert_eq!(Solution::smallest_sufficient_team(req, people), vec![0]);

@@ -22,9 +22,7 @@ impl Solution {
                 let j = i + len;
                 let mut best = i64::MIN;
                 for k in (i + 1)..j {
-                    let cand = dp[i][k]
-                        + dp[k][j]
-                        + a[i] as i64 * a[k] as i64 * a[j] as i64;
+                    let cand = dp[i][k] + dp[k][j] + a[i] as i64 * a[k] as i64 * a[j] as i64;
                     if cand > best {
                         best = cand;
                     }

@@ -54,11 +54,7 @@ impl Solution {
             dp = next;
         }
 
-        dp.iter()
-            .flatten()
-            .copied()
-            .max()
-            .unwrap_or(0)
+        dp.iter().flatten().copied().max().unwrap_or(0)
     }
 }
 
@@ -68,12 +64,7 @@ mod tests {
 
     #[test]
     fn example_1() {
-        let grid = vec![
-            vec![3, 1, 1],
-            vec![2, 5, 1],
-            vec![1, 5, 5],
-            vec![2, 1, 1],
-        ];
+        let grid = vec![vec![3, 1, 1], vec![2, 5, 1], vec![1, 5, 5], vec![2, 1, 1]];
         assert_eq!(Solution::cherry_pickup(grid), 24);
     }
 

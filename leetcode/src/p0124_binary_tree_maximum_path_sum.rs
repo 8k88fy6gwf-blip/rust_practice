@@ -99,15 +99,7 @@ mod tests {
 
     #[test]
     fn example_2() {
-        let root = build_tree(&[
-            Some(-10),
-            Some(9),
-            Some(20),
-            None,
-            None,
-            Some(15),
-            Some(7),
-        ]);
+        let root = build_tree(&[Some(-10), Some(9), Some(20), None, None, Some(15), Some(7)]);
         assert_eq!(Solution::max_path_sum(root), 42);
     }
 

@@ -108,8 +108,14 @@ mod tests {
     #[test]
     fn leetcode_examples() {
         let words = vec![
-            "cat", "cats", "catsdogcats", "dog", "dogcatsdog",
-            "hippopotamuses", "rat", "ratcatdogcat",
+            "cat",
+            "cats",
+            "catsdogcats",
+            "dog",
+            "dogcatsdog",
+            "hippopotamuses",
+            "rat",
+            "ratcatdogcat",
         ]
         .into_iter()
         .map(String::from)

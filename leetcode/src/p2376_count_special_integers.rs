@@ -12,11 +12,7 @@ impl Solution {
         if n <= 0 {
             return 0;
         }
-        let digits: Vec<usize> = n
-            .to_string()
-            .bytes()
-            .map(|b| (b - b'0') as usize)
-            .collect();
+        let digits: Vec<usize> = n.to_string().bytes().map(|b| (b - b'0') as usize).collect();
         let len = digits.len();
         let mut answer: i64 = 0;
 

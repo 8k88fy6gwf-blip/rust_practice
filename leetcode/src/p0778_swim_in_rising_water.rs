@@ -74,10 +74,7 @@ mod tests {
     fn edge_cases() {
         assert_eq!(Solution::swim_in_water(vec![vec![5]]), 5);
         assert_eq!(Solution::swim_in_water(vec![vec![0, 1], vec![1, 0]]), 1);
-        assert_eq!(
-            Solution::swim_in_water(vec![vec![0, 0], vec![0, 0]]),
-            0
-        );
+        assert_eq!(Solution::swim_in_water(vec![vec![0, 0], vec![0, 0]]), 0);
         assert_eq!(Solution::swim_in_water(Vec::new()), 0);
     }
 }

@@ -93,11 +93,7 @@ mod tests {
         assert_eq!(Solution::trap_rain_water(vec![vec![1, 2, 3]]), 0);
         assert_eq!(Solution::trap_rain_water(vec![]), 0);
         assert_eq!(
-            Solution::trap_rain_water(vec![
-                vec![5, 5, 5, 5],
-                vec![5, 0, 0, 5],
-                vec![5, 5, 5, 5],
-            ]),
+            Solution::trap_rain_water(vec![vec![5, 5, 5, 5], vec![5, 0, 0, 5], vec![5, 5, 5, 5],]),
             10
         );
         assert_eq!(

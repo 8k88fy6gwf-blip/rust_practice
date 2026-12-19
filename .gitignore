@@ -2,3 +2,5 @@
 
 # Nested leetcode crate build output
 leetcode/target/
+
+**/target/

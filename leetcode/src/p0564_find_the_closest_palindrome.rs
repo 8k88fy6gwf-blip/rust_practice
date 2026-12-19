@@ -28,7 +28,11 @@ impl Solution {
             }
             let mut pal = s.clone();
             // For odd length, leave out the middle digit when mirroring.
-            let mirror = if len % 2 == 0 { &s[..] } else { &s[..s.len() - 1] };
+            let mirror = if len % 2 == 0 {
+                &s[..]
+            } else {
+                &s[..s.len() - 1]
+            };
             pal.extend(mirror.chars().rev());
             candidates.push(pal.parse().expect("palindrome fits in i128"));
         }

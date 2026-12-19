@@ -102,9 +102,6 @@ mod tests {
             None,
             from_vec(&[3, 9]),
         ];
-        assert_eq!(
-            to_vec(Solution::merge_k_lists(lists)),
-            vec![-1, 3, 3, 5, 9]
-        );
+        assert_eq!(to_vec(Solution::merge_k_lists(lists)), vec![-1, 3, 3, 5, 9]);
     }
 }

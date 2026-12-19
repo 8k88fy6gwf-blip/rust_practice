@@ -100,14 +100,8 @@ mod tests {
     #[test]
     fn edge_cases() {
         assert_eq!(Solution::count_of_atoms("H".to_string()), "H");
-        assert_eq!(
-            Solution::count_of_atoms("C6H12O6".to_string()),
-            "C6H12O6"
-        );
-        assert_eq!(
-            Solution::count_of_atoms("Fe3O4".to_string()),
-            "Fe3O4"
-        );
+        assert_eq!(Solution::count_of_atoms("C6H12O6".to_string()), "C6H12O6");
+        assert_eq!(Solution::count_of_atoms("Fe3O4".to_string()), "Fe3O4");
         assert_eq!(Solution::count_of_atoms("(H2O)2".to_string()), "H4O2");
         assert_eq!(Solution::count_of_atoms("((H)2)3".to_string()), "H6");
     }

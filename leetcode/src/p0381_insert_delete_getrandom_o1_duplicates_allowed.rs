@@ -34,7 +34,11 @@ impl RandomizedCollection {
     }
 
     pub fn remove(&mut self, val: i32) -> bool {
-        let idx = match self.positions.get(&val).and_then(|s| s.iter().next().copied()) {
+        let idx = match self
+            .positions
+            .get(&val)
+            .and_then(|s| s.iter().next().copied())
+        {
             Some(i) => i,
             None => return false,
         };

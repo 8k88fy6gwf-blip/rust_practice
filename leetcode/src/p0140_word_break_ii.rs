@@ -86,10 +86,7 @@ mod tests {
             "catsanddog".to_string(),
             strings(&["cat", "cats", "and", "sand", "dog"]),
         );
-        let mut expected = vec![
-            "cats and dog".to_string(),
-            "cat sand dog".to_string(),
-        ];
+        let mut expected = vec!["cats and dog".to_string(), "cat sand dog".to_string()];
         expected.sort();
         assert_eq!(result, expected);
     }

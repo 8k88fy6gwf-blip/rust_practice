@@ -14,10 +14,7 @@ impl Solution {
             return 0;
         }
 
-        let mut allowed: Vec<u8> = digits
-            .iter()
-            .map(|digit| digit.as_bytes()[0])
-            .collect();
+        let mut allowed: Vec<u8> = digits.iter().map(|digit| digit.as_bytes()[0]).collect();
         allowed.sort_unstable();
 
         let bytes = n.to_string().into_bytes();
@@ -86,17 +83,8 @@ mod tests {
             Solution::at_most_n_given_digit_set(digits(&["1", "3", "5", "7"]), 10),
             4
         );
-        assert_eq!(
-            Solution::at_most_n_given_digit_set(digits(&["7"]), 100),
-            2
-        );
-        assert_eq!(
-            Solution::at_most_n_given_digit_set(digits(&["7"]), 6),
-            0
-        );
-        assert_eq!(
-            Solution::at_most_n_given_digit_set(digits(&["1"]), 0),
-            0
-        );
+        assert_eq!(Solution::at_most_n_given_digit_set(digits(&["7"]), 100), 2);
+        assert_eq!(Solution::at_most_n_given_digit_set(digits(&["7"]), 6), 0);
+        assert_eq!(Solution::at_most_n_given_digit_set(digits(&["1"]), 0), 0);
     }
 }

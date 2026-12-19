@@ -112,11 +112,7 @@ mod tests {
 
     #[test]
     fn cycles_chains_and_parallel_edges() {
-        assert!(Solution::critical_connections(
-            3,
-            edges(&[&[0, 1], &[1, 2], &[2, 0]])
-        )
-        .is_empty());
+        assert!(Solution::critical_connections(3, edges(&[&[0, 1], &[1, 2], &[2, 0]])).is_empty());
 
         assert_eq!(
             canonical(Solution::critical_connections(
@@ -127,11 +123,7 @@ mod tests {
         );
 
         // Parallel edges are not bridges.
-        assert!(Solution::critical_connections(
-            2,
-            edges(&[&[0, 1], &[0, 1]])
-        )
-        .is_empty());
+        assert!(Solution::critical_connections(2, edges(&[&[0, 1], &[0, 1]])).is_empty());
 
         assert!(Solution::critical_connections(1, Vec::new()).is_empty());
     }

@@ -1,0 +1,18 @@
+# Projects for Portfolio & Take-Home Interviews
+
+Two self-contained Rust projects (independent Cargo crates) to demonstrate practical interview skills. Both build/test offline with standard Rust; `tokio-service` pulls Tokio from crates.io.
+
+| Project | What it shows | Build/test |
+|---|---|---|
+| [`task-cli`](task-cli/) | std-only library + binary design, typed errors, validation, escaped persistence, tests, CLI without external crates | `cd task-cli && cargo test` |
+| [`tokio-service`](tokio-service/) | async Tokio service, TCP/HTTP parsing, shared state, tasks, graceful shutdown, integration test | `cd tokio-service && cargo test` |
+
+## How to present these in interviews
+
+- **task-cli (small company / general Rust):** walk through API design (`TaskStore` vs CLI), error enum + `From<io::Error>` + `?`, avoiding `unwrap` on user input, parser corruption reporting, tests. Be ready to add a feature live: due dates, tags, JSON/TOML persistence, edit/undo, or a `Storage` trait with file/in-memory impls.
+- **tokio-service (Rust roles):** explain runtime/task model, why `spawn` per connection, `Arc<RwLock<HashMap>>` safety and lock scope, non-blocking async I/O, `select!` shutdown, cancellation and draining considerations. Extend live with TTL, request limits, `/stats`, metrics, or serde/axum.
+- **sort-bench (systems/performance roles):** explain the optimization journey, profiling/roofline, SIMD/NEON, work pool/atomics, Rust/C codegen parity — see [`../sort-bench/JOURNEY.md`](../sort-bench/JOURNEY.md) and [`../sort-bench/OPTIMIZATIONS.md`](../sort-bench/OPTIMIZATIONS.md).
+
+## Suggested next project (optional)
+
+A small library crate with a trait-based plugin API, doc tests, benchmarks (`criterion`), and CI — or contribute a PR to an open-source Rust crate to practice reading unfamiliar code and collaborative review.

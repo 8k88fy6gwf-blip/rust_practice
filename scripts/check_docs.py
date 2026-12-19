@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Validate documentation consistency for the rust_practice repository.
+
+Checks:
+- All relative Markdown links resolve to existing files.
+- leetcode/HINTS.md has one entry per solution file and vice versa.
+- leetcode/README.md problem table lists all 100 solutions.
+- leetcode/EASY_MEDIUM_LADDER.md contains a substantial problem ladder.
+- Required study documents exist and docs/README.md links are valid.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+errors: list[str] = []
+
+
+def fail(msg: str) -> None:
+    errors.append(msg)
+
+
+def check_links() -> int:
+    count = 0
+    for md in sorted(ROOT.rglob("*.md")):
+        if ".git" in md.parts or "target" in md.parts:
+            continue
+        text = md.read_text(encoding="utf-8")
+        for m in re.finditer(r"\]\(([^)]+)\)", text):
+            target = m.group(1).strip()
+            if not target or target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            target = target.split("#", 1)[0].strip().strip("<>")
+            if not target:
+                continue
+            resolved = (md.parent / target).resolve()
+            count += 1
+            if not resolved.exists():
+                fail(f"broken link in {md.relative_to(ROOT)}: {target}")
+    return count
+
+
+def check_leetcode() -> None:
+    leet = ROOT / "leetcode"
+    src = leet / "src"
+    problem_files = sorted(p.stem for p in src.glob("p*.rs"))
+    if len(problem_files) != 100:
+        fail(f"expected 100 leetcode problem files, found {len(problem_files)}")
+
+    # HINTS.md entries
+    hints = (leet / "HINTS.md").read_text(encoding="utf-8")
+    headings = re.findall(r"^###\s+(.+)$", hints, flags=re.MULTILINE)
+    if len(headings) != 100:
+        fail(f"HINTS.md expected 100 '### <n>.' entries, found {len(headings)}")
+    mentioned: set[str] = set()
+    for h in re.findall(r"`([a-z0-9_]+)`", "\n".join(headings)):
+        if h.startswith("p") and "_" in h:
+            mentioned.add(h)
+    missing_in_hints = sorted(set(problem_files) - mentioned)
+    extra_in_hints = sorted(mentioned - set(problem_files))
+    if missing_in_hints:
+        fail(f"HINTS.md missing entries: {missing_in_hints}")
+    if extra_in_hints:
+        fail(f"HINTS.md references unknown files: {extra_in_hints}")
+
+    # README problem table
+    readme = (leet / "README.md").read_text(encoding="utf-8")
+    table_files = re.findall(r"\[`src/([^`]+)\.rs`\]", readme)
+    if len(table_files) != 100:
+        fail(f"leetcode/README.md table expected 100 rows, found {len(table_files)}")
+    if sorted(table_files) != problem_files:
+        fail("leetcode/README.md problem table does not match src/ files")
+
+    # Ladder
+    ladder = (leet / "EASY_MEDIUM_LADDER.md").read_text(encoding="utf-8")
+    ladder_rows = re.findall(r"^\|\s*\[[ x~]\]\s*\|", ladder, flags=re.MULTILINE)
+    if len(ladder_rows) < 100:
+        fail(f"EASY_MEDIUM_LADDER.md has only {len(ladder_rows)} ladder rows (<100)")
+
+    # Walkthrough files exist & have expected sections
+    walkthroughs = leet / "walkthroughs"
+    for f in sorted(walkthroughs.glob("*.md")):
+        text = f.read_text(encoding="utf-8")
+        if f.name != "README.md" and text.count("\n## ") < 5:
+            fail(f"walkthrough {f.name} looks too small")
+
+    # Required study files
+    required = [
+        "HINTS.md",
+        "EASY_MEDIUM_LADDER.md",
+        "PROGRESS_TRACKER.md",
+        "MOCK_SETS.md",
+        "FLASHCARDS.md",
+        "SCORECARDS.md",
+        "POSTMORTEM.md",
+        "CROSS_LANGUAGE.md",
+        "docs/README.md",
+        "walkthroughs/README.md",
+    ]
+    for rel in required:
+        if not (leet / rel).exists():
+            fail(f"missing leetcode/{rel}")
+
+
+def check_repo_docs() -> None:
+    for rel in [
+        "README.md",
+        "interview/README.md",
+        "interview/RUST_LANGUAGE_GUIDE.md",
+        "interview/QUESTIONS.md",
+        "interview/EXERCISES.md",
+        "projects/README.md",
+        "projects/task-cli/README.md",
+        "projects/tokio-service/README.md",
+        "sort-bench/README.md",
+        "sort-bench/JOURNEY.md",
+        "sort-bench/OPTIMIZATIONS.md",
+        "sort-bench/RUST_TECHNIQUES.md",
+        "sort-bench/C_TECHNIQUES.md",
+    ]:
+        if not (ROOT / rel).exists():
+            fail(f"missing {rel}")
+
+    # Interview Q&A bank should have a healthy number of cards
+    qa = (ROOT / "interview" / "QUESTIONS.md").read_text(encoding="utf-8")
+    cards = len(re.findall(r"<details><summary>", qa))
+    if cards < 60:
+        fail(f"interview/QUESTIONS.md has only {cards} cards (<60)")
+
+
+def main() -> int:
+    links = check_links()
+    check_leetcode()
+    check_repo_docs()
+    if errors:
+        print("DOC CHECKS FAILED:")
+        for e in errors:
+            print(" -", e)
+        return 1
+    print(f"DOC CHECKS PASSED ({links} relative links checked)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

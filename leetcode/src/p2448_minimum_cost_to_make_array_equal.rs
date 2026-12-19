@@ -25,9 +25,7 @@ impl Solution {
 
         pairs
             .iter()
-            .map(|&(value, weight)| {
-                (value as i64 - median as i64).abs() * weight as i64
-            })
+            .map(|&(value, weight)| (value as i64 - median as i64).abs() * weight as i64)
             .sum()
     }
 }
@@ -38,10 +36,7 @@ mod tests {
 
     #[test]
     fn example_1() {
-        assert_eq!(
-            Solution::min_cost(vec![1, 3, 5, 2], vec![2, 3, 1, 14]),
-            8
-        );
+        assert_eq!(Solution::min_cost(vec![1, 3, 5, 2], vec![2, 3, 1, 14]), 8);
     }
 
     #[test]

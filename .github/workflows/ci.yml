@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Documentation consistency
+        run: python3 scripts/check_docs.py
+      - name: Format check
+        run: |
+          for d in . leetcode interview projects/task-cli projects/tokio-service; do
+            echo "== fmt $d"
+            (cd "$d" && cargo fmt --check)
+          done
+      - name: Clippy
+        run: |
+          for d in . leetcode interview projects/task-cli projects/tokio-service; do
+            echo "== clippy $d"
+            (cd "$d" && cargo clippy --all-targets -- -D warnings)
+          done
+      - name: Tests
+        run: |
+          for d in . leetcode interview projects/task-cli projects/tokio-service; do
+            echo "== test $d"
+            (cd "$d" && cargo test)
+          done

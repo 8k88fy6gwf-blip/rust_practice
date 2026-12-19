@@ -76,7 +76,11 @@ mod tests {
 
     #[test]
     fn examples() {
-        let stickers = vec!["with".to_string(), "example".to_string(), "science".to_string()];
+        let stickers = vec![
+            "with".to_string(),
+            "example".to_string(),
+            "science".to_string(),
+        ];
         assert_eq!(Solution::min_stickers(stickers, "thehat".to_string()), 3);
     }
 

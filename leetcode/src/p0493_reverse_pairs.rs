@@ -78,9 +78,6 @@ mod tests {
         assert_eq!(Solution::reverse_pairs(vec![1, 2, 3, 4]), 0);
         assert_eq!(Solution::reverse_pairs(vec![4, 3, 2, 1]), 2);
         assert_eq!(Solution::reverse_pairs(vec![-5, -5]), 1);
-        assert_eq!(
-            Solution::reverse_pairs(vec![i32::MAX, i32::MIN]),
-            1
-        );
+        assert_eq!(Solution::reverse_pairs(vec![i32::MAX, i32::MIN]), 1);
     }
 }

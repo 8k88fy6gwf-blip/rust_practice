@@ -150,23 +150,16 @@ mod tests {
     #[test]
     fn edge_cases() {
         assert_eq!(
-            Solution::find_ladders(
-                "hit".to_string(),
-                "hot".to_string(),
-                strings(&["hot"])
-            ),
+            Solution::find_ladders("hit".to_string(), "hot".to_string(), strings(&["hot"])),
             vec![strings(&["hit", "hot"])]
         );
         assert_eq!(
             Solution::find_ladders("a".to_string(), "a".to_string(), strings(&["a"])),
             vec![strings(&["a"])]
         );
-        assert!(Solution::find_ladders(
-            "hit".to_string(),
-            "cog".to_string(),
-            Vec::new()
-        )
-        .is_empty());
+        assert!(
+            Solution::find_ladders("hit".to_string(), "cog".to_string(), Vec::new()).is_empty()
+        );
     }
 
     #[test]

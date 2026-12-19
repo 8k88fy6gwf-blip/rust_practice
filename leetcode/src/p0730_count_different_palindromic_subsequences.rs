@@ -76,18 +76,12 @@ mod tests {
 
     #[test]
     fn example_1() {
-        assert_eq!(
-            Solution::count_palindromic_subseq("bccb".to_string()),
-            6
-        );
+        assert_eq!(Solution::count_palindromic_subseq("bccb".to_string()), 6);
     }
 
     #[test]
     fn example_2() {
-        assert_eq!(
-            Solution::count_palindromic_subseq("abcd".to_string()),
-            4
-        );
+        assert_eq!(Solution::count_palindromic_subseq("abcd".to_string()), 4);
     }
 
     #[test]

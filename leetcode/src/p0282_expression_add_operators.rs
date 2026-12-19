@@ -103,16 +103,17 @@ mod tests {
         );
         assert_eq!(
             sorted(Solution::add_operators("00".into(), 0)),
-            sorted(vec!["0+0".to_string(), "0-0".to_string(), "0*0".to_string()])
+            sorted(vec![
+                "0+0".to_string(),
+                "0-0".to_string(),
+                "0*0".to_string()
+            ])
         );
         assert_eq!(
             sorted(Solution::add_operators("1234".into(), 1234)),
             vec!["1234"]
         );
-        assert_eq!(
-            sorted(Solution::add_operators("2".into(), 2)),
-            vec!["2"]
-        );
+        assert_eq!(sorted(Solution::add_operators("2".into(), 2)), vec!["2"]);
         assert!(Solution::add_operators("2".into(), 5).is_empty());
     }
 }

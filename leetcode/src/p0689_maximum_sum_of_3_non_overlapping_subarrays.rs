@@ -68,16 +68,10 @@ mod tests {
     #[test]
     fn examples() {
         let nums = vec![1, 2, 1, 2, 6, 7, 5, 1];
-        assert_eq!(
-            Solution::max_sum_of_three_subarrays(nums, 2),
-            vec![0, 3, 5]
-        );
+        assert_eq!(Solution::max_sum_of_three_subarrays(nums, 2), vec![0, 3, 5]);
 
         let nums = vec![1, 2, 1, 2, 1, 2, 1, 2, 1];
-        assert_eq!(
-            Solution::max_sum_of_three_subarrays(nums, 2),
-            vec![0, 2, 4]
-        );
+        assert_eq!(Solution::max_sum_of_three_subarrays(nums, 2), vec![0, 2, 4]);
     }
 
     #[test]

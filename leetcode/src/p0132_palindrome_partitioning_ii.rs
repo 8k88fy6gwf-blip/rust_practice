@@ -18,8 +18,7 @@ impl Solution {
         for left in (0..n).rev() {
             is_pal[left][left] = true;
             for right in left + 1..n {
-                if chars[left] == chars[right]
-                    && (right - left == 1 || is_pal[left + 1][right - 1])
+                if chars[left] == chars[right] && (right - left == 1 || is_pal[left + 1][right - 1])
                 {
                     is_pal[left][right] = true;
                 }

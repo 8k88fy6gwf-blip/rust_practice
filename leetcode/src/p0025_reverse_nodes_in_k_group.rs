@@ -106,7 +106,10 @@ mod tests {
 
     #[test]
     fn edge_cases() {
-        assert_eq!(to_vec(Solution::reverse_k_group(None, 3)), Vec::<i32>::new());
+        assert_eq!(
+            to_vec(Solution::reverse_k_group(None, 3)),
+            Vec::<i32>::new()
+        );
         assert_eq!(
             to_vec(Solution::reverse_k_group(from_vec(&[1]), 1)),
             vec![1]
@@ -124,7 +127,10 @@ mod tests {
             vec![3, 2, 1, 6, 5, 4]
         );
         assert_eq!(
-            to_vec(Solution::reverse_k_group(from_vec(&[1, 2, 3, 4, 5, 6, 7]), 3)),
+            to_vec(Solution::reverse_k_group(
+                from_vec(&[1, 2, 3, 4, 5, 6, 7]),
+                3
+            )),
             vec![3, 2, 1, 6, 5, 4, 7]
         );
     }

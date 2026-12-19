@@ -18,10 +18,7 @@ impl Solution {
         let mut stop_to_routes: HashMap<i32, Vec<usize>> = HashMap::new();
         for (route_idx, route) in routes.iter().enumerate() {
             for &stop in route {
-                stop_to_routes
-                    .entry(stop)
-                    .or_default()
-                    .push(route_idx);
+                stop_to_routes.entry(stop).or_default().push(route_idx);
             }
         }
 
@@ -88,10 +85,7 @@ mod tests {
         assert_eq!(Solution::num_buses_to_destination(routes.clone(), 1, 3), 1);
         assert_eq!(Solution::num_buses_to_destination(routes.clone(), 1, 4), 2);
         assert_eq!(Solution::num_buses_to_destination(routes, 5, 6), -1);
-        assert_eq!(
-            Solution::num_buses_to_destination(Vec::new(), 1, 2),
-            -1
-        );
+        assert_eq!(Solution::num_buses_to_destination(Vec::new(), 1, 2), -1);
         assert_eq!(
             Solution::num_buses_to_destination(vec![vec![1, 2]], 2, 2),
             0

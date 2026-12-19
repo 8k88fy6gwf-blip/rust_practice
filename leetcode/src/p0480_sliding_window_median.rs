@@ -125,22 +125,19 @@ mod tests {
 
     #[test]
     fn edge_cases() {
-        assert_close(
-            Solution::median_sliding_window(vec![1, 2, 3, 4], 4),
-            &[2.5],
-        );
+        assert_close(Solution::median_sliding_window(vec![1, 2, 3, 4], 4), &[2.5]);
         assert_close(
             Solution::median_sliding_window(vec![5, 5, 5], 2),
             &[5.0, 5.0],
         );
-        assert_close(
-            Solution::median_sliding_window(vec![7], 1),
-            &[7.0],
-        );
+        assert_close(Solution::median_sliding_window(vec![7], 1), &[7.0]);
         assert_close(
             Solution::median_sliding_window(vec![4, 1, 3, 2], 2),
             &[2.5, 2.0, 2.5],
         );
-        assert_eq!(Solution::median_sliding_window(vec![], 0), Vec::<f64>::new());
+        assert_eq!(
+            Solution::median_sliding_window(vec![], 0),
+            Vec::<f64>::new()
+        );
     }
 }

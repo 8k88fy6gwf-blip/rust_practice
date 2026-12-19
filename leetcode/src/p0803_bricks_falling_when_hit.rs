@@ -177,14 +177,8 @@ mod tests {
             vec![0]
         );
         let grid = vec![vec![1, 1], vec![1, 0]];
-        assert_eq!(
-            Solution::hit_bricks(grid, vec![vec![0, 0]]),
-            vec![1]
-        );
+        assert_eq!(Solution::hit_bricks(grid, vec![vec![0, 0]]), vec![1]);
         let grid = vec![vec![1, 1], vec![1, 1]];
-        assert_eq!(
-            Solution::hit_bricks(grid, vec![vec![0, 0]]),
-            vec![0]
-        );
+        assert_eq!(Solution::hit_bricks(grid, vec![vec![0, 0]]), vec![0]);
     }
 }

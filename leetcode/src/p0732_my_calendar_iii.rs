@@ -60,8 +60,7 @@ impl MyCalendarThree {
             let ql = start as i64;
             let qr = end as i64 - 1;
             if ql <= MAX_TIME && qr >= 0 {
-                self.root
-                    .update(0, MAX_TIME, ql.max(0), qr.min(MAX_TIME));
+                self.root.update(0, MAX_TIME, ql.max(0), qr.min(MAX_TIME));
             }
         }
         self.root.max

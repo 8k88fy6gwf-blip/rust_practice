@@ -1,3 +1,15 @@
+#![allow(
+    clippy::doc_lazy_continuation,
+    clippy::int_plus_one,
+    clippy::manual_div_ceil,
+    clippy::manual_isolate_lowest_one,
+    clippy::map_entry,
+    clippy::needless_range_loop,
+    clippy::new_without_default,
+    clippy::ptr_arg,
+    clippy::unnecessary_map_or
+)]
+
 //! Lean, idiomatic Rust solutions to 100 LeetCode Hard problems.
 
 pub mod p0004_median_of_two_sorted_arrays;

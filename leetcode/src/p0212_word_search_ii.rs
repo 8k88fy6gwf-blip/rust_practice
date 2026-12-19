@@ -98,7 +98,10 @@ mod tests {
             vec!['i', 'h', 'k', 'r'],
             vec!['i', 'f', 'l', 'v'],
         ];
-        let words = vec!["oath", "pea", "eat", "rain"].into_iter().map(String::from).collect();
+        let words = vec!["oath", "pea", "eat", "rain"]
+            .into_iter()
+            .map(String::from)
+            .collect();
         let expected = vec!["eat".to_string(), "oath".to_string()];
         assert_eq!(sorted(Solution::find_words(board, words)), expected);
     }

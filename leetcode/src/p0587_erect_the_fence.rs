@@ -23,9 +23,7 @@ impl Solution {
 
         let mut lower: Vec<[i32; 2]> = Vec::new();
         for &p in &pts {
-            while lower.len() >= 2
-                && cross(lower[lower.len() - 2], lower[lower.len() - 1], p) < 0
-            {
+            while lower.len() >= 2 && cross(lower[lower.len() - 2], lower[lower.len() - 1], p) < 0 {
                 lower.pop();
             }
             lower.push(p);
@@ -33,9 +31,7 @@ impl Solution {
 
         let mut upper: Vec<[i32; 2]> = Vec::new();
         for &p in pts.iter().rev() {
-            while upper.len() >= 2
-                && cross(upper[upper.len() - 2], upper[upper.len() - 1], p) < 0
-            {
+            while upper.len() >= 2 && cross(upper[upper.len() - 2], upper[upper.len() - 1], p) < 0 {
                 upper.pop();
             }
             upper.push(p);
@@ -80,10 +76,7 @@ mod tests {
             vec![2, 1],
             vec![2, 2],
         ];
-        assert_eq!(
-            sorted(Solution::outer_trees(trees)),
-            sorted(expected)
-        );
+        assert_eq!(sorted(Solution::outer_trees(trees)), sorted(expected));
 
         let collinear = vec![vec![1, 2], vec![2, 2], vec![4, 2]];
         let expected_collinear = vec![vec![1, 2], vec![2, 2], vec![4, 2]];
@@ -96,21 +89,12 @@ mod tests {
     #[test]
     fn edge_cases() {
         // Interior point must be excluded.
-        let trees = vec![
-            vec![0, 0],
-            vec![0, 4],
-            vec![4, 0],
-            vec![4, 4],
-            vec![2, 2],
-        ];
+        let trees = vec![vec![0, 0], vec![0, 4], vec![4, 0], vec![4, 4], vec![2, 2]];
         let expected = vec![vec![0, 0], vec![0, 4], vec![4, 0], vec![4, 4]];
         assert_eq!(sorted(Solution::outer_trees(trees)), sorted(expected));
 
         // Single and two points.
-        assert_eq!(
-            Solution::outer_trees(vec![vec![5, 5]]),
-            vec![vec![5, 5]]
-        );
+        assert_eq!(Solution::outer_trees(vec![vec![5, 5]]), vec![vec![5, 5]]);
         assert_eq!(
             sorted(Solution::outer_trees(vec![vec![1, 1], vec![2, 2]])),
             vec![vec![1, 1], vec![2, 2]]

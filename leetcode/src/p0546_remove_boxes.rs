@@ -59,10 +59,7 @@ mod tests {
 
     #[test]
     fn leetcode_examples() {
-        assert_eq!(
-            Solution::remove_boxes(vec![1, 3, 2, 2, 2, 3, 4, 3, 1]),
-            23
-        );
+        assert_eq!(Solution::remove_boxes(vec![1, 3, 2, 2, 2, 3, 4, 3, 1]), 23);
     }
 
     #[test]

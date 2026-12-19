@@ -86,13 +86,7 @@ mod tests {
     fn edge_cases() {
         assert_eq!(Solution::cherry_pickup(vec![vec![1]]), 1);
         assert_eq!(Solution::cherry_pickup(vec![vec![0]]), 0);
-        assert_eq!(
-            Solution::cherry_pickup(vec![vec![1, -1], vec![-1, 1]]),
-            0
-        );
-        assert_eq!(
-            Solution::cherry_pickup(vec![vec![0, 0], vec![0, 0]]),
-            0
-        );
+        assert_eq!(Solution::cherry_pickup(vec![vec![1, -1], vec![-1, 1]]), 0);
+        assert_eq!(Solution::cherry_pickup(vec![vec![0, 0], vec![0, 0]]), 0);
     }
 }

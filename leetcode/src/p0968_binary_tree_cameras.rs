@@ -72,21 +72,13 @@ mod tests {
     #[test]
     fn leetcode_examples() {
         // [0,0,null,0,0]
-        let root = node(
-            0,
-            node(0, node(0, None, None), node(0, None, None)),
-            None,
-        );
+        let root = node(0, node(0, node(0, None, None), node(0, None, None)), None);
         assert_eq!(Solution::min_camera_cover(root), 1);
 
         // [0,0,null,0,null,0,null,null,0]
         let root = node(
             0,
-            node(
-                0,
-                node(0, node(0, None, node(0, None, None)), None),
-                None,
-            ),
+            node(0, node(0, node(0, None, node(0, None, None)), None), None),
             None,
         );
         assert_eq!(Solution::min_camera_cover(root), 2);
@@ -98,11 +90,7 @@ mod tests {
         assert_eq!(Solution::min_camera_cover(node(0, None, None)), 1);
 
         // Chain of four nodes: two cameras suffice.
-        let chain = node(
-            0,
-            node(0, node(0, node(0, None, None), None), None),
-            None,
-        );
+        let chain = node(0, node(0, node(0, node(0, None, None), None), None), None);
         assert_eq!(Solution::min_camera_cover(chain), 2);
     }
 }

@@ -46,10 +46,7 @@ impl Solution {
             return filtered[0].clone();
         }
 
-        let chars: Vec<Vec<char>> = filtered
-            .iter()
-            .map(|word| word.chars().collect())
-            .collect();
+        let chars: Vec<Vec<char>> = filtered.iter().map(|word| word.chars().collect()).collect();
         let mut ov = vec![vec![0usize; n]; n];
         for i in 0..n {
             for j in 0..n {
@@ -136,9 +133,8 @@ mod tests {
         assert_eq!(result, "alexleetcodeloves");
         assert_eq!(result.len(), 17);
 
-        let result = Solution::shortest_superstring(words(&[
-            "catg", "ctaagt", "gcta", "ttca", "atgcatc",
-        ]));
+        let result =
+            Solution::shortest_superstring(words(&["catg", "ctaagt", "gcta", "ttca", "atgcatc"]));
         assert_eq!(result, "gctaagttcatgcatc");
         assert_eq!(result.len(), 16);
     }

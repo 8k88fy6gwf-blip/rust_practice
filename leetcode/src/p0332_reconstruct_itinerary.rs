@@ -15,10 +15,7 @@ impl Solution {
         let mut graph: BTreeMap<String, BinaryHeap<Reverse<String>>> = BTreeMap::new();
         for ticket in &tickets {
             let (from, to) = (ticket[0].clone(), ticket[1].clone());
-            graph
-                .entry(from)
-                .or_default()
-                .push(Reverse(to));
+            graph.entry(from).or_default().push(Reverse(to));
         }
 
         let mut stack: Vec<String> = vec!["JFK".to_string()];
@@ -51,7 +48,12 @@ mod tests {
 
     #[test]
     fn example_1() {
-        let input = tickets(&[("MUC", "LHR"), ("JFK", "MUC"), ("SFO", "SJC"), ("LHR", "SFO")]);
+        let input = tickets(&[
+            ("MUC", "LHR"),
+            ("JFK", "MUC"),
+            ("SFO", "SJC"),
+            ("LHR", "SFO"),
+        ]);
         assert_eq!(
             Solution::find_itinerary(input),
             vec!["JFK", "MUC", "LHR", "SFO", "SJC"]
@@ -80,10 +82,7 @@ mod tests {
 
         // Duplicate tickets and cycles must both be consumed.
         let dup = tickets(&[("JFK", "A"), ("JFK", "A"), ("A", "JFK")]);
-        assert_eq!(
-            Solution::find_itinerary(dup),
-            vec!["JFK", "A", "JFK", "A"]
-        );
+        assert_eq!(Solution::find_itinerary(dup), vec!["JFK", "A", "JFK", "A"]);
 
         let dead_end = tickets(&[("JFK", "KUL"), ("JFK", "NRT"), ("NRT", "JFK")]);
         assert_eq!(

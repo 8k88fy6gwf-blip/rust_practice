@@ -82,7 +82,10 @@ mod tests {
     #[test]
     fn example_path() {
         // 1 - 2 - 3: three layers.
-        assert_eq!(Solution::magnificent_sets(3, vec![vec![1, 2], vec![2, 3]]), 3);
+        assert_eq!(
+            Solution::magnificent_sets(3, vec![vec![1, 2], vec![2, 3]]),
+            3
+        );
     }
 
     #[test]
@@ -98,10 +101,7 @@ mod tests {
     fn even_cycle() {
         // Square has diameter 2, so three groups.
         assert_eq!(
-            Solution::magnificent_sets(
-                4,
-                vec![vec![1, 2], vec![2, 3], vec![3, 4], vec![4, 1]]
-            ),
+            Solution::magnificent_sets(4, vec![vec![1, 2], vec![2, 3], vec![3, 4], vec![4, 1]]),
             3
         );
     }
@@ -110,10 +110,7 @@ mod tests {
     fn star() {
         // Center 1 connected to leaves 2, 3, 4: diameter 2, three groups.
         assert_eq!(
-            Solution::magnificent_sets(
-                4,
-                vec![vec![1, 2], vec![1, 3], vec![1, 4]]
-            ),
+            Solution::magnificent_sets(4, vec![vec![1, 2], vec![1, 3], vec![1, 4]]),
             3
         );
     }

@@ -142,9 +142,6 @@ mod tests {
     #[test]
     fn cat_wins_when_mouse_has_no_escape() {
         // Mouse at 1 can only move to 2, where the cat is waiting.
-        assert_eq!(
-            Solution::cat_mouse_game(graph(&[&[2], &[2], &[0, 1]])),
-            2
-        );
+        assert_eq!(Solution::cat_mouse_game(graph(&[&[2], &[2], &[0, 1]])), 2);
     }
 }

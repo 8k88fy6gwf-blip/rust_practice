@@ -34,9 +34,8 @@ impl Solution {
         }
 
         let mask_count = 64usize;
-        let state_index = |r: usize, c: usize, mask: usize| -> usize {
-            (r * cols + c) * mask_count + mask
-        };
+        let state_index =
+            |r: usize, c: usize, mask: usize| -> usize { (r * cols + c) * mask_count + mask };
 
         let mut dist = vec![-1i32; rows * cols * mask_count];
         let start_index = state_index(start.0, start.1, 0);
@@ -114,18 +113,9 @@ mod tests {
     fn edge_cases() {
         assert_eq!(Solution::shortest_path_all_keys(grid(&["@"])), 0);
         assert_eq!(Solution::shortest_path_all_keys(grid(&["@a"])), 1);
-        assert_eq!(
-            Solution::shortest_path_all_keys(grid(&["@#a"])),
-            -1
-        );
-        assert_eq!(
-            Solution::shortest_path_all_keys(grid(&["@AB", "ab."])),
-            2
-        );
-        assert_eq!(
-            Solution::shortest_path_all_keys(grid(&["@A.a"])),
-            -1
-        );
+        assert_eq!(Solution::shortest_path_all_keys(grid(&["@#a"])), -1);
+        assert_eq!(Solution::shortest_path_all_keys(grid(&["@AB", "ab."])), 2);
+        assert_eq!(Solution::shortest_path_all_keys(grid(&["@A.a"])), -1);
         assert_eq!(Solution::shortest_path_all_keys(vec![]), -1);
     }
 }
