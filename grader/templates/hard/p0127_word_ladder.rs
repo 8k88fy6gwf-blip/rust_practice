@@ -1,6 +1,6 @@
 //! 0127. Word Ladder (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0127_word_ladder.rs` and run: python3 grader/grade.py grade --track hard --problem p0127_word_ladder
+//! Submit this file under `submissions/hard/p0127_word_ladder.rs` and run: ./grader/grade grade --track hard --problem p0127_word_ladder
 use std::collections::{HashSet, VecDeque};
 pub struct Solution;
 impl Solution {

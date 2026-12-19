@@ -1,6 +1,6 @@
 //! 968. Binary Tree Cameras (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0968_binary_tree_cameras.rs` and run: python3 grader/grade.py grade --track hard --problem p0968_binary_tree_cameras
+//! Submit this file under `submissions/hard/p0968_binary_tree_cameras.rs` and run: ./grader/grade grade --track hard --problem p0968_binary_tree_cameras
 use std::cell::RefCell;
 use std::rc::Rc;
 #[derive(Debug, PartialEq, Eq)]

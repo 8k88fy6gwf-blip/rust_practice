@@ -1,6 +1,6 @@
 //! 212. Word Search II (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0212_word_search_ii.rs` and run: python3 grader/grade.py grade --track hard --problem p0212_word_search_ii
+//! Submit this file under `submissions/hard/p0212_word_search_ii.rs` and run: ./grader/grade grade --track hard --problem p0212_word_search_ii
 pub struct Solution;
 impl Solution {
     pub fn find_words(board: Vec<Vec<char>>, words: Vec<String>) -> Vec<String> {

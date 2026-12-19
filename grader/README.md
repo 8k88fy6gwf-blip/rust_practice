@@ -1,31 +1,35 @@
 # Submission Grader
 
-A local grading harness for your own Rust solutions to **all 292 problems** in this repo (100 Hard + 192 Easy/Medium ladder). You write solutions in a separate `submissions/` folder; the grader compiles each one against hidden tests derived from the reference suite, measures runtime, checks targets, and gives hints for improvement.
+A local grading harness written in Rust for your own Rust solutions to **all 292 problems** in this repo (100 Hard + 192 Easy/Medium ladder). You write solutions in a separate `submissions/` folder; the grader compiles each one against hidden tests derived from the reference suite, measures runtime, checks targets, and gives hints for improvement.
+
+> **How it works internally / implementation details:** see [`IMPLEMENTATION.md`](IMPLEMENTATION.md).
 
 ## Quick start
 
 ```bash
 # 1. Create skeletons in submissions/ (all 292, or filter)
-python3 grader/grade.py init --track easy_medium
-python3 grader/grade.py init --track hard
-python3 grader/grade.py init --problem 42          # just one (number/id/stem)
-python3 grader/grade.py init --problem p0004_median_of_two_sorted_arrays
+./grader/grade init --track easy_medium
+./grader/grade init --track hard
+./grader/grade init --problem 42          # just one (number/id/stem)
+./grader/grade init --problem p0004_median_of_two_sorted_arrays
 
 # 2. Edit your submission(s) under submissions/
 #    (replace `todo!()` bodies, keep names/signatures)
 
 # 3. Grade
-python3 grader/grade.py grade                      # all submitted problems
-python3 grader/grade.py grade --track easy_medium  # one track
-python3 grader/grade.py grade --problem 42         # one problem
-python3 grader/grade.py grade --problem 1,146,42   # several
-python3 grader/grade.py grade --all                # include not-submitted in report
-python3 grader/grade.py grade --json               # machine-readable output
+./grader/grade grade                      # all submitted problems
+./grader/grade grade --track easy_medium  # one track
+./grader/grade grade --problem 42         # one problem
+./grader/grade grade --problem 1,146,42   # several
+./grader/grade grade --all                # include not-submitted in report
+./grader/grade grade --json               # machine-readable output
+./grader/grade grade --jobs 4              # grade submissions in parallel
 
 # Extra commands
-python3 grader/grade.py list --track hard          # show [x] submitted status
-python3 grader/grade.py hint 42                    # hint + target complexity + paths
-python3 grader/grade.py selfcheck                  # sanity-check grader against reference solutions
+./grader/grade list --track hard          # show [x] submitted status
+./grader/grade hint 42                    # hint + target complexity + paths
+./grader/grade selfcheck                  # sanity-check grader against reference solutions
+./grader/grade --help                     # full CLI help
 ```
 
 Set `GRADER_SUBMISSIONS=/some/dir` (or `--submissions DIR`) to use another submissions folder.
@@ -81,21 +85,23 @@ Example failure output includes: failing test names, assertion/panic line, patte
 - `manifest.json` — 292 problem entries: id, number, title, track, kind, module/function, template/tests paths, time budget, complexity target, hint.
 - `templates/` — skeletons copied by `init` (Hard full skeletons with `todo!()` bodies; Easy/Medium function skeletons; special API stubs).
 - `tests/` — hidden test fixtures for Hard (extracted from reference test modules) and special Easy/Medium design problems.
-- `grade.py` — grader CLI (Python standard library only).
+- `src/main.rs` (+ `Cargo.toml`) — grader CLI written in Rust (`serde`/`serde_json` for the manifest/report); `grade` is a small wrapper script that runs the Rust binary via Cargo.
 - `tools/gen_rs/` — Rust generator using `syn`/`prettyplease` to produce Hard skeletons/tests + Easy/Medium function skeletons.
 - `tools/build_manifest.py` — builds `manifest.json` and special templates/tests; maps all 192 ladder problems to functions via `EASY_MEDIUM_LADDER.md`.
 
 To regenerate after adding/changing problems:
 
 ```bash
-cd grader/tools/gen_rs && cargo run -- ../..     # from repo root via --manifest-path
+cargo run --quiet --manifest-path grader/tools/gen_rs/Cargo.toml -- .
 python3 grader/tools/build_manifest.py
-python3 grader/grade.py selfcheck
+./grader/grade selfcheck
 ```
+
+(`grader/tools/build_manifest.py` is only a repo-maintenance generator for fixtures/manifest; the grader itself is Rust.)
 
 ## Tips
 
-- Work problem-by-problem: `python3 grader/grade.py init --problem 42`, attempt it **without** looking at `leetcode/src/` or `walkthroughs/`, then grade. Use `grader/grade.py hint 42` if stuck after 15–20 minutes.
+- Work problem-by-problem: `./grader/grade init --problem 42`, attempt it **without** looking at `leetcode/src/` or `walkthroughs/`, then grade. Use `./grader/grade hint 42` if stuck after 15–20 minutes.
 - After a PASS, ask: is it within target? Can I remove clones/warnings? Read the reference/walkthrough only after your solution passes.
-- Use `grade.py grade --track hard --json > report.json` to track progress over time; log failures in `leetcode/POSTMORTEM.md`.
+- Use `./grader/grade grade --track hard --json > report.json` to track progress over time; log failures in `leetcode/POSTMORTEM.md`.
 - The hidden tests come from the repo's own reference test suites, which are visible in `leetcode/src/` — self-discipline: solve first, then compare. For a stricter challenge, write your own extra tests in your submission file (they run too).

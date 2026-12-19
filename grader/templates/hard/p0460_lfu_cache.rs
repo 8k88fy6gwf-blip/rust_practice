@@ -1,6 +1,6 @@
 //! 460. LFU Cache (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0460_lfu_cache.rs` and run: python3 grader/grade.py grade --track hard --problem p0460_lfu_cache
+//! Submit this file under `submissions/hard/p0460_lfu_cache.rs` and run: ./grader/grade grade --track hard --problem p0460_lfu_cache
 use std::collections::HashMap;
 #[derive(Default)]
 struct Bucket {

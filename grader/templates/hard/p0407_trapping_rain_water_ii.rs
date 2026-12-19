@@ -1,6 +1,6 @@
 //! 407. Trapping Rain Water II (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0407_trapping_rain_water_ii.rs` and run: python3 grader/grade.py grade --track hard --problem p0407_trapping_rain_water_ii
+//! Submit this file under `submissions/hard/p0407_trapping_rain_water_ii.rs` and run: ./grader/grade grade --track hard --problem p0407_trapping_rain_water_ii
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 pub struct Solution;

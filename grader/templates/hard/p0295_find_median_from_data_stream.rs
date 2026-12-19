@@ -1,6 +1,6 @@
 //! 295. Find Median from Data Stream (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0295_find_median_from_data_stream.rs` and run: python3 grader/grade.py grade --track hard --problem p0295_find_median_from_data_stream
+//! Submit this file under `submissions/hard/p0295_find_median_from_data_stream.rs` and run: ./grader/grade grade --track hard --problem p0295_find_median_from_data_stream
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 pub struct MedianFinder {

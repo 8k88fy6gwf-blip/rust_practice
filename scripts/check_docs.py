@@ -187,7 +187,7 @@ def check_grader() -> None:
             fail(f"missing grader test {p['tests']}")
     if tracks["hard"] != 100 or tracks["easy_medium"] != 192:
         fail(f"grader track counts wrong: {tracks}")
-    for rel in ["grader/README.md", "grader/grade.py", "submissions/README.md"]:
+    for rel in ["grader/README.md", "grader/IMPLEMENTATION.md", "grader/grade", "grader/src/main.rs", "grader/Cargo.toml", "submissions/README.md"]:
         if not (ROOT / rel).exists():
             fail(f"missing {rel}")
 

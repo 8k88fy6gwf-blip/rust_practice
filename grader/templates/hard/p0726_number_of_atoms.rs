@@ -1,6 +1,6 @@
 //! 0726. Number of Atoms (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0726_number_of_atoms.rs` and run: python3 grader/grade.py grade --track hard --problem p0726_number_of_atoms
+//! Submit this file under `submissions/hard/p0726_number_of_atoms.rs` and run: ./grader/grade grade --track hard --problem p0726_number_of_atoms
 use std::collections::BTreeMap;
 pub struct Solution;
 impl Solution {

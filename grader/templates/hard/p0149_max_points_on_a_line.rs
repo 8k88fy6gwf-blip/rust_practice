@@ -1,6 +1,6 @@
 //! 0149. Max Points on a Line (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0149_max_points_on_a_line.rs` and run: python3 grader/grade.py grade --track hard --problem p0149_max_points_on_a_line
+//! Submit this file under `submissions/hard/p0149_max_points_on_a_line.rs` and run: ./grader/grade grade --track hard --problem p0149_max_points_on_a_line
 use std::collections::HashMap;
 pub struct Solution;
 impl Solution {

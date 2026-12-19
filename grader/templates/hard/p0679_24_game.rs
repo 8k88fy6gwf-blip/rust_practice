@@ -1,6 +1,6 @@
 //! 679. 24 Game (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0679_24_game.rs` and run: python3 grader/grade.py grade --track hard --problem p0679_24_game
+//! Submit this file under `submissions/hard/p0679_24_game.rs` and run: ./grader/grade grade --track hard --problem p0679_24_game
 pub struct Solution;
 fn gcd(mut a: i64, mut b: i64) -> i64 {
     todo!()

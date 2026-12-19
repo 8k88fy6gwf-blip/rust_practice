@@ -1,6 +1,6 @@
 //! 854. K-Similar Strings (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0854_k_similar_strings.rs` and run: python3 grader/grade.py grade --track hard --problem p0854_k_similar_strings
+//! Submit this file under `submissions/hard/p0854_k_similar_strings.rs` and run: ./grader/grade grade --track hard --problem p0854_k_similar_strings
 use std::collections::HashMap;
 pub struct Solution;
 impl Solution {

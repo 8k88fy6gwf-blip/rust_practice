@@ -1,6 +1,6 @@
 //! 32. Longest Valid Parentheses (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0032_longest_valid_parentheses.rs` and run: python3 grader/grade.py grade --track hard --problem p0032_longest_valid_parentheses
+//! Submit this file under `submissions/hard/p0032_longest_valid_parentheses.rs` and run: ./grader/grade grade --track hard --problem p0032_longest_valid_parentheses
 pub struct Solution;
 impl Solution {
     pub fn longest_valid_parentheses(s: String) -> i32 {

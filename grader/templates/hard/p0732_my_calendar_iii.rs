@@ -1,6 +1,6 @@
 //! 0732. My Calendar III (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0732_my_calendar_iii.rs` and run: python3 grader/grade.py grade --track hard --problem p0732_my_calendar_iii
+//! Submit this file under `submissions/hard/p0732_my_calendar_iii.rs` and run: ./grader/grade grade --track hard --problem p0732_my_calendar_iii
 pub struct MyCalendarThree {
     root: Node,
 }

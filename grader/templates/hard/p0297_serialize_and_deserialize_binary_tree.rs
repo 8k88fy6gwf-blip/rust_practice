@@ -1,6 +1,6 @@
 //! 297. Serialize and Deserialize Binary Tree (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0297_serialize_and_deserialize_binary_tree.rs` and run: python3 grader/grade.py grade --track hard --problem p0297_serialize_and_deserialize_binary_tree
+//! Submit this file under `submissions/hard/p0297_serialize_and_deserialize_binary_tree.rs` and run: ./grader/grade grade --track hard --problem p0297_serialize_and_deserialize_binary_tree
 use std::cell::RefCell;
 use std::rc::Rc;
 #[derive(Debug, PartialEq, Eq)]

@@ -1,6 +1,6 @@
 //! 685. Redundant Connection II (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0685_redundant_connection_ii.rs` and run: python3 grader/grade.py grade --track hard --problem p0685_redundant_connection_ii
+//! Submit this file under `submissions/hard/p0685_redundant_connection_ii.rs` and run: ./grader/grade grade --track hard --problem p0685_redundant_connection_ii
 pub struct Solution;
 struct Dsu {
     parent: Vec<usize>,

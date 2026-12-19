@@ -1,6 +1,6 @@
 //! 25. Reverse Nodes in k-Group (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0025_reverse_nodes_in_k_group.rs` and run: python3 grader/grade.py grade --track hard --problem p0025_reverse_nodes_in_k_group
+//! Submit this file under `submissions/hard/p0025_reverse_nodes_in_k_group.rs` and run: ./grader/grade grade --track hard --problem p0025_reverse_nodes_in_k_group
 #[derive(PartialEq, Eq, Clone, Debug)]
 pub struct ListNode {
     pub val: i32,

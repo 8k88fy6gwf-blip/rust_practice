@@ -3,9 +3,9 @@
 Write your own solutions here, then grade them with:
 
 ```bash
-python3 grader/grade.py grade --track easy_medium
-python3 grader/grade.py grade --track hard
-python3 grader/grade.py grade --problem 42
+./grader/grade grade --track easy_medium
+./grader/grade grade --track hard
+./grader/grade grade --problem 42
 ```
 
 ## Structure
@@ -21,6 +21,6 @@ submissions/
     ...
 ```
 
-Create skeletons with `python3 grader/grade.py init --track hard` (or `easy_medium`, or `--problem <number|id>`). Replace `todo!()` bodies; keep public names/signatures. Full instructions, rules per problem kind, and hints: [`../grader/README.md`](../grader/README.md).
+Create skeletons with `./grader/grade init --track hard` (or `easy_medium`, or `--problem <number|id>`). Replace `todo!()` bodies; keep public names/signatures. Full instructions, rules per problem kind, and hints: [`../grader/README.md`](../grader/README.md).
 
 If you prefer not to commit your attempts, add `*.rs` under this folder to `.git/info/exclude` or your global gitignore — the repo ships only this README here.

@@ -109,7 +109,7 @@ Total paced plan: **12 weeks** (≈10–12 h/week); compress to 6–8 weeks if f
 
 ---
 
-> **Grading your own work:** For every problem in both tracks, write your solution in [`submissions/`](submissions/README.md) (use `python3 grader/grade.py init ...`) and grade it with `python3 grader/grade.py grade`. Full usage/hints: [`grader/README.md`](grader/README.md).
+> **Grading your own work:** For every problem in both tracks, write your solution in [`submissions/`](submissions/README.md) (use `./grader/grade init ...`) and grade it with `./grader/grade grade`. Full usage/hints: [`grader/README.md`](grader/README.md).
 
 ## Phase 3 — Algorithms & Data Structures (Weeks 5–8)
 
@@ -119,7 +119,7 @@ Total paced plan: **12 weeks** (≈10–12 h/week); compress to 6–8 weeks if f
 - [`leetcode/EASY_MEDIUM_LADDER.md`](leetcode/EASY_MEDIUM_LADDER.md) sections 4–8 (trees/graphs/DP/backtracking).
 
 **Practice**
-- Write your own solutions in `submissions/` and run the grader (`grade.py`) instead of reading reference implementations; use `grade.py hint <n>` only after 15–20 minutes.
+- Write your own solutions in `submissions/` and run the grader (`./grader/grade`) instead of reading reference implementations; use `./grader/grade hint <n>` only after 15–20 minutes.
 - Ladder: finish remaining modules (`heaps_intervals.rs`, `graphs.rs`, `dp.rs`, `backtrack_bit_math.rs`), 3–5 problems/day. `leetcode/easy_medium` has all 192 runnable solutions + tests as reference.
 - Hard problems: pick 2–3/week from `leetcode/src/`; 30–45 min timed attempt using `HINTS.md` only after 15–20 min; then read the walkthrough and write a full explanation in your own words.
 - Weekly mock: [`leetcode/MOCK_SETS.md`](leetcode/MOCK_SETS.md); score with [`SCORECARDS.md`](leetcode/SCORECARDS.md); log misses in [`POSTMORTEM.md`](leetcode/POSTMORTEM.md).
@@ -258,7 +258,7 @@ Total paced plan: **12 weeks** (≈10–12 h/week); compress to 6–8 weeks if f
 | Hard problems, hints, theory, walkthroughs | [`leetcode/src/`](leetcode/src/lib.rs), [`HINTS.md`](leetcode/HINTS.md), [`docs/`](leetcode/docs/README.md), [`walkthroughs/`](leetcode/walkthroughs/README.md) |
 | Mock interviews & reflection | [`MOCK_SETS.md`](leetcode/MOCK_SETS.md), [`SCORECARDS.md`](leetcode/SCORECARDS.md), [`POSTMORTEM.md`](leetcode/POSTMORTEM.md), [`FLASHCARDS.md`](leetcode/FLASHCARDS.md) |
 | Quiz/flashcard runner | [`tools/quiz_cli/`](tools/quiz_cli/README.md) |
-| Solution grader & submissions | [`grader/README.md`](grader/README.md), [`submissions/README.md`](submissions/README.md), `python3 grader/grade.py` |
+| Solution grader & submissions | [`grader/README.md`](grader/README.md), [`submissions/README.md`](submissions/README.md), `./grader/grade` |
 | Projects & async/web | [`projects/README.md`](projects/README.md), [`task-cli`](projects/task-cli/README.md), [`tokio-service`](projects/tokio-service/README.md), [`web-api`](projects/web-api/README.md) |
 | Systems/performance/course | [`sort-bench/JOURNEY.md`](sort-bench/JOURNEY.md), [`OPTIMIZATIONS.md`](sort-bench/OPTIMIZATIONS.md), [`RUST_TECHNIQUES.md`](sort-bench/RUST_TECHNIQUES.md), [`C_TECHNIQUES.md`](sort-bench/C_TECHNIQUES.md) |
 | CI & docs validation | [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`scripts/check_docs.py`](scripts/check_docs.py) |

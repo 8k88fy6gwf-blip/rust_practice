@@ -23,7 +23,7 @@
       "template": "templates/hard/p0023_merge_k_sorted_lists.rs",
       "tests": "tests/hard/p0023_merge_k_sorted_lists.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "push its successor. Time: O(N log k), Space: O(k), where N is total nodes.",
+      "target_complexity": "Time: O(N log k), Space: O(k), where N is total nodes.",
       "hint": "Pattern: K-way merge with a min-heap. | Put the current head of every non-empty list into a heap keyed by value. Pop the smallest, append it to the output, and push its successor. A dummy head simplifies linking. | Rust: `BinaryHeap` is a max-heap \u2014 use `Reverse` or a custom `Ord`; owning nodes via `Option<Box<ListNode>>` requires moving `next` out with `take()` rather than aliasing pointers."
     },
     {
@@ -88,7 +88,7 @@
       "template": "templates/hard/p0042_trapping_rain_water.rs",
       "tests": "tests/hard/p0042_trapping_rain_water.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "determined by that side's maximum. Time: O(n), Space: O(1).",
+      "target_complexity": "Time: O(n), Space: O(1).",
       "hint": "Pattern: Two pointers with prefix/suffix maxima (or monotonic stack). | Move the pointer on the lower side; the water at that column is determined by the maximum height seen on that side and its own height. Process inward until pointers cross. | Rust: Use index variables and `nums[l].max(...)`; `usize` decrements need guards (`while l < r`). Alternative DP arrays use extra memory; two pointers O(1) space."
     },
     {
@@ -114,7 +114,7 @@
       "template": "templates/hard/p0072_edit_distance.rs",
       "tests": "tests/hard/p0072_edit_distance.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "other. Time: O(m * n), Space: O(min(m, n)).",
+      "target_complexity": "Time: O(m * n), Space: O(min(m, n)).",
       "hint": "Pattern: String DP with rolling 1D array. | `dp[j]` = edit distance between a prefix of `word1` and first `j` chars of `word2`. Update in-place with a `prev` (diagonal) temporary: replace cost is diagonal, insert/delete costs are left/up neighbors. First row is `0..=n`. | Rust: Iterate bytes (`as_bytes`) for ASCII LeetCode inputs; keep `prev_diag` before overwriting; no borrow issues with rolling arrays."
     },
     {
@@ -140,7 +140,7 @@
       "template": "templates/hard/p0085_maximal_rectangle.rs",
       "tests": "tests/hard/p0085_maximal_rectangle.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(m * n), space O(n).",
       "hint": "Pattern: Row-by-row histogram + largest rectangle stack. | Maintain `heights[col]` of consecutive 1s ending at the current row; for each row run the monotonic-stack largest-rectangle algorithm over `heights`. Max area over all rows. | Rust: `Vec<usize>` heights; borrow row chars/bytes without allocations; reset height to 0 on `'0'`."
     },
     {
@@ -153,7 +153,7 @@
       "template": "templates/hard/p0124_binary_tree_maximum_path_sum.rs",
       "tests": "tests/hard/p0124_binary_tree_maximum_path_sum.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n), space O(h) recursion stack.",
       "hint": "Pattern: Post-order DFS returning best downward gain and tracking global max. | For each node, recursively get best gains from left/right, clamp them to `>= 0`; update the global answer with `node + left_gain + right_gain`; return `node + max(left_gain, right_gain)` upward. | Rust: LeetCode tree nodes use `Rc<RefCell<TreeNode>>`; clone child handles or borrow briefly to avoid holding `RefCell` borrows across recursion. Define an explicit `Option<TreeNode>` re"
     },
     {
@@ -166,7 +166,7 @@
       "template": "templates/hard/p0126_word_ladder_ii.rs",
       "tests": "tests/hard/p0126_word_ladder_ii.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(N * L * 26 + output), space O(N * L + output), where N is the number",
       "hint": "Pattern: BFS distances + DFS reconstruction of all shortest paths. | BFS from `begin_word` to compute shortest distance to each reachable word (wildcard pattern buckets or 26-letter mutations speed adjacency lookup). Then DFS from `begin` following edges whose distance is exactly `dist+1`, collecting paths when `end` is reached. | Rust: `HashMap<String, usize>` distances, `VecDeque`; building neighbor lists without borrowing the map mutably while iterating; avoid cloning all strings by using Rc/indices if needed."
     },
     {
@@ -179,7 +179,7 @@
       "template": "templates/hard/p0127_word_ladder.rs",
       "tests": "tests/hard/p0127_word_ladder.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(N * L * 26), space O(N * L), where N is the dictionary size and L",
       "hint": "Pattern: Unweighted shortest path BFS. | Treat words differing by one character as edges. Either pre-group words by wildcard patterns (`h*t`) or mutate each position over `a..z`. Track visited distances and return level when `end_word` is found. | Rust: `HashSet<String>` visited, `VecDeque<String>`; for mutations convert to byte vector (ASCII), restore the original char after trying each letter; wildcard grouping uses `HashMap<Str"
     },
     {
@@ -192,7 +192,7 @@
       "template": "templates/hard/p0132_palindrome_partitioning_ii.rs",
       "tests": "tests/hard/p0132_palindrome_partitioning_ii.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n^2), space O(n^2).",
       "hint": "Pattern: Precompute palindrome table + prefix DP. | `is_pal[i][j] = s[i] == s[j] && (j-i<2 || is_pal[i+1][j-1])`. Then `dp[i]` = min cuts for `s[..i]`: for each `j < i` with palindrome `s[j..i]`, `dp[i] = min(dp[i], dp[j]+1)`. Answer `dp[n]-1` if dp counts partitions. | Rust: `Vec<Vec<bool>>` fine for n\u22642000; note `dp[0]=0` and loop order; compare bytes for speed."
     },
     {
@@ -205,7 +205,7 @@
       "template": "templates/hard/p0135_candy.rs",
       "tests": "tests/hard/p0135_candy.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n), space O(n).",
       "hint": "Pattern: Two greedy sweeps. | Initialize all candies to 1. Left-to-right: if rating rises, give `left[i-1]+1`. Right-to-left: if rating falls relative to next, ensure `right[i] >= right[i+1]+1` and take max with existing. Sum. | Rust: `Vec<i32>` or `Vec<usize>`; avoid signed/unsigned mixing; `iter().sum()` cleanly folds."
     },
     {
@@ -218,7 +218,7 @@
       "template": "templates/hard/p0140_word_break_ii.rs",
       "tests": "tests/hard/p0140_word_break_ii.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "O(n * output) for the cached suffix lists.",
+      "target_complexity": "Time O(n * max_word_len + output) with memoized suffix lists, space",
       "hint": "Pattern: Memoized DFS over string indices. | For each start index, try every dictionary word matching a prefix; recursively get sentences for the remainder; prepend the word. Memoize unsplittable indices to prune exponential repeats. | Rust: Recursion returning `Vec<String>`; memo `HashMap<usize, Vec<String>>`; avoid holding mutable borrow of memo while recursing (compute then insert); cloning strings is expected for t"
     },
     {
@@ -231,7 +231,7 @@
       "template": "templates/hard/p0149_max_points_on_a_line.rs",
       "tests": "tests/hard/p0149_max_points_on_a_line.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n^2), space O(n).",
       "hint": "Pattern: For each anchor, hash normalized slopes. | Compute `(dy, dx)` relative to anchor; reduce by gcd; normalize sign so slope direction is canonical (e.g., `dx > 0` or `dx == 0 && dy > 0`). Count duplicates separately. Max `count[slope] + duplicates` over anchors. | Rust: `HashMap<(i32,i32), i32>`, handle `dx==0` vertical; implement gcd or use `num`-free helper; avoid division by zero."
     },
     {
@@ -244,7 +244,7 @@
       "template": "templates/hard/p0154_find_minimum_in_rotated_sorted_array_ii.rs",
       "tests": "tests/hard/p0154_find_minimum_in_rotated_sorted_array_ii.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(log n) on average and O(n) worst case, space O(1).",
       "hint": "Pattern: Binary search with duplicate handling. | Compare `nums[mid]` with `nums[hi]`: if greater, minimum is right (`lo=mid+1`); if less, minimum is left (`hi=mid`); if equal, duplicates make the side ambiguous, so safely shrink `hi-=1`. | Rust: `usize` midpoint `lo + (hi-lo)/2`; `hi-=1` only when `lo<hi`; careful with empty arrays (not in constraints)."
     },
     {
@@ -257,7 +257,7 @@
       "template": "templates/hard/p0164_maximum_gap.rs",
       "tests": "tests/hard/p0164_maximum_gap.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n), space O(n).",
       "hint": "Pattern: Pigeonhole bucket sort. | If n<2 return 0. Find min/max; ideally adjacent gap \u2265 `ceil((max-min)/(n-1))`. Create buckets of that width, tracking each non-empty bucket's min and max; maximum gap is between `bucket[i].max` and `next_nonempty.min`. | Rust: Convert to `i64` for `max-min` difference and bucket index to avoid overflow; `usize` arithmetic on bucket index after casting."
     },
     {
@@ -270,7 +270,7 @@
       "template": "templates/hard/p0188_best_time_to_buy_and_sell_stock_iv.rs",
       "tests": "tests/hard/p0188_best_time_to_buy_and_sell_stock_iv.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time to Buy and Sell Stock IV (Hard)",
       "hint": "Pattern: DP over transactions with hold/cash arrays. | For up to `k` transactions, maintain `hold[j]` (best balance holding stock after \u2264j transactions) and `cash[j]` (best balance without stock). For each price update in the right order (j descending or using previous arrays) to avoid using the same day twice. | Rust: Use `i64` for balances and `i64::MIN/4` sentinel to avoid underflow; clone arrays per day is safe but rolling updates are faster."
     },
     {
@@ -309,7 +309,7 @@
       "template": "templates/hard/p0224_basic_calculator.rs",
       "tests": "tests/hard/p0224_basic_calculator.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "sign before each opening parenthesis. Time: O(n), Space: O(n).",
+      "target_complexity": "Time: O(n), Space: O(n).",
       "hint": "Pattern: Stack-based expression evaluation, single pass. | Maintain `result`, `sign`, `number`; when seeing a digit accumulate; on `+/-` fold the pending term into `result` and set sign; on `(` push `(result, sign)` and reset; on `)` finish current subexpression, pop context and multiply by sign. | Rust: Iterate bytes of ASCII input; `Vec<(i64,i64)>` stack; handle end-of-string by folding final term; no recursion needed."
     },
     {
@@ -361,7 +361,7 @@
       "template": "templates/hard/p0295_find_median_from_data_stream.rs",
       "tests": "tests/hard/p0295_find_median_from_data_stream.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "addNum: O(log n), findMedian: O(1), Space: O(n).",
       "hint": "Pattern: Two heaps (lower max-heap + upper min-heap). | Keep all lower-half elements in a max-heap and upper-half in a min-heap with size balance (`lo.len() == hi.len()` or `lo.len() == hi.len()+1`). Insert into correct side, rebalance; median is top of lo or average of tops when equal sizes. | Rust: `BinaryHeap<i32>` for max-heap, `BinaryHeap<Reverse<i32>>` for min-heap; handle negative/duplicate values; f64 median conversion."
     },
     {
@@ -374,7 +374,7 @@
       "template": "templates/hard/p0297_serialize_and_deserialize_binary_tree.rs",
       "tests": "tests/hard/p0297_serialize_and_deserialize_binary_tree.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "serialize/deserialize are both O(n) time and O(n) space.",
       "hint": "Pattern: Preorder traversal with null markers. | Serialize: preorder nodes separated by commas, `#` for null. Deserialize: split tokens, recursively consume values; each `#` returns `None`, otherwise build node and recurse left/right. | Rust: LeetCode's tree type may be `Option<Rc<RefCell<TreeNode>>>`; design serializer using `Ref`/clone or define own `Option<Box<Node>>`; deserializer returns owned `Option<Box<Node>>` ("
     },
     {
@@ -387,7 +387,7 @@
       "template": "templates/hard/p0301_remove_invalid_parentheses.rs",
       "tests": "tests/hard/p0301_remove_invalid_parentheses.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "identical brackets. Time: O(2^n) worst case, Space: O(n) recursion depth.",
+      "target_complexity": "Time: O(2^n) worst case, Space: O(n) recursion depth.",
       "hint": "Pattern: BFS/DFS with minimal removals + deduplication. | Count unmatched `)`/`(` to know minimum removals. DFS left-to-right with `open` balance and remaining removals: remove a `)` only when valid, skip duplicate removals at same depth; remove redundant `(` symmetrically. Collect results at end when removals are 0. | Rust: Work with `Vec<u8>`/`Vec<char>`, build strings; `HashSet<String>` for dedupe; recursion with small `Vec<char>` and restore operations; watch index math when skipping adjacent dupli"
     },
     {
@@ -400,7 +400,7 @@
       "template": "templates/hard/p0312_burst_balloons.rs",
       "tests": "tests/hard/p0312_burst_balloons.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n^3), space O(n^2).",
       "hint": "Pattern: Interval DP choosing the last burst. | Pad array with 1s at both ends. Let `dp[l][r]` = max coins from bursting `nums[l..=r]`; try each `i` with `dp[l][i-1] + dp[i+1][r] + nums[l-1]*nums[i]*nums[r+1]` (i burst last, neighbors are boundaries). Compute by increasing length. | Rust: `Vec<Vec<i64>>` or `i32` (values fit but intermediate products could be large; i64 safer); careful boundaries with padded vector."
     },
     {
@@ -413,7 +413,7 @@
       "template": "templates/hard/p0315_count_of_smaller_numbers_after_self.rs",
       "tests": "tests/hard/p0315_count_of_smaller_numbers_after_self.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n log n), space O(n).",
       "hint": "Pattern: Fenwick tree (BIT) + coordinate compression. | Compress sorted unique values to ranks. Sweep from right to left: query BIT prefix count of ranks smaller than current, then add current rank. Fenwick O(log n) per element. | Rust: 1-indexed BIT `Vec<usize>`; `binary_search` for ranks; `i64` output if counts; `usize` index conversion."
     },
     {
@@ -426,7 +426,7 @@
       "template": "templates/hard/p0321_create_maximum_number.rs",
       "tests": "tests/hard/p0321_create_maximum_number.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O((m + n) * min(m, n, k)), space O(m + n).",
       "hint": "Pattern: Monotonic stack for max subsequence of length k + lexicographic merge. | For each split `k1+k2=k` within lengths, extract lexicographically maximum subsequence of length k1 from A (stack pop smaller while enough remaining) and k2 from B; merge the two monotonically to maximize lexicographic order. Take max over splits. | Rust: Slices `&[i32]`; stack vectors; merge helper compares remaining slices lexicographically (don't use naive pointer/value only); avoid allocation by loops."
     },
     {
@@ -439,7 +439,7 @@
       "template": "templates/hard/p0327_count_of_range_sum.rs",
       "tests": "tests/hard/p0327_count_of_range_sum.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n log n), space O(n).",
       "hint": "Pattern: Prefix sums + merge-sort counting (or BIT). | Compute prefix sums `P[0..=n]` as `i64`. Count pairs `i<j` with `lower <= P[j]-P[i] <= upper` using modified merge sort: during merge, for each right-half value use two moving pointers into left half to count prefix sums in `[P[j]-upper, P[j]-lower]`, then merge normally. | Rust: `Vec<i64>` necessary (sum can exceed i32); `Vec<i64>` temp buffer ping-pong; careful `i/j` boundaries; avoid `i32` overflow."
     },
     {
@@ -452,7 +452,7 @@
       "template": "templates/hard/p0329_longest_increasing_path_in_a_matrix.rs",
       "tests": "tests/hard/p0329_longest_increasing_path_in_a_matrix.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(m * n), space O(m * n).",
       "hint": "Pattern: DAG longest path via Kahn topological sort (or memoized DFS). | Orient edge from smaller value to larger neighbor; compute outdegree (or indegree) per cell and peel layers with a queue, tracking number of layers = longest path. Alternatively DFS memoizes `1+max(dfs(neighbor))` for larger neighbors. | Rust: Flatten grid indices to `usize`; `VecDeque`, degree arrays; recursive DFS needs `memo: Vec<Vec<i32>>` and `&mut` borrow management (index-based access avoids conflicts)."
     },
     {
@@ -465,7 +465,7 @@
       "template": "templates/hard/p0332_reconstruct_itinerary.rs",
       "tests": "tests/hard/p0332_reconstruct_itinerary.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(E log E), space O(E).",
       "hint": "Pattern: Eulerian path (Hierholzer) with lexical tie-breaking. | Treat airports as nodes, tickets as directed edges. Sort adjacency destinations in reverse so popping from the back gives lexicographically smallest choice. DFS consumes edges, appends airport on postorder, then reverse the result. | Rust: `HashMap<String, Vec<String>>` sorted ascending then `.pop()` from end; use `entry().or_default()`; recursive DFS depth may be large \u2014 iterative stack variant safer; clone strings "
     },
     {
@@ -478,7 +478,7 @@
       "template": "templates/hard/p0336_palindrome_pairs.rs",
       "tests": "tests/hard/p0336_palindrome_pairs.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n * L^2) worst case (palindrome checks), space O(n * L).",
       "hint": "Pattern: Hash map of reversed words + split prefix/suffix around palindromic parts. | Store each word's reverse mapped to index. For each word, split at every position: if the prefix is a palindrome and the reversed suffix is in map, form a pair; mirror condition for the other side (suffix palindrome + reversed prefix). Handle empty strings carefully. | Rust: `HashMap<String, usize>`; avoid checking `i != j` wrongly \u2014 use index checks; byte slices for palindrome check; handle duplicates/empty strings."
     },
     {
@@ -491,7 +491,7 @@
       "template": "templates/hard/p0352_data_stream_as_disjoint_intervals.rs",
       "tests": "tests/hard/p0352_data_stream_as_disjoint_intervals.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(log n) per `add_num`, O(n) per `get_intervals`; space O(n).",
       "hint": "Pattern: Ordered interval map with merge. | Keep `BTreeMap<start, end>` of disjoint intervals. To add `v`: find predecessor/successor intervals that overlap or touch `v`, merge them, remove them, insert merged interval. Converting back: collect `[start,end]` in order. | Rust: `BTreeMap` range operations: `range(..=v).next_back` for predecessor and `range(v..).next` for successor; carefully handle mutable removal while iterating by collecting keys to rem"
     },
     {
@@ -504,7 +504,7 @@
       "template": "templates/hard/p0354_russian_doll_envelopes.rs",
       "tests": "tests/hard/p0354_russian_doll_envelopes.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "computed with patience sorting in O(n log n).",
       "hint": "Pattern: Sort + LIS with patience sorting (binary search). | Sort envelopes by width ascending; for equal width sort height **descending** so a single doll can't use two same-width envelopes. Then find the length of the strictly increasing subsequence of heights using `tails` and binary search (`lower_bound`). | Rust: `sort_by(|a,b| a[0].cmp(&b[0]).then(b[1].cmp(&a[1])))`; `tails: Vec<i32>`, `partition_point` or custom binary search; duplicates handled with lower_bound."
     },
     {
@@ -517,7 +517,7 @@
       "template": "templates/hard/p0381_insert_delete_getrandom_o1_duplicates_allowed.rs",
       "tests": "tests/hard/p0381_insert_delete_getrandom_o1_duplicates_allowed.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Expected time O(1) per operation, space O(n).",
       "hint": "Pattern: Dense array + value\u2192index-set map + swap-with-last deletion. | Store values in `vals`; map each value to the set of positions. Insert appends and records index; remove swaps target index with last element, updates moved value's index set, pops. `get_random` picks a uniform index from `vals` using a PRNG. | Rust: `get_random(&self)` cannot mutate `rng` directly without interior mutability \u2014 `Cell<u64>` with a xorshift PRNG works (no external `rand` crate); `HashSet<usize>` per value; swap-r"
     },
     {
@@ -660,7 +660,7 @@
       "template": "templates/hard/p0552_student_attendance_record_ii.rs",
       "tests": "tests/hard/p0552_student_attendance_record_ii.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n), space O(1).",
       "hint": "Pattern: State-machine DP (6 states) over days. | Track `(number of A's, trailing consecutive L's)` where A\u2208{0,1}, L\u2208{0,1,2}. Transitions per day: add P (resets L, same A), L (if L<2), A (if A==0). Sum all states after n days mod 1e9+7. | Rust: Use `i64` states or `[i64;6]`, `% MOD` each step; iterate n up to 1e5; transitions can be written manually to avoid bugs."
     },
     {
@@ -673,7 +673,7 @@
       "template": "templates/hard/p0564_find_the_closest_palindrome.rs",
       "tests": "tests/hard/p0564_find_the_closest_palindrome.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(len) (big-int parsing aside, O(len^2) at",
       "hint": "Pattern: Construct candidate palindromes from mirrored prefix neighbors and handle boundary lengths. | Given n as string, take first half (including middle if odd), mirror it to form candidate; also consider prefix \u00b11 mirrored. Include special candidates `10^len + 1` and `10^(len-1) - 1` (e.g., 999, 1001) to cover length changes. Pick candidate minimizing absolute difference (excl | Rust: Use `u128`/`i64` carefully: n can be up to 1e18; candidates may overflow `i64` in operations like `10^18`, use `u64`/string or `i128`; parse/format and compare by absolute diff (`i"
     },
     {
@@ -686,7 +686,7 @@
       "template": "templates/hard/p0587_erect_the_fence.rs",
       "tests": "tests/hard/p0587_erect_the_fence.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n log n), space O(n).",
       "hint": "Pattern: Andrew's monotone chain convex hull keeping collinear points. | Sort points lexicographically. Build lower hull: while last two points and new point make a non-left turn (cross product < 0 or \u22640 depending on collinearity), pop. Build upper hull symmetrically. Include collinear points on the boundary (use `< 0` pop vs `<= 0` for excluding inte | Rust: Cross product `(b-a)\u00d7(c-a)` in `i64`/`i128` to avoid overflow; `Point` struct tuple; sort via `sort_by`; `dedup`; avoid returning duplicate start points."
     },
     {
@@ -699,7 +699,7 @@
       "template": "templates/hard/p0600_non_negative_integers_without_consecutive_ones.rs",
       "tests": "tests/hard/p0600_non_negative_integers_without_consecutive_ones.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(log num), space O(log num) (or O(1) with a small table).",
       "hint": "Pattern: Digit DP / Fibonacci counting on bits. | Count numbers `\u2264 num` with no adjacent 1 bits. Precompute `fib[k]` = number of valid bit strings of length k. Scan bits MSB\u2192LSB; whenever a bit is 1, add `fib[remaining]` for placing 0 here and finishing freely, then if previous bit was also 1 stop; otherwise continue. Add 1 at e | Rust: Bit tests with `(num >> i) & 1`, `u64`/i64; fib values can exceed i32 (answer up to num) use `i64`/`u32`; careful length/bit count."
     },
     {
@@ -712,7 +712,7 @@
       "template": "templates/hard/p0632_smallest_range_covering_elements_from_k_lists.rs",
       "tests": "tests/hard/p0632_smallest_range_covering_elements_from_k_lists.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(N log k) for N total elements and k lists, space O(k).",
       "hint": "Pattern: K-way merge with min-heap tracking current range. | Push `(value, list_index, element_index)` for each list's first element; maintain `current_max`. Repeatedly pop smallest; update best range `[smallest, current_max]`; push next element from same list updating max; stop when one list is exhausted. | Rust: `BinaryHeap<Reverse<(i32,usize,usize)>>`; tuples need `Ord` (derived lexicographically); use `*` to read; track max `i32`; O(total log k)."
     },
     {
@@ -725,7 +725,7 @@
       "template": "templates/hard/p0664_strange_printer.rs",
       "tests": "tests/hard/p0664_strange_printer.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n^3), space O(n^2).",
       "hint": "Pattern: Interval DP on turns. | `dp[i][j]` = min turns to print `s[i..=j]`. Base `dp[i][i]=1`; default `dp[i][j]=dp[i+1][j]+1` (print s[i] separately). If `s[k]==s[i]` for some `k` in i+1..=j, merge s[i] with s[k]'s print: `dp[i][j] = min(dp[i][j], dp[i+1][k-1] + dp[k][j])`. | Rust: `Vec<Vec<i32>>` n\u2264100; compute by increasing length; bytes indexing."
     },
     {
@@ -738,7 +738,7 @@
       "template": "templates/hard/p0679_24_game.rs",
       "tests": "tests/hard/p0679_24_game.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(1) (bounded search over 4 numbers), space O(1).",
       "hint": "Pattern: Backtracking pairwise reduction. | Choose any pair of current numbers, replace with results of `a+b, a-b, b-a, a*b, a/b, b/a` (skip invalid/duplicate), recurse on n-1 numbers. Base case one number: check `|x-24| < 1e-6`. | Rust: `Vec<f64>`, remove/insert back or clone small Vec; epsilon compare due floating division; dedupe results optional pruning; small state so simple recursion fine."
     },
     {
@@ -751,7 +751,7 @@
       "template": "templates/hard/p0685_redundant_connection_ii.rs",
       "tests": "tests/hard/p0685_redundant_connection_ii.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n \u03b1(n)), space O(n).",
       "hint": "Pattern: Case analysis + DSU cycle detection on a directed graph with one extra edge. | Find any node with indegree 2 (two candidate parent edges). If none, the redundant edge is the first edge closing an undirected cycle (DSU). If there is one, try removing each candidate edge in reverse order; removing the correct redundant edge leaves a valid rooted tree (DSU det | Rust: DSU with parent + rank/size arrays, path compression; edge list `Vec<Vec<i32>>` from LeetCode API; careful use of `usize`; two candidates handled explicitly."
     },
     {
@@ -764,7 +764,7 @@
       "template": "templates/hard/p0689_maximum_sum_of_3_non_overlapping_subarrays.rs",
       "tests": "tests/hard/p0689_maximum_sum_of_3_non_overlapping_subarrays.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n), space O(n).",
       "hint": "Pattern: Prefix/suffix best window sums + middle window enumeration. | Compute sums of all length-k windows. Precompute `bestLeft[i]` = max sum of a length-k window starting at \u2264 i (with earliest index tie-break) and `bestRight[i]` analogously. For each middle window start `j` (k..=n-2k), combine left best before j, middle, right best after j; choos | Rust: `Vec<i64>` sums; indices `usize`; tie-breaking by earliest start; avoid negative underflow in ranges."
     },
     {
@@ -777,7 +777,7 @@
       "template": "templates/hard/p0691_stickers_to_spell_word.rs",
       "tests": "tests/hard/p0691_stickers_to_spell_word.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(2^n * S * n) for target length n and S stickers, space O(2^n).",
       "hint": "Pattern: Bitmask DP / BFS over subsets of target characters. | Represent target characters as bits (up to 15 distinct chars). For each sticker compute its useful multiset against target; from a state mask, applying each sticker greedily covers as many remaining target characters as possible (sticker chars consumed in order); BFS/DP levels to | Rust: `u32` masks, `[u32; 26]` counts; BFS `VecDeque`/array distance over `1<<m` (\u226432768 states) or DFS memo; avoid recomputing sticker transitions for every state if slow."
     },
     {
@@ -790,7 +790,7 @@
       "template": "templates/hard/p0715_range_module.rs",
       "tests": "tests/hard/p0715_range_module.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(log n + k) per operation for k touched intervals, space O(n).",
       "hint": "Pattern: Ordered disjoint interval map (`BTreeMap<start, end>` half-open). | `add(l,r)`: find intervals overlapping or touching `[l,r)`, merge into one; `query(l,r)`: find predecessor interval and check it covers both; `remove(l,r)`: find overlapping intervals, split into left/right remnants and reinsert. Use BTreeMap keys. | Rust: `BTreeMap::range`, predecessor via `range(..=l).next_back()`; collect keys to modify before mutating; half-open endpoint conventions prevent off-by-one."
     },
     {
@@ -803,7 +803,7 @@
       "template": "templates/hard/p0719_find_k_th_smallest_pair_distance.rs",
       "tests": "tests/hard/p0719_find_k_th_smallest_pair_distance.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n log n + n log(max - min)), space O(n).",
       "hint": "Pattern: Binary search on distance + two-pointer counting. | Sort array. For candidate distance `d`, count pairs with `arr[j]-arr[i] <= d` using a sliding left pointer `i` (monotone in j). Binary search smallest `d` where count \u2265 k. Range `[0, arr[n-1]-arr[0]]`. | Rust: `i64` for difference if values could span; sort then two pointers; count as `i64`/`usize` to avoid overflow; standard binary search loop."
     },
     {
@@ -816,7 +816,7 @@
       "template": "templates/hard/p0726_number_of_atoms.rs",
       "tests": "tests/hard/p0726_number_of_atoms.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(L log L) for formula length L, space O(L).",
       "hint": "Pattern: Parsing with stack of atom-count maps. | Scan formula: parse element (uppercase + lowercase letters), optional count digits; on `(` push a fresh count map; on `)` pop map, parse multiplier, merge multiplied counts into enclosing map. Finally sort atom names lexicographically and format `atom + count` (omit count 1). | Rust: Stack of `HashMap<String, i32>` or `BTreeMap` (sorted output easier); byte indexing with ASCII checks (`is_ascii_uppercase`); parse numbers while digits; careful ownership when mer"
     },
     {
@@ -829,7 +829,7 @@
       "template": "templates/hard/p0730_count_different_palindromic_subsequences.rs",
       "tests": "tests/hard/p0730_count_different_palindromic_subsequences.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n^2), space O(n^2).",
       "hint": "Pattern: Interval DP with inclusion-exclusion on matching endpoints. | `dp[i][j]` counts non-empty distinct palindromic subsequences in `s[i..=j]`. If `s[i]==s[j]`: if no same char inside, `dp=2*dp[i+1][j-1]+2`; if one occurrence `mid`, `dp=2*dp[i+1][j-1]+1`; if \u22652, `dp=2*dp[i+1][j-1]-dp[first+1][last-1]`. If unequal: `dp[i][j]=dp[i+1][j]+dp[i][j-1] | Rust: Use `i64` intermediates then modulo before storing to avoid negative; `Vec<Vec<i64>>`; byte comparisons; find next/prev same char arrays for O(1)."
     },
     {
@@ -842,7 +842,7 @@
       "template": "templates/hard/p0732_my_calendar_iii.rs",
       "tests": "tests/hard/p0732_my_calendar_iii.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(log C) per booking with C = 1e9, space O(q log C) for q bookings.",
       "hint": "Pattern: Dynamic segment tree with lazy range add/max, or endpoint difference map. | Each booking adds +1 over half-open interval `[l,r)`. Need global maximum overlap after each. Use dynamic segment tree over coordinates up to 1e9 storing max and lazy add, or coordinate-compress all endpoints offline / use BTreeMap difference points and recompute prefix sums (sma | Rust: Dynamic segment tree nodes in `Vec<Node>` with child indices; `i32` bounds; or compress offline with BTreeMap; beware recursion depth (~30 only)."
     },
     {
@@ -855,7 +855,7 @@
       "template": "templates/hard/p0741_cherry_pickup.rs",
       "tests": "tests/hard/p0741_cherry_pickup.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n^3), space O(n^2).",
       "hint": "Pattern: Two simultaneous walkers DP over step `t` and rows `r1, r2`. | Instead of going and returning, simulate two paths moving forward simultaneously from `(0,0)` to `(n-1,n-1)` in `2n-2` steps; at step `t`, row determines column `c=t-r`. DP over `(r1,r2)` maximizing collected cherries (avoid double-count when same cell). Return 0 if unreachable. | Rust: Memoization `HashMap<(usize,usize),(usize,usize)>` or bottom-up 2D vectors; recursion depth 2n; use `i32::MIN/4` for unreachable; iterate transitions 4 combos; `n<=50` allows 3D DP"
     },
     {
@@ -868,7 +868,7 @@
       "template": "templates/hard/p0765_couples_holding_hands.rs",
       "tests": "tests/hard/p0765_couples_holding_hands.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n), space O(n).",
       "hint": "Pattern: Greedy swaps / DSU over couple pairs. | `row` is permutation where couples are `(2k,2k+1)`. For each pair of seats `(2i,2i+1)`, if occupants aren't a couple, swap the partner of `row[2i]` into seat `2i+1` and count++. Maintain `position[person]` for O(1) lookups. | Rust: `Vec<usize>` position map; `person / 2` for couple id, partner `p ^ 1` via XOR trick; keep swaps straightforward; `usize` index math."
     },
     {
@@ -881,7 +881,7 @@
       "template": "templates/hard/p0778_swim_in_rising_water.rs",
       "tests": "tests/hard/p0778_swim_in_rising_water.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n^2 log n), space O(n^2).",
       "hint": "Pattern: Minimax Dijkstra (min-heap by max elevation) or binary search + BFS. | State cost = minimum possible maximum elevation along path. Use min-heap of `(cost, r, c)`; when popping, if target reached return cost; relax neighbor with `new_cost = max(cost, grid[nr][nc])`. Or binary search time T and check reachability with cells \u2264T (DSU/BFS). | Rust: `BinaryHeap<Reverse<(i32, usize, usize)>>`; visited/dist `Vec<Vec<i32>>`; flatten grid for speed; compare pop cost to target."
     },
     {
@@ -894,7 +894,7 @@
       "template": "templates/hard/p0803_bricks_falling_when_hit.rs",
       "tests": "tests/hard/p0803_bricks_falling_when_hit.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O((m*n + h) * alpha(m*n)), space O(m*n).",
       "hint": "Pattern: Reverse-time processing with DSU. | Mark all bricks hit at least once as removed. Build DSU of remaining bricks (`1`s) connected to a virtual \"roof\" node (top row connected to roof); count stable bricks. Process hits in reverse: if brick was already 0 from multiple hits, add 0 to answer; when restoring a brick to 1 | Rust: DSU with `parent`, `size`, and `roof` count; avoid integer overflow; grid modified; process hits counts via `HashMap` or 2D hit counter; `Vec` grid; careful duplicate hits."
     },
     {
@@ -907,7 +907,7 @@
       "template": "templates/hard/p0815_bus_routes.rs",
       "tests": "tests/hard/p0815_bus_routes.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(S + R) expected, space O(S + R), where S is total stop entries.",
       "hint": "Pattern: BFS over bus routes/stops using stop\u2192routes index. | Build map stop\u2192list of route indices. Start BFS from all routes containing `source` (level 1); each level expands all stops of current routes, and for each stop enqueue routes containing it that are unvisited; if `target` encountered return level. Track visited routes to avoid re | Rust: `HashMap<i32, Vec<usize>>`; `VecDeque<usize>` route queue; `Vec<bool>` visited routes; use route sets directly; stop target check during expansion; memory O(routes*avg stops)."
     },
     {
@@ -1050,7 +1050,7 @@
       "template": "templates/hard/p0913_cat_and_mouse.rs",
       "tests": "tests/hard/p0913_cat_and_mouse.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n^2 + n * E), space O(n^2).",
       "hint": "Pattern: Retrograde analysis (game graph) with BFS propagation. | States `(mouse, cat, turn)` where turn 0=mouse,1=cat. Terminal states: mouse at 0 \u2192 mouse wins (1); mouse == cat \u2192 cat wins (2). Compute outdegree for each state. Queue terminals; propagate backwards: when a predecessor sees a losing successor, it becomes winning for its mover; i | Rust: Encode states `(m,c,turn)` in flat `Vec<i32>`/`Vec<Vec<...>>`; precompute reverse adjacency or iterate predecessors by undoing moves (neighbors from grid); use `VecDeque`; indices "
     },
     {
@@ -1063,7 +1063,7 @@
       "template": "templates/hard/p0943_find_the_shortest_superstring.rs",
       "tests": "tests/hard/p0943_find_the_shortest_superstring.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(2^n * n^2 * L), space O(2^n * n * L) for n words of length L.",
       "hint": "Pattern: Remove contained words + Held-Karp DP over subsets with overlap costs. | Delete words that are substrings of others. Compute `overlap[i][j]` = max suffix of i matching prefix of j (not full remaining length). DP `dp[mask][last]` = shortest length/string covering mask ending at word last; transition append `words[next][overlap[last][next]..]`. Reconstr | Rust: n\u226412 after dedup \u2192 `1<<n` masks; store predecessor and best length (`i32`) rather than full string per state for memory; after DP reconstruct via path; use `usize` mask; compare ov"
     },
     {
@@ -1076,7 +1076,7 @@
       "template": "templates/hard/p0968_binary_tree_cameras.rs",
       "tests": "tests/hard/p0968_binary_tree_cameras.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n), space O(h) recursion depth.",
       "hint": "Pattern: Greedy bottom-up tree DFS with 3 states. | Return state: 0 = node has camera, 1 = node covered, 2 = node needs cover. Push camera to parent of uncovered leaves; place cameras at parents of nodes needing cover; at root if needs cover add one. Count cameras placed. | Rust: Tree nodes in LeetCode API use `Option<Rc<RefCell<TreeNode>>>`; need careful recursive borrow and state; avoid holding `Ref` across recursive calls (clone or use raw/arena represen"
     },
     {
@@ -1089,7 +1089,7 @@
       "template": "templates/hard/p0975_odd_even_jump.rs",
       "tests": "tests/hard/p0975_odd_even_jump.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n log n), space O(n).",
       "hint": "Pattern: Right-to-left DP + ordered map for next greater/smaller/equal elements. | For each index i from right to left, odd jump requires reaching an index j>i with `A[j] >= A[i]` (smallest value, tie smallest index? Problem specifies smallest value then smallest index? Check: choosesthe smallest possible value greater/equal; LeetCode defines smallest value? Ac | Rust: `BTreeMap<i32, usize>`; queries `range(value..).next()` (smallest \u2265) and `range(..=value).next_back()` (largest \u2264); process right-to-left; for equal key handling, update map entry;"
     },
     {
@@ -1102,7 +1102,7 @@
       "template": "templates/hard/p0992_subarrays_with_k_different_integers.rs",
       "tests": "tests/hard/p0992_subarrays_with_k_different_integers.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n), space O(n).",
       "hint": "Pattern: Sliding window `atMost(k) - atMost(k-1)`. | Count subarrays with at most k distinct via two pointers + frequency map: expand right, shrink left while distinct>k, then add `right-left+1`; sum. Answer = atMost(k) - atMost(k-1). k=1 edge works. | Rust: `HashMap<i32, i32>` counts, remove key when zero or keep count; helper function taking `&[i32]` and k; `i64` or usize result (fits i32? n=1e4 \u2192 n\u00b2/10^8 fits i32 but i64 safe)."
     },
     {
@@ -1115,7 +1115,7 @@
       "template": "templates/hard/p1044_longest_duplicate_substring.rs",
       "tests": "tests/hard/p1044_longest_duplicate_substring.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n * alphabet) = O(n), space O(n).",
       "hint": "Pattern: Suffix automaton (or binary search + rolling hash). | Build a suffix automaton for s; each state tracks max length and number of end positions. Propagate endpos counts in descending length order; the answer is the max length among states with endpos \u22652. Alternatively binary search length and check duplicate substring with hashes (ca | Rust: Suffix automaton states have transitions `HashMap<u8, usize>` or fixed arrays; propagate counts by length via counting sort (`Vec<usize>` buckets); length arrays `usize`; bytes for"
     },
     {
@@ -1128,7 +1128,7 @@
       "template": "templates/hard/p1074_number_of_submatrices_that_sum_to_target.rs",
       "tests": "tests/hard/p1074_number_of_submatrices_that_sum_to_target.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(min(m, n)^2 * max(m, n)), space O(max(m, n)).",
       "hint": "Pattern: Fix top/bottom row pair, compress columns; count subarrays with sum target using prefix sums + hash map. | For each top row, maintain `col_sum[j]`; for each bottom row update sums; then count subarrays of `col_sum` summing to target using running prefix and `HashMap<prefix, count>` initialized `{0:1}`. Complexity O(R\u00b2\u00b7C). | Rust: Use `i64` for sums (matrix values can be negative/multiple); rotate matrix so R\u2264C to reduce loop dimension if needed; `HashMap<i64, i64>`; avoid `i32` overflow."
     },
     {
@@ -1141,7 +1141,7 @@
       "template": "templates/hard/p1092_shortest_common_supersequence.rs",
       "tests": "tests/hard/p1092_shortest_common_supersequence.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n * m), space O(n * m).",
       "hint": "Pattern: LCS DP + reconstruction interleaving. | Compute LCS length DP `dp[i][j]` for suffixes/prefixes. Reconstruct from end: if chars equal, take once; else move in direction of larger dp (prefer consistent tie-break); when one exhausts append remaining. Length = m+n-LCS. | Rust: `Vec<Vec<usize>>` or rolling? Reconstruction needs full or parent table; memory (n+1)*(m+1) ~1e6 for 1000 = fine; bytes for ASCII and build `Vec<u8>` then `String::from_utf8`; appe"
     },
     {
@@ -1154,7 +1154,7 @@
       "template": "templates/hard/p1106_parsing_a_boolean_expression.rs",
       "tests": "tests/hard/p1106_parsing_a_boolean_expression.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n), space O(n).",
       "hint": "Pattern: Stack-based parsing/evaluation. | Maintain a stack of frames with operator (`!`,`&`,`|`) and collected boolean values; on seen op push frame; on `t`/`f` push value to current frame; on `,` ignore; on `)` pop frame, reduce values (`!`: negate; `&`: all; `|`: any), push result to parent. Final stack value is answer | Rust: Define enum/struct frame `{op: char, values: Vec<bool>}`; bytes iterator with `match`; pushing result into stack borrow rules: pop frame first then push to `stack.last_mut()`; stac"
     },
     {
@@ -1180,7 +1180,7 @@
       "template": "templates/hard/p1192_critical_connections_in_a_network.rs",
       "tests": "tests/hard/p1192_critical_connections_in_a_network.rs",
       "time_limit_ms": 1500,
-      "target_complexity": "Optimal algorithm for this problem; tests must finish within time budget.",
+      "target_complexity": "Time O(n + E), space O(n + E).",
       "hint": "Pattern: Tarjan's bridge-finding via DFS low-link values. | DFS with discovery time `disc[u]` and `low[u]`; for edge `(u,v)` with edge id, skip only the parent edge id (not all parent connections); if `v` unvisited, recurse, update `low[u]`; if `low[v] > disc[u]`, `(u,v)` is a bridge. If `v` visited, `low[u] = min(low[u], disc[v])`. Use i | Rust: Adjacency `Vec<Vec<(usize,usize)>>` (neighbor, edge id); iterative DFS with explicit stack of frames `(u, parent_edge_id, next_index)`, or recursive with risk; `Vec<usize>` disc/lo"
     },
     {

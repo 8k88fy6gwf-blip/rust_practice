@@ -1,6 +1,6 @@
 //! 432. All O`one Data Structure (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0432_all_oone_data_structure.rs` and run: python3 grader/grade.py grade --track hard --problem p0432_all_oone_data_structure
+//! Submit this file under `submissions/hard/p0432_all_oone_data_structure.rs` and run: ./grader/grade grade --track hard --problem p0432_all_oone_data_structure
 use std::collections::{HashMap, HashSet};
 #[derive(Default)]
 struct Bucket {

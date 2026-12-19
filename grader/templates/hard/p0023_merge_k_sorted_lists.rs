@@ -1,6 +1,6 @@
 //! 23. Merge k Sorted Lists (Hard)
 //! Implement the `todo!()` bodies below. Do not rename public items or change signatures.
-//! Submit this file under `submissions/hard/p0023_merge_k_sorted_lists.rs` and run: python3 grader/grade.py grade --track hard --problem p0023_merge_k_sorted_lists
+//! Submit this file under `submissions/hard/p0023_merge_k_sorted_lists.rs` and run: ./grader/grade grade --track hard --problem p0023_merge_k_sorted_lists
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 #[derive(PartialEq, Eq, Clone, Debug)]

@@ -29,7 +29,7 @@ Tests include LeetCode sample assertions for every implemented problem.
 
 ## How to use for practice
 
-> **Recommended:** do not read the reference bodies first. Generate a skeleton under `submissions/` with `python3 grader/grade.py init --track easy_medium`, implement it there, and grade with `python3 grader/grade.py grade --problem <n>` — see [`../../grader/README.md`](../../grader/README.md).
+> **Recommended:** do not read the reference bodies first. Generate a skeleton under `submissions/` with `./grader/grade init --track easy_medium`, implement it there, and grade with `./grader/grade grade --problem <n>` — see [`../../grader/README.md`](../../grader/README.md).
 
 1. Open the matching function in a module; read only its signature and the test, then cover the body and implement it yourself.
 2. Compare your solution with the crate's after passing tests; note idiomatic differences (iterators, `partition_point`, `HashMap::entry`, `BinaryHeap<Reverse<_>>`, `split_at_mut`).

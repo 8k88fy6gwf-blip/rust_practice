@@ -39,13 +39,20 @@ def parse_hints() -> dict[str, dict[str, str]]:
 
 def parse_hard_complexity(stem: str) -> str:
     src = (LEET / "src" / f"{stem}.rs").read_text(encoding="utf-8")
-    times = [line[3:].strip() for line in src.splitlines() if line.startswith("//!") and "Time:" in line]
-    if times:
-        return times[0]
-    # Some files split "Time:" and "Space:" across lines.
     docs = [line[3:].strip() for line in src.splitlines() if line.startswith("//!")]
     for line in docs:
-        if line.startswith("Time:") or line.startswith("O("):
+        if "Time:" in line:
+            return line[line.index("Time:"):].strip()
+    for line in docs:
+        m = re.search(r"\bTime\b.*", line)
+        if m:
+            return m.group(0).strip()
+    for line in docs[1:]:
+        low = line.lower()
+        if "O(" in line and ("time" in low or "space" in low):
+            return line
+    for line in docs[1:]:
+        if "O(" in line:
             return line
     return ""
 
