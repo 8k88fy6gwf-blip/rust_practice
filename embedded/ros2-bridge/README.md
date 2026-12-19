@@ -20,9 +20,28 @@ FakeFirmware [real `robot_firmware` protocol + safety app]  →  embedded_sim Di
 
 ```bash
 cd embedded/ros2-bridge
-cargo test          # fake-hardware integration + protocol/bridge tests
-cargo run           # in-memory demo: arm, drive 2 s, lease timeout, safe stop
+cargo test             # unit + fake-hardware + UDP transport integration tests
+cargo run              # in-memory demo: arm, drive 2 s, lease timeout, safe stop
+cargo run -- --udp     # same demo over real localhost UDP sockets
 ```
+
+### UDP transport (`src/transport.rs`)
+
+`UdpLink` wraps a `std::net::UdpSocket` and sends/receives raw frame datagrams, so the exact same `HostBridge`/`FakeFirmware` code runs over a real network path (and the same byte-buffer pattern swaps cleanly to `serialport`/`tokio-serial`, `socketcan`, or Zenoh):
+
+```rust
+let host_sock = UdpSocket::bind("127.0.0.1:0")?;
+let fw_sock = UdpSocket::bind("127.0.0.1:0")?;
+let host_link = UdpLink::from_socket(host_sock, fw_sock.local_addr()?);
+let fw_link = UdpLink::from_socket(fw_sock, host_sock.local_addr()?);
+host_link.send(&arm_frame)?;                 // bytes from HostBridge
+let cmd = fw_link.recv_timeout(Duration::from_millis(200))?;
+fw.step(cmd.as_deref().unwrap_or(&[]), now_ms, &mut telemetry);
+fw_link.send(&telemetry)?;                   // telemetry frames back to host
+host.ingest(&host_link.recv_timeout(Duration::from_millis(200))?.unwrap_or_default(), now_ms);
+```
+
+Integration test `udp_transport_roundtrip_between_host_and_fake_firmware` drives the simulated robot over loopback UDP and verifies arming, odometry, zero decode errors, and link liveness. For a real robot, keep UDP/network moves out of the hard real-time loop and retain the firmware lease timeout + hardware e-stop.
 
 ## What the tests prove (fake hardware, real protocol/app/sim)
 

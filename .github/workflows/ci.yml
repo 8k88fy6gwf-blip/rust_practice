@@ -22,6 +22,10 @@ jobs:
           cargo check --manifest-path embedded/sim/Cargo.toml --no-default-features --features libm --target thumbv7em-none-eabihf
           cargo check --manifest-path embedded/drivers/Cargo.toml --target thumbv7em-none-eabihf
           cargo check --manifest-path embedded/firmware-template/Cargo.toml --target thumbv7em-none-eabihf
+          cargo clippy --manifest-path embedded/firmware-template/Cargo.toml --target thumbv7em-none-eabihf -- -D warnings
+          cargo fmt --manifest-path embedded/board-firmware/Cargo.toml --check
+          cargo clippy --manifest-path embedded/board-firmware/Cargo.toml --target thumbv7em-none-eabihf -- -D warnings
+          cargo build --release --manifest-path embedded/board-firmware/Cargo.toml --target thumbv7em-none-eabihf
       - name: Format check
         run: |
           for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do

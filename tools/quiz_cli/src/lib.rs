@@ -3,6 +3,11 @@
 //! Parses the repository's Markdown banks at compile time (embedded) or at
 //! runtime via `load_from_dir` for editing while studying.
 
+pub mod app;
+pub mod tui;
+
+pub use app::{Action, Phase, QuizApp};
+
 use std::path::Path;
 
 #[derive(Debug, Clone)]
@@ -183,7 +188,7 @@ pub fn build_session(source: &str, count: usize, seed: u64) -> Vec<Card> {
     all
 }
 
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Score {
     pub correct: usize,
     pub total: usize,

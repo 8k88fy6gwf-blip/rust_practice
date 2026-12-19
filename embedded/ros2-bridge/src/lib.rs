@@ -10,6 +10,8 @@
 //!   [`robot_firmware`] protocol/app state machine plus the `embedded_sim`
 //!   closed-loop differential-drive robot. Tests exercise the full loop over
 //!   in-memory byte streams.
+//! - [`transport`] — `UdpLink`: real UDP socket transport for the same byte
+//!   frames (swap for serial/CAN/Zenoh in deployment).
 //!
 //! To connect a real robot, replace the in-memory byte transfer with a serial,
 //! CAN, UDP, Zenoh, or micro-ROS transport; the framing/messages and safety
@@ -19,3 +21,4 @@
 
 pub mod bridge;
 pub mod fake;
+pub mod transport;

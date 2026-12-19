@@ -271,3 +271,66 @@ fn estop_latches_fault_and_requires_release_clear_and_rearm() {
     fw.step(&frame[..n], now, &mut telemetry);
     assert_eq!(fw.mode(), Mode::Armed);
 }
+
+#[test]
+fn udp_transport_roundtrip_between_host_and_fake_firmware() {
+    use ros2_bridge::transport::UdpLink;
+    use std::net::UdpSocket;
+    use std::time::Duration;
+
+    let host_sock = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let fw_sock = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let host_addr = host_sock.local_addr().unwrap();
+    let fw_addr = fw_sock.local_addr().unwrap();
+    let host_link = UdpLink::from_socket(host_sock, fw_addr);
+    let fw_link = UdpLink::from_socket(fw_sock, host_addr);
+
+    let mut host = HostBridge::new(BridgeConfig::default());
+    let mut fw = FakeFirmware::new(robot_config(), Limits::default());
+    let mut frame = [0u8; 48];
+    let mut telemetry = Vec::new();
+    let mut now = 0u32;
+
+    // Arm over UDP.
+    let n = host.arm(&mut frame).unwrap();
+    host_link.send(&frame[..n]).unwrap();
+    let cmd = fw_link
+        .recv_timeout(Duration::from_millis(500))
+        .unwrap()
+        .unwrap();
+    fw.step(&cmd, now, &mut telemetry);
+    fw_link.send(&telemetry).unwrap();
+    let tel = host_link
+        .recv_timeout(Duration::from_millis(500))
+        .unwrap()
+        .unwrap();
+    host.ingest(&tel, now);
+    assert_eq!(fw.mode(), Mode::Armed);
+    assert_eq!(host.telemetry().errors, 0);
+
+    // Drive over UDP for 1 second.
+    for _ in 0..100 {
+        now += 10;
+        telemetry.clear();
+        let n = host.cmd_vel(0.5, 0.0, &mut frame).unwrap();
+        host_link.send(&frame[..n]).unwrap();
+        let cmd = fw_link
+            .recv_timeout(Duration::from_millis(500))
+            .unwrap()
+            .unwrap();
+        fw.step(&cmd, now, &mut telemetry);
+        fw_link.send(&telemetry).unwrap();
+        let tel = host_link
+            .recv_timeout(Duration::from_millis(500))
+            .unwrap()
+            .unwrap();
+        let res = host.ingest(&tel, now);
+        assert!(res.iter().all(|r| r.is_ok()));
+    }
+    let o = host.telemetry().odometry.expect("odom over udp");
+    assert!(o.x_m > 0.2, "x={}", o.x_m);
+    assert!((o.v_m_s - 0.5).abs() < 0.1);
+    assert!(host.link_alive(now));
+    assert_eq!(host.telemetry().errors, 0);
+    assert!(fw.protocol_errors.is_empty());
+}

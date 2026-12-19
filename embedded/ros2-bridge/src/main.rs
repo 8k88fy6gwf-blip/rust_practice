@@ -1,40 +1,76 @@
-//! Runnable in-memory demo of the host bridge + fake firmware + simulated robot.
+//! Runnable in-memory or UDP demo of the host bridge + fake firmware + sim robot.
 //!
-//! Run with `cargo run`. No ROS 2 installation or hardware is required; the same
-//! bridge logic is what a `roslibrust`/`rclrs`/Zenoh node would call from its
-//! `/cmd_vel` subscriber and telemetry timer callbacks.
+//! Run with `cargo run` (in-memory) or `cargo run -- --udp` (localhost UDP).
+//! No ROS 2 installation or hardware is required; the same bridge logic is what
+//! a `roslibrust`/`rclrs`/Zenoh node would call from `/cmd_vel` and telemetry.
 
 use embedded_sim::robot::RobotConfig;
 use robot_firmware::app::Limits;
 use ros2_bridge::bridge::{BridgeConfig, HostBridge, HostWatchdogAction};
 use ros2_bridge::fake::FakeFirmware;
+use ros2_bridge::transport::UdpLink;
+use std::io;
+use std::net::UdpSocket;
+use std::time::Duration;
 
-fn main() {
-    let bridge_cfg = BridgeConfig::default();
-    let robot_cfg = RobotConfig {
+fn robot_config() -> RobotConfig {
+    RobotConfig {
         dt: 0.01,
         ..RobotConfig::default()
-    };
-    let mut host = HostBridge::new(bridge_cfg);
-    let mut fw = FakeFirmware::new(robot_cfg, Limits::default());
+    }
+}
+
+fn run_demo(link: Option<(&UdpLink, &UdpLink)>) -> io::Result<()> {
+    let mut host = HostBridge::new(BridgeConfig::default());
+    let mut fw = FakeFirmware::new(robot_config(), Limits::default());
     let mut frame = [0u8; 48];
     let mut telemetry = Vec::new();
     let mut now_ms = 0u32;
 
+    let mut exchange = |host_bytes: &[u8],
+                        fw: &mut FakeFirmware,
+                        host: &mut HostBridge,
+                        now: u32|
+     -> io::Result<()> {
+        if let Some((host_link, fw_link)) = link {
+            if !host_bytes.is_empty() {
+                host_link.send(host_bytes)?;
+            }
+            let received = fw_link.recv_timeout(Duration::from_millis(200))?;
+            if let Some(cmd) = received {
+                telemetry.clear();
+                fw.step(&cmd, now, &mut telemetry);
+                fw_link.send(&telemetry)?;
+                if let Some(tel) = host_link.recv_timeout(Duration::from_millis(200))? {
+                    host.ingest(&tel, now);
+                }
+            } else {
+                // No command datagram this tick: still tick firmware/telemetry.
+                telemetry.clear();
+                fw.step(&[], now, &mut telemetry);
+                fw_link.send(&telemetry)?;
+                if let Some(tel) = host_link.recv_timeout(Duration::from_millis(200))? {
+                    host.ingest(&tel, now);
+                }
+            }
+        } else {
+            telemetry.clear();
+            fw.step(host_bytes, now, &mut telemetry);
+            host.ingest(&telemetry, now);
+        }
+        Ok(())
+    };
+
     // 1. Arm the MCU.
     let n = host.arm(&mut frame).expect("encode arm");
-    fw.step(&frame[..n], now_ms, &mut telemetry);
-    host.ingest(&telemetry, now_ms);
+    exchange(&frame[..n], &mut fw, &mut host, now_ms)?;
     println!("armed: mode={:?}", fw.mode());
 
     // 2. Drive forward at 0.5 m/s for 2 seconds.
-    telemetry.clear();
     for _ in 0..200 {
         now_ms += 10;
-        telemetry.clear();
         let n = host.cmd_vel(0.5, 0.0, &mut frame).expect("encode setpoint");
-        fw.step(&frame[..n], now_ms, &mut telemetry);
-        host.ingest(&telemetry, now_ms);
+        exchange(&frame[..n], &mut fw, &mut host, now_ms)?;
     }
     if let Some(o) = host.telemetry().odometry {
         println!(
@@ -52,9 +88,7 @@ fn main() {
     let mut fault_seen = false;
     for _ in 0..40 {
         now_ms += 10;
-        telemetry.clear();
-        fw.step(&[], now_ms, &mut telemetry);
-        host.ingest(&telemetry, now_ms);
+        exchange(&[], &mut fw, &mut host, now_ms)?;
         if host.telemetry().last_fault_code == Some(1) {
             fault_seen = true;
         }
@@ -74,5 +108,23 @@ fn main() {
     );
     if host.host_watchdog(now_ms) == HostWatchdogAction::StopAndAlert {
         println!("WATCHDOG: publish zero /cmd_vel and alert operator");
+    }
+    Ok(())
+}
+
+fn main() -> io::Result<()> {
+    let udp = std::env::args().any(|a| a == "--udp");
+    if udp {
+        let host_sock = UdpSocket::bind("127.0.0.1:0")?;
+        let fw_sock = UdpSocket::bind("127.0.0.1:0")?;
+        let host_addr = host_sock.local_addr()?;
+        let fw_addr = fw_sock.local_addr()?;
+        let host_link = UdpLink::from_socket(host_sock, fw_addr);
+        let fw_link = UdpLink::from_socket(fw_sock, host_addr);
+        println!("UDP demo: host={host_addr} firmware={fw_addr}");
+        run_demo(Some((&host_link, &fw_link)))
+    } else {
+        println!("In-memory demo (pass --udp for localhost UDP transport)");
+        run_demo(None)
     }
 }

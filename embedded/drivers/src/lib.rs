@@ -6,8 +6,12 @@
 //!
 //! Included drivers:
 //! - [`as5600`] — AS5600 magnetic rotary encoder (I2C, 12-bit angle + status).
+//! - [`mpu6050`] — MPU6050 accelerometer + gyroscope (I2C, burst read + scaling).
+//! - [`icm42688`] — ICM-42688-P accelerometer + gyroscope (SPI, burst read + scaling).
 
 #![cfg_attr(not(test), no_std)]
 #![forbid(unsafe_code)]
 
 pub mod as5600;
+pub mod icm42688;
+pub mod mpu6050;

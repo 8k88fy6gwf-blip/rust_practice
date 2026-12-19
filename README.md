@@ -20,9 +20,15 @@ Rust practice repository: algorithms, Rust interview preparation, systems/perfor
 - **`embedded/`** — large **Embedded Rust & Robotics** section:
   - 7 deep-dive guides + hub: embedded Rust fundamentals, HAL/ownership/async/RTIC/DMA/real-time/safety, hardware/buses/drivers, robotics math/kinematics/control/estimation/SLAM/planning/ROS 2, Rust robotics ecosystem & architectures, 12-week project ladder, 60 interview Q&A + debugging playbooks
   - `sim/` — simulation/algorithm crate (86 tests, `no_std` + `libm` core): PID, kinematics/odometry, filters, quaternions, profiles, pure pursuit, arm FK/IK, noise models, EKF, particle filter, A*/RRT*, closed-loop rover
-  - `drivers/` — generic `no_std` `embedded-hal` 1.0 driver crate (AS5600 + mock tests); `firmware-template/` — `no_std` COBS+CRC protocol, safety state machine, PWM abstraction, Cortex-M target check; `ros2-bridge/` — ROS 2/micro-ROS/Zenoh host bridge tutorial with fake-hardware integration tests
-  - `QUESTIONS.md` + `FLASHCARDS.md` — embedded/robotics banks in `tools/quiz_cli` (`--source embedded-questions|embedded-cards|embedded`)
+  - 8 documents (including `08_advanced_topics.md`: FOC/BLDC, visual SLAM/perception/embedded ML, drones/MAVLink, RTOS/multi-core, advanced control/verification, hardware bring-up notebooks)
+  - `sim/` — 86-test simulation/algorithm crate (`no_std` + `libm` core), now with arm IK, noise models, EKF, particle filter, A*/RRT* planning
+  - `drivers/` — generic `no_std` `embedded-hal` 1.0 drivers: AS5600 (I2C), MPU6050 (I2C), ICM-42688-P (SPI), mock-bus tests (17 tests)
+  - `firmware-template/` — `no_std` COBS+CRC protocol, safety state machine, PWM `MotorPair`, and `WheelController` tying `embedded_sim` no_std PID/kinematics into firmware (21 tests)
+  - `board-firmware/` — flashable bare-metal STM32F411 template (`cortex-m-rt`, raw MMIO PC13 blinky, `memory.x`, builds a real ELF)
+  - `ros2-bridge/` — ROS 2/micro-ROS/Zenoh host bridge with in-memory fake firmware + real localhost UDP transport (`UdpLink`), fake-hardware integration tests (14 tests)
+  - `QUESTIONS.md` + `FLASHCARDS.md` — embedded/robotics banks in `tools/quiz_cli` (`--source embedded-questions|embedded-cards|embedded`); `tools/quiz_cli` is now a polished **ratatui TUI** (progress gauge, score summary, help overlay, exam/quiz modes, TestBackend render tests, `--plain` fallback)
 - **`sort-bench/`** — a parallel sorting benchmark (bubble sort vs merge sort) in C and Rust, with the optimization course (`JOURNEY.md`, `OPTIMIZATIONS.md`, `RUST_TECHNIQUES.md`, `C_TECHNIQUES.md`, `README.md`).
+- **`LICENSE` / `CONTRIBUTING.md`** — MIT license (Copyright 2026 rust_practice contributors) + contribution/check guide.
 - **`scripts/check_docs.py`** — documentation/link consistency validator.
 - **`.github/workflows/ci.yml`** — CI running docs checks, fmt, clippy, and tests for every crate (including easy_medium, web-api, quiz_cli, embedded/sim).
 
@@ -48,8 +54,9 @@ cd projects/web-api && cargo test
 cd embedded/sim && cargo test && cargo doc --open
 cd embedded/drivers && cargo test
 cd embedded/firmware-template && cargo test
-cd embedded/ros2-bridge && cargo test && cargo run
-cd tools/quiz_cli && cargo run -- --source embedded-questions --count 15 --seed 7
+cd embedded/ros2-bridge && cargo test && cargo run -- --udp
+cd embedded/board-firmware && cargo build --release   # real STM32F411 ELF (thumbv7em-none-eabihf)
+cd tools/quiz_cli && cargo run -- --source embedded-questions --count 15 --seed 7   # ratatui TUI
 
 # Sort benchmark (ARM64 Linux/NEON)
 cd sort-bench

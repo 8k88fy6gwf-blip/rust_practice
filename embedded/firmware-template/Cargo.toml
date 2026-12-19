@@ -6,3 +6,4 @@ description = "no_std robot firmware core: protocol framing, safety state machin
 
 [dependencies]
 embedded-hal = "1.0"
+embedded_sim = { path = "../sim", default-features = false, features = ["libm"] }

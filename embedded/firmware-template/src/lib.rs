@@ -9,6 +9,8 @@
 //! - [`app`] — armed/disarmed/fault state machine, command lease timeout,
 //!   clamping, acceleration slew limiting, e-stop latch, safe zero command.
 //! - [`board`] — generic PWM/motor abstraction over `embedded-hal::pwm::SetDutyCycle`.
+//! - [`control`] — fixed-size wheel controller using the `no_std` `embedded_sim`
+//!   kinematics/PID core (body twist -> wheel targets -> duty + odometry integration).
 //!
 //! Real board wiring (`#![no_std] #![no_main]`, clocks, pins, HAL, timers) lives
 //! outside this library; see `README.md` for a complete Embassy-style main and
@@ -19,4 +21,5 @@
 
 pub mod app;
 pub mod board;
+pub mod control;
 pub mod protocol;

@@ -25,6 +25,30 @@ Features:
 
 Check the exact AS5600 variant/module wiring (pull-ups, magnet air gap, optional clock stretching) and the datasheet for permanent programming (burn) commands — writing ZPOS/MPOS registers is volatile unless burned per datasheet.
 
+### `mpu6050` — MPU6050 accelerometer + gyroscope (I2C)
+
+```rust
+use robot_drivers::mpu6050::Mpu6050;
+
+let mut imu = Mpu6050::new(i2c);
+imu.init()?;                          // checks WHO_AM_I, wakes, sets DLPF/±2g/±250dps
+let raw = imu.read_raw()?;            // 14-byte accel/temp/gyro burst
+let scaled = imu.read_scaled()?;      // g, °/s, °C (datasheet sensitivities)
+```
+
+### `icm42688` — ICM-42688-P accelerometer + gyroscope (SPI)
+
+```rust
+use robot_drivers::icm42688::Icm42688;
+
+let mut imu = Icm42688::new(spi_device);
+imu.init()?;                          // WHO_AM_I = 0x47, select bank 0
+imu.set_power_mode(0x0F)?;            // accel+gyro low-noise (check datasheet)
+let scaled = imu.read_scaled()?;      // 12-byte burst; ±16g / ±2000dps scaling
+```
+
+Always verify configuration bitfields and sensitivity values against the exact sensor variant/datasheet revision; burst data is big-endian two's-complement.
+
 ## Commands
 
 ```bash

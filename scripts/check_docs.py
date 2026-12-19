@@ -164,7 +164,13 @@ def check_repo_docs() -> None:
         "embedded/FLASHCARDS.md",
         "embedded/drivers/README.md",
         "embedded/firmware-template/README.md",
+        "embedded/board-firmware/README.md",
         "embedded/ros2-bridge/README.md",
+        "embedded/08_advanced_topics.md",
+        "CONTRIBUTING.md",
+        "LICENSE",
+        "tools/quiz_cli/src/app.rs",
+        "tools/quiz_cli/src/tui.rs",
     ]:
         if not (ROOT / rel).exists():
             fail(f"missing {rel}")
@@ -191,7 +197,9 @@ def check_embedded() -> None:
         "sim/README.md",
         "drivers/README.md",
         "firmware-template/README.md",
+        "board-firmware/README.md",
         "ros2-bridge/README.md",
+        "08_advanced_topics.md",
     ]
     for rel in docs:
         f = emb / rel
@@ -243,15 +251,24 @@ def check_embedded() -> None:
         "drivers/Cargo.toml",
         "drivers/src/lib.rs",
         "drivers/src/as5600.rs",
+        "drivers/src/mpu6050.rs",
+        "drivers/src/icm42688.rs",
         "firmware-template/Cargo.toml",
         "firmware-template/src/lib.rs",
         "firmware-template/src/protocol.rs",
         "firmware-template/src/app.rs",
         "firmware-template/src/board.rs",
+        "firmware-template/src/control.rs",
+        "board-firmware/Cargo.toml",
+        "board-firmware/build.rs",
+        "board-firmware/memory.x",
+        "board-firmware/.cargo/config.toml",
+        "board-firmware/src/main.rs",
         "ros2-bridge/Cargo.toml",
         "ros2-bridge/src/lib.rs",
         "ros2-bridge/src/bridge.rs",
         "ros2-bridge/src/fake.rs",
+        "ros2-bridge/src/transport.rs",
         "ros2-bridge/src/main.rs",
         "ros2-bridge/tests/fake_hardware.rs",
         "QUESTIONS.md",

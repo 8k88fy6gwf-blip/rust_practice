@@ -5,12 +5,13 @@ A hardware-independent `no_std` robot firmware core with real, tested building b
 - **`protocol`** — allocation-free COBS + CRC16 binary protocol with streaming `FrameParser`, fixed buffers (`MAX_FRAME_BYTES = 32`), messages: `Setpoint`, `Arm`, `Disarm`, `Odometry`, `Heartbeat`, `Fault`.
 - **`app`** — safety state machine (`Disarmed`/`Armed`/`Fault`): arm/disarm, e-stop latch, overcurrent/fault latch, command lease timeout, clamping to velocity limits, acceleration slew limiting, guaranteed safe zero command when disarmed/fault/stale.
 - **`board`** — generic PWM pair abstraction over `embedded-hal::pwm::SetDutyCycle`, normalized duty fractions, error propagation, `emergency_off`.
+- **`control`** — `WheelController` using the `no_std` `embedded_sim` core: clamps body twist to wheel speed targets (curvature-preserving), runs two wheel velocity PIDs to duties, and integrates pose from encoder ticks/velocities — all fixed-size/no allocation.
 
 It is a *library* template: the HAL-specific `#![no_std] #![no_main]` entry, clocks, pin muxing, timer interrupts/DMA, and watchdog live in your board crate, linking this core. Host tests and cross-compile checks verify the core without hardware:
 
 ```bash
 cd embedded/firmware-template
-cargo test                                               # 18 host tests
+cargo test                                               # 21 host tests
 cargo clippy --all-targets -- -D warnings
 cargo check --target thumbv7em-none-eabihf               # no_std Cortex-M4F target check
 ```

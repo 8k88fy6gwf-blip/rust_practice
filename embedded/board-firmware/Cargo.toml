@@ -1,0 +1,16 @@
+[package]
+name = "board_firmware"
+version = "0.1.0"
+edition = "2021"
+description = "Flashable bare-metal STM32F411 board firmware template (raw MMIO blinky + Cortex-M runtime)"
+
+[dependencies]
+cortex-m = "0.7"
+cortex-m-rt = "0.7"
+panic-halt = "0.2"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = false

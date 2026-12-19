@@ -19,10 +19,12 @@ This section assumes you already know basic Rust (ownership, traits, generics, e
 | 5 | [`05_robotics_in_rust.md`](05_robotics_in_rust.md) | Rust robotics ecosystem (`nalgebra`, `glam`, `parry`/`rapier`, `rclrs`/`ros2_rust`, `roslibrust`, `zenoh`, `mavlink`, `rerun`, drivers), firmware/host split architectures, real-time control loops, no_std algorithm portability, ROS 2/micro-ROS/Zenoh/CAN integration, testing/CI/safety |
 | 6 | [`06_projects_and_exercises.md`](06_projects_and_exercises.md) | 12-week project ladder from host simulation → blinky → UART protocol → datasheet driver → PID motor loop → odometry/IMU → line follower → ROS 2 rover → arm IK/trajectory → CAN network/HIL capstone, with hardware tiers and acceptance criteria |
 | 7 | [`07_interview_review_resources.md`](07_interview_review_resources.md) | 60+ embedded/robotics interview Q&A, system-design prompts, debugging playbooks, code-review checklist, portfolio rubric, books/crates/communities, glossary |
+| 8 | [`08_advanced_topics.md`](08_advanced_topics.md) | FOC/BLDC current loops, perception/visual SLAM/embedded ML, drones/MAVLink/PX4, RTOS/multi-core/Zephyr/FreeRTOS, advanced control/estimation/planning implementation, security/verification/formal (Kani/Miri/fuzzing), STM32/RP2040/ESP32/nRF bring-up notebooks, specialization roadmap |
 | ⚙ | [`sim/`](sim/README.md) | **Runnable simulation/algorithm crate (86 tests, `no_std` + `libm` core)** — PID, differential-drive/Ackermann kinematics, odometry, filters, quaternions, profiles, pure pursuit, arm FK/IK/Jacobian/DLS, noise models, EKF, particle filter, A*/RRT* planning, closed-loop rover sim |
-| 🔌 | [`drivers/`](drivers/README.md) | Generic `no_std` `embedded-hal` 1.0 driver crate (AS5600 magnetic encoder with status/error handling + mock-bus tests) |
-| 🧱 | [`firmware-template/`](firmware-template/README.md) | `no_std` firmware core: COBS+CRC protocol/framing/parser, safety state machine (arm/disarm/e-stop/lease timeout/slew/clamp), generic PWM `MotorPair`, target-checkable for Cortex-M |
-| 🌉 | [`ros2-bridge/`](ros2-bridge/README.md) | ROS 2 / micro-ROS / Zenoh host-bridge tutorial project: `/cmd_vel` ↔ firmware frames ↔ telemetry, host watchdog, fake-hardware integration tests, real ROS 2/Zenoh integration notes |
+| 🔌 | [`drivers/`](drivers/README.md) | Generic `no_std` `embedded-hal` 1.0 driver crate: AS5600 (I2C), MPU6050 (I2C), ICM-42688-P (SPI), typed errors, status/range checks, mock-bus tests (17 tests) |
+| 🧱 | [`firmware-template/`](firmware-template/README.md) | `no_std` firmware core: COBS+CRC protocol/parser, safety state machine (arm/disarm/e-stop/lease timeout/slew/clamp), generic PWM `MotorPair`, `WheelController` using `embedded_sim` no_std PID/kinematics (21 tests) |
+| 🧪 | [`board-firmware/`](board-firmware/README.md) | Flashable bare-metal STM32F411 template (`cortex-m-rt`, raw MMIO blinky, `memory.x`, `.cargo/config.toml`, builds a real 3.7 KB ELF) |
+| 🌉 | [`ros2-bridge/`](ros2-bridge/README.md) | ROS 2 / micro-ROS / Zenoh host-bridge tutorial project: `/cmd_vel` ↔ firmware frames ↔ telemetry, host watchdog, fake-hardware integration tests, real localhost **UDP transport** (`--udp`), ROS 2/Zenoh integration notes (14 tests) |
 | 🃏 | [`QUESTIONS.md`](QUESTIONS.md), [`FLASHCARDS.md`](FLASHCARDS.md) | 40 embedded/robotics Q&A cards + 66 flashcards loaded by [`tools/quiz_cli`](../tools/quiz_cli/README.md) (`--source embedded-questions`, `embedded-cards`, `embedded`) |
 
 ---
@@ -31,9 +33,10 @@ This section assumes you already know basic Rust (ownership, traits, generics, e
 
 ```bash
 cd embedded/sim              && cargo test && cargo doc --open   # 86 tests; no_std core check below
-cd embedded/drivers          && cargo test                       # 8 tests (AS5600 driver + mock I2C)
-cd embedded/firmware-template && cargo test                      # 18 tests (protocol + safety app + PWM)
-cd embedded/ros2-bridge      && cargo test && cargo run          # 11 tests + runnable fake-hardware demo
+cd embedded/drivers          && cargo test                       # 17 tests (AS5600/MPU6050/ICM-42688 + mocks)
+cd embedded/firmware-template && cargo test                      # 21 tests (protocol + safety app + PWM + wheel control)
+cd embedded/ros2-bridge      && cargo test && cargo run -- --udp # 14 tests + runnable fake-hardware/UDP demo
+cd embedded/board-firmware   && cargo build --release            # real STM32F411 ELF (configured target)
 cargo check --manifest-path embedded/sim/Cargo.toml --no-default-features --features libm --target thumbv7em-none-eabihf
 cargo check --manifest-path embedded/firmware-template/Cargo.toml --target thumbv7em-none-eabihf
 ```
