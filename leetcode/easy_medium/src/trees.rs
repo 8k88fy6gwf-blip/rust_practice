@@ -184,6 +184,19 @@ pub fn sorted_array_to_bst(nums: &[i32]) -> Option<Box<TreeNode>> {
     }))
 }
 
+pub fn is_valid_bst(root: &Option<Box<TreeNode>>) -> bool {
+    fn check(n: &Option<Box<TreeNode>>, lo: i64, hi: i64) -> bool {
+        match n.as_deref() {
+            None => true,
+            Some(node) => {
+                let v = i64::from(node.val);
+                v > lo && v < hi && check(&node.left, lo, v) && check(&node.right, v, hi)
+            }
+        }
+    }
+    check(root, i64::MIN, i64::MAX)
+}
+
 pub fn is_balanced(root: &Option<Box<TreeNode>>) -> bool {
     fn height(n: &Option<Box<TreeNode>>) -> i32 {
         match n.as_deref() {

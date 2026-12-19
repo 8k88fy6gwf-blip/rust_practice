@@ -144,6 +144,8 @@ def check_repo_docs() -> None:
         "projects/task-cli/README.md",
         "projects/tokio-service/README.md",
         "projects/web-api/README.md",
+        "grader/README.md",
+        "submissions/README.md",
         "sort-bench/README.md",
         "sort-bench/JOURNEY.md",
         "sort-bench/OPTIMIZATIONS.md",
@@ -160,10 +162,41 @@ def check_repo_docs() -> None:
         fail(f"interview/QUESTIONS.md has only {cards} cards (<60)")
 
 
+def check_grader() -> None:
+    import json
+
+    g = ROOT / "grader"
+    manifest_path = g / "manifest.json"
+    if not manifest_path.exists():
+        fail("missing grader/manifest.json")
+        return
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    probs = manifest.get("problems", [])
+    if len(probs) != 292:
+        fail(f"grader manifest expected 292 problems, found {len(probs)}")
+    ids = set()
+    tracks = {"hard": 0, "easy_medium": 0}
+    for p in probs:
+        if p["id"] in ids:
+            fail(f"duplicate grader id {p['id']}")
+        ids.add(p["id"])
+        tracks[p["track"]] = tracks.get(p["track"], 0) + 1
+        if not (g / p["template"]).exists():
+            fail(f"missing grader template {p['template']}")
+        if p.get("tests") and not (g / p["tests"]).exists():
+            fail(f"missing grader test {p['tests']}")
+    if tracks["hard"] != 100 or tracks["easy_medium"] != 192:
+        fail(f"grader track counts wrong: {tracks}")
+    for rel in ["grader/README.md", "grader/grade.py", "submissions/README.md"]:
+        if not (ROOT / rel).exists():
+            fail(f"missing {rel}")
+
+
 def main() -> int:
     links = check_links()
     check_leetcode()
     check_repo_docs()
+    check_grader()
     if errors:
         print("DOC CHECKS FAILED:")
         for e in errors:

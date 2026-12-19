@@ -14,6 +14,8 @@ jobs:
           components: rustfmt, clippy
       - name: Documentation consistency
         run: python3 scripts/check_docs.py
+      - name: Grader selfcheck
+        run: python3 grader/grade.py selfcheck
       - name: Format check
         run: |
           for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli; do
