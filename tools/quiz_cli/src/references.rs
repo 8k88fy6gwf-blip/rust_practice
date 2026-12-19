@@ -74,6 +74,31 @@ pub fn parse_references(md: &str) -> Vec<ReferenceCategory> {
     categories
 }
 
+/// Standard RFC 4648 base64 (used for OSC 52 clipboard sequences).
+pub fn base64_encode(input: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
+    for chunk in input.chunks(3) {
+        let b0 = u32::from(chunk[0]);
+        let b1 = chunk.get(1).map_or(0, |&b| u32::from(b));
+        let b2 = chunk.get(2).map_or(0, |&b| u32::from(b));
+        let n = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((n >> 18) & 63) as usize] as char);
+        out.push(TABLE[((n >> 12) & 63) as usize] as char);
+        if chunk.len() > 1 {
+            out.push(TABLE[((n >> 6) & 63) as usize] as char);
+        } else {
+            out.push('=');
+        }
+        if chunk.len() > 2 {
+            out.push(TABLE[(n & 63) as usize] as char);
+        } else {
+            out.push('=');
+        }
+    }
+    out
+}
+
 /// All reference categories parsed once from the embedded Markdown file.
 pub fn categories() -> &'static [ReferenceCategory] {
     static CATEGORIES: OnceLock<Vec<ReferenceCategory>> = OnceLock::new();
@@ -113,6 +138,26 @@ malformed line ignored
         assert_eq!(cats[0].entries[2].description, "");
         assert_eq!(cats[1].title, "Second cat");
         assert_eq!(cats[1].entries[0].url, "ROADMAP.md");
+    }
+
+    #[test]
+    fn base64_rfc4648_vectors() {
+        let cases = [
+            ("", ""),
+            ("f", "Zg=="),
+            ("fo", "Zm8="),
+            ("foo", "Zm9v"),
+            ("foob", "Zm9vYg=="),
+            ("fooba", "Zm9vYmE="),
+            ("foobar", "Zm9vYmFy"),
+        ];
+        for (text, expected) in cases {
+            assert_eq!(base64_encode(text.as_bytes()), expected, "text={text}");
+        }
+        assert_eq!(
+            base64_encode(b"https://docs.rs/tokio"),
+            "aHR0cHM6Ly9kb2NzLnJzL3Rva2lv"
+        );
     }
 
     #[test]

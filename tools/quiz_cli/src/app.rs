@@ -1,6 +1,8 @@
 //! Testable state machine for the study TUI: quiz/exam/pair modes, 4-level
 //! self-assessment, review queue, bookmarks, streaks, timer, and export hooks.
 
+use crate::progress::{CardProgress, ProgressStore, SECS_PER_DAY};
+use crate::references::{self, Reference, ReferenceCategory};
 use crate::{Card, Score};
 use std::collections::BTreeSet;
 
@@ -132,6 +134,17 @@ pub enum Action {
     /// Move to previous/next reference category while the library is open.
     PrevCategory,
     NextCategory,
+    /// References: start editing the search filter.
+    OpenReferenceSearch,
+    /// References: type a character into the search filter.
+    ReferenceSearchChar(char),
+    ReferenceSearchBackspace,
+    ReferenceSearchSubmit,
+    ReferenceSearchCancel,
+    ClearReferenceSearch,
+    OpenReferenceDetail,
+    CloseReferenceDetail,
+    CopyReferenceUrl,
 }
 
 /// Full study-session state (UI-independent and unit-testable).
@@ -160,8 +173,14 @@ pub struct QuizApp {
     is_review_session: bool,
     references_open: bool,
     references_category: usize,
-    references_scroll: u16,
-    viewport_height: u16,
+    references_search_active: bool,
+    references_query: String,
+    references_selected: usize,
+    references_detail_open: bool,
+    progress: ProgressStore,
+    progress_dirty: bool,
+    now_unix: u64,
+    copy_request: Option<String>,
 }
 
 impl QuizApp {
@@ -200,8 +219,14 @@ impl QuizApp {
             is_review_session: false,
             references_open: false,
             references_category: 0,
-            references_scroll: 0,
-            viewport_height: 24,
+            references_search_active: false,
+            references_query: String::new(),
+            references_selected: 0,
+            references_detail_open: false,
+            progress: ProgressStore::new(),
+            progress_dirty: false,
+            now_unix: 0,
+            copy_request: None,
         };
         app.reset_round_state();
         app
@@ -345,30 +370,102 @@ impl QuizApp {
         self.references_category
     }
 
-    pub fn references_scroll(&self) -> u16 {
-        self.references_scroll
+    pub fn references_search_active(&self) -> bool {
+        self.references_search_active
     }
 
-    /// Renderer viewport height in rows (used to clamp library scrolling).
-    pub fn set_viewport_height(&mut self, height: u16) {
-        self.viewport_height = height.max(1);
-        self.references_scroll = self.references_scroll.min(self.references_max_scroll());
+    pub fn references_query(&self) -> &str {
+        &self.references_query
     }
 
-    /// Maximum useful scroll offset (in 2-line entries) for the active reference category.
-    pub fn references_max_scroll(&self) -> u16 {
-        let cats = crate::references::categories();
+    pub fn references_selected(&self) -> usize {
+        self.references_selected
+    }
+
+    pub fn references_detail_open(&self) -> bool {
+        self.references_detail_open
+    }
+
+    /// Entries visible in the Library right pane: filtered across all categories
+    /// when a query is active, otherwise the active category's entries.
+    pub fn references_visible(&self) -> Vec<(&'static ReferenceCategory, &'static Reference)> {
+        let cats = references::categories();
         if cats.is_empty() {
-            return 0;
+            return Vec::new();
         }
-        let idx = self.references_category.min(cats.len() - 1);
-        let lines = cats[idx].entries.len() * 2;
-        let visible = (self.viewport_height as usize).saturating_sub(7).max(1);
-        lines.saturating_sub(visible) as u16
+        let query = self.references_query.trim().to_lowercase();
+        if query.is_empty() {
+            let idx = self.references_category.min(cats.len() - 1);
+            let cat = &cats[idx];
+            cat.entries.iter().map(move |e| (cat, e)).collect()
+        } else {
+            let mut out = Vec::new();
+            for cat in cats {
+                let cat_match = cat.title.to_lowercase().contains(&query);
+                for entry in &cat.entries {
+                    let hit = cat_match
+                        || entry.title.to_lowercase().contains(&query)
+                        || entry.url.to_lowercase().contains(&query)
+                        || entry.description.to_lowercase().contains(&query);
+                    if hit {
+                        out.push((cat, entry));
+                    }
+                }
+            }
+            out
+        }
+    }
+
+    pub fn references_list_len(&self) -> usize {
+        self.references_visible().len()
+    }
+
+    pub fn references_selected_entry(
+        &self,
+    ) -> Option<(&'static ReferenceCategory, &'static Reference)> {
+        self.references_visible()
+            .get(self.references_selected)
+            .copied()
+    }
+
+    pub fn take_copy_request(&mut self) -> Option<String> {
+        self.copy_request.take()
+    }
+
+    fn clamp_references_selection(&mut self) {
+        let len = self.references_list_len();
+        self.references_selected = if len == 0 {
+            0
+        } else {
+            self.references_selected.min(len - 1)
+        };
+    }
+
+    fn move_reference_selection(&mut self, delta: isize) {
+        let len = self.references_list_len();
+        if len == 0 {
+            self.references_selected = 0;
+            return;
+        }
+        let current = self.references_selected.min(len - 1) as isize;
+        self.references_selected = (current + delta).clamp(0, len as isize - 1) as usize;
+    }
+
+    fn clear_reference_filter(&mut self) {
+        self.references_query.clear();
+        self.references_search_active = false;
+        self.references_selected = 0;
+    }
+
+    fn close_references(&mut self) {
+        self.references_open = false;
+        self.references_detail_open = false;
+        self.references_search_active = false;
+        self.references_selected = 0;
     }
 
     fn step_reference_category(&mut self, forward: bool) {
-        let count = crate::references::categories().len();
+        let count = references::categories().len();
         if count == 0 {
             return;
         }
@@ -378,7 +475,74 @@ impl QuizApp {
         } else {
             (idx + count - 1) % count
         };
-        self.references_scroll = 0;
+        self.clear_reference_filter();
+    }
+
+    pub fn progress(&self) -> &ProgressStore {
+        &self.progress
+    }
+
+    pub fn set_progress(&mut self, progress: ProgressStore) {
+        self.progress = progress;
+        self.progress_dirty = false;
+    }
+
+    pub fn take_progress_dirty(&mut self) -> bool {
+        let dirty = self.progress_dirty;
+        self.progress_dirty = false;
+        dirty
+    }
+
+    pub fn set_now_unix(&mut self, secs: u64) {
+        self.now_unix = secs;
+    }
+
+    pub fn now_unix(&self) -> u64 {
+        self.now_unix
+    }
+
+    pub fn current_progress(&self) -> Option<&CardProgress> {
+        let key = ProgressStore::key_for_card(self.current()?);
+        self.progress.get(&key)
+    }
+
+    /// Days until the current card is next due if graded `rating` now.
+    pub fn preview_next_days(&self, rating: Rating) -> u32 {
+        match self.current() {
+            Some(card) => self
+                .progress
+                .preview_days(&ProgressStore::key_for_card(card), rating),
+            None => 0,
+        }
+    }
+
+    pub fn current_due_label(&self) -> String {
+        match self.current_progress() {
+            None => "new card".to_string(),
+            Some(p) if p.seen > 0 && p.due_unix <= self.now_unix => "due now".to_string(),
+            Some(p) => {
+                let remaining = p.due_unix.saturating_sub(self.now_unix);
+                let days = remaining.div_ceil(SECS_PER_DAY).max(1);
+                format!("due in {days}d")
+            }
+        }
+    }
+
+    /// Compact spaced-repetition history line for the current card.
+    pub fn current_progress_summary(&self) -> String {
+        match self.current_progress() {
+            None => "New card — no review history yet".to_string(),
+            Some(p) => format!(
+                "Seen {}× · {:.0}% recall · {} · {}",
+                p.seen,
+                p.accuracy() * 100.0,
+                self.current_due_label(),
+                p.last_rating
+                    .as_deref()
+                    .map(|r| format!("last {r}"))
+                    .unwrap_or_default()
+            ),
+        }
     }
 
     pub fn scroll(&self) -> u16 {
@@ -505,29 +669,80 @@ impl QuizApp {
             return;
         }
         if self.references_open {
+            if self.references_search_active {
+                match action {
+                    Action::ReferenceSearchChar(c) => {
+                        self.references_query.push(c);
+                        self.references_selected = 0;
+                    }
+                    Action::ReferenceSearchBackspace => {
+                        self.references_query.pop();
+                        self.references_selected = 0;
+                    }
+                    Action::ReferenceSearchSubmit => {
+                        self.references_search_active = false;
+                        self.clamp_references_selection();
+                    }
+                    Action::ReferenceSearchCancel | Action::Cancel => {
+                        self.clear_reference_filter();
+                    }
+                    Action::ClearReferenceSearch => {
+                        self.references_query.clear();
+                        self.references_selected = 0;
+                    }
+                    Action::ToggleReferences => self.close_references(),
+                    Action::ToggleHelp => self.help_visible = true,
+                    Action::Quit => self.quit = true,
+                    _ => {}
+                }
+                return;
+            }
+            if self.references_detail_open {
+                match action {
+                    Action::CopyReferenceUrl => {
+                        if let Some((_, entry)) = self.references_selected_entry() {
+                            self.copy_request = Some(entry.url.clone());
+                            self.status = "URL copied to clipboard (OSC 52)".to_string();
+                        }
+                    }
+                    Action::CloseReferenceDetail
+                    | Action::Cancel
+                    | Action::Reveal
+                    | Action::Next => {
+                        self.references_detail_open = false;
+                    }
+                    Action::ToggleReferences => self.close_references(),
+                    Action::ToggleHelp => self.help_visible = true,
+                    Action::Quit => self.quit = true,
+                    _ => {}
+                }
+                return;
+            }
             match action {
-                Action::ToggleReferences | Action::Cancel => {
-                    self.references_open = false;
-                    self.references_scroll = 0;
+                Action::ToggleReferences => self.close_references(),
+                Action::Cancel => {
+                    if self.references_query.is_empty() {
+                        self.close_references();
+                    } else {
+                        self.clear_reference_filter();
+                    }
+                }
+                Action::OpenReferenceSearch => {
+                    self.references_detail_open = false;
+                    self.references_search_active = true;
+                }
+                Action::ClearReferenceSearch => self.clear_reference_filter(),
+                Action::OpenReferenceDetail => {
+                    if self.references_selected_entry().is_some() {
+                        self.references_detail_open = true;
+                    }
                 }
                 Action::PrevCategory => self.step_reference_category(false),
                 Action::NextCategory => self.step_reference_category(true),
-                Action::ScrollUp => {
-                    self.references_scroll = self.references_scroll.saturating_sub(1)
-                }
-                Action::ScrollDown => {
-                    self.references_scroll = self
-                        .references_scroll
-                        .saturating_add(1)
-                        .min(self.references_max_scroll())
-                }
-                Action::PageUp => self.references_scroll = self.references_scroll.saturating_sub(8),
-                Action::PageDown => {
-                    self.references_scroll = self
-                        .references_scroll
-                        .saturating_add(8)
-                        .min(self.references_max_scroll())
-                }
+                Action::ScrollUp => self.move_reference_selection(-1),
+                Action::ScrollDown => self.move_reference_selection(1),
+                Action::PageUp => self.move_reference_selection(-8),
+                Action::PageDown => self.move_reference_selection(8),
                 Action::ToggleHelp => self.help_visible = true,
                 Action::Quit => self.quit = true,
                 _ => {}
@@ -536,7 +751,10 @@ impl QuizApp {
         }
         if matches!(action, Action::ToggleReferences) {
             self.references_open = true;
-            self.references_scroll = 0;
+            self.references_detail_open = false;
+            self.references_search_active = false;
+            self.references_query.clear();
+            self.references_selected = 0;
             return;
         }
         if self.cards.is_empty() {
@@ -596,7 +814,16 @@ impl QuizApp {
             Action::Cancel
             | Action::ToggleReferences
             | Action::PrevCategory
-            | Action::NextCategory => {}
+            | Action::NextCategory
+            | Action::OpenReferenceSearch
+            | Action::ReferenceSearchChar(_)
+            | Action::ReferenceSearchBackspace
+            | Action::ReferenceSearchSubmit
+            | Action::ReferenceSearchCancel
+            | Action::ClearReferenceSearch
+            | Action::OpenReferenceDetail
+            | Action::CloseReferenceDetail
+            | Action::CopyReferenceUrl => {}
         }
     }
 
@@ -607,6 +834,9 @@ impl QuizApp {
         let Some(card) = self.cards.get(self.index).cloned() else {
             return;
         };
+        let key = ProgressStore::key_for_card(&card);
+        self.progress.record(&key, rating, self.now_unix);
+        self.progress_dirty = true;
         self.ratings[self.index] = Some(rating);
         self.rating_counts[rating.index()] += 1;
         let correct = rating.is_correct();
@@ -914,47 +1144,111 @@ mod tests {
     }
 
     #[test]
-    fn references_library_open_navigate_scroll_and_close() {
+    fn references_library_open_navigate_select_and_close() {
         let mut app = QuizApp::new(cards(), false);
-        app.set_viewport_height(30);
         app.apply(Action::ToggleReferences);
         assert!(app.references_open());
         assert_eq!(app.references_category(), 0);
         assert_eq!(app.phase(), Phase::Question); // session untouched
-        let first_cat = crate::references::categories()[0].title.clone();
-        assert_eq!(first_cat, "This repository");
+        assert!(app.references_list_len() >= 10);
+        assert_eq!(app.references_selected(), 0);
+        assert!(app.references_selected_entry().is_some());
 
         app.apply(Action::Reveal); // ignored while library open
         assert_eq!(app.phase(), Phase::Question);
 
         app.apply(Action::NextCategory);
         assert_eq!(app.references_category(), 1);
+        assert_eq!(app.references_selected(), 0);
         app.apply(Action::PrevCategory);
         assert_eq!(app.references_category(), 0);
-        // Wraps backwards to the last category.
         app.apply(Action::PrevCategory);
-        let last = crate::references::categories().len() - 1;
+        let last = references::categories().len() - 1;
         assert_eq!(app.references_category(), last);
 
-        // Scroll clamps using viewport height.
         app.apply(Action::ScrollDown);
-        assert_eq!(app.references_scroll(), 1);
+        assert_eq!(app.references_selected(), 1);
         app.apply(Action::ScrollUp);
-        assert_eq!(app.references_scroll(), 0);
+        assert_eq!(app.references_selected(), 0);
+        app.apply(Action::PageDown);
+        assert_eq!(
+            app.references_selected(),
+            8.min(app.references_list_len() - 1)
+        );
         app.apply(Action::PageUp);
-        assert_eq!(app.references_scroll(), 0);
+        assert_eq!(app.references_selected(), 0);
+        app.apply(Action::ScrollUp);
+        assert_eq!(app.references_selected(), 0);
 
-        // Help opens over the library, closes back to library.
-        app.apply(Action::ToggleHelp);
-        assert!(app.help_visible());
-        assert!(app.references_open());
+        // Detail view with copy URL request.
+        app.apply(Action::OpenReferenceDetail);
+        assert!(app.references_detail_open());
+        let url = app.references_selected_entry().unwrap().1.url.clone();
+        app.apply(Action::CopyReferenceUrl);
+        assert_eq!(app.take_copy_request().as_deref(), Some(url.as_str()));
+        assert!(app.status().contains("OSC 52"));
         app.apply(Action::Cancel);
-        assert!(!app.help_visible());
+        assert!(!app.references_detail_open());
         assert!(app.references_open());
 
         app.apply(Action::ToggleReferences);
         assert!(!app.references_open());
-        assert_eq!(app.references_scroll(), 0);
+    }
+
+    #[test]
+    fn references_search_filters_across_categories_and_detail() {
+        let mut app = QuizApp::new(cards(), false);
+        app.apply(Action::ToggleReferences);
+        app.apply(Action::OpenReferenceSearch);
+        assert!(app.references_search_active());
+        for ch in "embedded rust book".chars() {
+            app.apply(Action::ReferenceSearchChar(ch));
+        }
+        assert_eq!(app.references_query(), "embedded rust book");
+        let results = app.references_visible();
+        assert!(!results.is_empty());
+        assert!(results
+            .iter()
+            .any(|(_, e)| e.title.contains("Embedded Rust Book")));
+        app.apply(Action::ReferenceSearchBackspace);
+        assert_eq!(app.references_query(), "embedded rust boo");
+        app.apply(Action::ReferenceSearchSubmit);
+        assert!(!app.references_search_active());
+        assert!(!app.references_visible().is_empty());
+
+        // Category switch clears filter.
+        app.apply(Action::NextCategory);
+        assert_eq!(app.references_query(), "");
+        assert_eq!(app.references_selected(), 0);
+
+        // Editing search again, cancel clears query and exits input.
+        app.apply(Action::OpenReferenceSearch);
+        app.apply(Action::ReferenceSearchChar('z'));
+        app.apply(Action::ReferenceSearchCancel);
+        assert!(!app.references_search_active());
+        assert_eq!(app.references_query(), "");
+        assert!(app.references_open());
+        // Esc on empty query closes library.
+        app.apply(Action::Cancel);
+        assert!(!app.references_open());
+    }
+
+    #[test]
+    fn references_search_no_matches_and_clear() {
+        let mut app = QuizApp::new(cards(), false);
+        app.apply(Action::ToggleReferences);
+        app.apply(Action::OpenReferenceSearch);
+        for ch in "zzzz-no-such-reference".chars() {
+            app.apply(Action::ReferenceSearchChar(ch));
+        }
+        app.apply(Action::ReferenceSearchSubmit);
+        assert_eq!(app.references_list_len(), 0);
+        assert!(app.references_selected_entry().is_none());
+        app.apply(Action::OpenReferenceDetail);
+        assert!(!app.references_detail_open());
+        app.apply(Action::ClearReferenceSearch);
+        assert_eq!(app.references_query(), "");
+        assert!(app.references_list_len() > 0);
     }
 
     #[test]
@@ -966,6 +1260,61 @@ mod tests {
         assert!(!app.references_open());
         app.apply(Action::Quit);
         assert!(app.should_quit());
+    }
+
+    #[test]
+    fn rating_updates_spaced_repetition_progress() {
+        let mut app = QuizApp::new(cards(), false);
+        let now = 1_000_000u64;
+        app.set_now_unix(now);
+        assert!(app.current_progress().is_none());
+        assert_eq!(app.current_due_label(), "new card");
+        assert_eq!(app.preview_next_days(Rating::Good), 3);
+
+        app.apply(Action::Reveal);
+        app.apply(Action::Rate(Rating::Good));
+        assert!(app.take_progress_dirty());
+        assert!(!app.take_progress_dirty());
+        let key = ProgressStore::key_for_card(&app.cards()[0]);
+        let p = app.progress().get(&key).unwrap();
+        assert_eq!(p.seen, 1);
+        assert_eq!(p.good, 1);
+        assert_eq!(p.interval_days, 3);
+        assert_eq!(p.due_unix, now + 3 * SECS_PER_DAY);
+
+        // Second card is new; progress persists across session actions.
+        assert!(app.current_progress().is_none());
+        app.apply(Action::Reveal);
+        app.apply(Action::Rate(Rating::Again));
+        let p2 = app
+            .progress()
+            .get(&ProgressStore::key_for_card(&app.cards()[1]))
+            .unwrap();
+        assert_eq!(p2.again, 1);
+        assert_eq!(p2.interval_days, 1);
+
+        // Progress survives restart.
+        app.apply(Action::Restart);
+        assert!(app.progress().get(&key).is_some());
+    }
+
+    #[test]
+    fn due_label_and_preview_follow_clock_and_history() {
+        let mut app = QuizApp::new(cards(), false);
+        app.set_now_unix(100);
+        app.set_progress({
+            let mut store = ProgressStore::new();
+            let key = ProgressStore::key_for_card(&app.cards()[0]);
+            store.record(&key, Rating::Good, 100); // due in 3 days
+            store
+        });
+        assert!(app.current_due_label().contains("due in 3d"));
+        assert!(app.current_progress_summary().contains("Seen 1×"));
+        assert!(app.current_progress_summary().contains("last Good"));
+        assert_eq!(app.preview_next_days(Rating::Easy), 10); // ceil(3 * 2.5 * 1.3)
+        app.set_now_unix(100 + 3 * SECS_PER_DAY);
+        assert_eq!(app.current_due_label(), "due now");
+        assert_eq!(app.preview_next_days(Rating::Again), 1);
     }
 
     #[test]

@@ -848,9 +848,9 @@ fn draw_card(frame: &mut Frame, content: Rect, scrollbar_area: Rect, app: &QuizA
     let show_strip = app.phase() == Phase::Revealed
         && !app.is_exam()
         && content.width >= 58
-        && content.height >= 12;
+        && content.height >= 13;
     let (content_area, strip_area) = if show_strip {
-        let rows = Layout::vertical([Constraint::Min(5), Constraint::Length(5)]).split(content);
+        let rows = Layout::vertical([Constraint::Min(5), Constraint::Length(6)]).split(content);
         (rows[0], Some(rows[1]))
     } else {
         (content, None)
@@ -864,6 +864,8 @@ fn draw_card(frame: &mut Frame, content: Rect, scrollbar_area: Rect, app: &QuizA
             theme,
             format!("  Card {} of {}", app.index() + 1, app.cards().len()),
         ),
+        Span::styled("  ·  ", theme.fg(theme.border)),
+        muted(theme, app.current_due_label()),
         if app.is_bookmarked(app.index()) {
             Span::styled("   ★ bookmarked", theme.bold(theme.bookmark))
         } else {
@@ -990,6 +992,10 @@ fn draw_card(frame: &mut Frame, content: Rect, scrollbar_area: Rect, app: &QuizA
                 ),
                 theme.dim_style(),
             )));
+            lines.push(Row::from(Span::styled(
+                format!("Review history: {}", app.current_progress_summary()),
+                theme.dim_style(),
+            )));
             lines.push(Row::from(""));
             if strip_area.is_none() {
                 // Narrow fallback: inline 4-level grading guide.
@@ -1053,13 +1059,17 @@ fn draw_rating_strip(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme
     };
     for (idx, rating) in Rating::ALL.iter().enumerate() {
         let x = start_x + idx as u16 * (card_w + gap);
-        let rect = Rect::new(x, area.y, card_w, area.height.min(5));
+        let rect = Rect::new(x, area.y, card_w, area.height.min(6));
         let tone = tone_rating(theme, *rating);
-        let hint = if rating.needs_review() {
-            "→ review queue"
-        } else {
-            "counts as recall"
-        };
+        let next_days = app.preview_next_days(*rating);
+        let hint = format!(
+            "{} · +{next_days}d",
+            if rating.needs_review() {
+                "review queue"
+            } else {
+                "counts as recall"
+            }
+        );
         let title = Row::from(vec![
             key_chip(theme, &rating.key().to_string()),
             Span::raw(" "),
@@ -1076,7 +1086,7 @@ fn draw_rating_strip(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme
                 format!("{team_prefix}{}", rating.description()),
                 theme.muted_style(),
             )),
-            Row::from(Span::styled(hint.to_string(), theme.dim_style())),
+            Row::from(Span::styled(hint, theme.dim_style())),
         ];
         frame.render_widget(
             Paragraph::new(Text::from(lines))
@@ -1447,10 +1457,14 @@ fn draw_references(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) 
     if inner.width < 24 || inner.height < 4 {
         return;
     }
-
     let rows = Layout::vertical([Constraint::Min(2), Constraint::Length(1)]).split(inner);
     let body = rows[0];
     let footer = rows[1];
+
+    if app.references_detail_open() {
+        draw_reference_detail(frame, body, footer, app, theme);
+        return;
+    }
 
     let cats = references::categories();
     if cats.is_empty() {
@@ -1464,6 +1478,8 @@ fn draw_references(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) 
     }
     let active_idx = app.references_category().min(cats.len() - 1);
     let active = &cats[active_idx];
+    let query = app.references_query().trim().to_string();
+    let filtering = !query.is_empty();
 
     let left_w = (body.width / 3).clamp(18, 26);
     let cols = Layout::horizontal([
@@ -1502,9 +1518,37 @@ fn draw_references(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) 
         divider,
     );
 
-    // Right pane: category header + entries with a scrollbar.
+    let visible = app.references_visible();
     let right_rows = Layout::vertical([Constraint::Length(2), Constraint::Min(1)]).split(right);
-    let header_lines = vec![
+    let header_line = if app.references_search_active() {
+        Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.accent)),
+            Span::styled("Search: ", theme.bold(theme.accent)),
+            Span::styled(
+                format!("{}█", app.references_query()),
+                theme.bold(theme.text),
+            ),
+            Span::styled(
+                format!(
+                    "   {} matches · Enter apply · Esc clear · Ctrl+U clear all",
+                    visible.len()
+                ),
+                theme.muted_style(),
+            ),
+        ])
+    } else if filtering {
+        Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.accent)),
+            Span::styled(
+                format!("Search results: \"{query}\""),
+                theme.bold(theme.accent),
+            ),
+            Span::styled(
+                format!("   {} matches  ·  / edit · Esc clear", visible.len()),
+                theme.muted_style(),
+            ),
+        ])
+    } else {
         Row::from(vec![
             Span::styled("▌ ", theme.bold(theme.accent)),
             Span::styled(active.title.clone(), theme.bold(theme.accent)),
@@ -1517,95 +1561,263 @@ fn draw_references(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) 
                 ),
                 theme.muted_style(),
             ),
-        ]),
-        rule_line(theme, right.width as usize),
-    ];
+        ])
+    };
     frame.render_widget(
-        Paragraph::new(Text::from(header_lines)).style(theme.primary()),
+        Paragraph::new(Text::from(vec![
+            header_line,
+            rule_line(theme, right.width as usize),
+        ]))
+        .style(theme.primary()),
         right_rows[0],
     );
 
     let entries_area = right_rows[1];
-    let needs_scroll = active.entries.len() * 2 > entries_area.height as usize;
-    let content_w = if needs_scroll {
-        entries_area.width.saturating_sub(2) as usize
-    } else {
-        entries_area.width as usize
-    };
-    let mut entry_lines: Vec<Row> = Vec::new();
-    for entry in &active.entries {
-        let title_budget = content_w
-            .saturating_sub(2)
-            .min(entry.title.chars().count().max(4));
-        let title = fit(&entry.title, title_budget.max(1));
-        let used_title = title.chars().count();
-        let remaining = content_w.saturating_sub(2 + used_title + 3);
-        let mut line = vec![
-            Span::styled("• ", theme.bold(theme.accent)),
-            Span::styled(title, theme.bold(theme.text)),
-        ];
-        if !entry.description.is_empty() && remaining >= 6 {
-            line.push(Span::styled(" — ", theme.fg(theme.border)));
-            line.push(Span::styled(
-                fit(&entry.description, remaining),
+    if visible.is_empty() {
+        let msg = vec![
+            Row::from(Span::styled(
+                "No references match this search.",
+                theme.bold(theme.warning),
+            )),
+            Row::from(""),
+            Row::from(Span::styled(
+                "Press Esc to clear the filter, or / to edit the query.",
                 theme.muted_style(),
-            ));
+            )),
+        ];
+        frame.render_widget(
+            Paragraph::new(Text::from(msg))
+                .style(theme.primary())
+                .wrap(Wrap { trim: false }),
+            entries_area,
+        );
+    } else {
+        let selected = app.references_selected().min(visible.len() - 1);
+        let lines_per_entry = 2usize;
+        let visible_count = (entries_area.height as usize / lines_per_entry).max(1);
+        let mut start = selected.saturating_sub(visible_count / 2);
+        if selected >= start + visible_count {
+            start = selected + 1 - visible_count;
         }
-        entry_lines.push(Row::from(line));
-        entry_lines.push(Row::from(Span::styled(
-            format!("  {}", fit(&entry.url, content_w.saturating_sub(2))),
-            Style::default()
-                .fg(theme.accent)
-                .add_modifier(Modifier::UNDERLINED),
+        let max_start = visible.len().saturating_sub(visible_count);
+        start = start.min(max_start);
+        let selection_visible = selected >= start && selected < start + visible_count;
+        let needs_scroll = visible.len() > visible_count;
+        let content_w = if needs_scroll {
+            entries_area.width.saturating_sub(2) as usize
+        } else {
+            entries_area.width as usize
+        };
+        let mut entry_lines: Vec<Row> = Vec::new();
+        for (idx, (_cat, entry)) in visible.iter().enumerate().skip(start).take(visible_count) {
+            let is_selected = idx == selected;
+            let marker = if is_selected { "▸ " } else { "• " };
+            let marker_style = theme.bold(theme.accent);
+            let title_budget = content_w
+                .saturating_sub(2)
+                .min(entry.title.chars().count().max(4));
+            let title = fit(&entry.title, title_budget.max(1));
+            let used_title = title.chars().count();
+            let remaining = content_w.saturating_sub(2 + used_title + 3);
+            let title_style = if is_selected {
+                theme.active_style(theme.accent)
+            } else {
+                theme.bold(theme.text)
+            };
+            let mut line = vec![
+                Span::styled(marker, marker_style),
+                Span::styled(title, title_style),
+            ];
+            if !entry.description.is_empty() && remaining >= 6 {
+                line.push(Span::styled(" — ", theme.fg(theme.border)));
+                line.push(Span::styled(
+                    fit(&entry.description, remaining),
+                    theme.muted_style(),
+                ));
+            }
+            entry_lines.push(Row::from(line));
+            let url_text = if filtering {
+                format!("{}  · {}", entry.url, _cat.title)
+            } else {
+                entry.url.clone()
+            };
+            entry_lines.push(Row::from(Span::styled(
+                format!("  {}", fit(&url_text, content_w.saturating_sub(2))),
+                Style::default()
+                    .fg(theme.accent)
+                    .add_modifier(Modifier::UNDERLINED),
+            )));
+        }
+        frame.render_widget(
+            Paragraph::new(Text::from(entry_lines)).style(theme.primary()),
+            entries_area,
+        );
+        if needs_scroll && selection_visible {
+            let mut state = ScrollbarState::new(visible.len())
+                .viewport_content_length(visible_count)
+                .position(selected);
+            let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight)
+                .thumb_symbol("█")
+                .track_symbol(Some("│"))
+                .begin_symbol(None)
+                .end_symbol(None)
+                .thumb_style(theme.bold(theme.accent))
+                .track_style(theme.fg(theme.border));
+            let sb_area = Rect::new(
+                entries_area.x + entries_area.width.saturating_sub(1),
+                entries_area.y,
+                1,
+                entries_area.height,
+            );
+            frame.render_stateful_widget(scrollbar, sb_area, &mut state);
+        }
+    }
+
+    let footer_line = if app.references_search_active() {
+        Row::from(vec![
+            key_chip(theme, "type"),
+            Span::raw(" "),
+            Span::styled("filter", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "Enter"),
+            Span::raw(" "),
+            Span::styled("apply", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "Esc"),
+            Span::raw(" "),
+            Span::styled("clear", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "Ctrl+U"),
+            Span::raw(" "),
+            Span::styled("clear all", theme.muted_style()),
+        ])
+    } else if filtering {
+        Row::from(vec![
+            key_chip(theme, "↑/↓"),
+            Span::raw(" "),
+            Span::styled("select", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "Enter"),
+            Span::raw(" "),
+            Span::styled("detail", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "/"),
+            Span::raw(" "),
+            Span::styled("edit search", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "Esc"),
+            Span::raw(" "),
+            Span::styled("clear", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "l"),
+            Span::raw(" "),
+            Span::styled("back", theme.muted_style()),
+        ])
+    } else {
+        Row::from(vec![
+            key_chip(theme, "←/→"),
+            Span::raw(" "),
+            Span::styled("category", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "↑/↓"),
+            Span::raw(" "),
+            Span::styled("select", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "Enter"),
+            Span::raw(" "),
+            Span::styled("detail", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "/"),
+            Span::raw(" "),
+            Span::styled("search", theme.muted_style()),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            key_chip(theme, "Esc/l"),
+            Span::raw(" "),
+            Span::styled("back", theme.muted_style()),
+        ])
+    };
+    frame.render_widget(Paragraph::new(footer_line).style(theme.primary()), footer);
+}
+
+fn draw_reference_detail(
+    frame: &mut Frame,
+    body: Rect,
+    footer: Rect,
+    app: &QuizApp,
+    theme: &Theme,
+) {
+    let Some((cat, entry)) = app.references_selected_entry() else {
+        return;
+    };
+    let mut lines: Vec<Row> = vec![
+        Row::from(vec![
+            badge(theme, &fit(&cat.title, 28), theme.info),
+            muted(
+                theme,
+                format!(
+                    "  ·  {}/{}",
+                    app.references_category() + 1,
+                    references::categories().len()
+                ),
+            ),
+        ]),
+        Row::from(""),
+        Row::from(Span::styled(entry.title.clone(), theme.bold(theme.brand))),
+        Row::from(""),
+    ];
+    if entry.description.is_empty() {
+        lines.push(Row::from(Span::styled(
+            "No description provided.",
+            theme.dim_style(),
+        )));
+    } else {
+        lines.push(Row::from(Span::styled(
+            entry.description.clone(),
+            theme.primary(),
         )));
     }
-
-    let total_lines = entry_lines.len();
-    let max_scroll = total_lines.saturating_sub(entries_area.height as usize);
-    let scroll = (app.references_scroll() as usize).min(max_scroll);
-    frame.render_widget(
-        Paragraph::new(Text::from(entry_lines))
-            .style(theme.primary())
-            .scroll((scroll as u16, 0)),
-        entries_area,
-    );
-    if needs_scroll && max_scroll > 0 {
-        let mut state = ScrollbarState::new(total_lines)
-            .viewport_content_length(entries_area.height as usize)
-            .position(scroll);
-        let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight)
-            .thumb_symbol("█")
-            .track_symbol(Some("│"))
-            .begin_symbol(None)
-            .end_symbol(None)
-            .thumb_style(theme.bold(theme.accent))
-            .track_style(theme.fg(theme.border));
-        let sb_area = Rect::new(
-            entries_area.x + entries_area.width.saturating_sub(1),
-            entries_area.y,
-            1,
-            entries_area.height,
-        );
-        frame.render_stateful_widget(scrollbar, sb_area, &mut state);
+    lines.push(Row::from(""));
+    lines.push(Row::from(Span::styled("URL", theme.bold(theme.muted))));
+    lines.push(Row::from(Span::styled(
+        entry.url.clone(),
+        Style::default()
+            .fg(theme.accent)
+            .add_modifier(Modifier::UNDERLINED),
+    )));
+    lines.push(Row::from(""));
+    lines.push(Row::from(Span::styled(
+        "Press y to copy this URL to the clipboard via OSC 52 (works over SSH).",
+        theme.dim_style(),
+    )));
+    if !app.status().is_empty() {
+        lines.push(Row::from(""));
+        lines.push(Row::from(vec![
+            Span::styled("● ", theme.bold(theme.warning)),
+            Span::styled(app.status().to_string(), theme.bold(theme.warning)),
+        ]));
     }
-
-    // Footer key hints inside the modal.
+    frame.render_widget(
+        Paragraph::new(Text::from(lines))
+            .style(theme.primary())
+            .wrap(Wrap { trim: false }),
+        body,
+    );
     let footer_line = Row::from(vec![
-        key_chip(theme, "←/→"),
+        key_chip(theme, "y"),
         Span::raw(" "),
-        Span::styled("category", theme.muted_style()),
+        Span::styled("copy URL", theme.muted_style()),
         Span::styled("  ·  ", theme.fg(theme.border)),
-        key_chip(theme, "↑/↓"),
-        Span::raw(" "),
-        Span::styled("scroll", theme.muted_style()),
-        Span::styled("  ·  ", theme.fg(theme.border)),
-        key_chip(theme, "PgUp/PgDn"),
-        Span::raw(" "),
-        Span::styled("page", theme.muted_style()),
-        Span::styled("  ·  ", theme.fg(theme.border)),
-        key_chip(theme, "Esc/l"),
+        key_chip(theme, "Esc/Enter"),
         Span::raw(" "),
         Span::styled("back", theme.muted_style()),
+        Span::styled("  ·  ", theme.fg(theme.border)),
+        key_chip(theme, "?"),
+        Span::raw(" "),
+        Span::styled("help", theme.muted_style()),
+        Span::styled("  ·  ", theme.fg(theme.border)),
+        key_chip(theme, "q"),
+        Span::raw(" "),
+        Span::styled("quit", theme.muted_style()),
     ]);
     frame.render_widget(Paragraph::new(footer_line).style(theme.primary()), footer);
 }
@@ -1677,6 +1889,8 @@ fn help_right_lines(theme: &Theme) -> Vec<Row> {
         help_key_line(theme, &["PgUp", "PgDn"], "Scroll eight lines"),
         help_key_line(theme, &["b"], "Bookmark current card for review"),
         help_key_line(theme, &["l"], "Open Rust References library (curated links)"),
+        help_key_line(theme, &["/"], "Library: search references by keyword"),
+        help_key_line(theme, &["y"], "Library detail: copy URL (OSC 52)"),
         help_key_line(theme, &["?"], "Toggle this help"),
         Row::from(""),
         help_heading(theme, "Summary & collaboration"),
@@ -1869,6 +2083,12 @@ mod tests {
         assert!(text.contains("couldn't recall"));
         assert!(text.contains("review queue"));
         assert!(text.contains("counts as recall"));
+        assert!(text.contains("+1d"));
+        assert!(text.contains("+2d"));
+        assert!(text.contains("+3d"));
+        assert!(text.contains("+7d"));
+        assert!(text.contains("Review history:"));
+        assert!(text.contains("new card"));
     }
 
     #[test]
@@ -2026,7 +2246,6 @@ mod tests {
     #[test]
     fn references_library_renders_categories_entries_and_urls() {
         let mut app = sample_app(StudyMode::Solo);
-        app.set_viewport_height(36);
         app.apply(Action::ToggleReferences);
         let text = render_text(&app, 120, 36);
         assert!(text.contains("Rust References"));
@@ -2062,9 +2281,8 @@ mod tests {
     }
 
     #[test]
-    fn references_library_scrolls_long_categories_with_viewport_clamp() {
+    fn references_library_selection_moves_and_auto_scrolls_long_categories() {
         let mut app = sample_app(StudyMode::Solo);
-        app.set_viewport_height(24);
         let cats = crate::references::categories();
         let embedded_idx = cats
             .iter()
@@ -2074,24 +2292,63 @@ mod tests {
         while app.references_category() != embedded_idx {
             app.apply(Action::NextCategory);
         }
-        assert!(app.references_max_scroll() > 0);
+        let len = app.references_list_len();
+        assert!(len > 10);
         app.apply(Action::PageDown);
-        assert_eq!(app.references_scroll(), 8);
+        assert_eq!(app.references_selected(), 8.min(len - 1));
         for _ in 0..50 {
             app.apply(Action::PageDown);
         }
-        assert_eq!(app.references_scroll(), app.references_max_scroll());
+        assert_eq!(app.references_selected(), len - 1);
         let text = render_text(&app, 100, 24);
-        // Deep entries in the embedded category are reachable after scrolling.
+        // Auto-scroll brings the last entries into view when selected.
         assert!(text.contains("Ferrocene") || text.contains("Ferrous Systems"));
         app.apply(Action::PageUp);
-        assert!(app.references_scroll() < app.references_max_scroll());
+        assert!(app.references_selected() < len - 1);
+        app.apply(Action::ScrollUp);
+        assert!(app.references_selected() < len - 1);
+    }
+
+    #[test]
+    fn references_library_search_detail_and_copy_status_render() {
+        let mut app = sample_app(StudyMode::Solo);
+        app.apply(Action::ToggleReferences);
+        app.apply(Action::OpenReferenceSearch);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Search:"));
+        assert!(text.contains("Enter apply"));
+        for ch in "embedded rust book".chars() {
+            app.apply(Action::ReferenceSearchChar(ch));
+        }
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("embedded rust book"));
+        assert!(text.contains("matches"));
+        app.apply(Action::ReferenceSearchSubmit);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Search results:"));
+        assert!(text.contains("The Embedded Rust Book"));
+        assert!(text.contains("docs.rust-embedded.org/book"));
+        app.apply(Action::OpenReferenceDetail);
+        assert!(app.references_detail_open());
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("URL"));
+        assert!(text.contains("copy URL"));
+        app.apply(Action::CopyReferenceUrl);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("OSC 52"));
+        assert!(text.contains("URL copied"));
+        assert_eq!(
+            app.take_copy_request().as_deref(),
+            Some("https://docs.rust-embedded.org/book/")
+        );
+        app.apply(Action::CloseReferenceDetail);
+        assert!(!app.references_detail_open());
+        assert!(app.references_open());
     }
 
     #[test]
     fn references_library_no_color_and_small_sizes_do_not_panic() {
         let mut app = sample_app(StudyMode::Solo);
-        app.set_viewport_height(20);
         app.apply(Action::ToggleReferences);
         let theme = Theme::no_color();
         let backend = TestBackend::new(100, 24);
@@ -2111,6 +2368,24 @@ mod tests {
         }
         let _ = render_text(&app, 44, 10);
         let _ = render_text(&app, 20, 8);
+    }
+
+    #[test]
+    fn progress_history_and_due_label_render() {
+        use crate::progress::ProgressStore;
+        let mut app = sample_app(StudyMode::Solo);
+        let key = ProgressStore::key_for_card(&app.cards()[0]);
+        let mut store = ProgressStore::new();
+        store.record(&key, Rating::Good, 1_000); // due in 3 days
+        app.set_progress(store);
+        app.set_now_unix(1_000);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("due in 3d"));
+        app.apply(Action::Reveal);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Seen 1×"));
+        assert!(text.contains("last Good"));
+        assert!(text.contains("+8d"));
     }
 
     #[test]

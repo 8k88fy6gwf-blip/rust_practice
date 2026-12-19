@@ -34,7 +34,8 @@ cargo run -- --source questions --count 10 --plain
 - **Session report export:** `--export FILE` and summary key `e` write a Markdown report (scores, rating breakdown, accuracy by source, team results, missed/bookmarked cards) to share with a group.
 - **Summary analytics:** color-coded score, team results, self-assessment bar chart, accuracy by source, missed/bookmarked lists.
 - **Timer & status messages:** elapsed mm:ss, transient status messages (bookmark/review/export).
-- **Rust References Library (`l`):** built-in browsable library parsed from [`../../RUST_REFERENCES.md`](../../RUST_REFERENCES.md) (189 curated links in 10 categories). Left category list with `▶` active marker, right pane with title + description + underlined URL and scrollbar; `←/→`/Tab switch categories, `↑/↓`/PgUp/PgDn scroll, `Esc/l` back, `?` help.
+- **Rust References Library (`l`):** built-in browsable library parsed from [`../../RUST_REFERENCES.md`](../../RUST_REFERENCES.md) (189 curated links in 10 categories). Left category list with `▶` active marker, right pane with selected-entry marker + title/description/underlined URL + scrollbar; `←/→`/Tab categories, `↑/↓`/PgUp/PgDn select, `Enter` opens a detail view, `/` searches across all categories (live filter, Backspace, Ctrl+U clear), and `y` in detail copies the URL via OSC 52 (works over SSH). `Esc` clears search/returns/closes; `l` closes the library.
+- **Persistent spaced repetition:** every rating updates per-card history/ease/interval/due date in a JSON progress file (default `~/.local/share/quiz_cli/progress.json`, override with `--progress FILE`, disable `--no-progress`). Card header shows `new card` / `due in Nd` / `due now`; revealed view shows review history (`Seen N× · recall% · last rating`); rating cards show the next interval (e.g., `Again +1d`, `Good +3d`). `--due` starts a session with only due cards; `--weakest` orders previously-seen cards by lowest accuracy; progress is saved after every action and survives restarts.
 - **Help overlay:** scrim-dimmed modal with grouped keyboard reference (`?`), opaque elevated card, two-column layout on wide terminals.
 - **Theme & accessibility:** semantic token themes with TrueColor / ANSI-256 / ANSI-16 / genuinely color-free `NO_COLOR` tiers; `--color auto|always|never|truecolor|256|16` and `--no-color`; respects `NO_COLOR`/`COLORTERM`/`TERM` in auto mode; state is conveyed by glyph + label + weight as well as color (e.g., `✓ ◆ ✗` progress dots, `▶` active team, `★` bookmarks).
 - **Calm redraws:** redraws only on input/status/resize or once per elapsed second (no continuous animation).
@@ -48,7 +49,7 @@ cargo run -- --source questions --count 10 --plain
 | `1` / `2` / `3` / `4` | Grade recall: Again / Hard / Good / Easy |
 | `y` / `n` | Quick aliases: Good / Again |
 | `b` | Toggle bookmark on current card |
-| `l` | Open Rust References Library (`←/→` category, `↑/↓` scroll, `Esc/l` back) |
+| `l` | Open Rust References Library (`←/→` category, `↑/↓` select, `Enter` detail, `/` search, `y` copy URL in detail, `Esc/l` back) |
 | `↑`/`k`, `↓`/`j` | Scroll content by one line |
 | `PgUp` / `PgDn` | Scroll by eight lines |
 | `?` | Toggle help overlay (`Esc`/`Enter`/`?` closes) |
@@ -73,6 +74,10 @@ cargo run -- --source questions --count 10 --plain
 - `--pair` — hot-seat two-team study mode (alternating turns, team scores, winner)
 - `--deck <FILE>` — load a custom Markdown deck (Q&A `<details>` blocks and/or `| Front | Back |` tables); repeatable; see `example_deck.md`
 - `--export <FILE>` — write a Markdown session report (also summary key `e`; defaults to `quiz_report.md`)
+- `--progress <FILE>` — spaced-repetition progress JSON (default `~/.local/share/quiz_cli/progress.json` or `$XDG_DATA_HOME/quiz_cli/progress.json`)
+- `--no-progress` — do not load/save progress
+- `--due` — study only previously-seen cards that are due for review
+- `--weakest` — study weakest previously-seen cards first (lowest accuracy)
 - `--plain` / `--tui` — force line-based or TUI mode
 - `--color <auto|always|never|truecolor|256|16>` / `--no-color` — terminal color capability override
 - `-h`, `--help` — full usage/keybinding help
@@ -115,8 +120,9 @@ Cards load with source tag `custom:<file-stem>` (shown in the UI/report). Share 
 - `src/app.rs` — TUI-independent state machine (`QuizApp`, `Phase`, `Action`): reveal/grade/advance/restart/scroll/help/quit, with unit tests.
 - `src/tui.rs` — responsive widgets/layout (`draw`/`draw_with_theme`), tested with `TestBackend` for question, revealed, exam, pair, summary, help/scrim, NO_COLOR, long-content scrollbar, narrow, and tiny terminals.
 - `src/theme.rs` — semantic `Theme` tokens + `ColorMode` resolution (`NO_COLOR`, `COLORTERM`, `TERM`, CLI override) with unit tests.
-- `src/references.rs` — parser for `RUST_REFERENCES.md` (categories/entries/descriptions) embedded at compile time via `include_str!`; unit tests for malformed input and real-file coverage.
+- `src/references.rs` — parser for `RUST_REFERENCES.md` (categories/entries/descriptions) embedded at compile time via `include_str!`; base64 encoder for OSC 52; unit tests for malformed input/real-file coverage.
+- `src/progress.rs` — JSON `ProgressStore`/`CardProgress`, stable FNV-1a card keys, SM-2-lite scheduler (`Again/Hard/Good/Easy`), due/weakest filters, atomic save/load, unit tests.
 - **References content:** [`../../RUST_REFERENCES.md`](../../RUST_REFERENCES.md) (update that Markdown file; the TUI picks it up on rebuild).
 - `src/main.rs` — CLI parsing, crossterm event loop/key mapping, TUI init/restore, plain fallback.
-- **Tests:** 45 tests (parsers, sources, custom decks, shuffle, score, app state machine incl. ratings/pair/bookmarks/review/export/references library, Markdown report, semantic themes/resolution, TUI rendering incl. references library/scrolling/NO_COLOR/tiny); run `cargo test`.
+- **Tests:** 57 tests (parsers, sources, custom decks, shuffle, score, progress scheduler/store/roundtrip, app state machine incl. ratings/pair/bookmarks/review/export/references search/detail/copy/progress, Markdown report, base64, semantic themes/resolution, TUI rendering incl. references library/search/detail/progress/NO_COLOR/tiny); run `cargo test`.
 - **Extend it:** timed mock mode (`--minutes 45`) with countdown, export missed cards to Anki CSV, persist weighted confidence/miss counts, launch problem sets from `MOCK_SETS.md`, or add a charts view for score history.

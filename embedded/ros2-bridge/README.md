@@ -20,10 +20,32 @@ FakeFirmware [real `robot_firmware` protocol + safety app]  →  embedded_sim Di
 
 ```bash
 cd embedded/ros2-bridge
-cargo test             # unit + fake-hardware + UDP transport integration tests
+cargo test             # unit + fake-hardware + UDP/TCP transport integration tests
 cargo run              # in-memory demo: arm, drive 2 s, lease timeout, safe stop
 cargo run -- --udp     # same demo over real localhost UDP sockets
+cargo run --example tcp_demo                         # length-prefixed TCP loopback demo
+cargo test --features serial                         # optional serial transport compile/test
+cargo check --features rosbridge --example rosbridge_node   # optional native ROS 2 example
 ```
+
+### Real transports
+
+| Transport | Module | Notes |
+|---|---|---|
+| In-memory | `FakeFirmware::step(&bytes, ...)` | Fast deterministic protocol/app integration tests |
+| UDP | `transport::UdpLink` | Datagram-per-batch transport; integration test + `--udp` demo; works over Wi-Fi; add sequence/lease/watchdog |
+| TCP | `transport::TcpLink` | Length-prefixed (`u16` BE + payload) reliable stream; loopback integration test + `tcp_demo` example; detects EOF/disconnect |
+| Serial (optional) | `transport::SerialLink` (`--features serial`) | Length-prefixed framing over UART/USB-CDC/RS-485 adapter via `serialport` (`default-features=false`); e.g. `SerialLink::open("/dev/ttyUSB0", 115_200)` |
+| ROS 2 (optional) | `examples/rosbridge_node.rs` (`--features rosbridge`) | Real `roslibrust` node via rosbridge: subscribes `geometry_msgs/Twist` `/cmd_vel`, publishes `nav_msgs/Odometry` `/odom`, resends 20 Hz setpoints with lease, host watchdog zero-stop, UDP firmware link |
+
+`rosbridge_node` run (requires a ROS 2 `rosbridge_server` on WebSocket port 9090 and firmware/UDP peer):
+
+```bash
+cargo run --example rosbridge_node --features rosbridge -- \
+    --rosbridge ws://localhost:9090 --firmware 127.0.0.1:9001
+```
+
+It defines typed `Twist`/`Odometry` messages with `RosMessageType` descriptors manually (no ROS build/colcon required). For production add TF (`odom → base_link`), diagnostics/battery topics, and your preferred transport; keep hard real-time motor/safety loops on the MCU and the firmware lease/watchdog authoritative. HTTP/TCP to rosbridge is soft real-time — do not route raw motor PWM through it.
 
 ### UDP transport (`src/transport.rs`)
 

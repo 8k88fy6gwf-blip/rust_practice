@@ -6,7 +6,7 @@
 
 use quiz_cli::{
     build_session, load_deck_file, report::render_report, shuffle, tui, Action, Card, ColorMode,
-    Phase, QuizApp, Rating, StudyMode, Theme,
+    Phase, ProgressStore, QuizApp, Rating, StudyMode, Theme,
 };
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
@@ -30,6 +30,10 @@ OPTIONS:
   --deck <FILE>     Load a custom Markdown deck (Q&A <details> and/or table cards); repeatable
                     (when given, replaces --source built-in banks)
   --export <FILE>   Write a Markdown session report (also Summary key e)
+  --progress <FILE> Spaced-repetition progress JSON (default: XDG data dir / ~/.local/share/quiz_cli/progress.json)
+  --no-progress     Do not load or save progress
+  --due             Study only seen cards whose review is due (uses saved progress)
+  --weakest         Study your weakest previously-seen cards first (lowest accuracy)
   --plain           Line-based plain text mode (stdin/stdout)
   --tui             Force TUI mode (requires a terminal)
   --color <mode>    auto | always | never | truecolor | 256 | 16 (default: auto)
@@ -45,9 +49,11 @@ TUI KEYS:
   y / n             Quick aliases: Good / Again
   b                 Bookmark current card for review
   l                 Open the Rust References library (curated links)
-  ↑/k, ↓/j          Scroll by one line; PgUp/PgDn scroll 8 lines
+  ↑/k, ↓/j          Scroll/select; PgUp/PgDn page
   ?                 Toggle help overlay
-  Library: ←/→      Previous/next category; Esc/l returns to session
+  Library: ←/→      Previous/next category; ↑/↓ select; Enter detail
+  Library: /        Search all references; y copies URL (OSC 52) in detail
+  Library: Esc      Clear search / return / close; l closes library
   Summary: r        Review missed + bookmarked cards
   Summary: a        Restart full deck
   Summary: e        Export Markdown report
@@ -83,7 +89,11 @@ EXAMPLES:
     );
 }
 
-fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
+fn map_key(
+    code: crossterm::event::KeyCode,
+    modifiers: crossterm::event::KeyModifiers,
+    app: &QuizApp,
+) -> Option<Action> {
     use crossterm::event::KeyCode;
     if app.help_visible() {
         return Some(match code {
@@ -95,14 +105,50 @@ fn map_key(code: crossterm::event::KeyCode, app: &QuizApp) -> Option<Action> {
         });
     }
     if app.references_open() {
+        if app.references_search_active() {
+            return Some(match code {
+                KeyCode::Esc => Action::ReferenceSearchCancel,
+                KeyCode::Enter => Action::ReferenceSearchSubmit,
+                KeyCode::Backspace => Action::ReferenceSearchBackspace,
+                KeyCode::Char('u' | 'U')
+                    if modifiers.contains(crossterm::event::KeyModifiers::CONTROL) =>
+                {
+                    Action::ClearReferenceSearch
+                }
+                KeyCode::Char(c)
+                    if !modifiers.contains(crossterm::event::KeyModifiers::CONTROL)
+                        && !modifiers.contains(crossterm::event::KeyModifiers::ALT) =>
+                {
+                    Action::ReferenceSearchChar(c)
+                }
+                _ => return None,
+            });
+        }
+        if app.references_detail_open() {
+            return Some(match code {
+                KeyCode::Char('y') | KeyCode::Char('Y') => Action::CopyReferenceUrl,
+                KeyCode::Esc | KeyCode::Enter | KeyCode::Backspace | KeyCode::Char('l' | 'L') => {
+                    Action::CloseReferenceDetail
+                }
+                KeyCode::Char('?') => Action::ToggleHelp,
+                KeyCode::Char('q') => Action::Quit,
+                _ => return None,
+            });
+        }
         return Some(match code {
-            KeyCode::Esc | KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
-            KeyCode::Left | KeyCode::BackTab | KeyCode::Char('[' | 'h') => Action::PrevCategory,
+            KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
+            KeyCode::Esc => Action::Cancel,
+            KeyCode::Char('/') => Action::OpenReferenceSearch,
+            KeyCode::Enter => Action::OpenReferenceDetail,
+            KeyCode::Left | KeyCode::BackTab | KeyCode::Char('[') => Action::PrevCategory,
             KeyCode::Right | KeyCode::Tab | KeyCode::Char(']') => Action::NextCategory,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
             KeyCode::PageUp => Action::PageUp,
             KeyCode::PageDown => Action::PageDown,
+            KeyCode::Backspace if !app.references_query().is_empty() => {
+                Action::ClearReferenceSearch
+            }
             KeyCode::Char('?') => Action::ToggleHelp,
             KeyCode::Char('q') => Action::Quit,
             _ => return None,
@@ -185,9 +231,40 @@ fn handle_export(app: &mut QuizApp, export_path: Option<&Path>) -> io::Result<()
     Ok(())
 }
 
-fn run_tui(mut app: QuizApp, export_path: Option<&Path>, theme: Theme) -> io::Result<()> {
+fn copy_osc52(text: &str) -> io::Result<()> {
+    let b64 = quiz_cli::references::base64_encode(text.as_bytes());
+    let seq = format!("\x1b]52;c;{b64}\x1b\\");
+    let mut out = io::stdout();
+    out.write_all(seq.as_bytes())?;
+    out.flush()
+}
+
+fn handle_copy(app: &mut QuizApp) {
+    if let Some(url) = app.take_copy_request() {
+        if let Err(e) = copy_osc52(&url) {
+            app.set_status(format!("Clipboard copy failed: {e}"));
+        }
+    }
+}
+
+fn persist_progress(app: &mut QuizApp, path: Option<&Path>) -> io::Result<()> {
+    if app.take_progress_dirty() {
+        if let Some(path) = path {
+            app.progress().save(path)?;
+        }
+    }
+    Ok(())
+}
+
+fn run_tui(
+    mut app: QuizApp,
+    export_path: Option<&Path>,
+    theme: Theme,
+    progress_path: Option<&Path>,
+) -> io::Result<()> {
     let mut terminal = ratatui::try_init()?;
     let start = Instant::now();
+    let now_base = app.now_unix();
     let result = (|| -> io::Result<()> {
         // Redraw only on input/status/resize or when the elapsed-second display ticks.
         let mut dirty = true;
@@ -195,12 +272,11 @@ fn run_tui(mut app: QuizApp, export_path: Option<&Path>, theme: Theme) -> io::Re
         loop {
             let sec = start.elapsed().as_secs();
             app.set_elapsed(sec);
+            app.set_now_unix(now_base.saturating_add(sec));
             if app.should_quit() {
                 break;
             }
             if dirty || sec != last_sec {
-                let size = terminal.size()?;
-                app.set_viewport_height(size.height);
                 terminal.draw(|frame| tui::draw_with_theme(frame, &app, &theme))?;
                 last_sec = sec;
                 dirty = false;
@@ -210,9 +286,13 @@ fn run_tui(mut app: QuizApp, export_path: Option<&Path>, theme: Theme) -> io::Re
                     crossterm::event::Event::Key(key)
                         if key.kind == crossterm::event::KeyEventKind::Press =>
                     {
-                        if let Some(action) = map_key(key.code, &app) {
+                        if let Some(action) = map_key(key.code, key.modifiers, &app) {
                             app.apply(action);
                             handle_export(&mut app, export_path)?;
+                            handle_copy(&mut app);
+                            if let Err(e) = persist_progress(&mut app, progress_path) {
+                                app.set_status(format!("Progress save failed: {e}"));
+                            }
                             dirty = true;
                         }
                     }
@@ -225,6 +305,9 @@ fn run_tui(mut app: QuizApp, export_path: Option<&Path>, theme: Theme) -> io::Re
     })();
     ratatui::restore();
     result?;
+    if let Err(e) = persist_progress(&mut app, progress_path) {
+        eprintln!("failed to save progress: {e}");
+    }
     if let Some(path) = export_path {
         save_report(&app, path)?;
         println!("Session report saved to {}", path.display());
@@ -304,7 +387,7 @@ fn print_plain_summary(app: &QuizApp) {
     }
 }
 
-fn run_plain(app: &mut QuizApp) {
+fn run_plain(app: &mut QuizApp, progress_path: Option<&Path>) {
     let stdin = io::stdin();
     let mut input = stdin.lock().lines();
     let n = app.cards().len();
@@ -398,6 +481,9 @@ fn run_plain(app: &mut QuizApp) {
                     };
                     if let Some(action) = action {
                         app.apply(action);
+                        if let Err(e) = persist_progress(app, progress_path) {
+                            eprintln!("progress save failed: {e}");
+                        }
                         println!();
                         break;
                     }
@@ -432,6 +518,24 @@ fn load_custom_decks(paths: &[PathBuf]) -> io::Result<(Vec<Card>, String)> {
     Ok((cards, label))
 }
 
+fn default_progress_path() -> PathBuf {
+    if let Ok(xdg) = std::env::var("XDG_DATA_HOME") {
+        if !xdg.is_empty() {
+            return PathBuf::from(xdg).join("quiz_cli").join("progress.json");
+        }
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        if !home.is_empty() {
+            return PathBuf::from(home)
+                .join(".local")
+                .join("share")
+                .join("quiz_cli")
+                .join("progress.json");
+        }
+    }
+    PathBuf::from("quiz_progress.json")
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut source = "all".to_string();
@@ -444,6 +548,10 @@ fn main() {
     let mut decks: Vec<PathBuf> = Vec::new();
     let mut export_path: Option<PathBuf> = None;
     let mut color_mode = ColorMode::Auto;
+    let mut progress_path_arg: Option<PathBuf> = None;
+    let mut no_progress = false;
+    let mut due_filter = false;
+    let mut weakest_filter = false;
 
     let mut i = 0;
     while i < args.len() {
@@ -461,6 +569,8 @@ fn main() {
             decks.push(PathBuf::from(v));
         } else if let Some(v) = arg.strip_prefix("--export=") {
             export_path = Some(PathBuf::from(v));
+        } else if let Some(v) = arg.strip_prefix("--progress=") {
+            progress_path_arg = Some(PathBuf::from(v));
         } else if let Some(v) = arg.strip_prefix("--color=") {
             match ColorMode::parse(v) {
                 Some(mode) => color_mode = mode,
@@ -477,6 +587,7 @@ fn main() {
             || arg == "--deck"
             || arg == "--export"
             || arg == "--color"
+            || arg == "--progress"
         {
             if i + 1 < args.len() {
                 i += 1;
@@ -486,6 +597,7 @@ fn main() {
                     "--seed" => seed = args[i].parse().unwrap_or(0),
                     "--deck" => decks.push(PathBuf::from(&args[i])),
                     "--export" => export_path = Some(PathBuf::from(&args[i])),
+                    "--progress" => progress_path_arg = Some(PathBuf::from(&args[i])),
                     "--color" => match ColorMode::parse(&args[i]) {
                         Some(mode) => color_mode = mode,
                         None => {
@@ -506,6 +618,12 @@ fn main() {
             force_tui = true;
         } else if arg == "--no-color" {
             color_mode = ColorMode::Never;
+        } else if arg == "--no-progress" {
+            no_progress = true;
+        } else if arg == "--due" {
+            due_filter = true;
+        } else if arg == "--weakest" {
+            weakest_filter = true;
         }
         i += 1;
     }
@@ -514,8 +632,67 @@ fn main() {
         eprintln!("--exam and --pair cannot be combined");
         std::process::exit(2);
     }
+    if due_filter && weakest_filter {
+        eprintln!("--due and --weakest cannot be combined");
+        std::process::exit(2);
+    }
 
-    let mut session = if decks.is_empty() {
+    let now_unix = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let time_seed = || {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos() as u64)
+            .unwrap_or(1)
+    };
+    let progress_path = if no_progress {
+        None
+    } else {
+        Some(progress_path_arg.unwrap_or_else(default_progress_path))
+    };
+    let store = progress_path
+        .as_deref()
+        .map(ProgressStore::load_or_default)
+        .unwrap_or_default();
+
+    let filtering_session = due_filter || weakest_filter;
+    let mut session = if filtering_session {
+        let candidates = if decks.is_empty() {
+            build_session(&source, 0, 0)
+        } else {
+            match load_custom_decks(&decks) {
+                Ok((cards, _)) => cards,
+                Err(e) => {
+                    eprintln!("failed to load deck: {e}");
+                    std::process::exit(1);
+                }
+            }
+        };
+        let filtered: Vec<Card> = if due_filter {
+            store
+                .due_cards(&candidates, now_unix)
+                .into_iter()
+                .cloned()
+                .collect()
+        } else {
+            store
+                .weakest_cards(&candidates)
+                .into_iter()
+                .cloned()
+                .collect()
+        };
+        if filtered.is_empty() {
+            if due_filter {
+                println!("No cards due for review right now. Try a normal session or --weakest.");
+            } else {
+                println!("No review history yet — complete a normal session first (progress is saved automatically).");
+            }
+            return;
+        }
+        filtered
+    } else if decks.is_empty() {
         build_session(&source, count, seed)
     } else {
         match load_custom_decks(&decks) {
@@ -543,14 +720,13 @@ fn main() {
         std::process::exit(1);
     }
     if seed == 0 {
-        let t = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos() as u64)
-            .unwrap_or(1);
-        shuffle(&mut session, t);
+        shuffle(&mut session, time_seed());
+    }
+    if filtering_session && count > 0 && count < session.len() {
+        session.truncate(count);
     }
 
-    let source_label = if decks.is_empty() {
+    let mut source_label = if decks.is_empty() {
         source.clone()
     } else {
         let names: Vec<String> = decks
@@ -559,6 +735,11 @@ fn main() {
             .collect();
         format!("custom: {}", names.join(" + "))
     };
+    if due_filter {
+        source_label.push_str(" · due");
+    } else if weakest_filter {
+        source_label.push_str(" · weakest");
+    }
     let mode = if pair {
         StudyMode::Pair
     } else if exam {
@@ -568,6 +749,8 @@ fn main() {
     };
     let mut app = QuizApp::with_mode(session, mode);
     app.set_source_label(source_label);
+    app.set_progress(store);
+    app.set_now_unix(now_unix);
 
     let use_tui = if force_plain {
         false
@@ -579,12 +762,15 @@ fn main() {
 
     if use_tui {
         let theme = Theme::resolve(color_mode);
-        if let Err(err) = run_tui(app, export_path.as_deref(), theme) {
+        if let Err(err) = run_tui(app, export_path.as_deref(), theme, progress_path.as_deref()) {
             eprintln!("TUI error: {err}. Try --plain for line mode.");
             std::process::exit(1);
         }
     } else {
-        run_plain(&mut app);
+        run_plain(&mut app, progress_path.as_deref());
+        if let Err(e) = persist_progress(&mut app, progress_path.as_deref()) {
+            eprintln!("failed to save progress: {e}");
+        }
         if let Some(path) = export_path.as_deref() {
             if let Err(e) = save_report(&app, path) {
                 eprintln!("failed to write report: {e}");

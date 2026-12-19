@@ -128,6 +128,11 @@ Implementation was reviewed with `TestBackend` frame dumps (wide 120×34, narrow
 
 All tests, clippy `-D warnings`, a PTY interaction run (reveal, grade, summary, quit), and the full repo validation pass after fixes.
 
+### Follow-up: References Library search/detail + spaced repetition
+
+- Library gained selection-based navigation, cross-category search (`/`, Backspace, Ctrl+U, Enter apply, Esc clear), an entry detail view with full description/URL, and OSC 52 clipboard copy (`y`) with status toast.
+- Added `src/progress.rs` JSON progress + SM-2-lite scheduler (`Again 1d`, `Hard 2d`, `Good 3d`, `Easy 7d` for new cards; ease-adjusted afterward), stable FNV-1a card keys, atomic save, `--progress`/`--no-progress`/`--due`/`--weakest`; UI shows due labels, review history, and next-review intervals per rating.
+
 ### Follow-up: References Library screen
 
 Added a curated [`RUST_REFERENCES.md`](../../RUST_REFERENCES.md) (189 annotated links across 10 categories including this repository's own docs) and a Library entry in the TUI: sidebar Session quick entry (`l References · ? Help`), contextual footer `l Library`, help overlay row, Library key. The screen uses a scrim + opaque modal with a selectable category list on the left and title/description/underline-URL entries on the right, scrollbar for long categories, and `←/→`/Tab + `↑/↓`/PgUp/PgDn + `Esc/l` navigation. Covered by parser tests and TestBackend render/scroll/NO_COLOR/tiny tests (45 total).

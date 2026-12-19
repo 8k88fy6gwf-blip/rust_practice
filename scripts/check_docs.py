@@ -175,6 +175,7 @@ def check_repo_docs() -> None:
         "tools/quiz_cli/src/theme.rs",
         "tools/quiz_cli/src/report.rs",
         "tools/quiz_cli/src/references.rs",
+        "tools/quiz_cli/src/progress.rs",
         "tools/quiz_cli/src/main.rs",
         "tools/quiz_cli/DESIGN.md",
         "tools/quiz_cli/example_deck.md",
@@ -278,6 +279,8 @@ def check_embedded() -> None:
         "ros2-bridge/src/transport.rs",
         "ros2-bridge/src/main.rs",
         "ros2-bridge/tests/fake_hardware.rs",
+        "ros2-bridge/examples/tcp_demo.rs",
+        "ros2-bridge/examples/rosbridge_node.rs",
         "QUESTIONS.md",
         "FLASHCARDS.md",
     ]:

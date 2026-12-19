@@ -4,6 +4,19 @@ version = "0.1.0"
 edition = "2021"
 description = "Host Rust bridge tutorial project: ROS 2-style /cmd_vel + odometry with fake firmware and protocol tests"
 
+[features]
+default = []
+serial = ["dep:serialport"]
+rosbridge = ["dep:roslibrust", "dep:tokio", "dep:serde"]
+
+[[example]]
+name = "rosbridge_node"
+required-features = ["rosbridge"]
+
 [dependencies]
 embedded_sim = { path = "../sim" }
 robot_firmware = { path = "../firmware-template" }
+serialport = { version = "4", default-features = false, optional = true }
+roslibrust = { version = "0.26", default-features = false, features = ["rosbridge"], optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "net"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }

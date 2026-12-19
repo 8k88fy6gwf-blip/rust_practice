@@ -334,3 +334,67 @@ fn udp_transport_roundtrip_between_host_and_fake_firmware() {
     assert_eq!(host.telemetry().errors, 0);
     assert!(fw.protocol_errors.is_empty());
 }
+
+#[test]
+fn tcp_transport_roundtrip_between_host_and_fake_firmware() {
+    use ros2_bridge::transport::TcpLink;
+    use std::net::TcpListener;
+    use std::time::Duration;
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let firmware = std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        let mut link = TcpLink::from_stream(stream).unwrap();
+        let mut fw = FakeFirmware::new(robot_config(), Limits::default());
+        let mut telemetry = Vec::new();
+        let mut now = 0u32;
+        loop {
+            match link.recv_timeout(Duration::from_millis(500)) {
+                Ok(Some(cmd)) => {
+                    telemetry.clear();
+                    fw.step(&cmd, now, &mut telemetry);
+                    link.send_datagram(&telemetry).unwrap();
+                }
+                Ok(None) => continue,
+                Err(_) => break,
+            }
+            now += 10;
+        }
+        (fw.mode(), fw.pose())
+    });
+
+    let mut host_link = TcpLink::connect(&addr.to_string()).unwrap();
+    let mut host = HostBridge::new(BridgeConfig::default());
+    let mut frame = [0u8; 48];
+    let mut now = 0u32;
+
+    let n = host.arm(&mut frame).unwrap();
+    host_link.send_datagram(&frame[..n]).unwrap();
+    let tel = host_link
+        .recv_timeout(Duration::from_millis(500))
+        .unwrap()
+        .unwrap();
+    host.ingest(&tel, now);
+
+    for _ in 0..100 {
+        now += 10;
+        let n = host.cmd_vel(0.5, 0.0, &mut frame).unwrap();
+        host_link.send_datagram(&frame[..n]).unwrap();
+        let tel = host_link
+            .recv_timeout(Duration::from_millis(500))
+            .unwrap()
+            .unwrap();
+        let res = host.ingest(&tel, now);
+        assert!(res.iter().all(|r| r.is_ok()));
+    }
+    let o = host.telemetry().odometry.expect("odom over tcp");
+    assert!(o.x_m > 0.2, "x={}", o.x_m);
+    assert!((o.v_m_s - 0.5).abs() < 0.1);
+    assert!(host.link_alive(now));
+    assert_eq!(host.telemetry().errors, 0);
+    drop(host_link);
+    let (mode, pose) = firmware.join().unwrap();
+    assert_eq!(mode, Mode::Armed);
+    assert!((pose.x - o.x_m).abs() < 0.02);
+}
