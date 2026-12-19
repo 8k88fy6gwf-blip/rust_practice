@@ -17,9 +17,10 @@ Rust practice repository: algorithms, Rust interview preparation, systems/perfor
 - **`projects/`** — portfolio projects: `task-cli` (std-only CLI + library), `tokio-service` (async Tokio key-value HTTP service), and `web-api` (Axum + Serde JSON task API), all with tests.
 - **`tools/quiz_cli/`** — std-only interactive quiz/flashcard/mock drill runner over the Q&A and flashcard banks.
 - **`grader/` + `submissions/`** — local grader for all 292 problems: write solutions in `submissions/`, run `./grader/grade grade` for hidden-test correctness, time-budget/complexity targets, and improvement hints.
+- **`embedded/`** — large **Embedded Rust & Robotics** section: 7 deep-dive guides (embedded Rust fundamentals & async/RTIC/Embassy, hardware/buses/drivers, robotics math/kinematics/control/estimation/SLAM/planning/ROS 2, Rust robotics ecosystem, 12-week project ladder, 60+ interview Q&A & debugging playbooks) plus `sim/` — a runnable host-side simulation crate (PID, kinematics/odometry, filters, quaternions, trapezoidal profiles, pure pursuit, closed-loop rover sim; 60 tests).
 - **`sort-bench/`** — a parallel sorting benchmark (bubble sort vs merge sort) in C and Rust, with the optimization course (`JOURNEY.md`, `OPTIMIZATIONS.md`, `RUST_TECHNIQUES.md`, `C_TECHNIQUES.md`, `README.md`).
 - **`scripts/check_docs.py`** — documentation/link consistency validator.
-- **`.github/workflows/ci.yml`** — CI running docs checks, fmt, clippy, and tests for every crate (including easy_medium, web-api, quiz_cli).
+- **`.github/workflows/ci.yml`** — CI running docs checks, fmt, clippy, and tests for every crate (including easy_medium, web-api, quiz_cli, embedded/sim).
 
 ## Quick start
 
@@ -38,6 +39,9 @@ cd tools/quiz_cli && cargo test
 cd projects/task-cli && cargo test
 cd projects/tokio-service && cargo test
 cd projects/web-api && cargo test
+
+# Embedded Rust & robotics host simulation
+cd embedded/sim && cargo test && cargo doc --open
 
 # Sort benchmark (ARM64 Linux/NEON)
 cd sort-bench

@@ -151,6 +151,15 @@ def check_repo_docs() -> None:
         "sort-bench/OPTIMIZATIONS.md",
         "sort-bench/RUST_TECHNIQUES.md",
         "sort-bench/C_TECHNIQUES.md",
+        "embedded/README.md",
+        "embedded/01_embedded_rust_fundamentals.md",
+        "embedded/02_embedded_rust_deep_dive.md",
+        "embedded/03_hardware_buses_and_drivers.md",
+        "embedded/04_robotics_foundations.md",
+        "embedded/05_robotics_in_rust.md",
+        "embedded/06_projects_and_exercises.md",
+        "embedded/07_interview_review_resources.md",
+        "embedded/sim/README.md",
     ]:
         if not (ROOT / rel).exists():
             fail(f"missing {rel}")
@@ -161,6 +170,48 @@ def check_repo_docs() -> None:
     if cards < 60:
         fail(f"interview/QUESTIONS.md has only {cards} cards (<60)")
 
+
+
+def check_embedded() -> None:
+    emb = ROOT / "embedded"
+    docs = [
+        "README.md",
+        "01_embedded_rust_fundamentals.md",
+        "02_embedded_rust_deep_dive.md",
+        "03_hardware_buses_and_drivers.md",
+        "04_robotics_foundations.md",
+        "05_robotics_in_rust.md",
+        "06_projects_and_exercises.md",
+        "07_interview_review_resources.md",
+        "sim/README.md",
+    ]
+    for rel in docs:
+        f = emb / rel
+        if not f.exists():
+            fail(f"missing embedded/{rel}")
+            continue
+        text = f.read_text(encoding="utf-8")
+        # Section docs should be substantial (README index can be a bit smaller).
+        if rel in ("README.md", "sim/README.md"):
+            min_lines = 60
+        else:
+            min_lines = 120
+        if len(text.splitlines()) < min_lines:
+            fail(f"embedded/{rel} looks too small ({len(text.splitlines())} lines)")
+    for rel in [
+        "sim/Cargo.toml",
+        "sim/src/lib.rs",
+        "sim/src/pid.rs",
+        "sim/src/kinematics.rs",
+        "sim/src/odometry.rs",
+        "sim/src/filters.rs",
+        "sim/src/transform.rs",
+        "sim/src/profile.rs",
+        "sim/src/pure_pursuit.rs",
+        "sim/src/robot.rs",
+    ]:
+        if not (emb / rel).exists():
+            fail(f"missing embedded/{rel}")
 
 def check_grader() -> None:
     import json
@@ -197,6 +248,7 @@ def main() -> int:
     check_leetcode()
     check_repo_docs()
     check_grader()
+    check_embedded()
     if errors:
         print("DOC CHECKS FAILED:")
         for e in errors:

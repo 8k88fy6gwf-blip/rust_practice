@@ -14,7 +14,8 @@ By the end you should be able to:
 2. **Solve algorithm problems under time pressure** — recognize patterns in minutes, write compile-clean Rust, derive correct complexity, test edge cases, explain trade-offs.
 3. **Design and build real programs** — CLI/library with tests, async Tokio service, Axum/Serde JSON API, concurrency with `Mutex`/channels/atomics, persistence, configuration, error handling.
 4. **Reason about Rust internals & systems** — `Send`/`Sync`, memory ordering, async futures/`Pin`/Waker, allocator/cache/SIMD/performance, LLVM codegen enough to diagnose issues.
-5. **Interview effectively** — clear think-aloud problem solving, strong Rust language answers, project storytelling, mock-interview scores trending upward, CI-green GitHub portfolio.
+5. **Go deep in a specialization (e.g., embedded Rust & robotics)** — build real firmware/robots with safety, timing discipline, tests, and measured results; see [`embedded/README.md`](embedded/README.md).
+6. **Interview effectively** — clear think-aloud problem solving, strong Rust language answers, project storytelling, mock-interview scores trending upward, CI-green GitHub portfolio.
 
 ---
 
@@ -232,6 +233,7 @@ Total paced plan: **12 weeks** (≈10–12 h/week); compress to 6–8 weeks if f
 | Track | Focus | Repo leverage |
 |---|---|---|
 | **Backend / web** | Axum/Tokio production patterns, serde, sqlx/Postgres, tracing, auth, rate limiting, Docker, load testing | Extend `web-api`: DB persistence, auth middleware, metrics, pagination, OpenAPI, deploy |
+| **Embedded Rust & Robotics** | `no_std` firmware, HAL/drivers, interrupts, Embassy/RTIC, DMA/timing, motor control, kinematics/control/estimation, SLAM/Nav2, ROS 2/Zenoh, CAN/actuators, safety, HIL | Dedicated [`embedded/`](embedded/README.md): 7 deep-dive guides + 12-week project ladder + runnable [`embedded/sim`](embedded/sim/README.md) crate (PID, odometry, filters, quaternions, profiles, pure pursuit, closed-loop rover) |
 | **Systems / performance** | SIMD/NEON/SVE, atomics, allocators, profiling, FFI, embedded `no_std` | `sort-bench` labs, unsafe/FFI exercises, NEON→SVE/x86 port, allocator/cache experiments |
 | **Systems tooling / CLI** | argument parsing, streaming I/O, error UX, cross-platform builds, packaging | Extend `task-cli`/`quiz_cli` with clap, JSON/TOML, config, distributions |
 | **Open-source contributor** | read large codebases, tests, API review, community collaboration | Contribute to crates you use (tokio/axum/serde/clap), write design notes/PRs |
@@ -261,6 +263,7 @@ Total paced plan: **12 weeks** (≈10–12 h/week); compress to 6–8 weeks if f
 | Solution grader & submissions | [`grader/README.md`](grader/README.md), [`submissions/README.md`](submissions/README.md), `./grader/grade` |
 | Projects & async/web | [`projects/README.md`](projects/README.md), [`task-cli`](projects/task-cli/README.md), [`tokio-service`](projects/tokio-service/README.md), [`web-api`](projects/web-api/README.md) |
 | Systems/performance/course | [`sort-bench/JOURNEY.md`](sort-bench/JOURNEY.md), [`OPTIMIZATIONS.md`](sort-bench/OPTIMIZATIONS.md), [`RUST_TECHNIQUES.md`](sort-bench/RUST_TECHNIQUES.md), [`C_TECHNIQUES.md`](sort-bench/C_TECHNIQUES.md) |
+| Embedded Rust & robotics | [`embedded/README.md`](embedded/README.md), [`01_embedded_rust_fundamentals.md`](embedded/01_embedded_rust_fundamentals.md), [`02_embedded_rust_deep_dive.md`](embedded/02_embedded_rust_deep_dive.md), [`03_hardware_buses_and_drivers.md`](embedded/03_hardware_buses_and_drivers.md), [`04_robotics_foundations.md`](embedded/04_robotics_foundations.md), [`05_robotics_in_rust.md`](embedded/05_robotics_in_rust.md), [`06_projects_and_exercises.md`](embedded/06_projects_and_exercises.md), [`07_interview_review_resources.md`](embedded/07_interview_review_resources.md), [`sim/`](embedded/sim/README.md) |
 | CI & docs validation | [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`scripts/check_docs.py`](scripts/check_docs.py) |
 
 ---
