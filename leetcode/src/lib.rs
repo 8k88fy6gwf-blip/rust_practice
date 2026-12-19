@@ -2,6 +2,7 @@
     clippy::doc_lazy_continuation,
     clippy::int_plus_one,
     clippy::manual_div_ceil,
+    clippy::manual_is_multiple_of,
     clippy::manual_isolate_lowest_one,
     clippy::map_entry,
     clippy::needless_range_loop,
