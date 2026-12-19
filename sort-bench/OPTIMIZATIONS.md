@@ -5,7 +5,7 @@
 >
 > This document is the course that explains *why* each optimization works, how to discover it yourself, and how to prove it really worked.
 
-**Companion documents:** [README.md](README.md) (quickstart, syllabus, repo map) · [RUST_TECHNIQUES.md](RUST_TECHNIQUES.md) (Rust language deep-dive) · [C_TECHNIQUES.md](C_TECHNIQUES.md) (C language deep-dive).
+**Companion documents:** [README.md](README.md) (quickstart, syllabus, repo map) · [JOURNEY.md](JOURNEY.md) (the same work told chronologically as a story: wall → theory → attempt → result → next wall) · [RUST_TECHNIQUES.md](RUST_TECHNIQUES.md) (Rust language deep-dive) · [C_TECHNIQUES.md](C_TECHNIQUES.md) (C language deep-dive).
 
 ---
 
@@ -13,6 +13,7 @@
 
 - Each lesson follows a simple arc: **question → theory → code → measurement → reflection**. Keep the lab files open: `generate.py`, `sort.c`, `sort_parallel.c`, `sort_parallel.rs`, `sort_parallel_simple.rs`.
 - Icons: 🎯 **Objectives** · 💡 **Key idea** · 🧪 **Experiment** · ⚠️ **Common trap** · ✅ **Checkpoint**.
+- **Want the chronological story instead of topic-by-topic theory?** Read [JOURNEY.md](JOURNEY.md) alongside this course; each chapter of the journey links back to the relevant lessons here for deeper theory.
 - **Numbers are conditional.** All timings come from a shared 5-vCPU ARM64 Linux VM (GCC 15.2, Rust 1.102, Python 3.14) and fluctuated heavily with other workloads. Focus on *ratios and reasoning*, not the last digit. Lesson 4 teaches how to measure anyway.
 - Everything here is backed by the files in this repository. When you see a function name, grep for it.
 

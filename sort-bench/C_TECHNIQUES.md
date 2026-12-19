@@ -1,6 +1,6 @@
 # C Techniques & Concepts Used in This Project
 
-This is the C-side companion to [OPTIMIZATIONS.md](OPTIMIZATIONS.md) (main course) and [RUST_TECHNIQUES.md](RUST_TECHNIQUES.md) (Rust deep-dive). It explains every C-specific language feature, compiler extension, POSIX/glibc interface, concurrency primitive, and kernel-writing technique used in `sort.c` and the optimized `sort_parallel.c`.
+This is the C-side companion to [OPTIMIZATIONS.md](OPTIMIZATIONS.md) (main course), [JOURNEY.md](JOURNEY.md) (the chronological optimization story), and [RUST_TECHNIQUES.md](RUST_TECHNIQUES.md) (Rust deep-dive). It explains every C-specific language feature, compiler extension, POSIX/glibc interface, concurrency primitive, and kernel-writing technique used in `sort.c` and the optimized `sort_parallel.c`.
 
 > **How to read this.** Start with your favorite C reference; this document is organized from language-level tools (pointers, `restrict`, attributes, macros) through system/OS interfaces (pthreads, atomics, mmap, rusage/timing) to kernel engineering and debugging. Each section states **what**, **where in the code**, **why it matters**, **pitfalls**, and a **checkpoint**.
 

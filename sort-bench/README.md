@@ -6,6 +6,8 @@ A complete, hands-on course in **CPU, software, and hardware optimization**, bui
 
 Everything in this repository is real, measured code. The companion documents turn that work into a structured course.
 
+> **New here? Start with the story.** [JOURNEY.md](JOURNEY.md) walks through the entire optimization chronologically — every roadblock, theory, experiment, dead end, and result — from 939 s to ~1 s. Use [OPTIMIZATIONS.md](OPTIMIZATIONS.md) as the structured course/reference, and [RUST_TECHNIQUES.md](RUST_TECHNIQUES.md) / [C_TECHNIQUES.md](C_TECHNIQUES.md) for language-specific deep dives.
+
 ---
 
 ## 1. Quick start
@@ -65,6 +67,7 @@ Summary for 1000000 numbers (threads: 5)
 | `sort_parallel.rs` | Faithful Rust port of the optimized C implementation (~1,731 lines) |
 | `sort_parallel_simple.rs` | Clean, readable Rust rewrite (~418 lines) preserving overall benchmark performance |
 | `run*.sh` | One-command build/run scripts |
+| `JOURNEY.md` | **The narrative journey**: chronological chapters — wall → evidence → theory → change → result → dead ends → next wall — from the 939 s baseline to ~1 s, through NEON kernels, concurrency bugs, measurement crises, the Rust port, and the clean rewrite |
 | `OPTIMIZATIONS.md` | **Main course**: CPU/hardware/software optimization from first principles, with diagrams, profiling, labs, quiz, cheat sheets, answer keys |
 | `RUST_TECHNIQUES.md` | Rust-specific companion: ownership, `unsafe`, atomics, FFI, macros, intrinsics, LLVM findings |
 | `C_TECHNIQUES.md` | C-specific companion: `restrict`, GNU attributes/pragmas, pthreads, C11 atomics, inline asm, FFI/system calls |
@@ -85,10 +88,10 @@ Compiled binaries and `.bin` inputs are deliberately left out of version control
           ┌────────────────────────────┼────────────────────────────┐
           ▼                            ▼                            ▼
 ┌───────────────────┐      ┌────────────────────────┐    ┌───────────────────┐
-│ OPTIMIZATIONS.md  │      │ RUST_TECHNIQUES.md     │    │ C_TECHNIQUES.md   │
-│ Main course:      │◄────►│ Rust-specific deep     │◄──►│ C-specific deep   │
-│ theory → kernels  │      │ dive for both Rust     │    │ dive for the C    │
-│ → profiling/labs  │      │ implementations        │    │ implementation    │
+│ JOURNEY.md        │      │ OPTIMIZATIONS.md       │    │ RUST/C_TECHNIQUES │
+│ Narrative story:  │◄────►│ Structured course:     │◄──►│ Language deep-    │
+│ walls → theory →  │      │ theory, diagrams,      │    │ dives for both    │
+│ fix → next wall   │      │ labs, quiz, cheat sheet│    │ implementations   │
 └─────────┬─────────┘      └────────────────────────┘    └───────────────────┘
           │
           ▼
@@ -98,6 +101,7 @@ Compiled binaries and `.bin` inputs are deliberately left out of version control
 
 **Suggested study plan**
 
+0. **Prefer stories to lectures?** Read **`JOURNEY.md`** first (or in parallel with `OPTIMIZATIONS.md`): it follows the actual timeline and explains why each technique was needed just when the previous one hit a wall.
 1. **Start with `OPTIMIZATIONS.md` Lessons 0–4** while running the baseline and quick experiments. Do Lab 0–2.
 2. Read **Lessons 5–8** (sorting theory, parallelism, branchless/ILP) with the simple Rust or C code open. Do Lab 3.
 3. Read **Lessons 9–11** (SIMD, bubble kernel story, merge kernel story, compilers) with disassembly and microbenchmarks. Do Labs 4–7.

@@ -1,6 +1,6 @@
 # Rust Techniques & Concepts Used in This Project
 
-This is the Rust companion to [OPTIMIZATIONS.md](OPTIMIZATIONS.md) (the main course on CPU, hardware, and software optimization) and [C_TECHNIQUES.md](C_TECHNIQUES.md) (the C-side companion). It teaches every Rust-specific concept used in this repository's two Rust implementations:
+This is the Rust companion to [OPTIMIZATIONS.md](OPTIMIZATIONS.md) (the main course on CPU, hardware, and software optimization), [JOURNEY.md](JOURNEY.md) (the chronological optimization story), and [C_TECHNIQUES.md](C_TECHNIQUES.md) (the C-side companion). It teaches every Rust-specific concept used in this repository's two Rust implementations:
 
 - `sort_parallel.rs` — optimized port of `sort_parallel.c` (~1,731 lines)
 - `sort_parallel_simple.rs` — clean, readable rewrite (~418 lines)
@@ -21,6 +21,7 @@ This guide is organized as a progression: **how Rust differs from C → safe Rus
 - Icons: 💡 key idea · ⚠️ trap · ✅ checkpoint · 🧪 exercise.
 - Companion docs:
   - [README.md](README.md) — quickstart, repo map, syllabus
+  - [JOURNEY.md](JOURNEY.md) — the chronological story behind these Rust ports (including the Chapter 13 compiler-codegen walls)
   - [OPTIMIZATIONS.md](OPTIMIZATIONS.md) — main course (pipelines, caches, SIMD theory, parallel algorithms, profiling, labs)
   - [C_TECHNIQUES.md](C_TECHNIQUES.md) — C equivalents and system interfaces
 
