@@ -35,9 +35,17 @@ rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C codegen-units=1 -C p
 rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C codegen-units=1 -C panic=abort \
       -o sort_parallel_simple_rs sort_parallel_simple.rs
 ./sort_parallel_simple_rs numbers.bin 5
+
+# 6. Readable mirrors (identical optimized code; formatted + sectioned + commented)
+gcc -O3 -march=native -funroll-loops -pthread -Wall -Wextra \
+    -o sort_parallel_readable sort_parallel_readable.c
+./sort_parallel_readable numbers.bin 5
+rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C codegen-units=1 -C panic=abort \
+      -o sort_parallel_readable_rs sort_parallel_readable.rs
+./sort_parallel_readable_rs numbers.bin 5
 ```
 
-Or use the wrappers: `./run.sh`, `./run_parallel.sh`, `./run_parallel_rs.sh`, `./run_parallel_simple_rs.sh`.
+Or use the wrappers: `./run.sh`, `./run_parallel.sh`, `./run_parallel_rs.sh`, `./run_parallel_simple_rs.sh`, `./run_parallel_readable.sh`, `./run_parallel_readable_rs.sh`.
 
 ### Expected output shape
 
@@ -66,6 +74,8 @@ Summary for 1000000 numbers (threads: 5)
 | `sort_parallel.c` | Optimized C implementation: NEON P=8 bubble kernel, parallel merge networks, persistent work pool |
 | `sort_parallel.rs` | Faithful Rust port of the optimized C implementation (~1,731 lines) |
 | `sort_parallel_simple.rs` | Clean, readable Rust rewrite (~418 lines) preserving overall benchmark performance |
+| `sort_parallel_readable.c` | Human-readable companion to `sort_parallel.c`: same algorithms/kernels, clang-formatted, sectioned with function docs and small comments (~1,700 lines) |
+| `sort_parallel_readable.rs` | Human-readable companion to `sort_parallel.rs`: same code, rustfmt-formatted, sectioned with docs/comments (~2,200 lines) |
 | `run*.sh` | One-command build/run scripts |
 | `JOURNEY.md` | **The narrative journey**: chronological chapters — wall → evidence → theory → change → result → dead ends → next wall — from the 939 s baseline to ~1 s, through NEON kernels, concurrency bugs, measurement crises, the Rust port, and the clean rewrite |
 | `OPTIMIZATIONS.md` | **Main course**: CPU/hardware/software optimization from first principles, with diagrams, profiling, labs, quiz, cheat sheets, answer keys |
