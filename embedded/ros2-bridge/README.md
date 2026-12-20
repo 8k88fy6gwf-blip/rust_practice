@@ -37,7 +37,7 @@ cargo check --features can                           # optional Linux SocketCAN 
 | UDP | `transport::UdpLink` | Datagram-per-batch transport; integration test + `--udp` demo; works over Wi-Fi; add sequence/lease/watchdog |
 | TCP | `transport::TcpLink` | Length-prefixed (`u16` BE + payload) reliable stream; loopback integration test + `tcp_demo` example; detects EOF/disconnect |
 | Serial (optional) | `transport::SerialLink` (`--features serial`) | Length-prefixed framing over UART/USB-CDC/RS-485 adapter via `serialport` (`default-features=false`); e.g. `SerialLink::open("/dev/ttyUSB0", 115_200)` |
-| ROS 2 (optional) | `examples/rosbridge_node.rs` (`--features rosbridge`) | Real `roslibrust` node via rosbridge: subscribes `geometry_msgs/Twist` `/cmd_vel`, publishes `nav_msgs/Odometry` `/odom`, resends 20 Hz setpoints with lease, host watchdog zero-stop, UDP firmware link |
+| ROS 2 (optional) | `examples/rosbridge_node.rs` (`--features rosbridge`) | Direct rosbridge WebSocket JSON client (`tokio-tungstenite`): subscribes `geometry_msgs/Twist` `/cmd_vel`, publishes `nav_msgs/Odometry` `/odom`, resends 20 Hz setpoints with lease, host watchdog zero-stop, UDP firmware link |
 | CAN / ISO-TP (optional) | `isotp` (`--features can`) | Classic CAN ISO-TP SF/FF/CF fragmentation/reassembly (≤4095 bytes, sequence wrap, padding) plus Linux `SocketCAN` `isotp::can::CanLink::open("can0", id)`, `send_payload`, `recv_payload(timeout)` |
 
 `rosbridge_node` run (requires a ROS 2 `rosbridge_server` on WebSocket port 9090 and firmware/UDP peer):
@@ -127,9 +127,9 @@ Wire format: `COBS(type | payload | crc16_lo | crc16_hi) 0x00`, little-endian, C
 
 **Control-loop rule:** ROS 2 `/cmd_vel` is soft real-time (typically 20–50 Hz). The hard real-time wheel loop stays on the MCU at 500 Hz–1 kHz; firmware lease timeout (e.g., 150–300 ms) stops the robot if the host hangs, network stalls, or ROS crashes. Never put raw PWM/current on ROS topics.
 
-### ROS 2 node skeleton (roslibrust via rosbridge)
+### ROS 2 node skeleton (rosbridge WebSocket)
 
-`roslibrust` is the easiest way to prototype a ROS 2 Rust node without building `rclrs`/`colcon`. Exact crate APIs/versions change — check `roslibrust` docs, but the structure is:
+The example uses a small direct rosbridge JSON client (`tokio-tungstenite`) with no ROS build chain or C++ linkage; `roslibrust` remains a good typed alternative for larger ROS graphs. Exact crate APIs/versions change — check `roslibrust` docs if you prefer it, but the structure is:
 
 ```rust,ignore
 // Cargo.toml: roslibrust = "0.11" (version may differ); serde_json; tokio

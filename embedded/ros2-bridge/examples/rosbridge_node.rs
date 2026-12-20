@@ -1,4 +1,4 @@
-//! Optional native ROS 2 example via `roslibrust`'s rosbridge (WebSocket) backend.
+//! Optional ROS 2 example via direct rosbridge WebSocket JSON (tokio-tungstenite).
 //!
 //! Requires a running `rosbridge_server` (e.g., `ros2 launch rosbridge_server rosbridge_websocket_launch.xml`)
 //! and a firmware transport peer speaking the `robot_firmware` protocol over UDP.
@@ -20,10 +20,10 @@
 
 #[cfg(feature = "rosbridge")]
 mod app {
+    use futures_util::{SinkExt, StreamExt};
     use ros2_bridge::bridge::{BridgeConfig, HostBridge, HostWatchdogAction};
-    use roslibrust::rosbridge::ClientHandle;
-    use roslibrust::{MessageDescriptor, RosMessageType};
     use serde::{Deserialize, Serialize};
+    use serde_json::json;
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
     use tokio::net::UdpSocket;
 
@@ -40,16 +40,6 @@ mod app {
     pub struct Twist {
         pub linear: Vector3,
         pub angular: Vector3,
-    }
-
-    impl RosMessageType for Twist {
-        const DESCRIPTION: MessageDescriptor = MessageDescriptor::new::<Self>(
-            "geometry_msgs/Twist",
-            "*",
-            "",
-            "geometry_msgs/msg/Twist",
-            &[0; 32],
-        );
     }
 
     #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -111,16 +101,6 @@ mod app {
         pub child_frame_id: String,
         pub pose: PoseWithCovariance,
         pub twist: TwistWithCovariance,
-    }
-
-    impl RosMessageType for Odometry {
-        const DESCRIPTION: MessageDescriptor = MessageDescriptor::new::<Self>(
-            "nav_msgs/Odometry",
-            "*",
-            "",
-            "nav_msgs/msg/Odometry",
-            &[0; 32],
-        );
     }
 
     fn now_parts() -> (i32, u32, u32) {
@@ -195,9 +175,30 @@ mod app {
             i += 1;
         }
 
-        let client = ClientHandle::new(url.as_str()).await?;
-        let cmd_sub = client.subscribe::<Twist>("/cmd_vel").await?;
-        let odom_pub = client.advertise::<Odometry>("/odom").await?;
+        let (ws_stream, _) = tokio_tungstenite::connect_async(url.as_str()).await?;
+        let (mut ws_write, mut ws_read) = ws_stream.split();
+        ws_write
+            .send(tokio_tungstenite::tungstenite::Message::Text(
+                json!({
+                    "op": "subscribe",
+                    "topic": "/cmd_vel",
+                    "type": "geometry_msgs/Twist"
+                })
+                .to_string()
+                .into(),
+            ))
+            .await?;
+        ws_write
+            .send(tokio_tungstenite::tungstenite::Message::Text(
+                json!({
+                    "op": "advertise",
+                    "topic": "/odom",
+                    "type": "nav_msgs/Odometry"
+                })
+                .to_string()
+                .into(),
+            ))
+            .await?;
 
         let sock = UdpSocket::bind("0.0.0.0:0").await?;
         sock.connect(&firmware_peer).await?;
@@ -211,8 +212,25 @@ mod app {
 
         loop {
             tokio::select! {
-                msg = cmd_sub.next() => {
-                    last_cmd = (msg.linear.x as f32, msg.angular.z as f32);
+                incoming = ws_read.next() => {
+                    match incoming {
+                        Some(Ok(tokio_tungstenite::tungstenite::Message::Text(text))) => {
+                            if let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) {
+                                if value.get("op").and_then(|v| v.as_str()) == Some("publish")
+                                    && value.get("topic").and_then(|v| v.as_str()) == Some("/cmd_vel")
+                                {
+                                    if let Some(msg) = value.get("msg") {
+                                        if let Ok(twist) = serde_json::from_value::<Twist>(msg.clone()) {
+                                            last_cmd = (twist.linear.x as f32, twist.angular.z as f32);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Some(Ok(tokio_tungstenite::tungstenite::Message::Close(_))) | None => break Ok(()),
+                        Some(Err(e)) => return Err(Box::new(e)),
+                        _ => {}
+                    }
                 }
                 _ = tick.tick() => {
                     let now_ms = start.elapsed().as_millis() as u32;
@@ -230,7 +248,12 @@ mod app {
                 }
                 _ = odom_tick.tick() => {
                     let msg = build_odometry(&host);
-                    let _ = odom_pub.publish(&msg).await;
+                    let payload = json!({"op": "publish", "topic": "/odom", "msg": msg});
+                    let _ = ws_write
+                        .send(tokio_tungstenite::tungstenite::Message::Text(
+                            payload.to_string().into(),
+                        ))
+                        .await;
                 }
             }
         }
