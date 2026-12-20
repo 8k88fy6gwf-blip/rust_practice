@@ -3,6 +3,7 @@ name = "embedded_sim"
 version = "0.1.0"
 edition = "2021"
 description = "Host-side simulation library for the embedded Rust & robotics section"
+license = "MIT"
 
 [features]
 default = ["std"]

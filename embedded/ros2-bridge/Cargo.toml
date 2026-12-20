@@ -3,6 +3,7 @@ name = "ros2_bridge"
 version = "0.1.0"
 edition = "2021"
 description = "Host Rust bridge tutorial project: ROS 2-style /cmd_vel + odometry with fake firmware and protocol tests"
+license = "MIT"
 
 [features]
 default = []

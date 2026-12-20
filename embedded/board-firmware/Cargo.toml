@@ -3,6 +3,7 @@ name = "board_firmware"
 version = "0.1.0"
 edition = "2021"
 description = "Flashable bare-metal STM32F411 board firmware template (raw MMIO blinky + Cortex-M runtime)"
+license = "MIT"
 
 [dependencies]
 cortex-m = "0.7"
