@@ -21,4 +21,5 @@
 
 pub mod bridge;
 pub mod fake;
+pub mod isotp;
 pub mod transport;

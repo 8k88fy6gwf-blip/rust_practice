@@ -26,6 +26,7 @@ cargo run -- --udp     # same demo over real localhost UDP sockets
 cargo run --example tcp_demo                         # length-prefixed TCP loopback demo
 cargo test --features serial                         # optional serial transport compile/test
 cargo check --features rosbridge --example rosbridge_node   # optional native ROS 2 example
+cargo check --features can                           # optional Linux SocketCAN ISO-TP transport
 ```
 
 ### Real transports
@@ -37,6 +38,7 @@ cargo check --features rosbridge --example rosbridge_node   # optional native RO
 | TCP | `transport::TcpLink` | Length-prefixed (`u16` BE + payload) reliable stream; loopback integration test + `tcp_demo` example; detects EOF/disconnect |
 | Serial (optional) | `transport::SerialLink` (`--features serial`) | Length-prefixed framing over UART/USB-CDC/RS-485 adapter via `serialport` (`default-features=false`); e.g. `SerialLink::open("/dev/ttyUSB0", 115_200)` |
 | ROS 2 (optional) | `examples/rosbridge_node.rs` (`--features rosbridge`) | Real `roslibrust` node via rosbridge: subscribes `geometry_msgs/Twist` `/cmd_vel`, publishes `nav_msgs/Odometry` `/odom`, resends 20 Hz setpoints with lease, host watchdog zero-stop, UDP firmware link |
+| CAN / ISO-TP (optional) | `isotp` (`--features can`) | Classic CAN ISO-TP SF/FF/CF fragmentation/reassembly (≤4095 bytes, sequence wrap, padding) plus Linux `SocketCAN` `isotp::can::CanLink::open("can0", id)`, `send_payload`, `recv_payload(timeout)` |
 
 `rosbridge_node` run (requires a ROS 2 `rosbridge_server` on WebSocket port 9090 and firmware/UDP peer):
 
@@ -46,6 +48,33 @@ cargo run --example rosbridge_node --features rosbridge -- \
 ```
 
 It defines typed `Twist`/`Odometry` messages with `RosMessageType` descriptors manually (no ROS build/colcon required). For production add TF (`odom → base_link`), diagnostics/battery topics, and your preferred transport; keep hard real-time motor/safety loops on the MCU and the firmware lease/watchdog authoritative. HTTP/TCP to rosbridge is soft real-time — do not route raw motor PWM through it.
+
+### CAN / ISO-TP transport (`src/isotp.rs`)
+
+`isotp::encode_isotp` / `decode_isotp` implement Classic CAN (8-byte) ISO-TP framing (Single Frame ≤7 bytes, First Frame + Consecutive Frames up to 4095 bytes, sequence 1..15→0..15, `0xCC` padding) with tests for single/multi-frame, sequence wrap and error cases. With `--features can`, `isotp::can::CanLink` wraps a Linux SocketCAN socket (`can0`):
+
+```bash
+# bring up a virtual or physical interface first, e.g.:
+#   sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
+cargo check --features can
+```
+
+```rust
+use ros2_bridge::isotp;
+let frames = isotp::encode_isotp(&payload)?;          // Vec<[u8; 8]>
+let payload = isotp::decode_isotp(&frames)?;
+#[cfg(feature = "can")]
+let mut link = isotp::can::CanLink::open("can0", 0x123)?;
+link.send_payload(&payload)?;
+let received = link.recv_payload(std::time::Duration::from_millis(100))?;
+```
+
+### Gazebo / Webots / Rerun demo assets
+
+- `ros2/rover.urdf` — differential-drive rover with Gazebo ROS diff-drive plugin (`/cmd_vel`, `/odom`) and 2-D lidar.
+- `ros2/sim.launch.py` — launches Gazebo Classic + `robot_state_publisher` + `spawn_entity`.
+- `ros2/README.md` — Gazebo/Webots run steps, rosbridge connection, and Rerun visualization guide.
+- `examples/rerun_telemetry.py` — optional `rerun-sdk` script logging 3D pose, trajectory, wheel RPM and IMU acceleration (swap `simulate()` for live decoded frames).
 
 ### UDP transport (`src/transport.rs`)
 

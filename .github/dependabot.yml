@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "cargo"
+    directories:
+      - "/"
+      - "/leetcode"
+      - "/leetcode/easy_medium"
+      - "/interview"
+      - "/projects/task-cli"
+      - "/projects/tokio-service"
+      - "/projects/web-api"
+      - "/tools/quiz_cli"
+      - "/grader"
+      - "/grader/tools/gen_rs"
+      - "/embedded/sim"
+      - "/embedded/drivers"
+      - "/embedded/firmware-template"
+      - "/embedded/board-firmware"
+      - "/embedded/ros2-bridge"
+    schedule:
+      interval: "weekly"

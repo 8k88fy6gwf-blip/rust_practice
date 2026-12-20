@@ -8,6 +8,10 @@ description = "Flashable bare-metal STM32F411 board firmware template (raw MMIO 
 cortex-m = "0.7"
 cortex-m-rt = "0.7"
 panic-halt = "0.2"
+embedded-hal = "1.0"
+embedded_sim = { path = "../sim", default-features = false, features = ["libm"] }
+robot_firmware = { path = "../firmware-template" }
+robot_drivers = { path = "../drivers" }
 
 [profile.release]
 opt-level = "s"

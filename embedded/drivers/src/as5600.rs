@@ -186,6 +186,45 @@ fn decode_status(raw: u8) -> MagnetStatus {
     }
 }
 
+#[cfg(feature = "async")]
+impl<I2C> As5600<I2C>
+where
+    I2C: embedded_hal_async::i2c::I2c,
+{
+    /// Async variant of [`Self::read_status`] using `embedded-hal-async`.
+    pub async fn read_status_async(&mut self) -> Result<MagnetStatus, Error<I2C::Error>> {
+        let mut buf = [0u8; 1];
+        self.i2c
+            .write_read(self.address, &[REG_STATUS], &mut buf)
+            .await
+            .map_err(Error::Bus)?;
+        Ok(decode_status(buf[0]))
+    }
+
+    /// Async variant of [`Self::read_raw_angle`].
+    pub async fn read_raw_angle_async(&mut self) -> Result<u16, Error<I2C::Error>> {
+        let mut buf = [0u8; 2];
+        self.i2c
+            .write_read(self.address, &[REG_RAW_ANGLE_HI], &mut buf)
+            .await
+            .map_err(Error::Bus)?;
+        Ok(((u16::from(buf[0] & 0x0F)) << 8) | u16::from(buf[1]))
+    }
+
+    /// Async checked angle read (status check + raw angle + radians conversion).
+    pub async fn read_angle_checked_async(&mut self) -> Result<f32, Error<I2C::Error>> {
+        let status = self.read_status_async().await?;
+        if !status.magnet_detected {
+            return Err(Error::NoMagnet(status));
+        }
+        if status.magnet_too_strong || status.magnet_too_weak {
+            return Err(Error::MagnetOutOfRange(status));
+        }
+        let raw = self.read_raw_angle_async().await?;
+        Ok(Self::raw_to_radians(raw))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -381,6 +420,87 @@ mod tests {
         assert!(matches!(
             d.write_zero_position(0),
             Err(Error::Bus(MockError))
+        ));
+    }
+}
+
+#[cfg(all(test, feature = "async"))]
+mod async_tests {
+    use super::*;
+    use core::future::Future;
+    use core::task::{Context, Poll};
+
+    fn block_on<F: Future>(future: F) -> F::Output {
+        let mut future = std::boxed::Box::pin(future);
+        let waker = std::task::Waker::noop();
+        let mut cx = Context::from_waker(waker);
+        loop {
+            match future.as_mut().poll(&mut cx) {
+                Poll::Ready(v) => return v,
+                Poll::Pending => std::thread::yield_now(),
+            }
+        }
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    struct AsyncErr;
+
+    impl embedded_hal_async::i2c::Error for AsyncErr {
+        fn kind(&self) -> embedded_hal_async::i2c::ErrorKind {
+            embedded_hal_async::i2c::ErrorKind::Other
+        }
+    }
+
+    struct AsyncMock {
+        regs: [u8; 16],
+    }
+
+    impl embedded_hal_async::i2c::ErrorType for AsyncMock {
+        type Error = AsyncErr;
+    }
+
+    impl embedded_hal_async::i2c::I2c for AsyncMock {
+        async fn transaction(
+            &mut self,
+            _address: u8,
+            operations: &mut [embedded_hal_async::i2c::Operation<'_>],
+        ) -> Result<(), Self::Error> {
+            let mut reg = 0usize;
+            for op in operations {
+                match op {
+                    embedded_hal_async::i2c::Operation::Write(bytes) => {
+                        if let Some(&r) = bytes.first() {
+                            reg = usize::from(r) % self.regs.len();
+                        }
+                    }
+                    embedded_hal_async::i2c::Operation::Read(buf) => {
+                        for (i, slot) in buf.iter_mut().enumerate() {
+                            *slot = self.regs[(reg + i) % self.regs.len()];
+                        }
+                    }
+                }
+            }
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn async_angle_and_status_paths() {
+        let mut regs = [0u8; 16];
+        regs[REG_STATUS as usize] = 0b0000_1000;
+        regs[REG_RAW_ANGLE_HI as usize] = 0x04;
+        regs[REG_RAW_ANGLE_HI as usize + 1] = 0x00;
+        let mut driver = As5600::new(AsyncMock { regs });
+        let status = block_on(driver.read_status_async()).unwrap();
+        assert!(status.magnet_detected);
+        assert_eq!(block_on(driver.read_raw_angle_async()).unwrap(), 0x0400);
+        let angle = block_on(driver.read_angle_checked_async()).unwrap();
+        assert!((angle - core::f32::consts::FRAC_PI_2).abs() < 1e-5);
+
+        let mut bad = As5600::new(AsyncMock { regs: [0u8; 16] });
+        assert!(matches!(
+            block_on(bad.read_angle_checked_async()),
+            Err(Error::NoMagnet(_))
         ));
     }
 }

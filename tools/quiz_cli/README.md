@@ -4,6 +4,18 @@ A polished terminal study workspace built with `ratatui` + `crossterm` for the r
 
 Design research, synthesis, plan review, and post-implementation review live in [`DESIGN.md`](DESIGN.md).
 
+## Screenshots
+
+Generated from the real ratatui widget tree via `cargo run --example screenshots` (TestBackend → SVG):
+
+| Question | Revealed | Summary |
+|---|---|---|
+| ![Question screen](screenshots/question.svg) | ![Revealed answer screen](screenshots/revealed.svg) | ![Session summary](screenshots/summary.svg) |
+
+| References library | Reference search/detail | Help overlay |
+|---|---|---|
+| ![References library](screenshots/references.svg) | ![Reference detail](screenshots/reference_detail.svg) | ![Help overlay](screenshots/help.svg) |
+
 ## Run
 
 ```bash

@@ -28,6 +28,9 @@ A local grading harness written in Rust for your own Rust solutions to **all 292
 # Extra commands
 ./grader/grade list --track hard          # show [x] submitted status
 ./grader/grade hint 42                    # hint + target complexity + paths
+./grader/grade dashboard                  # grade submitted files + progress dashboard
+./grader/grade dashboard --track hard     # one track progress
+./grader/grade dashboard --jobs 4 --json  # parallel JSON dashboard
 ./grader/grade selfcheck                  # sanity-check grader against reference solutions
 ./grader/grade --help                     # full CLI help
 ```
@@ -57,6 +60,12 @@ submissions/
 | `hard` (`module`) | `hard/p0004_*` | The full skeleton file: required types/structs + `impl`/functions with bodies filled in. Do **not** include tests (hidden tests are compiled in a wrapper module alongside your file). |
 | `easy_medium` (`function`) | `easy_medium/p0001_two_sum.rs` | Just the `pub fn ...` item (plus any `use`/private helpers you want). The grader splices it into the reference module and runs the module's test suite; other functions stay intact, so any failing test means your function is wrong. |
 | `easy_medium` (`special` designs) | 146 LRU Cache, 155 MinStack, 173 BSTIterator, 208 Trie, 211 WordDictionary, 355 Twitter, 380 RandomizedSet | A self-contained implementation of the public type/API in the skeleton; private fields/helpers are up to you (use unique helper names; the harness provides `TreeNode` for 173). |
+
+### Feedback details
+
+- **Assertion attribution:** on failing tests, the grader maps the hidden-test panic line back to the exact harness assertion and prints `! assertion: ...` alongside left/right values.
+- **Clippy idiom hints:** when `clippy-driver` is available, submissions are linted in metadata-only mode and warnings whose span falls inside your submitted lines are printed as `clippy: ...` (plus a hint). Compiler warnings remain separate.
+- **Dashboard:** `dashboard` grades submitted files (default `--track all`, optional `--jobs N`, `--json`) and prints per-track submitted/progress bars, pass/target rates, and a "Needs attention" list.
 
 ## How grading works
 

@@ -313,6 +313,152 @@ pub fn rrt_plan(
     None
 }
 
+/// RRT\* (asymptotically-optimal RRT variant) in continuous 2-D with circular
+/// obstacles and deterministic seeding.
+///
+/// Differences from [`rrt_plan`]: new nodes choose the cheapest nearby parent
+/// within `rewire_radius` and nearby existing nodes are rewired through the new
+/// node when that shortens their root path. Runs all `max_iterations` (when a
+/// goal connection is found early, keeps improving until the iteration budget)
+/// and returns the lowest-cost goal connection found.
+pub fn rrt_star_plan(
+    start: (f32, f32),
+    goal: (f32, f32),
+    obstacles: &[CircleObstacle],
+    config: RrtConfig,
+    rewire_radius: f32,
+    seed: u64,
+) -> Option<Vec<(f32, f32)>> {
+    if !start.0.is_finite()
+        || !start.1.is_finite()
+        || !goal.0.is_finite()
+        || !goal.1.is_finite()
+        || !config.step_size.is_finite()
+        || config.step_size <= 0.0
+        || !config.goal_radius.is_finite()
+        || config.goal_radius <= 0.0
+        || !rewire_radius.is_finite()
+        || rewire_radius <= 0.0
+        || !config.x_bounds.0.is_finite()
+        || !config.x_bounds.1.is_finite()
+        || config.x_bounds.1 <= config.x_bounds.0
+        || !config.y_bounds.0.is_finite()
+        || !config.y_bounds.1.is_finite()
+        || config.y_bounds.1 <= config.y_bounds.0
+    {
+        return None;
+    }
+    if segment_clear(start, goal, obstacles) {
+        return Some(vec![start, goal]);
+    }
+    if config.max_iterations == 0 {
+        return None;
+    }
+    let rng = &mut Lcg::new(seed);
+    let mut nodes: Vec<(f32, f32)> = vec![start];
+    let mut parents: Vec<usize> = vec![usize::MAX];
+    let mut costs: Vec<f32> = vec![0.0];
+    let rewire_r2 = rewire_radius * rewire_radius;
+    let goal_sample_rate = if config.goal_sample_rate.is_finite() {
+        config.goal_sample_rate.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let gr2 = config.goal_radius * config.goal_radius;
+    let mut best_goal: Option<(usize, f32)> = None;
+
+    for _ in 0..config.max_iterations {
+        let sample = if rng.uniform01() < goal_sample_rate {
+            goal
+        } else {
+            (
+                rng.range(config.x_bounds.0, config.x_bounds.1),
+                rng.range(config.y_bounds.0, config.y_bounds.1),
+            )
+        };
+        // Nearest existing node to the sample.
+        let mut nearest = 0usize;
+        let mut best_d2 = f32::INFINITY;
+        for (i, &n) in nodes.iter().enumerate() {
+            let d = dist2(n, sample);
+            if d < best_d2 {
+                best_d2 = d;
+                nearest = i;
+            }
+        }
+        let base = nodes[nearest];
+        let dx = sample.0 - base.0;
+        let dy = sample.1 - base.1;
+        let d = math::sqrt(dx * dx + dy * dy);
+        if d < 1e-9 {
+            continue;
+        }
+        let new_point = if d <= config.step_size {
+            sample
+        } else {
+            let scale = config.step_size / d;
+            (base.0 + dx * scale, base.1 + dy * scale)
+        };
+
+        // Choose the lowest-cost collision-free parent within rewire_radius
+        // (falls back to the nearest node if no neighbor is in range).
+        let mut best_parent = nearest;
+        let mut best_cost = costs[nearest] + math::sqrt(dist2(base, new_point));
+        for (i, &n) in nodes.iter().enumerate() {
+            if dist2(n, new_point) <= rewire_r2 && segment_clear(n, new_point, obstacles) {
+                let c = costs[i] + math::sqrt(dist2(n, new_point));
+                if c < best_cost {
+                    best_cost = c;
+                    best_parent = i;
+                }
+            }
+        }
+        if !segment_clear(nodes[best_parent], new_point, obstacles) {
+            continue;
+        }
+        let new_idx = nodes.len();
+        nodes.push(new_point);
+        parents.push(best_parent);
+        costs.push(best_cost);
+
+        // Rewire nearby nodes through the new node if it shortens their path.
+        for i in 0..new_idx {
+            if dist2(nodes[i], new_point) <= rewire_r2
+                && segment_clear(nodes[i], new_point, obstacles)
+            {
+                let c = best_cost + math::sqrt(dist2(nodes[i], new_point));
+                if c + 1e-5 < costs[i] {
+                    parents[i] = new_idx;
+                    costs[i] = c;
+                }
+            }
+        }
+
+        // Track the best collision-free goal connection found so far.
+        if dist2(new_point, goal) <= gr2 && segment_clear(new_point, goal, obstacles) {
+            let total = costs[new_idx] + math::sqrt(dist2(new_point, goal));
+            if best_goal.is_none_or(|(_, c)| total < c) {
+                best_goal = Some((new_idx, total));
+            }
+        }
+    }
+
+    let (goal_parent, _) = best_goal?;
+    let mut path = vec![goal];
+    let mut cur = goal_parent;
+    while cur != usize::MAX {
+        path.push(nodes[cur]);
+        cur = parents[cur];
+    }
+    path.reverse();
+    Some(path)
+}
+
+/// Total Euclidean length of a waypoint polyline.
+pub fn path_length(path: &[(f32, f32)]) -> f32 {
+    path.windows(2).map(|w| math::sqrt(dist2(w[0], w[1]))).sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -428,5 +574,59 @@ mod tests {
                 radius: 0.5
             }]
         ));
+    }
+
+    #[test]
+    fn rrt_star_direct_validity_and_obstacle_optimality() {
+        let cfg = RrtConfig {
+            step_size: 0.3,
+            max_iterations: 2500,
+            goal_radius: 0.25,
+            goal_sample_rate: 0.1,
+            x_bounds: (-1.0, 6.0),
+            y_bounds: (-2.0, 2.0),
+        };
+        let direct = rrt_star_plan((0.0, 0.0), (5.0, 0.0), &[], cfg, 0.8, 1).unwrap();
+        assert_eq!(direct, vec![(0.0, 0.0), (5.0, 0.0)]);
+
+        let obstacles = [CircleObstacle {
+            x: 2.5,
+            y: 0.0,
+            radius: 0.9,
+        }];
+        let star = rrt_star_plan((0.0, 0.0), (5.0, 0.0), &obstacles, cfg, 0.8, 7)
+            .expect("RRT* path around obstacle");
+        let rrt = rrt_plan((0.0, 0.0), (5.0, 0.0), &obstacles, cfg, 7).unwrap();
+        assert_eq!(star.first().copied(), Some((0.0, 0.0)));
+        assert_eq!(star.last().copied(), Some((5.0, 0.0)));
+        for w in star.windows(2) {
+            assert!(segment_clear(w[0], w[1], &obstacles), "collision {w:?}");
+        }
+        assert!(star.len() >= 3);
+        assert!(
+            path_length(&star) <= path_length(&rrt) + 1e-3,
+            "star={} rrt={}",
+            path_length(&star),
+            path_length(&rrt)
+        );
+    }
+
+    #[test]
+    fn rrt_star_invalid_inputs_are_safe() {
+        let cfg = RrtConfig::default();
+        assert!(rrt_star_plan((f32::NAN, 0.0), (1.0, 1.0), &[], cfg, 0.5, 1).is_none());
+        assert!(rrt_star_plan((0.0, 0.0), (1.0, 1.0), &[], cfg, 0.0, 1).is_none());
+        let blocked = RrtConfig {
+            max_iterations: 100,
+            x_bounds: (0.0, 2.0),
+            y_bounds: (0.0, 2.0),
+            ..cfg
+        };
+        let obstacle = [CircleObstacle {
+            x: 1.0,
+            y: 1.0,
+            radius: 2.0,
+        }];
+        assert!(rrt_star_plan((0.0, 0.0), (1.0, 1.0), &obstacle, blocked, 0.5, 3).is_none());
     }
 }

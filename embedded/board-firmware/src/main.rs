@@ -14,6 +14,8 @@
 #![no_main]
 
 use core::ptr::{read_volatile, write_volatile};
+mod robot;
+
 use cortex_m_rt::entry;
 use panic_halt as _;
 
@@ -43,7 +45,16 @@ fn main() -> ! {
         );
     }
 
+    // Integrated rover core: real firmware loops would feed host bytes into
+    // `core.handle_host_bytes`, read sensors/encoders, call `core.tick(...)`, and
+    // write the returned duties to PWM (and telemetry frames back to the host).
+    // Here we only tick it each blink so the integration is compiled/linked.
+    let mut core = robot::RoverCore::new();
+    let mut telemetry = [0u8; 48];
+
     loop {
+        let _ = core.tick(0, 0.0, 0.0, 0.001);
+        let _ = core.encode_heartbeat(0, &mut telemetry);
         // SAFETY: BSRR is write-only MMIO; writing bit 16+13 resets PC13 (LED on
         // for active-low boards), writing bit 13 sets PC13 (LED off).
         unsafe {

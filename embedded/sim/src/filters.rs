@@ -1,6 +1,7 @@
 //! Signal filters used in sensor processing and state estimation.
 
 use crate::kinematics::wrap_to_pi;
+use crate::math;
 
 /// First-order exponential low-pass filter:
 /// `y[k] = y[k-1] + alpha * (x[k] - y[k-1])`.
@@ -262,6 +263,107 @@ impl KalmanFilter1D {
     }
 }
 
+/// Scalar Unscented Kalman Filter for nonlinear 1-D models.
+///
+/// Uses three sigma points (`x0 = mean`, `x± = mean ± sqrt(P)`) with weights
+/// `[0, 1/2, 1/2]` (alpha=1, kappa=0), i.e., the standard unscented transform
+/// for `n = 1`. Predict accepts a nonlinear state transition `f(x)`; update
+/// accepts a nonlinear measurement function `h(x)`.
+#[derive(Debug, Clone, Copy)]
+pub struct Ukf1D {
+    mean: f32,
+    variance: f32,
+    process_noise: f32,
+    measurement_noise: f32,
+}
+
+impl Ukf1D {
+    pub fn new(mean: f32, variance: f32, process_noise: f32, measurement_noise: f32) -> Self {
+        let finite_nonneg = |v: f32, default: f32| {
+            if v.is_finite() && v >= 0.0 {
+                v
+            } else {
+                default
+            }
+        };
+        Self {
+            mean: if mean.is_finite() { mean } else { 0.0 },
+            variance: finite_nonneg(variance, 0.0),
+            process_noise: finite_nonneg(process_noise, 0.0),
+            measurement_noise: finite_nonneg(measurement_noise, 1e-3),
+        }
+    }
+
+    pub fn state(&self) -> f32 {
+        self.mean
+    }
+
+    pub fn covariance(&self) -> f32 {
+        self.variance
+    }
+
+    fn sigma_points(&self) -> [f32; 3] {
+        let spread = math::sqrt(self.variance.max(0.0));
+        [self.mean, self.mean + spread, self.mean - spread]
+    }
+
+    /// Propagate sigma points through `f`, then add process noise.
+    pub fn predict(&mut self, f: impl Fn(f32) -> f32) {
+        let pts = self.sigma_points();
+        let y = [f(pts[0]), f(pts[1]), f(pts[2])];
+        if y.iter().any(|v| !v.is_finite()) {
+            return;
+        }
+        let mean = 0.5 * (y[1] + y[2]);
+        let d1 = y[1] - mean;
+        let d2 = y[2] - mean;
+        let var = 0.5 * (d1 * d1 + d2 * d2) + self.process_noise;
+        self.mean = mean;
+        self.variance = var.max(0.0);
+    }
+
+    /// Fuse a scalar measurement through nonlinear `h(x)`.
+    pub fn update(&mut self, measurement: f32, h: impl Fn(f32) -> f32) {
+        if !measurement.is_finite() {
+            return;
+        }
+        let pts = self.sigma_points();
+        let z = [h(pts[0]), h(pts[1]), h(pts[2])];
+        if z.iter().any(|v| !v.is_finite()) {
+            return;
+        }
+        let z_mean = 0.5 * (z[1] + z[2]);
+        let dz1 = z[1] - z_mean;
+        let dz2 = z[2] - z_mean;
+        let s = 0.5 * (dz1 * dz1 + dz2 * dz2) + self.measurement_noise;
+        if !s.is_finite() || s <= 0.0 {
+            return;
+        }
+        // Cross covariance between state sigma spread and measurement sigma spread.
+        let cross =
+            0.25 * ((pts[1] - pts[0]) * (z[1] - z_mean) + (pts[2] - pts[0]) * (z[2] - z_mean));
+        let k = cross / s;
+        self.mean += k * (measurement - z_mean);
+        self.variance = (self.variance - k * s * k).max(0.0);
+        if !self.mean.is_finite() || !self.variance.is_finite() {
+            self.mean = 0.0;
+            self.variance = 0.0;
+        }
+    }
+
+    /// Convenience predict + update helper.
+    pub fn step(
+        &mut self,
+        measurement: f32,
+        f: impl Fn(f32) -> f32,
+        h: impl Fn(f32) -> f32,
+    ) -> f32 {
+        self.predict(f);
+        self.update(measurement, h);
+        self.mean
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -378,5 +480,44 @@ mod tests {
         let mut exact = KalmanFilter1D::new(0.0, 0.0, 0.0, 0.0);
         assert_eq!(exact.update(2.0), 2.0);
         assert_eq!(exact.covariance(), 0.0);
+    }
+
+    #[test]
+    fn ukf_linear_model_tracks_constant_and_reduces_covariance() {
+        let mut ukf = Ukf1D::new(0.0, 1.0, 0.01, 0.5);
+        let p0 = ukf.covariance();
+        let mut out = 0.0;
+        for i in 0..400 {
+            let z = if i % 2 == 0 { 3.2 } else { 2.8 };
+            out = ukf.step(z, |x| x, |x| x);
+        }
+        assert!((out - 3.0).abs() < 0.1, "out={out}");
+        assert!(ukf.covariance() < p0);
+    }
+
+    #[test]
+    fn ukf_handles_nonlinear_transition_and_measurement() {
+        // Nonlinear state transition f(x) = 0.9*x; h(x) = x*x (squared sensor).
+        let mut ukf = Ukf1D::new(2.0, 0.25, 0.001, 0.05);
+        for _ in 0..20 {
+            ukf.predict(|x| 0.9 * x);
+            let expected = ukf.state();
+            ukf.update(expected * expected, |x| x * x);
+        }
+        // Estimate should remain near the fixed point of x -> 0.9x with x^2 sensor.
+        assert!(ukf.state().is_finite() && ukf.covariance().is_finite());
+        assert!(ukf.state().abs() < 1.5, "state={}", ukf.state());
+    }
+
+    #[test]
+    fn ukf_invalid_inputs_are_safe() {
+        let mut ukf = Ukf1D::new(f32::NAN, -1.0, -2.0, -3.0);
+        ukf.predict(|x| x + 1.0);
+        ukf.update(f32::NAN, |x| x);
+        ukf.predict(|_| f32::NAN);
+        ukf.update(1.0, |_| f32::NAN);
+        assert!(ukf.state().is_finite());
+        assert!(ukf.covariance().is_finite());
+        assert!(ukf.covariance() >= 0.0);
     }
 }

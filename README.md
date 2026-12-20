@@ -1,5 +1,7 @@
 # rust_practice
 
+[![CI](https://github.com/8k88fy6gwf-blip/rust_practice/actions/workflows/ci.yml/badge.svg)](https://github.com/8k88fy6gwf-blip/rust_practice/actions/workflows/ci.yml)
+
 Rust practice repository: algorithms, Rust interview preparation, systems/performance projects, and an optimization course.
 
 ## Contents
@@ -29,6 +31,7 @@ Rust practice repository: algorithms, Rust interview preparation, systems/perfor
   - `ros2-bridge/` — ROS 2/micro-ROS/Zenoh host bridge with in-memory fake firmware + real localhost UDP transport (`UdpLink`), fake-hardware integration tests (14 tests)
   - `QUESTIONS.md` + `FLASHCARDS.md` — embedded/robotics banks in `tools/quiz_cli` (`--source embedded-questions|embedded-cards|embedded`); `tools/quiz_cli` is now a polished **ratatui study workspace** (typographic sidebar + focus-ring workspace, 4-level Again/Hard/Good/Easy recall grading with persistent spaced repetition (`--progress`, `--due`, `--weakest`, next-review intervals), review queue, bookmarks, streak/timer, Pair Study team mode, custom `--deck` community decks, Markdown report export, searchable References Library with detail view + OSC 52 URL copy, scrim help modal, TrueColor/256/16/NO_COLOR semantic themes with `--color`, calm redraws, 57 tests, `--plain` fallback; design notes in `tools/quiz_cli/DESIGN.md`)
 - **`sort-bench/`** — a parallel sorting benchmark (bubble sort vs merge sort) in C and Rust, with the optimization course (`JOURNEY.md`, `OPTIMIZATIONS.md`, `RUST_TECHNIQUES.md`, `C_TECHNIQUES.md`, `README.md`).
+- **Automation & quality** — GitHub Actions CI (host tests, embedded target checks, ARM64 sort-bench, optional ROS 2/serial features, cargo-deny, cargo-audit, llvm-cov summary), Dependabot, `deny.toml`, PR/issue templates.
 - **`LICENSE` / `CONTRIBUTING.md`** — MIT license (Copyright 2026 rust_practice contributors) + contribution/check guide (see `RUST_REFERENCES.md` for the curated learning/reference map).
 - **`scripts/check_docs.py`** — documentation/link consistency validator.
 - **`.github/workflows/ci.yml`** — CI running docs checks, fmt, clippy, and tests for every crate (including easy_medium, web-api, quiz_cli, embedded/sim).

@@ -15,15 +15,15 @@ cargo doc --open    # API docs
 | [`pid`](src/pid.rs) | `Pid`, `PidConfig`: derivative-on-measurement, derivative low-pass, output/integral clamps, conditional-integration anti-windup, invalid-dt/NaN guards | Motor velocity/position loops, attitude control, line follower |
 | [`kinematics`](src/kinematics.rs) | `Pose2D`, `wrap_to_pi`, `DifferentialDrive` (forward/inverse, curvature-preserving clamping, ticks↔meters, exact-arc integration), `Ackermann` bicycle model | Base controller, wheel odometry, `cmd_vel` → wheel speeds |
 | [`odometry`](src/odometry.rs) | `Odometry`: pose integration from ticks, wheel distances, or velocities | Encoder odometry on MCU/ROS base node |
-| [`filters`](src/filters.rs) | `LowPass`, `MovingAverage<N>` (no alloc), `ComplementaryFilter` (gyro+accel), `KalmanFilter1D` | IMU attitude, battery/current smoothing, sensor noise |
+| [`filters`](src/filters.rs) | `LowPass`, `MovingAverage<N>` (no alloc), `ComplementaryFilter` (gyro+accel), `KalmanFilter1D`, `Ukf1D` (scalar nonlinear unscented KF) | IMU attitude, battery/current smoothing, sensor noise, nonlinear sensors |
 | [`transform`](src/transform.rs) | `Vec3`, `Quat` (axis-angle, ZYX Euler, Hamilton multiply, rotate, inverse, slerp), conventions documented | IMU orientation, arm/robot frames, TF-like transforms |
-| [`profile`](src/profile.rs) | `TrapezoidalProfile`: signed point-to-point motion with max velocity/acceleration, position/velocity/acceleration samples | Stepper/servo/arm trajectories, smooth velocity setpoints |
+| [`profile`](src/profile.rs) | `TrapezoidalProfile` and jerk-limited `SCurveProfile` (7-phase rest-to-rest, peak velocity via bisection, position/velocity/acceleration samples) | Stepper/servo/arm trajectories, smooth velocity setpoints |
 | [`pure_pursuit`](src/pure_pursuit.rs) | `PurePursuit`, `select_lookahead`: robot-frame target, curvature `2y/d²`, angular velocity, polyline lookahead | Local path follower |
 | [`arm`](src/arm.rs) | `TwoLinkArm` (analytic FK/IK, Jacobian, velocity), `ThreeLinkArm` (Jacobian + damped least-squares numerical IK) | Robot arm kinematics/IK |
 | [`noise`](src/noise.rs) | `Lcg` RNG, Gaussian noise, `NoisyEncoder` (quantization/slip), `ImuNoiseModel` (bias walk + white noise) | Realistic sensor simulation/fault injection |
 | [`ekf`](src/ekf.rs) | `PoseEkf`: 3-state `[x,y,theta]` EKF with differential-drive prediction, position/yaw updates, wrapped innovations | State estimation/fusion on robot |
 | [`particle_filter`](src/particle_filter.rs) (host) | `ParticleFilter2D` with range landmarks, systematic resampling, ESS, circular-mean pose | Monte Carlo localization |
-| [`planning`](src/planning.rs) (host) | `GridMap` + A* (8-connected, no corner cutting), `CircleObstacle`, `rrt_plan` (deterministic RRT) | Path planning labs/Nav2 concepts |
+| [`planning`](src/planning.rs) (host) | `GridMap` + A* (8-connected, no corner cutting), `CircleObstacle`, `rrt_plan` (deterministic RRT), `rrt_star_plan` (RRT* with choose-parent/rewiring), `path_length` | Path planning labs/Nav2 concepts |
 | [`robot`](src/robot.rs) (host) | `MotorPlant`, `RobotConfig`, `DiffDriveRobot`, `simulate_path_follow`: two motor plants + wheel velocity PIDs + odometry + pure pursuit | End-to-end firmware control loop model |
 | [`math`](src/math.rs) | `std`/`libm` float shim used by `no_std` core modules | No_std portability layer |
 

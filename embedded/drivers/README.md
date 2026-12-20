@@ -22,6 +22,11 @@ Features:
 - `read_angle_checked` for safety-relevant feedback (rejects no-magnet/out-of-range).
 - `write_zero_position` / `write_max_position` register writes.
 - No allocation, `#![forbid(unsafe_code)]`, typed `Error<E>` preserving bus errors.
+- Optional `async` feature (`embedded-hal-async`): `read_status_async`, `read_raw_angle_async`, `read_angle_checked_async` for Embassy/Tokio embedded executors:
+  ```rust
+  // Cargo.toml: robot_drivers = { path = "...", features = ["async"] }
+  let angle = enc.read_angle_checked_async().await?;
+  ```
 
 Check the exact AS5600 variant/module wiring (pull-ups, magnet air gap, optional clock stretching) and the datasheet for permanent programming (burn) commands — writing ZPOS/MPOS registers is volatile unless burned per datasheet.
 
@@ -48,6 +53,18 @@ let scaled = imu.read_scaled()?;      // 12-byte burst; ±16g / ±2000dps scalin
 ```
 
 Always verify configuration bitfields and sensitivity values against the exact sensor variant/datasheet revision; burst data is big-endian two's-complement.
+
+### `vl53l0x` — VL53L0X ToF ranging sensor (I2C)
+
+Minimal register-level helper: validates `MODEL_ID == 0xEE`, exposes raw register reads/writes and `read_range_mm_raw()` (16-bit big-endian from `0x00`). ST's full Ultra Lite Driver calibration/SPAD sequence is intentionally not included — pair with ULD for production accuracy. Uses `embedded-hal` I2C, allocation-free, unit-tested with a mock bus.
+
+### `tmc2209` — TMC2209 stepper UART interface
+
+Implements the TMC2209 single-wire UART frame format over any `embedded-io` `Read + Write` stream: `[0x05, addr, reg|0x80, data BE(4), crc8-atm]`. Includes `crc8_atm`, `encode_write_frame`, `encode_read_frame`, `decode_reply_frame`, and `Tmc2209::write_register` / `read_register` (validates reply sync/address/register/CRC, handles partial reads). Callers handle half-duplex transceiver direction/echo. Registers module includes `GCONF`, `GSTAT`, `IFCNT`, `IHOLD_IRUN`, `VACTUAL`, `CHOPCONF`, `DRV_STATUS`, etc.
+
+### Async feature
+
+Enable with `--features async`; adds async AS5600 methods backed by `embedded-hal-async` and a mock-bus async test. Default build stays blocking-only.
 
 ## Commands
 

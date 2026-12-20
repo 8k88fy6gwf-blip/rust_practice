@@ -21,6 +21,8 @@ jobs:
           rustup target add thumbv7em-none-eabihf
           cargo check --manifest-path embedded/sim/Cargo.toml --no-default-features --features libm --target thumbv7em-none-eabihf
           cargo check --manifest-path embedded/drivers/Cargo.toml --target thumbv7em-none-eabihf
+          cargo check --manifest-path embedded/drivers/Cargo.toml --features async --target thumbv7em-none-eabihf
+          cargo test --manifest-path embedded/drivers/Cargo.toml --features async
           cargo check --manifest-path embedded/firmware-template/Cargo.toml --target thumbv7em-none-eabihf
           cargo clippy --manifest-path embedded/firmware-template/Cargo.toml --target thumbv7em-none-eabihf -- -D warnings
           cargo fmt --manifest-path embedded/board-firmware/Cargo.toml --check
@@ -30,6 +32,7 @@ jobs:
         run: |
           cargo check --manifest-path embedded/ros2-bridge/Cargo.toml --features serial
           cargo check --manifest-path embedded/ros2-bridge/Cargo.toml --features rosbridge --example rosbridge_node
+          cargo check --manifest-path embedded/ros2-bridge/Cargo.toml --features can
       - name: Format check
         run: |
           for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do
@@ -48,3 +51,54 @@ jobs:
             echo "== test $d"
             (cd "$d" && cargo test)
           done
+
+  arm64-sort-bench:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build and smoke-test parallel sorts (ARM64 NEON)
+        run: |
+          cd sort-bench
+          python3 generate.py -n 200000 -o numbers.bin --seed 1234
+          gcc -O3 -march=native -funroll-loops -pthread -Wall -Wextra -o sort_parallel sort_parallel.c
+          ./sort_parallel numbers.bin 2 | tee original_c.txt
+          grep -q "Outputs match: yes" original_c.txt
+          gcc -O3 -march=native -funroll-loops -pthread -Wall -Wextra -o sort_parallel_readable sort_parallel_readable.c
+          ./sort_parallel_readable numbers.bin 2 | tee readable_c.txt
+          grep -q "Outputs match: yes" readable_c.txt
+          rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C codegen-units=1 -C panic=abort -o sort_parallel_rs sort_parallel.rs
+          ./sort_parallel_rs numbers.bin 2 | tee original_rs.txt
+          grep -q "Outputs match: yes" original_rs.txt
+          rustc --edition 2021 -C opt-level=3 -C target-cpu=native -C codegen-units=1 -C panic=abort -o sort_parallel_readable_rs sort_parallel_readable.rs
+          ./sort_parallel_readable_rs numbers.bin 2 | tee readable_rs.txt
+          grep -q "Outputs match: yes" readable_rs.txt
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-audit,cargo-llvm-cov
+      - name: cargo-deny (licenses, advisories, sources)
+        run: |
+          for m in Cargo.toml leetcode/Cargo.toml leetcode/easy_medium/Cargo.toml interview/Cargo.toml projects/task-cli/Cargo.toml projects/tokio-service/Cargo.toml projects/web-api/Cargo.toml tools/quiz_cli/Cargo.toml grader/Cargo.toml embedded/sim/Cargo.toml embedded/drivers/Cargo.toml embedded/firmware-template/Cargo.toml embedded/ros2-bridge/Cargo.toml; do
+            echo "== deny $m"
+            cargo deny --manifest-path "$m" --config "$GITHUB_WORKSPACE/deny.toml" check
+          done
+      - name: cargo-audit
+        run: |
+          for m in Cargo.toml leetcode/Cargo.toml leetcode/easy_medium/Cargo.toml interview/Cargo.toml projects/task-cli/Cargo.toml projects/tokio-service/Cargo.toml projects/web-api/Cargo.toml tools/quiz_cli/Cargo.toml grader/Cargo.toml embedded/sim/Cargo.toml embedded/drivers/Cargo.toml embedded/firmware-template/Cargo.toml embedded/ros2-bridge/Cargo.toml; do
+            echo "== audit $m"
+            d=$(dirname "$m")
+            (cd "$d" && cargo audit)
+          done
+      - name: Coverage summary (llvm-cov)
+        run: |
+          cargo llvm-cov --manifest-path tools/quiz_cli/Cargo.toml --summary-only
+          cargo llvm-cov --manifest-path grader/Cargo.toml --summary-only
+          cargo llvm-cov --manifest-path embedded/sim/Cargo.toml --summary-only

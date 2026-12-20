@@ -30,14 +30,23 @@ CI checks format, clippy, and a target build for `thumbv7em-none-eabihf` without
 
 ## Integrating the robot core
 
-This binary intentionally contains only bring-up. For a real firmware:
+`src/robot.rs` compiles and links an integrated firmware core into this binary:
 
-1. Add `robot_firmware = { path = "../firmware-template" }` and `robot_drivers = { path = "../drivers" }`.
-2. Choose a HAL (`embassy-stm32` with `stm32f411ce`, `stm32f4xx-hal`, or raw PAC) for clocks, UART DMA, timer PWM, encoder timers, SPI/I2C sensors, watchdog.
-3. Wire the main loop/tasks:
-   - UART RX bytes → `robot_firmware::protocol::FrameParser` → `RoverApp::handle_setpoint/arm/disarm`;
-   - `WheelController` (from `robot_firmware::control`, backed by `embedded_sim` no_std math) + encoder feedback → `MotorPair<SetDutyCycle>` duties;
-   - `RoverApp::tick(now_ms)` each 1 ms timer tick (lease timeout/zero safety), `Odometry`/`Heartbeat`/`Fault` frames out over UART/CAN;
-   - `robot_drivers::{as5600, mpu6050, icm42688}` for sensors;
-   - independent watchdog + hardware e-stop/motor-enable pull-downs.
-4. Keep wheels off the ground and current-limited for first tests; see [`../02_embedded_rust_deep_dive.md`](../02_embedded_rust_deep_dive.md) and [`../firmware-template/README.md`](../firmware-template/README.md).
+- `robot_firmware::protocol::FrameParser` parses host COBS+CRC frames (`Setpoint`, `Arm`, `Disarm`);
+- `robot_firmware::app::RoverApp` enforces arming, command lease/timeouts, slew and limits;
+- `robot_firmware::control::WheelController` turns body twist into wheel duties;
+- `embedded_sim::kinematics::Pose2D` integrates odometry from measured wheel speeds;
+- `robot_firmware::protocol::encode_message` emits `Odometry` / `Heartbeat` frames;
+- `read_absolute_angle<I2C>` wraps `robot_drivers::as5600` for any `embedded-hal` I2C bus.
+
+`main.rs` ticks this core each blink loop so the integration stays build-checked. For real hardware:
+
+1. Choose a HAL (`embassy-stm32` with `stm32f411ce`, `stm32f4xx-hal`, or raw PAC) for clocks, UART DMA, timer PWM, encoder timers, SPI/I2C sensors, watchdog.
+2. In the main loop/tasks:
+   - UART RX bytes → `core.handle_host_bytes(&bytes, now_ms)`;
+   - timer 1 ms tick: read encoders/sensors, call `core.tick(now_ms, left_m_s, right_m_s, dt_s)` and write returned duties via `MotorPair<SetDutyCycle>`;
+   - encode telemetry with `core.encode_odometry(&mut buf)` / `core.encode_heartbeat(now_ms, &mut buf)` and send over UART/CAN;
+   - read steering/joint encoders with `read_absolute_angle(i2c)` (see `robot_drivers::{as5600, mpu6050, icm42688, vl53l0x, tmc2209}`).
+3. Keep wheels off the ground and current-limited for first tests; see [`../02_embedded_rust_deep_dive.md`](../02_embedded_rust_deep_dive.md) and [`../firmware-template/README.md`](../firmware-template/README.md).
+
+Safety invariants stay in firmware: independent watchdog, hardware e-stop/motor-enable pull-downs, and never driving actuators from unvalidated host frames.

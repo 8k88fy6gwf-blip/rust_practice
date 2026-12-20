@@ -68,6 +68,7 @@ struct GradeResult {
     tests_total: usize,
     elapsed_ms: Option<f64>,
     warnings: Vec<String>,
+    clippy_suggestions: Vec<String>,
     details: Vec<String>,
     hints: Vec<String>,
 }
@@ -335,6 +336,7 @@ fn find_function_span(src: &str, name: &str) -> Option<(usize, usize)> {
     None
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 fn replace_function(module_src: &str, name: &str, user_src: &str) -> Result<String, String> {
     let (start, end) = find_function_span(module_src, name)
         .ok_or_else(|| format!("function {name} not found in reference module"))?;
@@ -358,25 +360,30 @@ fn lib_types_source() -> String {
         .join("\n")
 }
 
-fn build_harness(p: &Problem, user_src: &str) -> Result<String, String> {
+/// Build the compile harness plus the 1-based inclusive line range occupied by
+/// the user's submission (used to attribute panic/clippy locations).
+fn build_harness(p: &Problem, user_src: &str) -> Result<(String, usize, usize), String> {
     let allow = "#![allow(dead_code, unreachable_code, unused_braces)]\n";
     match p.kind.as_str() {
         "module" => {
             let tests_rel = p.tests.as_ref().ok_or("missing tests path")?;
             let tests = fs::read_to_string(grader_dir().join(tests_rel))
                 .map_err(|e| format!("cannot read hidden tests: {e}"))?;
-            Ok(format!(
-                "{allow}mod solution {{\n{user_src}\n{tests}\n}}\nfn main() {{}}\n"
-            ))
+            let prefix = format!("{allow}mod solution {{\n");
+            let start = prefix.matches('\n').count() + 1;
+            let end = start + user_src.lines().count().max(1) - 1;
+            let harness = format!("{prefix}{user_src}\n{tests}\n}}\nfn main() {{}}\n");
+            Ok((harness, start, end))
         }
         "special" => {
             let tests_rel = p.tests.as_ref().ok_or("missing tests path")?;
             let tests = fs::read_to_string(grader_dir().join(tests_rel))
                 .map_err(|e| format!("cannot read hidden tests: {e}"))?;
-            Ok(format!(
-                "{allow}{}\n{user_src}\n{tests}\nfn main() {{}}\n",
-                lib_types_source()
-            ))
+            let prefix = format!("{allow}{}\n", lib_types_source());
+            let start = prefix.matches('\n').count() + 1;
+            let end = start + user_src.lines().count().max(1) - 1;
+            let harness = format!("{prefix}{user_src}\n{tests}\nfn main() {{}}\n");
+            Ok((harness, start, end))
         }
         "function" => {
             let module = p.module.as_deref().ok_or("missing module")?;
@@ -386,11 +393,20 @@ fn build_harness(p: &Problem, user_src: &str) -> Result<String, String> {
                 .join(format!("{module}.rs"));
             let ref_src = fs::read_to_string(&ref_path)
                 .map_err(|e| format!("cannot read {ref_path:?}: {e}"))?;
-            let modified = replace_function(&ref_src, func, user_src)?;
-            Ok(format!(
-                "{allow}{}\nmod {module} {{\n{modified}\n}}\nfn main() {{}}\n",
-                lib_types_source()
-            ))
+            let (fn_start, fn_end) = find_function_span(&ref_src, func)
+                .ok_or_else(|| format!("function {func} not found in reference module"))?;
+            let lib = lib_types_source();
+            let prefix = format!("{allow}{lib}\nmod {module} {{\n{}", &ref_src[..fn_start]);
+            let start = prefix.matches('\n').count() + 1;
+            let user_trim = user_src.trim_end();
+            let end = start + user_trim.lines().count().max(1) - 1;
+            let mut harness = String::new();
+            harness.push_str(&prefix);
+            harness.push_str(user_trim);
+            harness.push('\n');
+            harness.push_str(&ref_src[fn_end..]);
+            harness.push_str("\n}\nfn main() {}\n");
+            Ok((harness, start, end))
         }
         other => Err(format!("unknown problem kind {other}")),
     }
@@ -497,6 +513,7 @@ fn grade_one(p: &Problem, sub_dir: &Path, rustc: &str) -> GradeResult {
         tests_total: 0,
         elapsed_ms: None,
         warnings: Vec::new(),
+        clippy_suggestions: Vec::new(),
         details: Vec::new(),
         hints: Vec::new(),
     };
@@ -516,7 +533,7 @@ fn grade_one(p: &Problem, sub_dir: &Path, rustc: &str) -> GradeResult {
             return r;
         }
     };
-    let harness = match build_harness(p, &user_src) {
+    let (harness, user_start, user_end) = match build_harness(p, &user_src) {
         Ok(h) => h,
         Err(e) => {
             r.status = "HARNESS_ERROR".to_string();
@@ -534,7 +551,7 @@ fn grade_one(p: &Problem, sub_dir: &Path, rustc: &str) -> GradeResult {
     };
     let harness_path = td.join("harness.rs");
     let bin_path = td.join("tests_bin");
-    if let Err(e) = fs::write(&harness_path, harness) {
+    if let Err(e) = fs::write(&harness_path, &harness) {
         r.status = "HARNESS_ERROR".to_string();
         r.details.push(format!("cannot write harness: {e}"));
         let _ = fs::remove_dir_all(&td);
@@ -577,6 +594,10 @@ fn grade_one(p: &Problem, sub_dir: &Path, rustc: &str) -> GradeResult {
         .take(5)
         .map(str::to_string)
         .collect();
+    if comp.status == Some(0) {
+        r.clippy_suggestions =
+            collect_clippy_suggestions(&harness_path, &td, (user_start, user_end), &r.warnings);
+    }
     if comp.status != Some(0) {
         r.status = "COMPILE_ERROR".to_string();
         let stderr_lines: Vec<&str> = comp.stderr.lines().collect();
@@ -676,12 +697,85 @@ fn grade_one(p: &Problem, sub_dir: &Path, rustc: &str) -> GradeResult {
                     .take(8)
                     .map(str::to_string)
                     .collect();
+                let mut assertion_lines: Vec<String> = Vec::new();
+                for line in combined.lines() {
+                    if let Some(pos) = line.find("harness.rs:") {
+                        let rest = &line[pos + "harness.rs:".len()..];
+                        if let Some(num) =
+                            rest.split(':').next().and_then(|n| n.parse::<usize>().ok())
+                        {
+                            if let Some(src_line) = harness.lines().nth(num.saturating_sub(1)) {
+                                let snippet = format!("assertion: {}", src_line.trim());
+                                if !assertion_lines.contains(&snippet) {
+                                    assertion_lines.push(snippet);
+                                }
+                            }
+                        }
+                    }
+                }
+                r.details.extend(assertion_lines.into_iter().take(3));
                 r.details.extend(panic);
             }
         }
     }
     finalize_hints(&mut r);
     r
+}
+
+/// Run clippy-driver in metadata-only mode and return lint messages whose span
+/// falls inside the user's submission lines. Silently skips if unavailable.
+fn collect_clippy_suggestions(
+    harness_path: &Path,
+    td: &Path,
+    user_range: (usize, usize),
+    existing_warnings: &[String],
+) -> Vec<String> {
+    let mut cmd = Command::new("clippy-driver");
+    cmd.arg("--edition")
+        .arg("2021")
+        .arg("--test")
+        .arg("--emit=metadata")
+        .arg("-o")
+        .arg(td.join("clippy.rmeta"))
+        .arg(harness_path);
+    let out = match run_with_timeout(cmd, Duration::from_secs(25)) {
+        Ok(o) if !o.timed_out && o.status == Some(0) => o,
+        _ => return Vec::new(),
+    };
+    let warning_bodies: Vec<String> = existing_warnings
+        .iter()
+        .map(|w| w.trim_start_matches("warning:").trim().to_string())
+        .collect();
+    let mut pending: Option<String> = None;
+    let mut suggestions: Vec<String> = Vec::new();
+    for line in out.stderr.lines() {
+        if let Some(msg) = line.strip_prefix("warning: ") {
+            pending = Some(msg.trim().to_string());
+            continue;
+        }
+        if line.starts_with("error") {
+            pending = None;
+            continue;
+        }
+        if let (Some(msg), Some(pos)) = (pending.clone(), line.find("--> ")) {
+            let loc = &line[pos + 4..];
+            if let Some(rest) = loc.split("harness.rs:").nth(1) {
+                if let Some(num) = rest.split(':').next().and_then(|n| n.parse::<usize>().ok()) {
+                    if num >= user_range.0 && num <= user_range.1 {
+                        let is_duplicate = warning_bodies.iter().any(|w| w == &msg);
+                        if !is_duplicate
+                            && !suggestions.iter().any(|s| s.starts_with(&msg))
+                            && suggestions.len() < 4
+                        {
+                            suggestions.push(format!("{msg} (line {num})"));
+                        }
+                    }
+                }
+            }
+            pending = None;
+        }
+    }
+    suggestions
 }
 
 fn finalize_hints(r: &mut GradeResult) {
@@ -711,6 +805,12 @@ fn finalize_hints(r: &mut GradeResult) {
         r.hints.push(format!(
             "Clean up {} compiler warning(s) for more idiomatic Rust.",
             r.warnings.len()
+        ));
+    }
+    if !r.clippy_suggestions.is_empty() {
+        r.hints.push(format!(
+            "Consider {} Clippy suggestion(s) for more idiomatic Rust (see clippy lines above).",
+            r.clippy_suggestions.len()
         ));
     }
 }
@@ -746,6 +846,11 @@ fn print_result(r: &GradeResult) {
     }
     for line in r.details.iter().take(10) {
         println!("       ! {line}");
+    }
+    if !r.clippy_suggestions.is_empty() {
+        for suggestion in r.clippy_suggestions.iter().take(2) {
+            println!("       clippy: {suggestion}");
+        }
     }
     if r.status != "PASS" {
         for line in r.hints.iter().take(3) {
@@ -786,6 +891,217 @@ struct GradeOpts<'a> {
     jobs: usize,
 }
 
+fn grade_many(
+    selected: &[&Problem],
+    sub_dir: &Path,
+    rustc: &str,
+    jobs: usize,
+    print_each: bool,
+) -> Vec<GradeResult> {
+    let jobs = jobs.max(1).min(selected.len().max(1));
+    if jobs == 1 {
+        let mut results = Vec::new();
+        for p in selected {
+            let r = grade_one(p, sub_dir, rustc);
+            if print_each {
+                print_result(&r);
+            }
+            results.push(r);
+        }
+        return results;
+    }
+    let next = AtomicUsize::new(0);
+    let collected: Mutex<Vec<Option<GradeResult>>> =
+        Mutex::new((0..selected.len()).map(|_| None).collect());
+    let print_lock = Mutex::new(());
+    let nsel = selected.len();
+    thread::scope(|scope| {
+        for _ in 0..jobs {
+            scope.spawn(|| loop {
+                let i = next.fetch_add(1, Ordering::Relaxed);
+                if i >= nsel {
+                    break;
+                }
+                let r = grade_one(selected[i], sub_dir, rustc);
+                if print_each {
+                    let _guard = print_lock.lock().unwrap();
+                    print_result(&r);
+                }
+                collected.lock().unwrap()[i] = Some(r);
+            });
+        }
+    });
+    collected
+        .into_inner()
+        .unwrap_or_default()
+        .into_iter()
+        .flatten()
+        .collect()
+}
+
+fn progress_bar(fraction: f64, width: usize) -> String {
+    let clamped = fraction.clamp(0.0, 1.0);
+    let filled = ((clamped * width as f64).round() as usize).min(width);
+    format!("{}{}", "#".repeat(filled), "-".repeat(width - filled))
+}
+
+fn cmd_dashboard(
+    problems: &[Problem],
+    track: &str,
+    jobs: usize,
+    as_json: bool,
+    rustc: &str,
+    sub_dir: &Path,
+) -> i32 {
+    let selected: Vec<&Problem> = problems
+        .iter()
+        .filter(|p| track == "all" || p.track == track)
+        .filter(|p| problem_submitted(p, sub_dir))
+        .collect();
+    let results = grade_many(&selected, sub_dir, rustc, jobs, false);
+    let tracks_to_show: Vec<&str> = match track {
+        "all" => vec!["hard", "easy_medium"],
+        other => vec![other],
+    };
+    let mut track_json = serde_json::Map::new();
+    let mut summary_lines = Vec::new();
+    let mut total_all = 0usize;
+    let mut submitted_all = 0usize;
+    let mut passed_all = 0usize;
+    let mut graded_all = 0usize;
+    let mut target_all = 0usize;
+    let width = 22usize;
+    summary_lines.push(format!(
+        "{:<12} {:>16} {:>7} {:>6} {:>10} {:>8} {:>8}  {}",
+        "Track", "Submitted", "Graded", "Passed", "Needs work", "Compile", "Targets", "Progress"
+    ));
+    for t in &tracks_to_show {
+        let total = problems.iter().filter(|p| p.track == *t).count();
+        let submitted = problems
+            .iter()
+            .filter(|p| p.track == *t && problem_submitted(p, sub_dir))
+            .count();
+        let t_results: Vec<&GradeResult> = results.iter().filter(|r| r.track == *t).collect();
+        let passed = t_results.iter().filter(|r| r.status == "PASS").count();
+        let failed = t_results
+            .iter()
+            .filter(|r| r.status == "FAIL" || r.status == "TIMEOUT")
+            .count();
+        let compile_err = t_results
+            .iter()
+            .filter(|r| {
+                r.status == "COMPILE_ERROR"
+                    || r.status == "COMPILE_TIMEOUT"
+                    || r.status == "HARNESS_ERROR"
+            })
+            .count();
+        let targets = t_results.iter().filter(|r| r.target_met).count();
+        let graded = t_results.len();
+        let frac = if total > 0 {
+            submitted as f64 / total as f64
+        } else {
+            0.0
+        };
+        summary_lines.push(format!(
+            "{:<12} {:>7} / {:<3} ({:>3.0}%) {:>7} {:>6} {:>10} {:>8} {:>8}  [{}]",
+            t,
+            submitted,
+            total,
+            frac * 100.0,
+            graded,
+            passed,
+            failed,
+            compile_err,
+            targets,
+            progress_bar(frac, width)
+        ));
+        total_all += total;
+        submitted_all += submitted;
+        passed_all += passed;
+        graded_all += graded;
+        target_all += targets;
+        track_json.insert(
+            (*t).to_string(),
+            serde_json::json!({
+                "total": total,
+                "submitted": submitted,
+                "graded": graded,
+                "passed": passed,
+                "needs_work": failed,
+                "compile_errors": compile_err,
+                "targets_met": targets,
+            }),
+        );
+    }
+    if tracks_to_show.len() > 1 {
+        let frac = if total_all > 0 {
+            submitted_all as f64 / total_all as f64
+        } else {
+            0.0
+        };
+        summary_lines.push(format!(
+            "{:<12} {:>7} / {:<3} ({:>3.0}%) {:>7} {:>6} {:>10} {:>8} {:>8}  [{}]",
+            "Total",
+            submitted_all,
+            total_all,
+            frac * 100.0,
+            graded_all,
+            passed_all,
+            graded_all - passed_all,
+            0,
+            target_all,
+            progress_bar(frac, width)
+        ));
+    }
+    if as_json {
+        let payload = serde_json::json!({
+            "tracks": track_json,
+            "pass_rate_percent": if graded_all > 0 { 100.0 * passed_all as f64 / graded_all as f64 } else { 0.0 },
+            "target_rate_percent": if graded_all > 0 { 100.0 * target_all as f64 / graded_all as f64 } else { 0.0 },
+            "results": results,
+        });
+        println!("{}", serde_json::to_string_pretty(&payload).unwrap());
+    } else {
+        println!("Rust Practice — Submissions Dashboard\n");
+        for line in &summary_lines {
+            println!("{line}");
+        }
+        if graded_all > 0 {
+            println!(
+                "\nPass rate: {:.1}%   Targets met: {:.1}%   Submitted: {} / {}",
+                100.0 * passed_all as f64 / graded_all as f64,
+                100.0 * target_all as f64 / graded_all as f64,
+                submitted_all,
+                total_all
+            );
+        }
+        let needs: Vec<&GradeResult> = results.iter().filter(|r| r.status != "PASS").collect();
+        if !needs.is_empty() {
+            println!("\nNeeds attention:");
+            for r in needs.iter().take(12) {
+                let tag = if r.status == "COMPILE_ERROR" {
+                    "COMPILE"
+                } else {
+                    r.status.as_str()
+                };
+                println!("  [{}] {} — {}", tag, r.id, r.title);
+                if let Some(hint) = r.hints.last() {
+                    let short: String = hint.chars().take(120).collect();
+                    println!("      hint: {short}");
+                }
+            }
+            if needs.len() > 12 {
+                println!("  ... and {} more", needs.len() - 12);
+            }
+        } else if submitted_all > 0 {
+            println!("\nAll submitted problems pass. Nice work!");
+        } else {
+            println!("\nNo submissions yet — run `grader init --track easy_medium` to start.");
+        }
+    }
+    0
+}
+
 fn cmd_grade(problems: &[Problem], opts: GradeOpts) -> i32 {
     let GradeOpts {
         track,
@@ -811,46 +1127,7 @@ fn cmd_grade(problems: &[Problem], opts: GradeOpts) -> i32 {
         }
         return 1;
     }
-    let jobs = jobs.max(1).min(selected.len().max(1));
-    let results: Vec<GradeResult> = if jobs == 1 {
-        let mut results = Vec::new();
-        for p in &selected {
-            let r = grade_one(p, sub_dir, rustc);
-            if !as_json {
-                print_result(&r);
-            }
-            results.push(r);
-        }
-        results
-    } else {
-        let next = AtomicUsize::new(0);
-        let collected: Mutex<Vec<Option<GradeResult>>> =
-            Mutex::new((0..selected.len()).map(|_| None).collect());
-        let print_lock = Mutex::new(());
-        let nsel = selected.len();
-        thread::scope(|scope| {
-            for _ in 0..jobs {
-                scope.spawn(|| loop {
-                    let i = next.fetch_add(1, Ordering::Relaxed);
-                    if i >= nsel {
-                        break;
-                    }
-                    let r = grade_one(selected[i], sub_dir, rustc);
-                    if !as_json {
-                        let _guard = print_lock.lock().unwrap();
-                        print_result(&r);
-                    }
-                    collected.lock().unwrap()[i] = Some(r);
-                });
-            }
-        });
-        collected
-            .into_inner()
-            .unwrap_or_default()
-            .into_iter()
-            .flatten()
-            .collect()
-    };
+    let results = grade_many(&selected, sub_dir, rustc, jobs, !as_json);
     if as_json {
         println!("{}", serde_json::to_string_pretty(&results).unwrap());
     } else {
@@ -1060,6 +1337,8 @@ COMMANDS:
          Copy problem skeletons into submissions/ (skips existing unless --force).
   list   [--track hard|easy_medium|all]
          List problems with [x] for submitted files.
+  dashboard [--track hard|easy_medium|all] [--jobs N] [--json]
+         Grade all submitted files and print a per-track progress dashboard.
   hint   <id|number|stem>
          Show skeleton/submission paths, time budget, target complexity and hint.
   grade  [--track ...] [--problem <id,num,stem>] [--all] [--json] [--jobs N]
@@ -1101,7 +1380,7 @@ fn main() {
         i += 1;
     }
     if rest.is_empty() {
-        eprintln!("usage: grader <init|list|hint|grade|selfcheck> [options]");
+        eprintln!("usage: grader <init|list|hint|grade|dashboard|selfcheck> [options]");
         std::process::exit(2);
     }
     let cmd = rest[0].clone();
@@ -1203,6 +1482,33 @@ fn main() {
                     jobs,
                 },
             )
+        }
+        "dashboard" => {
+            let mut track = "all".to_string();
+            let mut jobs: usize = 1;
+            let mut as_json = false;
+            let mut i = 0;
+            while i < args.len() {
+                if let Some(Some(v)) = take_opt(args, &mut i, "--track") {
+                    track = v;
+                } else if let Some(v) = take_opt(args, &mut i, "--jobs") {
+                    match v.and_then(|x| x.parse::<usize>().ok()) {
+                        Some(n) if n >= 1 => jobs = n,
+                        _ => {
+                            eprintln!("invalid --jobs value (expected positive integer)");
+                            std::process::exit(2);
+                        }
+                    }
+                } else if args[i] == "--json" {
+                    as_json = true;
+                }
+                i += 1;
+            }
+            if !valid_track(&track) {
+                eprintln!("invalid --track {track:?} (expected hard, easy_medium, or all)");
+                std::process::exit(2);
+            }
+            cmd_dashboard(&problems, &track, jobs, as_json, &rustc, &sub_dir)
         }
         "selfcheck" => cmd_selfcheck(&problems, &rustc),
         other => {

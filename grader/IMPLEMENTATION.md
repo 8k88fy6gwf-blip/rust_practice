@@ -186,7 +186,30 @@ Status mapping:
 | `PASS` | all tests pass (target may still be missed) |
 | `HARNESS_ERROR` | grader could not read/build/run (e.g., bad path/dir) |
 
-### 4.4 Hints & target feedback
+### 4.4 Hints, assertion attribution, Clippy & dashboard
+
+- `build_harness` also returns the inclusive 1-based line range occupied by the
+  user's submission inside the generated harness. For `function` problems the
+  prefix length (allow attribute, shared types, module header, reference code
+  before the replaced function) is counted to map harness lines back to the
+  submission.
+- On failing tests, panic lines mentioning `harness.rs:<line>` are resolved
+  against the in-memory harness text and printed as `assertion: <source line>`.
+- After a successful compile, the grader runs `clippy-driver --edition 2021
+  --test --emit=metadata` (metadata only, no codegen) with a 25 s timeout. Lint
+  warnings whose span line falls inside the stored user range are deduplicated
+  against rustc warnings and reported as `clippy_suggestions` (up to 4; first
+  two printed). If `clippy-driver` is missing or fails, hints are silently
+  skipped. The shared `easy_medium` harness keeps its crate-level clippy allows,
+  so those specific lints remain suppressed there.
+- `GradeResult` serializes `clippy_suggestions` alongside warnings/details/hints.
+- `dashboard` reuses the parallel `grade_many` scheduler for submitted files
+  only, aggregates per-track counts (submitted/total, graded, passed, needs
+  work, compile errors, targets met), renders fixed-width progress bars, and
+  supports `--track`, `--jobs N`, and `--json` (tracks + pass/target rates +
+  full results).
+
+### 4.4b Hints & target feedback
 
 `finalize_hints` appends, in priority order:
 
