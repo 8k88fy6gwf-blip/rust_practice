@@ -20,6 +20,8 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [sort-bench/JOURNEY.md](sort-bench/JOURNEY.md) — CPU/memory/SIMD optimization course (bubble vs merge, NEON, cache, profiling, measurement rigor).
 - [sort-bench/RUST_TECHNIQUES.md](sort-bench/RUST_TECHNIQUES.md) — Rust-specific performance techniques from the sorting optimization campaign.
 - [tools/quiz_cli/DESIGN.md](tools/quiz_cli/DESIGN.md) — research-backed ratatui TUI design plan, reviews, and implementation notes.
+- [catalogue/README.md](catalogue/README.md) — 200-Project Must-Do Rust Projects Master Catalogue across 9 tiers (Tier 0–5, Tier God, LeetCode Tier, Algorithms HoF) with exercises, progressive hints, references, and `pgrade` grader.
+- [catalogue/REFERENCES.md](catalogue/REFERENCES.md) — curated RFCs, papers, specs, and crate bibliography mapped to all 200 catalogue projects.
 
 ## Official documentation & books
 

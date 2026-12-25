@@ -16,4 +16,4 @@ Three self-contained Rust projects (independent Cargo crates) to demonstrate pra
 
 ## Suggested next project (optional)
 
-A small library crate with a trait-based plugin API, doc tests, benchmarks (`criterion`), and CI — or contribute a PR to an open-source Rust crate to practice reading unfamiliar code and collaborative review.
+Explore the full **200-Project Must-Do Rust Projects Master Catalogue** in [`../catalogue/README.md`](../catalogue/README.md) — covering Tier 0–5, Tier God, LeetCode Tier, and the Algorithms Hall of Fame with explanations, 800 exercises, progressive hints, references, and an automated Rust grader (`./catalogue/project_grader/pgrade`).

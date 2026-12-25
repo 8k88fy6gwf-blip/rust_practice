@@ -29,7 +29,10 @@ def check_links() -> int:
         if ".git" in md.parts or "target" in md.parts:
             continue
         text = md.read_text(encoding="utf-8")
-        for m in re.finditer(r"\]\(([^)]+)\)", text):
+        # Ignore fenced code blocks and inline code spans when checking Markdown links.
+        text_no_code = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+        text_no_code = re.sub(r"`[^`\n]+`", "", text_no_code)
+        for m in re.finditer(r"\]\(([^)]+)\)", text_no_code):
             target = m.group(1).strip()
             if not target or target.startswith(("http://", "https://", "mailto:", "#")):
                 continue
@@ -317,12 +320,82 @@ def check_grader() -> None:
             fail(f"missing {rel}")
 
 
+def check_catalogue() -> None:
+    import json
+
+    cat = ROOT / "catalogue"
+    for rel in [
+        "README.md",
+        "HINTS.md",
+        "EXERCISES.md",
+        "REFERENCES.md",
+        "PROGRESS_TRACKER.md",
+        "QUESTIONS.md",
+        "FLASHCARDS.md",
+        "projects-data.json",
+        "project_grader/Cargo.toml",
+        "project_grader/src/main.rs",
+        "project_grader/pgrade",
+        "project_grader/manifest.json",
+        "tiers/tier_0_fluency_ramp.md",
+        "tiers/tier_1_foundations.md",
+        "tiers/tier_2_production.md",
+        "tiers/tier_3_interop_domains.md",
+        "tiers/tier_4_unsafe_internals.md",
+        "tiers/tier_5_grandmaster.md",
+        "tiers/tier_god_frontier.md",
+        "tiers/tier_leetcode.md",
+        "tiers/tier_algorithms_hof.md",
+    ]:
+        if not (cat / rel).exists():
+            fail(f"missing catalogue/{rel}")
+
+    manifest_path = cat / "project_grader" / "manifest.json"
+    if not manifest_path.exists():
+        return
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    projects = manifest.get("projects", [])
+    if len(projects) != 200:
+        fail(f"catalogue manifest expected 200 projects, found {len(projects)}")
+    seen = set()
+    tier_counts: dict[str, int] = {}
+    for p in projects:
+        pid = p["id"]
+        if pid in seen:
+            fail(f"duplicate catalogue id {pid}")
+        seen.add(pid)
+        tier_counts[p["tier"]] = tier_counts.get(p["tier"], 0) + 1
+        for key in ("template", "tests", "solution", "tier_doc"):
+            if not (cat / p[key]).exists():
+                fail(f"missing catalogue file for {pid}: {p[key]}")
+        if len(p.get("hints", [])) < 3:
+            fail(f"catalogue project {pid} has fewer than 3 progressive hints")
+        if len(p.get("exercises", [])) < 3:
+            fail(f"catalogue project {pid} has fewer than 3 exercises")
+        if len(p.get("references", [])) < 2:
+            fail(f"catalogue project {pid} has fewer than 2 references")
+    expected_tiers = {
+        "tier0": 20,
+        "tier1": 20,
+        "tier2": 20,
+        "tier3": 20,
+        "tier4": 20,
+        "tier5": 20,
+        "tier_god": 20,
+        "lc": 20,
+        "alg": 40,
+    }
+    if tier_counts != expected_tiers:
+        fail(f"catalogue tier counts wrong: {tier_counts}")
+
+
 def main() -> int:
     links = check_links()
     check_leetcode()
     check_repo_docs()
     check_grader()
     check_embedded()
+    check_catalogue()
     if errors:
         print("DOC CHECKS FAILED:")
         for e in errors:

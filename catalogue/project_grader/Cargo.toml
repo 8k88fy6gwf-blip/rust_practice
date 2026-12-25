@@ -1,0 +1,10 @@
+[package]
+name = "catalogue_grader"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Local submission grader for the 200-project Must-Do Rust Projects Master Catalogue"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

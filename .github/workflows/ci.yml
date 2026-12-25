@@ -16,6 +16,8 @@ jobs:
         run: python3 scripts/check_docs.py
       - name: Grader selfcheck
         run: ./grader/grade selfcheck
+      - name: Catalogue grader selfcheck
+        run: ./catalogue/project_grader/pgrade selfcheck --quick
       - name: Embedded no_std target checks
         run: |
           rustup target add thumbv7em-none-eabihf
@@ -35,19 +37,19 @@ jobs:
           cargo check --manifest-path embedded/ros2-bridge/Cargo.toml --features can
       - name: Format check
         run: |
-          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do
+          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader catalogue/project_grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do
             echo "== fmt $d"
             (cd "$d" && cargo fmt --check)
           done
       - name: Clippy
         run: |
-          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do
+          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader catalogue/project_grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do
             echo "== clippy $d"
             (cd "$d" && cargo clippy --all-targets -- -D warnings)
           done
       - name: Tests
         run: |
-          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do
+          for d in . leetcode leetcode/easy_medium interview projects/task-cli projects/tokio-service projects/web-api tools/quiz_cli grader catalogue/project_grader embedded/sim embedded/drivers embedded/firmware-template embedded/ros2-bridge; do
             echo "== test $d"
             (cd "$d" && cargo test)
           done
@@ -86,13 +88,13 @@ jobs:
           tool: cargo-deny,cargo-audit,cargo-llvm-cov
       - name: cargo-deny (licenses, advisories, sources)
         run: |
-          for m in Cargo.toml leetcode/Cargo.toml leetcode/easy_medium/Cargo.toml interview/Cargo.toml projects/task-cli/Cargo.toml projects/tokio-service/Cargo.toml projects/web-api/Cargo.toml tools/quiz_cli/Cargo.toml grader/Cargo.toml embedded/sim/Cargo.toml embedded/drivers/Cargo.toml embedded/firmware-template/Cargo.toml embedded/ros2-bridge/Cargo.toml; do
+          for m in Cargo.toml leetcode/Cargo.toml leetcode/easy_medium/Cargo.toml interview/Cargo.toml projects/task-cli/Cargo.toml projects/tokio-service/Cargo.toml projects/web-api/Cargo.toml tools/quiz_cli/Cargo.toml grader/Cargo.toml catalogue/project_grader/Cargo.toml embedded/sim/Cargo.toml embedded/drivers/Cargo.toml embedded/firmware-template/Cargo.toml embedded/ros2-bridge/Cargo.toml; do
             echo "== deny $m"
             cargo deny --manifest-path "$m" --config "$GITHUB_WORKSPACE/deny.toml" check
           done
       - name: cargo-audit
         run: |
-          for m in Cargo.toml leetcode/Cargo.toml leetcode/easy_medium/Cargo.toml interview/Cargo.toml projects/task-cli/Cargo.toml projects/tokio-service/Cargo.toml projects/web-api/Cargo.toml tools/quiz_cli/Cargo.toml grader/Cargo.toml embedded/sim/Cargo.toml embedded/drivers/Cargo.toml embedded/firmware-template/Cargo.toml embedded/ros2-bridge/Cargo.toml; do
+          for m in Cargo.toml leetcode/Cargo.toml leetcode/easy_medium/Cargo.toml interview/Cargo.toml projects/task-cli/Cargo.toml projects/tokio-service/Cargo.toml projects/web-api/Cargo.toml tools/quiz_cli/Cargo.toml grader/Cargo.toml catalogue/project_grader/Cargo.toml embedded/sim/Cargo.toml embedded/drivers/Cargo.toml embedded/firmware-template/Cargo.toml embedded/ros2-bridge/Cargo.toml; do
             echo "== audit $m"
             d=$(dirname "$m")
             (cd "$d" && cargo audit)

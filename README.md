@@ -18,6 +18,10 @@ Rust practice repository: algorithms, Rust interview preparation, systems/perfor
   - `CROSS_LANGUAGE.md` — side-by-side C/Python/Rust implementations for 10 problems
 - **`interview/`** — Rust interview course: `RUST_LANGUAGE_GUIDE.md`, 65-question `QUESTIONS.md`, `EXERCISES.md`, and runnable examples/tests (`src/`, 27 tests).
 - **`projects/`** — portfolio projects: `task-cli` (std-only CLI + library), `tokio-service` (async Tokio key-value HTTP service), and `web-api` (Axum + Serde JSON task API), all with tests.
+- **`catalogue/`** — full **200-Project Must-Do Rust Projects Master Catalogue** across 9 tiers (Tier 0 fluency ramp, Tiers 1–5 systems to grandmaster, Tier God frontier, LeetCode Tier LC-01–LC-20, and Algorithms Hall of Fame ALG-01–ALG-40):
+  - `tiers/` — 9 deep-dive guides with specs, concepts, architectures, exercises, progressive hints, and references for all 200 projects
+  - `HINTS.md`, `EXERCISES.md`, `REFERENCES.md`, `PROGRESS_TRACKER.md`, `QUESTIONS.md`, `FLASHCARDS.md`, `projects-data.json`
+  - `project_grader/` (`./catalogue/project_grader/pgrade`) + 200 starter templates (`templates/`), 200 hidden test suites (`tests/`), and 200 verified pure-`std` reference solutions (`solutions/`)
 - **`tools/quiz_cli/`** — std-only interactive quiz/flashcard/mock drill runner over the Q&A and flashcard banks.
 - **`grader/` + `submissions/`** — local grader for all 292 problems: write solutions in `submissions/`, run `./grader/grade grade` for hidden-test correctness, time-budget/complexity targets, and improvement hints.
 - **`embedded/`** — large **Embedded Rust & Robotics** section:
@@ -67,10 +71,18 @@ cd sort-bench
 python3 generate.py -n 1000000 -o numbers.bin
 ./run_parallel_rs.sh 1000000 5
 
-# Grade your own submissions
+# Grade your own submissions (LeetCode 292 problems)
 ./grader/grade init --track easy_medium   # copies skeletons to submissions/
 ./grader/grade grade --problem 1          # compile + test + hints
 ./grader/grade selfcheck                  # verify grader works
+
+# 200-Project Master Catalogue (Tiers 0–5, Tier God, LC, Algorithms HoF)
+./catalogue/project_grader/pgrade list --tier tier0
+./catalogue/project_grader/pgrade info ALG-13
+./catalogue/project_grader/pgrade hint 0.07 --level 1
+./catalogue/project_grader/pgrade init --project 0.07
+./catalogue/project_grader/pgrade grade --project 0.07
+./catalogue/project_grader/pgrade selfcheck --jobs 4
 
 # Docs check (from repo root)
 python3 scripts/check_docs.py
