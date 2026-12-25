@@ -346,6 +346,13 @@ def check_catalogue() -> None:
         "tiers/tier_god_frontier.md",
         "tiers/tier_leetcode.md",
         "tiers/tier_algorithms_hof.md",
+        "primers/01_leetcode_pattern_playbook.md",
+        "primers/02_puzzles_invariants_and_games.md",
+        "primers/03_data_structures_primer.md",
+        "primers/04_cs_theory_and_complexity.md",
+        "primers/05_algorithms_strings_and_math.md",
+        "primers/06_systems_memory_and_concurrency.md",
+        "primers/07_crypto_compression_and_frontier.md",
     ]:
         if not (cat / rel).exists():
             fail(f"missing catalogue/{rel}")

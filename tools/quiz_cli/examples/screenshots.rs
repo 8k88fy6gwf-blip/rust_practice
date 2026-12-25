@@ -247,7 +247,37 @@ fn main() -> std::io::Result<()> {
     detail.apply(Action::OpenReferenceDetail);
     write_screen(dir, "reference_detail", &detail)?;
 
-    // 6. Help overlay
+    // 6. Projects Catalogue browser + detail
+    let mut projects = app_for(StudyMode::Solo);
+    projects.apply(Action::ToggleProjects);
+    write_screen(dir, "projects", &projects)?;
+
+    let mut proj_detail = app_for(StudyMode::Solo);
+    proj_detail.apply(Action::ToggleProjects);
+    proj_detail.apply(Action::OpenSearch);
+    for ch in "raft".chars() {
+        proj_detail.apply(Action::SearchChar(ch));
+    }
+    proj_detail.apply(Action::SearchSubmit);
+    proj_detail.apply(Action::OpenDetail);
+    proj_detail.apply(Action::CycleProjectHint);
+    write_screen(dir, "project_detail", &proj_detail)?;
+
+    // 7. Articles & Primers browser + Markdown reader
+    let mut primers = app_for(StudyMode::Solo);
+    primers.apply(Action::TogglePrimers);
+    write_screen(dir, "primers", &primers)?;
+
+    let mut reader = app_for(StudyMode::Solo);
+    reader.apply(Action::TogglePrimers);
+    reader.apply(Action::NextCategory);
+    reader.apply(Action::NextCategory);
+    reader.apply(Action::NextCategory);
+    reader.apply(Action::OpenDetail);
+    reader.apply(Action::ToggleArticleRead);
+    write_screen(dir, "primer_reader", &reader)?;
+
+    // 8. Help overlay
     let mut help = app_for(StudyMode::Solo);
     help.apply(Action::ToggleHelp);
     write_screen(dir, "help", &help)?;

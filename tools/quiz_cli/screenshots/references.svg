@@ -19,7 +19,9 @@
 <rect x="16.8" y="226.0" width="974.4" height="18.0" fill="#1e2438"/>
 <rect x="16.8" y="244.0" width="974.4" height="18.0" fill="#1e2438"/>
 <rect x="16.8" y="262.0" width="974.4" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="280.0" width="8.4" height="18.0" fill="#f0c674"/>
 <rect x="16.8" y="280.0" width="974.4" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="298.0" width="8.4" height="18.0" fill="#f0c674"/>
 <rect x="16.8" y="298.0" width="974.4" height="18.0" fill="#1e2438"/>
 <rect x="8.4" y="316.0" width="8.4" height="18.0" fill="#f0c674"/>
 <rect x="16.8" y="316.0" width="974.4" height="18.0" fill="#1e2438"/>
@@ -149,7 +151,7 @@
 <text x="974.4" y="239.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
 <text x="982.8" y="239.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="999.6" y="239.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
-<text x="8.4" y="257.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">S</text>
+<text x="8.4" y="257.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">W</text>
 <text x="16.8" y="257.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="243.6" y="257.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="252.0" y="257.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">•</text>
@@ -166,7 +168,6 @@
 <text x="974.4" y="275.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="982.8" y="275.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="999.6" y="275.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
-<text x="8.4" y="293.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">B</text>
 <text x="16.8" y="293.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="243.6" y="293.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="252.0" y="293.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">•</text>
@@ -176,7 +177,6 @@
 <text x="974.4" y="293.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="982.8" y="293.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="999.6" y="293.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
-<text x="8.4" y="311.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">R</text>
 <text x="16.8" y="311.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="243.6" y="311.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="252.0" y="311.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve" text-decoration="underline">  https://rtic.rs/</text>
@@ -314,6 +314,7 @@
 <text x="982.8" y="599.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="991.2" y="599.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">──</text>
 <text x="16.8" y="617.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+<text x="991.2" y="617.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> ·</text>
 <text x="252.0" y="635.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="260.4" y="635.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve" font-style="italic">Tip: Answer aloud in your own words before revealing — retrieval beats rereading.</text>
 </svg>

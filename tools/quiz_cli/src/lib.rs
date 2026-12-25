@@ -4,13 +4,18 @@
 //! runtime via `load_from_dir` for editing while studying.
 
 pub mod app;
+pub mod articles;
+pub mod catalogue;
+pub mod markdown;
 pub mod progress;
 pub mod references;
 pub mod report;
 pub mod theme;
 pub mod tui;
 
-pub use app::{Action, Phase, QuizApp, Rating, StudyMode};
+pub use app::{Action, Phase, QuizApp, Rating, StudyMode, WorkspaceView};
+pub use articles::{Article, ARTICLE_CATEGORIES};
+pub use catalogue::{CatalogueProject, TIER_ORDER};
 pub use progress::{CardProgress, ProgressStore};
 pub use references::{Reference, ReferenceCategory};
 pub use theme::{ColorMode, Theme};
@@ -28,6 +33,8 @@ const QUESTIONS_MD: &str = include_str!("../../../interview/QUESTIONS.md");
 const FLASHCARDS_MD: &str = include_str!("../../../leetcode/FLASHCARDS.md");
 const ROBOTICS_QUESTIONS_MD: &str = include_str!("../../../embedded/QUESTIONS.md");
 const ROBOTICS_FLASHCARDS_MD: &str = include_str!("../../../embedded/FLASHCARDS.md");
+const CATALOGUE_QUESTIONS_MD: &str = include_str!("../../../catalogue/QUESTIONS.md");
+const CATALOGUE_FLASHCARDS_MD: &str = include_str!("../../../catalogue/FLASHCARDS.md");
 
 /// Parse `<details><summary>Q</summary>A</details>` cards from QUESTIONS.md.
 pub fn parse_questions(md: &str) -> Vec<Card> {
@@ -137,6 +144,24 @@ pub fn robotics_cards() -> Vec<Card> {
     cards
 }
 
+/// 200-Project Master Catalogue Q&A cards from `catalogue/QUESTIONS.md`.
+pub fn catalogue_questions() -> Vec<Card> {
+    let mut cards = parse_questions(CATALOGUE_QUESTIONS_MD);
+    for card in &mut cards {
+        card.source = "catalogue-questions".to_string();
+    }
+    cards
+}
+
+/// 200-Project Master Catalogue flashcards from `catalogue/FLASHCARDS.md`.
+pub fn catalogue_cards() -> Vec<Card> {
+    let mut cards = parse_cards(CATALOGUE_FLASHCARDS_MD);
+    for card in &mut cards {
+        card.source = "catalogue-cards".to_string();
+    }
+    cards
+}
+
 /// Load banks from a directory (e.g., repo root) instead of the embedded copies.
 pub fn load_from_dir(root: &Path) -> std::io::Result<(Vec<Card>, Vec<Card>)> {
     let q = std::fs::read_to_string(root.join("interview/QUESTIONS.md"))?;
@@ -174,11 +199,20 @@ pub fn combine(questions: &[Card], cards: &[Card], source: &str) -> Vec<Card> {
             all.extend(robotics_cards());
             all
         }
+        "catalogue-questions" | "projects-questions" => catalogue_questions(),
+        "catalogue-cards" | "projects-cards" => catalogue_cards(),
+        "catalogue" | "projects" => {
+            let mut all = catalogue_questions();
+            all.extend(catalogue_cards());
+            all
+        }
         _ => {
             let mut all = questions.to_vec();
             all.extend_from_slice(cards);
             all.extend(robotics_questions());
             all.extend(robotics_cards());
+            all.extend(catalogue_questions());
+            all.extend(catalogue_cards());
             all
         }
     }
@@ -285,6 +319,8 @@ mod tests {
                 + embedded_cards().len()
                 + robotics_questions().len()
                 + robotics_cards().len()
+                + catalogue_questions().len()
+                + catalogue_cards().len()
         );
     }
 
@@ -327,6 +363,18 @@ mod tests {
         // Alias accepted.
         let alias = build_session("robotics-questions", 0, 0);
         assert_eq!(alias.len(), robotics_questions().len());
+    }
+
+    #[test]
+    fn catalogue_banks_parse_and_filter() {
+        let q = catalogue_questions();
+        assert!(q.len() >= 15, "parsed only {} catalogue Q&A", q.len());
+        assert!(q.iter().all(|c| c.source == "catalogue-questions"));
+        let c = catalogue_cards();
+        assert!(c.len() >= 20, "parsed only {} catalogue cards", c.len());
+        assert!(c.iter().all(|x| x.source == "catalogue-cards"));
+        let both = build_session("catalogue", 0, 0);
+        assert_eq!(both.len(), q.len() + c.len());
     }
 
     #[test]

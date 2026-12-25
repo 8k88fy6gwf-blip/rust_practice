@@ -155,6 +155,16 @@ impl Theme {
         Self::resolve_with(mode, |key| std::env::var(key).ok())
     }
 
+    /// Cycle through color capability tiers live inside the TUI.
+    pub fn next_tier(&self) -> Self {
+        match self.name {
+            "truecolor" => Self::ansi_256(),
+            "ansi256" => Self::ansi_16(),
+            "ansi16" => Self::no_color(),
+            _ => Self::true_color(),
+        }
+    }
+
     /// Resolve using an injected environment lookup (deterministic for tests).
     pub fn resolve_with<F>(mode: ColorMode, env: F) -> Self
     where
@@ -376,5 +386,19 @@ mod tests {
         assert_eq!(tc.score_tone(85.0), tc.success);
         assert_eq!(tc.score_tone(60.0), tc.warning);
         assert_eq!(tc.score_tone(20.0), tc.danger);
+    }
+
+    #[test]
+    fn next_tier_cycles_through_all_four() {
+        let t0 = Theme::true_color();
+        let t1 = t0.next_tier();
+        let t2 = t1.next_tier();
+        let t3 = t2.next_tier();
+        let t4 = t3.next_tier();
+        assert_eq!(t0.name, "truecolor");
+        assert_eq!(t1.name, "ansi256");
+        assert_eq!(t2.name, "ansi16");
+        assert_eq!(t3.name, "no-color");
+        assert_eq!(t4.name, "truecolor");
     }
 }

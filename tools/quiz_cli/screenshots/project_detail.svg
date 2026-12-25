@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="640" viewBox="0 0 1008 640">
+<defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-opacity="0.35"/></filter></defs>
+<rect x="0" y="0" width="1008" height="640" rx="10" fill="#0b1020"/>
+<rect x="0" y="0" width="1008" height="28" fill="#1e2438"/>
+<circle cx="18" cy="14" r="5" fill="#f7768e"/><circle cx="34" cy="14" r="5" fill="#f0c674"/><circle cx="50" cy="14" r="5" fill="#73da9e"/><text x="70" y="19" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="12">quiz_cli — Rust Practice study workspace</text>
+<rect x="596.4" y="28.0" width="50.4" height="18.0" fill="#73da9e"/>
+<rect x="655.2" y="28.0" width="84.0" height="18.0" fill="#7dcfff"/>
+<rect x="8.4" y="46.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="64.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="82.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="100.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="118.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="136.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="154.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="172.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="190.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="208.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="226.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="244.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="262.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="280.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="298.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="316.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="334.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="352.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="370.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="388.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="406.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="424.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="442.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="460.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="478.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="496.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="514.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="532.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="550.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="568.0" width="991.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="586.0" width="8.4" height="18.0" fill="#1e2438"/>
+<rect x="16.8" y="586.0" width="109.2" height="18.0" fill="#94a3b8"/>
+<rect x="126.0" y="586.0" width="25.2" height="18.0" fill="#1e2438"/>
+<rect x="151.2" y="586.0" width="25.2" height="18.0" fill="#f0c674"/>
+<rect x="176.4" y="586.0" width="126.0" height="18.0" fill="#1e2438"/>
+<rect x="302.4" y="586.0" width="25.2" height="18.0" fill="#f0c674"/>
+<rect x="327.6" y="586.0" width="142.8" height="18.0" fill="#1e2438"/>
+<rect x="470.4" y="586.0" width="42.0" height="18.0" fill="#f0c674"/>
+<rect x="512.4" y="586.0" width="84.0" height="18.0" fill="#1e2438"/>
+<rect x="596.4" y="586.0" width="42.0" height="18.0" fill="#f0c674"/>
+<rect x="638.4" y="586.0" width="361.2" height="18.0" fill="#1e2438"/>
+<rect x="8.4" y="604.0" width="991.2" height="18.0" fill="#1e2438"/>
+<text x="8.4" y="41.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">DECK</text>
+<text x="50.4" y="41.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">───────────────────────</text>
+<text x="252.0" y="41.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="260.4" y="41.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">◆ Rust Practice</text>
+<text x="386.4" y="41.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">  ›</text>
+<text x="428.4" y="41.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">embedded-questions</text>
+<text x="596.4" y="41.5" fill="#0b1020" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> QUIZ</text>
+<text x="655.2" y="41.5" fill="#0b1020" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> QUESTION</text>
+<text x="940.8" y="41.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Card 1/3</text>
+<text x="8.4" y="59.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">╭</text>
+<text x="16.8" y="59.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> 200-Project Master Catalogue</text>
+<text x="268.8" y="59.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> · 0/200 submitted</text>
+<text x="428.4" y="59.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">───────────────────────────────────────────────────────────────────╮</text>
+<text x="999.6" y="59.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">─</text>
+<text x="8.4" y="77.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="77.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">[63] Raft Replicated State Machine</text>
+<text x="982.8" y="77.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="77.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│╮</text>
+<text x="8.4" y="95.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│══════════════════════════════════</text>
+<text x="982.8" y="95.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="95.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="113.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="982.8" y="113.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="113.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="131.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="131.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">Implement leader election, log replication, and snapshotting on top of your storage engine using a pure, I/O-free</text>
+<text x="982.8" y="131.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="131.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="149.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="149.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">state machine. Raft guarantees that a cluster of servers agrees on the exact same sequence of commands even when</text>
+<text x="982.8" y="149.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="149.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="167.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="167.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">nodes crash or networks split.</text>
+<text x="982.8" y="167.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="167.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="185.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="982.8" y="185.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="185.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="203.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="982.8" y="203.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="203.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="221.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="221.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Core Specs</text>
+<text x="109.2" y="221.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">─────────────────────────────────────────────────────────────────────────</text>
+<text x="982.8" y="221.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="221.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="239.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="982.8" y="239.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="239.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="257.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="257.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">•</text>
+<text x="33.6" y="257.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Tier:</text>
+<text x="75.6" y="257.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> Tier 4 — Advanced Systems, unsafe &amp; Internals</text>
+<text x="982.8" y="257.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="991.2" y="257.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="275.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="275.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">•</text>
+<text x="33.6" y="275.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Concepts:</text>
+<text x="109.2" y="275.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> Sans-I/O architecture (step(event) -&gt; Vec&lt;Action&gt;), deterministic seeded simulation, and network fault</text>
+<text x="982.8" y="275.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="275.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="293.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="293.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">injection.</text>
+<text x="982.8" y="293.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="293.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="311.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="311.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">•</text>
+<text x="33.6" y="311.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Primary Stack:</text>
+<text x="159.6" y="311.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Pure std core + tokio shell</text>
+<text x="982.8" y="311.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="311.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="329.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="329.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">•</text>
+<text x="33.6" y="329.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Stretch:</text>
+<text x="100.8" y="329.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> verify linearizability under randomized partitions and node crashes.</text>
+<text x="982.8" y="329.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="329.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="347.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="347.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">•</text>
+<text x="33.6" y="347.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Time Budget:</text>
+<text x="142.8" y="347.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">1500 ms</text>
+<text x="201.6" y="347.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> |</text>
+<text x="226.8" y="347.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">ID:</text>
+<text x="260.4" y="347.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">p063_raft_replicated_state_machine</text>
+<text x="982.8" y="347.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="347.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="365.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="982.8" y="365.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="365.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="383.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="982.8" y="383.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="383.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="401.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="401.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Architecture Blueprint</text>
+<text x="210.0" y="401.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">─────────────────────────────────────────────────────────────</text>
+<text x="982.8" y="401.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="401.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="419.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="982.8" y="419.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="419.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="437.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="437.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">Implements a pure Sans-I/O</text>
+<text x="243.6" y="437.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">RaftNode</text>
+<text x="310.8" y="437.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> whose single entry point</text>
+<text x="529.2" y="437.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">step(event) -&gt; Vec&lt;Action&gt;</text>
+<text x="747.6" y="437.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> handles leader election,</text>
+<text x="982.8" y="437.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="437.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="455.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="455.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">log up-to-date voting checks, heartbeat/AppendEntries replication, quorum</text>
+<text x="638.4" y="455.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">commit_index</text>
+<text x="739.2" y="455.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> advancement, and stepping</text>
+<text x="982.8" y="455.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="455.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="473.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="473.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">down on higher terms without touching clocks or sockets.</text>
+<text x="982.8" y="473.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="473.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="491.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="982.8" y="491.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="491.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="509.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="982.8" y="509.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="509.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="527.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="527.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Exercises</text>
+<text x="100.8" y="527.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">──────────────────────────────────────────────────────────────────────────</text>
+<text x="982.8" y="527.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="527.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="545.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="982.8" y="545.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="545.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="563.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="563.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">1.</text>
+<text x="42.0" y="563.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">Add log conflict truncation optimization where followers report their conflicting term and first index to skip</text>
+<text x="982.8" y="563.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="563.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
+<text x="8.4" y="581.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="581.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">multiple indices per RTT.</text>
+<text x="982.8" y="581.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="991.2" y="581.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│╯</text>
+<text x="8.4" y="599.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="16.8" y="599.5" fill="#0b1020" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> NOT STARTED</text>
+<text x="126.0" y="599.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> ·</text>
+<text x="151.2" y="599.5" fill="#0b1020" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> h</text>
+<text x="184.8" y="599.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">hints (1/3)</text>
+<text x="277.2" y="599.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> ·</text>
+<text x="302.4" y="599.5" fill="#0b1020" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> y</text>
+<text x="336.0" y="599.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">copy init cmd</text>
+<text x="445.2" y="599.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> ·</text>
+<text x="470.4" y="599.5" fill="#0b1020" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> j/k</text>
+<text x="520.8" y="599.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">scroll</text>
+<text x="571.2" y="599.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> ·</text>
+<text x="596.4" y="599.5" fill="#0b1020" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> Esc</text>
+<text x="646.8" y="599.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">back</text>
+<text x="680.4" y="599.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> ·</text>
+<text x="705.6" y="599.5" fill="#f0c674" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Showing Hint 1/3</text>
+<text x="991.2" y="599.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="999.6" y="599.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">─</text>
+<text x="8.4" y="617.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+<text x="999.6" y="617.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">·</text>
+<text x="252.0" y="635.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
+<text x="260.4" y="635.5" fill="#f0c674" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">● Showing Hint 1/3</text>
+</svg>

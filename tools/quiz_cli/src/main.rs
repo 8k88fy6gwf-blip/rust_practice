@@ -5,8 +5,8 @@
 //! queue, streaks, timer, custom Markdown decks, and Markdown report export.
 
 use quiz_cli::{
-    build_session, load_deck_file, report::render_report, shuffle, tui, Action, Card, ColorMode,
-    Phase, ProgressStore, QuizApp, Rating, StudyMode, Theme,
+    build_session, catalogue, load_deck_file, report::render_report, shuffle, tui, Action, Card,
+    ColorMode, Phase, ProgressStore, QuizApp, Rating, StudyMode, Theme,
 };
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
@@ -22,7 +22,9 @@ USAGE:
   quiz_cli [OPTIONS]
 
 OPTIONS:
-  --source <name>   questions | cards | embedded-questions | embedded-cards | embedded | all (default: all)
+  --source <name>   questions | cards | embedded-questions | embedded-cards | embedded |
+                    catalogue-questions | catalogue-cards | catalogue | all (default: all)
+  --view <name>     Initial TUI workspace: study | projects | primers | refs (default: study)
   --count <N>       Limit number of cards (0 = all)
   --seed <S>        Deterministic shuffle seed (default: time-based)
   --exam            Exam/reading mode: reveal answers without self-grading
@@ -48,9 +50,14 @@ TUI KEYS:
   1 / 2 / 3 / 4     Grade recall: Again · Hard · Good · Easy
   y / n             Quick aliases: Good / Again
   b                 Bookmark current card for review
+  p                 Open the 200-Project Master Catalogue browser
+  d                 Open the Articles & Primers Reader (CS, LC, puzzles, theory, systems)
   l                 Open the Rust References library (curated links)
-  ↑/k, ↓/j          Scroll/select; PgUp/PgDn page
+  T                 Cycle theme tier (TrueColor / ANSI-256 / ANSI-16 / NO_COLOR)
+  ↑/k, ↓/j          Scroll/select; PgUp/PgDn page; g/G top/bottom (browsers/readers)
   ?                 Toggle help overlay
+  Projects: ←/→     Tier; ↑/↓ select; Enter detail; / search; h cycle Hint 1–3; y copy init cmd
+  Primers: ←/→      Category; ↑/↓ select; Enter read; / full-text search; n/N match; m mark read
   Library: ←/→      Previous/next category; ↑/↓ select; Enter detail
   Library: /        Search all references; y copies URL (OSC 52) in detail
   Library: Esc      Clear search / return / close; l closes library
@@ -60,12 +67,15 @@ TUI KEYS:
   q / Esc           Quit
 
 SOURCES:
-  questions          Rust interview Q&A (interview/QUESTIONS.md)
-  cards              Algorithm/Rust flashcards (leetcode/FLASHCARDS.md)
-  embedded-questions Embedded Rust & robotics Q&A (embedded/QUESTIONS.md)
-  embedded-cards     Embedded Rust & robotics flashcards (embedded/FLASHCARDS.md)
-  embedded           Both embedded/robotics banks
-  all                Every bank combined (default)
+  questions           Rust interview Q&A (interview/QUESTIONS.md)
+  cards               Algorithm/Rust flashcards (leetcode/FLASHCARDS.md)
+  embedded-questions  Embedded Rust & robotics Q&A (embedded/QUESTIONS.md)
+  embedded-cards      Embedded Rust & robotics flashcards (embedded/FLASHCARDS.md)
+  embedded            Both embedded/robotics banks
+  catalogue-questions 200-Project Master Catalogue Q&A (catalogue/QUESTIONS.md)
+  catalogue-cards     200-Project Master Catalogue flashcards (catalogue/FLASHCARDS.md)
+  catalogue           Both catalogue banks
+  all                 Every bank combined (default)
 
 CUSTOM DECKS:
   Create a Markdown file with Q&A blocks or table rows and share it with a group:
@@ -98,10 +108,142 @@ fn map_key(
     if app.help_visible() {
         return Some(match code {
             KeyCode::Char('q') => Action::Quit,
+            KeyCode::Char('T') => Action::CycleTheme,
             KeyCode::Esc | KeyCode::Enter | KeyCode::Char('?') | KeyCode::Char(' ') => {
                 Action::Cancel
             }
             _ => Action::Cancel,
+        });
+    }
+    if app.projects_open() {
+        if app.projects_search_active() {
+            return Some(match code {
+                KeyCode::Esc => Action::SearchCancel,
+                KeyCode::Enter => Action::SearchSubmit,
+                KeyCode::Backspace => Action::SearchBackspace,
+                KeyCode::Char('u' | 'U')
+                    if modifiers.contains(crossterm::event::KeyModifiers::CONTROL) =>
+                {
+                    Action::ClearSearch
+                }
+                KeyCode::Char(c)
+                    if !modifiers.contains(crossterm::event::KeyModifiers::CONTROL)
+                        && !modifiers.contains(crossterm::event::KeyModifiers::ALT) =>
+                {
+                    Action::SearchChar(c)
+                }
+                _ => return None,
+            });
+        }
+        if app.projects_detail_open() {
+            return Some(match code {
+                KeyCode::Char('h') | KeyCode::Char('H') => Action::CycleProjectHint,
+                KeyCode::Char('y') | KeyCode::Char('Y') => Action::CopyProjectCommand,
+                KeyCode::Esc | KeyCode::Backspace => Action::CloseDetail,
+                KeyCode::Char('p') | KeyCode::Char('P') => Action::ToggleProjects,
+                KeyCode::Char('d') | KeyCode::Char('D') => Action::TogglePrimers,
+                KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
+                KeyCode::Char('s') | KeyCode::Char('S') => Action::GoStudy,
+                KeyCode::Char('T') => Action::CycleTheme,
+                KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
+                KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
+                KeyCode::PageUp => Action::PageUp,
+                KeyCode::PageDown => Action::PageDown,
+                KeyCode::Char('g') | KeyCode::Home => Action::JumpTop,
+                KeyCode::Char('G') | KeyCode::End => Action::JumpBottom,
+                KeyCode::Char('?') => Action::ToggleHelp,
+                KeyCode::Char('q') => Action::Quit,
+                _ => return None,
+            });
+        }
+        return Some(match code {
+            KeyCode::Char('p') | KeyCode::Char('P') => Action::ToggleProjects,
+            KeyCode::Char('d') | KeyCode::Char('D') => Action::TogglePrimers,
+            KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
+            KeyCode::Char('s') | KeyCode::Char('S') => Action::GoStudy,
+            KeyCode::Char('T') => Action::CycleTheme,
+            KeyCode::Esc => Action::Cancel,
+            KeyCode::Char('/') => Action::OpenSearch,
+            KeyCode::Enter => Action::OpenDetail,
+            KeyCode::Left | KeyCode::BackTab | KeyCode::Char('[') => Action::PrevCategory,
+            KeyCode::Right | KeyCode::Tab | KeyCode::Char(']') => Action::NextCategory,
+            KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
+            KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
+            KeyCode::PageUp => Action::PageUp,
+            KeyCode::PageDown => Action::PageDown,
+            KeyCode::Char('g') | KeyCode::Home => Action::JumpTop,
+            KeyCode::Char('G') | KeyCode::End => Action::JumpBottom,
+            KeyCode::Backspace if !app.projects_query().is_empty() => Action::ClearSearch,
+            KeyCode::Char('?') => Action::ToggleHelp,
+            KeyCode::Char('q') => Action::Quit,
+            _ => return None,
+        });
+    }
+    if app.primers_open() {
+        if app.primers_search_active() {
+            return Some(match code {
+                KeyCode::Esc => Action::SearchCancel,
+                KeyCode::Enter => Action::SearchSubmit,
+                KeyCode::Backspace => Action::SearchBackspace,
+                KeyCode::Char('u' | 'U')
+                    if modifiers.contains(crossterm::event::KeyModifiers::CONTROL) =>
+                {
+                    Action::ClearSearch
+                }
+                KeyCode::Char(c)
+                    if !modifiers.contains(crossterm::event::KeyModifiers::CONTROL)
+                        && !modifiers.contains(crossterm::event::KeyModifiers::ALT) =>
+                {
+                    Action::SearchChar(c)
+                }
+                _ => return None,
+            });
+        }
+        if app.primers_reader_open() {
+            return Some(match code {
+                KeyCode::Char('m') | KeyCode::Char('M') => Action::ToggleArticleRead,
+                KeyCode::Char('n') => Action::NextArticleMatch,
+                KeyCode::Char('N') => Action::PrevArticleMatch,
+                KeyCode::Esc | KeyCode::Backspace => Action::CloseDetail,
+                KeyCode::Char('d') | KeyCode::Char('D') => Action::TogglePrimers,
+                KeyCode::Char('p') | KeyCode::Char('P') => Action::ToggleProjects,
+                KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
+                KeyCode::Char('s') | KeyCode::Char('S') => Action::GoStudy,
+                KeyCode::Char('T') => Action::CycleTheme,
+                KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
+                KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
+                KeyCode::PageUp => Action::PageUp,
+                KeyCode::PageDown => Action::PageDown,
+                KeyCode::Char(' ') => Action::PageDown,
+                KeyCode::Char('g') | KeyCode::Home => Action::JumpTop,
+                KeyCode::Char('G') | KeyCode::End => Action::JumpBottom,
+                KeyCode::Char('?') => Action::ToggleHelp,
+                KeyCode::Char('q') => Action::Quit,
+                _ => return None,
+            });
+        }
+        return Some(match code {
+            KeyCode::Char('d') | KeyCode::Char('D') => Action::TogglePrimers,
+            KeyCode::Char('p') | KeyCode::Char('P') => Action::ToggleProjects,
+            KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
+            KeyCode::Char('s') | KeyCode::Char('S') => Action::GoStudy,
+            KeyCode::Char('T') => Action::CycleTheme,
+            KeyCode::Char('m') | KeyCode::Char('M') => Action::ToggleArticleRead,
+            KeyCode::Esc => Action::Cancel,
+            KeyCode::Char('/') => Action::OpenSearch,
+            KeyCode::Enter => Action::OpenDetail,
+            KeyCode::Left | KeyCode::BackTab | KeyCode::Char('[') => Action::PrevCategory,
+            KeyCode::Right | KeyCode::Tab | KeyCode::Char(']') => Action::NextCategory,
+            KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
+            KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
+            KeyCode::PageUp => Action::PageUp,
+            KeyCode::PageDown => Action::PageDown,
+            KeyCode::Char('g') | KeyCode::Home => Action::JumpTop,
+            KeyCode::Char('G') | KeyCode::End => Action::JumpBottom,
+            KeyCode::Backspace if !app.primers_query().is_empty() => Action::ClearSearch,
+            KeyCode::Char('?') => Action::ToggleHelp,
+            KeyCode::Char('q') => Action::Quit,
+            _ => return None,
         });
     }
     if app.references_open() {
@@ -158,7 +300,10 @@ fn map_key(
         Phase::Question => Some(match code {
             KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Right => Action::Reveal,
             KeyCode::Char('b') | KeyCode::Char('B') => Action::ToggleBookmark,
+            KeyCode::Char('p') | KeyCode::Char('P') => Action::ToggleProjects,
+            KeyCode::Char('d') | KeyCode::Char('D') => Action::TogglePrimers,
             KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
+            KeyCode::Char('T') => Action::CycleTheme,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
             KeyCode::PageUp => Action::PageUp,
@@ -170,7 +315,10 @@ fn map_key(
         Phase::Revealed if app.is_exam() => Some(match code {
             KeyCode::Enter | KeyCode::Char(' ') | KeyCode::Right => Action::Next,
             KeyCode::Char('b') | KeyCode::Char('B') => Action::ToggleBookmark,
+            KeyCode::Char('p') | KeyCode::Char('P') => Action::ToggleProjects,
+            KeyCode::Char('d') | KeyCode::Char('D') => Action::TogglePrimers,
             KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
+            KeyCode::Char('T') => Action::CycleTheme,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
             KeyCode::PageUp => Action::PageUp,
@@ -189,7 +337,10 @@ fn map_key(
             }
             KeyCode::Char('4') => Action::Rate(Rating::Easy),
             KeyCode::Char('b') | KeyCode::Char('B') => Action::ToggleBookmark,
+            KeyCode::Char('p') | KeyCode::Char('P') => Action::ToggleProjects,
+            KeyCode::Char('d') | KeyCode::Char('D') => Action::TogglePrimers,
             KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
+            KeyCode::Char('T') => Action::CycleTheme,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
             KeyCode::PageUp => Action::PageUp,
@@ -202,7 +353,10 @@ fn map_key(
             KeyCode::Char('r') | KeyCode::Char('R') => Action::ReviewMissed,
             KeyCode::Char('a') | KeyCode::Char('A') => Action::Restart,
             KeyCode::Char('e') | KeyCode::Char('E') => Action::RequestExport,
+            KeyCode::Char('p') | KeyCode::Char('P') => Action::ToggleProjects,
+            KeyCode::Char('d') | KeyCode::Char('D') => Action::TogglePrimers,
             KeyCode::Char('l') | KeyCode::Char('L') => Action::ToggleReferences,
+            KeyCode::Char('T') => Action::CycleTheme,
             KeyCode::Enter | KeyCode::Char('q') | KeyCode::Esc => Action::Quit,
             KeyCode::Up | KeyCode::Char('k') => Action::ScrollUp,
             KeyCode::Down | KeyCode::Char('j') => Action::ScrollDown,
@@ -259,7 +413,7 @@ fn persist_progress(app: &mut QuizApp, path: Option<&Path>) -> io::Result<()> {
 fn run_tui(
     mut app: QuizApp,
     export_path: Option<&Path>,
-    theme: Theme,
+    mut theme: Theme,
     progress_path: Option<&Path>,
 ) -> io::Result<()> {
     let mut terminal = ratatui::try_init()?;
@@ -288,6 +442,10 @@ fn run_tui(
                     {
                         if let Some(action) = map_key(key.code, key.modifiers, &app) {
                             app.apply(action);
+                            if app.take_cycle_theme_request() {
+                                theme = theme.next_tier();
+                                app.set_status(format!("Theme: {}", theme.name));
+                            }
                             handle_export(&mut app, export_path)?;
                             handle_copy(&mut app);
                             if let Err(e) = persist_progress(&mut app, progress_path) {
@@ -552,6 +710,7 @@ fn main() {
     let mut no_progress = false;
     let mut due_filter = false;
     let mut weakest_filter = false;
+    let mut initial_view = "study".to_string();
 
     let mut i = 0;
     while i < args.len() {
@@ -571,6 +730,8 @@ fn main() {
             export_path = Some(PathBuf::from(v));
         } else if let Some(v) = arg.strip_prefix("--progress=") {
             progress_path_arg = Some(PathBuf::from(v));
+        } else if let Some(v) = arg.strip_prefix("--view=") {
+            initial_view = v.to_ascii_lowercase();
         } else if let Some(v) = arg.strip_prefix("--color=") {
             match ColorMode::parse(v) {
                 Some(mode) => color_mode = mode,
@@ -588,6 +749,7 @@ fn main() {
             || arg == "--export"
             || arg == "--color"
             || arg == "--progress"
+            || arg == "--view"
         {
             if i + 1 < args.len() {
                 i += 1;
@@ -598,6 +760,7 @@ fn main() {
                     "--deck" => decks.push(PathBuf::from(&args[i])),
                     "--export" => export_path = Some(PathBuf::from(&args[i])),
                     "--progress" => progress_path_arg = Some(PathBuf::from(&args[i])),
+                    "--view" => initial_view = args[i].to_ascii_lowercase(),
                     "--color" => match ColorMode::parse(&args[i]) {
                         Some(mode) => color_mode = mode,
                         None => {
@@ -751,6 +914,25 @@ fn main() {
     app.set_source_label(source_label);
     app.set_progress(store);
     app.set_now_unix(now_unix);
+    if let Ok(cwd) = std::env::current_dir() {
+        let candidate = if cwd.join("submissions/catalogue").exists() {
+            Some(cwd)
+        } else {
+            cwd.parent()
+                .and_then(Path::parent)
+                .filter(|p| p.join("submissions/catalogue").exists())
+                .map(Path::to_path_buf)
+        };
+        if let Some(root) = candidate {
+            app.set_submitted_projects(catalogue::scan_submitted_projects(&root));
+        }
+    }
+    match initial_view.as_str() {
+        "projects" | "catalogue" => app.apply(Action::ToggleProjects),
+        "primers" | "articles" | "docs" | "reader" => app.apply(Action::TogglePrimers),
+        "refs" | "references" | "library" => app.apply(Action::ToggleReferences),
+        _ => {}
+    }
 
     let use_tui = if force_plain {
         false

@@ -1,10 +1,21 @@
 //! Testable state machine for the study TUI: quiz/exam/pair modes, 4-level
 //! self-assessment, review queue, bookmarks, streaks, timer, and export hooks.
 
+use crate::articles::{self, Article, ARTICLE_CATEGORIES};
+use crate::catalogue::{self, CatalogueProject, TIER_ORDER};
 use crate::progress::{CardProgress, ProgressStore, SECS_PER_DAY};
 use crate::references::{self, Reference, ReferenceCategory};
 use crate::{Card, Score};
 use std::collections::BTreeSet;
+
+/// Active top-level workspace view inside the TUI.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorkspaceView {
+    Study,
+    Projects,
+    Primers,
+    References,
+}
 
 /// Which screen/phase the session is in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -145,6 +156,29 @@ pub enum Action {
     OpenReferenceDetail,
     CloseReferenceDetail,
     CopyReferenceUrl,
+    /// Switch directly between top-level workspaces.
+    ToggleProjects,
+    TogglePrimers,
+    GoStudy,
+    CycleTheme,
+    /// Shared browser/reader navigation.
+    JumpTop,
+    JumpBottom,
+    OpenSearch,
+    SearchChar(char),
+    SearchBackspace,
+    SearchSubmit,
+    SearchCancel,
+    ClearSearch,
+    OpenDetail,
+    CloseDetail,
+    /// Projects Catalogue detail actions.
+    CycleProjectHint,
+    CopyProjectCommand,
+    /// Primers / Articles reader actions.
+    ToggleArticleRead,
+    NextArticleMatch,
+    PrevArticleMatch,
 }
 
 /// Full study-session state (UI-independent and unit-testable).
@@ -177,6 +211,23 @@ pub struct QuizApp {
     references_query: String,
     references_selected: usize,
     references_detail_open: bool,
+    projects_open: bool,
+    projects_tier: usize,
+    projects_search_active: bool,
+    projects_query: String,
+    projects_selected: usize,
+    projects_detail_open: bool,
+    projects_hint_level: usize,
+    projects_scroll: u16,
+    submitted_projects: BTreeSet<String>,
+    primers_open: bool,
+    primers_category: usize,
+    primers_search_active: bool,
+    primers_query: String,
+    primers_selected: usize,
+    primers_reader_open: bool,
+    primers_scroll: u16,
+    cycle_theme_requested: bool,
     progress: ProgressStore,
     progress_dirty: bool,
     now_unix: u64,
@@ -223,6 +274,23 @@ impl QuizApp {
             references_query: String::new(),
             references_selected: 0,
             references_detail_open: false,
+            projects_open: false,
+            projects_tier: 0,
+            projects_search_active: false,
+            projects_query: String::new(),
+            projects_selected: 0,
+            projects_detail_open: false,
+            projects_hint_level: 0,
+            projects_scroll: 0,
+            submitted_projects: BTreeSet::new(),
+            primers_open: false,
+            primers_category: 0,
+            primers_search_active: false,
+            primers_query: String::new(),
+            primers_selected: 0,
+            primers_reader_open: false,
+            primers_scroll: 0,
+            cycle_theme_requested: false,
             progress: ProgressStore::new(),
             progress_dirty: false,
             now_unix: 0,
@@ -384,6 +452,240 @@ impl QuizApp {
 
     pub fn references_detail_open(&self) -> bool {
         self.references_detail_open
+    }
+
+    pub fn active_view(&self) -> WorkspaceView {
+        if self.projects_open {
+            WorkspaceView::Projects
+        } else if self.primers_open {
+            WorkspaceView::Primers
+        } else if self.references_open {
+            WorkspaceView::References
+        } else {
+            WorkspaceView::Study
+        }
+    }
+
+    pub fn take_cycle_theme_request(&mut self) -> bool {
+        let req = self.cycle_theme_requested;
+        self.cycle_theme_requested = false;
+        req
+    }
+
+    // ---- 200-Project Master Catalogue state & accessors -------------------------
+
+    pub fn projects_open(&self) -> bool {
+        self.projects_open
+    }
+
+    pub fn projects_tier(&self) -> usize {
+        self.projects_tier
+    }
+
+    pub fn projects_tier_key(&self) -> &'static str {
+        TIER_ORDER.get(self.projects_tier).copied().unwrap_or("all")
+    }
+
+    pub fn projects_search_active(&self) -> bool {
+        self.projects_search_active
+    }
+
+    pub fn projects_query(&self) -> &str {
+        &self.projects_query
+    }
+
+    pub fn projects_selected(&self) -> usize {
+        self.projects_selected
+    }
+
+    pub fn projects_detail_open(&self) -> bool {
+        self.projects_detail_open
+    }
+
+    pub fn projects_hint_level(&self) -> usize {
+        self.projects_hint_level
+    }
+
+    pub fn projects_scroll(&self) -> u16 {
+        self.projects_scroll
+    }
+
+    pub fn set_submitted_projects(&mut self, submitted: BTreeSet<String>) {
+        self.submitted_projects = submitted;
+    }
+
+    pub fn is_project_submitted(&self, id: &str) -> bool {
+        self.submitted_projects.contains(id)
+    }
+
+    pub fn submitted_projects_count(&self) -> usize {
+        self.submitted_projects.len()
+    }
+
+    pub fn projects_visible(&self) -> Vec<&'static CatalogueProject> {
+        catalogue::filter_projects(self.projects_tier_key(), &self.projects_query)
+    }
+
+    pub fn projects_selected_entry(&self) -> Option<&'static CatalogueProject> {
+        self.projects_visible().get(self.projects_selected).copied()
+    }
+
+    fn clamp_projects_selection(&mut self) {
+        let len = self.projects_visible().len();
+        self.projects_selected = if len == 0 {
+            0
+        } else {
+            self.projects_selected.min(len - 1)
+        };
+    }
+
+    fn move_project_selection(&mut self, delta: isize) {
+        let len = self.projects_visible().len();
+        if len == 0 {
+            self.projects_selected = 0;
+            return;
+        }
+        let cur = self.projects_selected.min(len - 1) as isize;
+        self.projects_selected = (cur + delta).clamp(0, len as isize - 1) as usize;
+    }
+
+    fn step_project_tier(&mut self, forward: bool) {
+        let count = TIER_ORDER.len();
+        self.projects_tier = if forward {
+            (self.projects_tier + 1) % count
+        } else {
+            (self.projects_tier + count - 1) % count
+        };
+        self.projects_selected = 0;
+        self.projects_detail_open = false;
+        self.projects_hint_level = 0;
+        self.projects_scroll = 0;
+    }
+
+    fn open_projects(&mut self) {
+        self.projects_open = true;
+        self.primers_open = false;
+        self.references_open = false;
+        self.projects_detail_open = false;
+        self.projects_search_active = false;
+        self.projects_hint_level = 0;
+        self.projects_scroll = 0;
+        self.clamp_projects_selection();
+    }
+
+    fn close_projects(&mut self) {
+        self.projects_open = false;
+        self.projects_detail_open = false;
+        self.projects_search_active = false;
+        self.projects_hint_level = 0;
+        self.projects_scroll = 0;
+    }
+
+    // ---- Articles & Primers reader state & accessors ----------------------------
+
+    pub fn primers_open(&self) -> bool {
+        self.primers_open
+    }
+
+    pub fn primers_category(&self) -> usize {
+        self.primers_category
+    }
+
+    pub fn primers_category_key(&self) -> &'static str {
+        ARTICLE_CATEGORIES
+            .get(self.primers_category)
+            .copied()
+            .unwrap_or("all")
+    }
+
+    pub fn primers_search_active(&self) -> bool {
+        self.primers_search_active
+    }
+
+    pub fn primers_query(&self) -> &str {
+        &self.primers_query
+    }
+
+    pub fn primers_selected(&self) -> usize {
+        self.primers_selected
+    }
+
+    pub fn primers_reader_open(&self) -> bool {
+        self.primers_reader_open
+    }
+
+    pub fn primers_scroll(&self) -> u16 {
+        self.primers_scroll
+    }
+
+    pub fn primers_visible(&self) -> Vec<&'static Article> {
+        articles::filter_articles(self.primers_category_key(), &self.primers_query)
+    }
+
+    pub fn primers_selected_entry(&self) -> Option<&'static Article> {
+        self.primers_visible().get(self.primers_selected).copied()
+    }
+
+    pub fn read_article_count(&self) -> usize {
+        self.progress.read_article_count()
+    }
+
+    pub fn is_article_read(&self, id: &str) -> bool {
+        self.progress.is_article_read(id)
+    }
+
+    fn clamp_primers_selection(&mut self) {
+        let len = self.primers_visible().len();
+        self.primers_selected = if len == 0 {
+            0
+        } else {
+            self.primers_selected.min(len - 1)
+        };
+    }
+
+    fn move_primer_selection(&mut self, delta: isize) {
+        let len = self.primers_visible().len();
+        if len == 0 {
+            self.primers_selected = 0;
+            return;
+        }
+        let cur = self.primers_selected.min(len - 1) as isize;
+        self.primers_selected = (cur + delta).clamp(0, len as isize - 1) as usize;
+    }
+
+    fn step_primer_category(&mut self, forward: bool) {
+        let count = ARTICLE_CATEGORIES.len();
+        self.primers_category = if forward {
+            (self.primers_category + 1) % count
+        } else {
+            (self.primers_category + count - 1) % count
+        };
+        self.primers_selected = 0;
+        self.primers_reader_open = false;
+        self.primers_scroll = 0;
+    }
+
+    fn open_primers(&mut self) {
+        self.primers_open = true;
+        self.projects_open = false;
+        self.references_open = false;
+        self.primers_reader_open = false;
+        self.primers_search_active = false;
+        self.primers_scroll = 0;
+        self.clamp_primers_selection();
+    }
+
+    fn close_primers(&mut self) {
+        self.primers_open = false;
+        self.primers_reader_open = false;
+        self.primers_search_active = false;
+        self.primers_scroll = 0;
+    }
+
+    fn close_all_overlays(&mut self) {
+        self.close_projects();
+        self.close_primers();
+        self.close_references();
     }
 
     /// Entries visible in the Library right pane: filtered across all categories
@@ -661,11 +963,36 @@ impl QuizApp {
         if self.help_visible {
             match action {
                 Action::Quit => self.quit = true,
+                Action::CycleTheme => self.cycle_theme_requested = true,
                 Action::ToggleHelp | Action::Cancel | Action::Reveal | Action::Next => {
                     self.help_visible = false;
                 }
                 _ => {}
             }
+            return;
+        }
+        if matches!(action, Action::CycleTheme) {
+            self.cycle_theme_requested = true;
+            return;
+        }
+        if matches!(action, Action::GoStudy) {
+            self.close_all_overlays();
+            return;
+        }
+        if self.projects_open {
+            self.apply_projects(action);
+            return;
+        }
+        if self.primers_open {
+            self.apply_primers(action);
+            return;
+        }
+        if matches!(action, Action::ToggleProjects) {
+            self.open_projects();
+            return;
+        }
+        if matches!(action, Action::TogglePrimers) {
+            self.open_primers();
             return;
         }
         if self.references_open {
@@ -751,6 +1078,8 @@ impl QuizApp {
         }
         if matches!(action, Action::ToggleReferences) {
             self.references_open = true;
+            self.projects_open = false;
+            self.primers_open = false;
             self.references_detail_open = false;
             self.references_search_active = false;
             self.references_query.clear();
@@ -813,6 +1142,25 @@ impl QuizApp {
             }
             Action::Cancel
             | Action::ToggleReferences
+            | Action::ToggleProjects
+            | Action::TogglePrimers
+            | Action::GoStudy
+            | Action::CycleTheme
+            | Action::JumpTop
+            | Action::JumpBottom
+            | Action::OpenSearch
+            | Action::SearchChar(_)
+            | Action::SearchBackspace
+            | Action::SearchSubmit
+            | Action::SearchCancel
+            | Action::ClearSearch
+            | Action::OpenDetail
+            | Action::CloseDetail
+            | Action::CycleProjectHint
+            | Action::CopyProjectCommand
+            | Action::ToggleArticleRead
+            | Action::NextArticleMatch
+            | Action::PrevArticleMatch
             | Action::PrevCategory
             | Action::NextCategory
             | Action::OpenReferenceSearch
@@ -824,6 +1172,284 @@ impl QuizApp {
             | Action::OpenReferenceDetail
             | Action::CloseReferenceDetail
             | Action::CopyReferenceUrl => {}
+        }
+    }
+
+    fn apply_projects(&mut self, action: Action) {
+        if self.projects_search_active {
+            match action {
+                Action::SearchChar(c) => {
+                    self.projects_query.push(c);
+                    self.projects_selected = 0;
+                }
+                Action::SearchBackspace => {
+                    self.projects_query.pop();
+                    self.projects_selected = 0;
+                }
+                Action::SearchSubmit => {
+                    self.projects_search_active = false;
+                    self.clamp_projects_selection();
+                }
+                Action::SearchCancel | Action::Cancel => {
+                    self.projects_query.clear();
+                    self.projects_search_active = false;
+                    self.projects_selected = 0;
+                }
+                Action::ClearSearch => {
+                    self.projects_query.clear();
+                    self.projects_selected = 0;
+                }
+                Action::ToggleProjects => self.close_projects(),
+                Action::TogglePrimers => self.open_primers(),
+                Action::ToggleReferences => {
+                    self.close_projects();
+                    self.references_open = true;
+                }
+                Action::ToggleHelp => self.help_visible = true,
+                Action::Quit => self.quit = true,
+                _ => {}
+            }
+            return;
+        }
+        if self.projects_detail_open {
+            match action {
+                Action::CloseDetail | Action::Cancel | Action::GoStudy => {
+                    if matches!(action, Action::GoStudy) {
+                        self.close_projects();
+                    } else {
+                        self.projects_detail_open = false;
+                        self.projects_scroll = 0;
+                    }
+                }
+                Action::ToggleProjects => self.close_projects(),
+                Action::TogglePrimers => self.open_primers(),
+                Action::ToggleReferences => {
+                    self.close_projects();
+                    self.references_open = true;
+                }
+                Action::CycleProjectHint => {
+                    self.projects_hint_level = (self.projects_hint_level + 1) % 4;
+                    let msg = if self.projects_hint_level == 0 {
+                        "Hints hidden".to_string()
+                    } else {
+                        format!("Showing Hint {}/3", self.projects_hint_level)
+                    };
+                    self.status = msg;
+                }
+                Action::CopyProjectCommand => {
+                    if let Some(p) = self.projects_selected_entry() {
+                        let cmd = p.grader_init_cmd();
+                        self.copy_request = Some(cmd.clone());
+                        self.status = format!("Copied: {cmd}");
+                    }
+                }
+                Action::ScrollUp => self.projects_scroll = self.projects_scroll.saturating_sub(1),
+                Action::ScrollDown => self.projects_scroll = self.projects_scroll.saturating_add(1),
+                Action::PageUp => self.projects_scroll = self.projects_scroll.saturating_sub(10),
+                Action::PageDown => self.projects_scroll = self.projects_scroll.saturating_add(10),
+                Action::JumpTop => self.projects_scroll = 0,
+                Action::JumpBottom => self.projects_scroll = 500,
+                Action::ToggleHelp => self.help_visible = true,
+                Action::Quit => self.quit = true,
+                _ => {}
+            }
+            return;
+        }
+        match action {
+            Action::ToggleProjects => self.close_projects(),
+            Action::TogglePrimers => self.open_primers(),
+            Action::ToggleReferences => {
+                self.close_projects();
+                self.references_open = true;
+            }
+            Action::Cancel => {
+                if self.projects_query.is_empty() {
+                    self.close_projects();
+                } else {
+                    self.projects_query.clear();
+                    self.projects_selected = 0;
+                }
+            }
+            Action::OpenSearch => self.projects_search_active = true,
+            Action::ClearSearch => {
+                self.projects_query.clear();
+                self.projects_selected = 0;
+            }
+            Action::OpenDetail | Action::Reveal => {
+                if self.projects_selected_entry().is_some() {
+                    self.projects_detail_open = true;
+                    self.projects_hint_level = 0;
+                    self.projects_scroll = 0;
+                }
+            }
+            Action::PrevCategory => self.step_project_tier(false),
+            Action::NextCategory => self.step_project_tier(true),
+            Action::ScrollUp => self.move_project_selection(-1),
+            Action::ScrollDown => self.move_project_selection(1),
+            Action::PageUp => self.move_project_selection(-10),
+            Action::PageDown => self.move_project_selection(10),
+            Action::JumpTop => self.projects_selected = 0,
+            Action::JumpBottom => {
+                let len = self.projects_visible().len();
+                self.projects_selected = len.saturating_sub(1);
+            }
+            Action::ToggleHelp => self.help_visible = true,
+            Action::Quit => self.quit = true,
+            _ => {}
+        }
+    }
+
+    fn apply_primers(&mut self, action: Action) {
+        if self.primers_search_active {
+            match action {
+                Action::SearchChar(c) => {
+                    self.primers_query.push(c);
+                    self.primers_selected = 0;
+                }
+                Action::SearchBackspace => {
+                    self.primers_query.pop();
+                    self.primers_selected = 0;
+                }
+                Action::SearchSubmit => {
+                    self.primers_search_active = false;
+                    self.clamp_primers_selection();
+                }
+                Action::SearchCancel | Action::Cancel => {
+                    self.primers_query.clear();
+                    self.primers_search_active = false;
+                    self.primers_selected = 0;
+                }
+                Action::ClearSearch => {
+                    self.primers_query.clear();
+                    self.primers_selected = 0;
+                }
+                Action::TogglePrimers => self.close_primers(),
+                Action::ToggleProjects => self.open_projects(),
+                Action::ToggleReferences => {
+                    self.close_primers();
+                    self.references_open = true;
+                }
+                Action::ToggleHelp => self.help_visible = true,
+                Action::Quit => self.quit = true,
+                _ => {}
+            }
+            return;
+        }
+        if self.primers_reader_open {
+            match action {
+                Action::CloseDetail | Action::Cancel => {
+                    self.primers_reader_open = false;
+                    self.primers_scroll = 0;
+                }
+                Action::TogglePrimers => self.close_primers(),
+                Action::ToggleProjects => self.open_projects(),
+                Action::ToggleReferences => {
+                    self.close_primers();
+                    self.references_open = true;
+                }
+                Action::ToggleArticleRead => {
+                    if let Some(a) = self.primers_selected_entry() {
+                        let now_read = self.progress.toggle_article_read(a.id);
+                        self.progress_dirty = true;
+                        self.status = if now_read {
+                            format!("Marked read: {}", a.title)
+                        } else {
+                            format!("Marked unread: {}", a.title)
+                        };
+                    }
+                }
+                Action::NextArticleMatch | Action::PrevArticleMatch => {
+                    if let Some(a) = self.primers_selected_entry() {
+                        let q = self.primers_query.trim().to_ascii_lowercase();
+                        let lines = articles::find_match_lines(a, &q);
+                        if lines.is_empty() {
+                            self.status = "No active search query (press / in list)".to_string();
+                        } else {
+                            let cur = self.primers_scroll as usize;
+                            let target = if matches!(action, Action::NextArticleMatch) {
+                                lines.iter().copied().find(|&l| l > cur).unwrap_or(lines[0])
+                            } else {
+                                lines
+                                    .iter()
+                                    .copied()
+                                    .rev()
+                                    .find(|&l| l < cur)
+                                    .unwrap_or(*lines.last().unwrap_or(&0))
+                            };
+                            self.primers_scroll = target.min(u16::MAX as usize) as u16;
+                            self.status = format!("Match at line {}", target + 1);
+                        }
+                    }
+                }
+                Action::ScrollUp => self.primers_scroll = self.primers_scroll.saturating_sub(1),
+                Action::ScrollDown => self.primers_scroll = self.primers_scroll.saturating_add(1),
+                Action::PageUp => self.primers_scroll = self.primers_scroll.saturating_sub(12),
+                Action::PageDown => self.primers_scroll = self.primers_scroll.saturating_add(12),
+                Action::JumpTop => self.primers_scroll = 0,
+                Action::JumpBottom => {
+                    let max = self
+                        .primers_selected_entry()
+                        .map(|a| a.line_count().min(u16::MAX as usize) as u16)
+                        .unwrap_or(0);
+                    self.primers_scroll = max;
+                }
+                Action::ToggleHelp => self.help_visible = true,
+                Action::Quit => self.quit = true,
+                _ => {}
+            }
+            return;
+        }
+        match action {
+            Action::TogglePrimers => self.close_primers(),
+            Action::ToggleProjects => self.open_projects(),
+            Action::ToggleReferences => {
+                self.close_primers();
+                self.references_open = true;
+            }
+            Action::Cancel => {
+                if self.primers_query.is_empty() {
+                    self.close_primers();
+                } else {
+                    self.primers_query.clear();
+                    self.primers_selected = 0;
+                }
+            }
+            Action::OpenSearch => self.primers_search_active = true,
+            Action::ClearSearch => {
+                self.primers_query.clear();
+                self.primers_selected = 0;
+            }
+            Action::OpenDetail | Action::Reveal => {
+                if self.primers_selected_entry().is_some() {
+                    self.primers_reader_open = true;
+                    self.primers_scroll = 0;
+                }
+            }
+            Action::ToggleArticleRead => {
+                if let Some(a) = self.primers_selected_entry() {
+                    let now_read = self.progress.toggle_article_read(a.id);
+                    self.progress_dirty = true;
+                    self.status = if now_read {
+                        format!("Marked read: {}", a.title)
+                    } else {
+                        format!("Marked unread: {}", a.title)
+                    };
+                }
+            }
+            Action::PrevCategory => self.step_primer_category(false),
+            Action::NextCategory => self.step_primer_category(true),
+            Action::ScrollUp => self.move_primer_selection(-1),
+            Action::ScrollDown => self.move_primer_selection(1),
+            Action::PageUp => self.move_primer_selection(-8),
+            Action::PageDown => self.move_primer_selection(8),
+            Action::JumpTop => self.primers_selected = 0,
+            Action::JumpBottom => {
+                let len = self.primers_visible().len();
+                self.primers_selected = len.saturating_sub(1);
+            }
+            Action::ToggleHelp => self.help_visible = true,
+            Action::Quit => self.quit = true,
+            _ => {}
         }
     }
 

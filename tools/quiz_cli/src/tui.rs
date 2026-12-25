@@ -6,6 +6,9 @@
 //! cards, dashboard stat cards, scrim help modal, and disciplined overflow.
 
 use crate::app::{Phase, QuizApp, Rating, StudyMode};
+use crate::articles::{self, ARTICLE_CATEGORIES};
+use crate::catalogue::{self, TIER_ORDER};
+use crate::markdown;
 use crate::references;
 use crate::theme::Theme;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
@@ -53,7 +56,11 @@ pub fn draw_with_theme(frame: &mut Frame, app: &QuizApp, theme: &Theme) {
     } else {
         draw_main(frame, area, app, theme, false);
     }
-    if app.references_open() {
+    if app.projects_open() {
+        draw_projects(frame, area, app, theme);
+    } else if app.primers_open() {
+        draw_primers(frame, area, app, theme);
+    } else if app.references_open() {
         draw_references(frame, area, app, theme);
     }
     if app.help_visible() {
@@ -217,6 +224,43 @@ fn draw_tiny(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
         .style(theme.primary())
         .wrap(Wrap { trim: false });
         frame.render_widget(paragraph, area);
+        return;
+    }
+    if app.projects_open() {
+        let p = app.projects_selected_entry();
+        let body = match p {
+            Some(proj) => format!(
+                "Projects ({}) — [{}] {}\nEsc/p back · ←/→ tier · ↑/↓ select",
+                app.projects_visible().len(),
+                proj.code,
+                proj.title
+            ),
+            None => "Projects Catalogue — none matching".to_string(),
+        };
+        frame.render_widget(
+            Paragraph::new(body)
+                .style(theme.primary())
+                .wrap(Wrap { trim: false }),
+            area,
+        );
+        return;
+    }
+    if app.primers_open() {
+        let a = app.primers_selected_entry();
+        let body = match a {
+            Some(art) => format!(
+                "Primers ({}) — {}\nEsc/d back · ←/→ category · ↑/↓ select",
+                app.primers_visible().len(),
+                art.title
+            ),
+            None => "Primers Library — none matching".to_string(),
+        };
+        frame.render_widget(
+            Paragraph::new(body)
+                .style(theme.primary())
+                .wrap(Wrap { trim: false }),
+            area,
+        );
         return;
     }
     if app.references_open() {
@@ -474,22 +518,26 @@ fn draw_footer(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme, show
         match app.phase() {
             Phase::Question => vec![
                 ("Enter", "reveal"),
-                ("b", "bookmark"),
-                ("l", "Library"),
+                ("p", "Projects"),
+                ("d", "Primers"),
+                ("l", "Refs"),
+                ("T", "theme"),
                 ("?", "help"),
                 ("q", "quit"),
             ],
             Phase::Revealed if app.is_exam() => vec![
                 ("Enter", "next"),
-                ("b", "bookmark"),
-                ("l", "Library"),
+                ("p", "Projects"),
+                ("d", "Primers"),
+                ("l", "Refs"),
                 ("?", "help"),
                 ("q", "quit"),
             ],
             Phase::Revealed => vec![
                 ("1-4", "grade"),
-                ("b", "bookmark"),
-                ("l", "Library"),
+                ("p", "Projects"),
+                ("d", "Primers"),
+                ("l", "Refs"),
                 ("?", "help"),
                 ("q", "quit"),
             ],
@@ -497,7 +545,8 @@ fn draw_footer(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme, show
                 ("r", "review"),
                 ("a", "restart"),
                 ("e", "export"),
-                ("l", "Library"),
+                ("p", "Projects"),
+                ("d", "Primers"),
                 ("q", "quit"),
             ],
         }
@@ -721,34 +770,48 @@ fn draw_sidebar(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
         rows[2],
     );
 
-    // --- SESSION ---
+    // --- SESSION & WORKSPACES ---
     let session_lines = vec![
-        section_rule(theme, "Session", width),
+        section_rule(theme, "Workspace", width),
         Row::from(vec![
             muted(theme, "Time "),
             strong(theme, app.elapsed_formatted(), theme.text),
-        ]),
-        Row::from(vec![
-            muted(theme, "Bookmarks "),
+            Span::styled("  ·  ", theme.fg(theme.border)),
+            muted(theme, "★ "),
             Span::styled(
                 format!("{}", app.bookmark_count()),
                 theme.bold(theme.bookmark),
             ),
-            Span::styled(" ★", theme.fg(theme.bookmark)),
+            Span::styled("  ! ", theme.fg(theme.warning)),
+            Span::styled(format!("{}", app.review_count()), theme.bold(theme.warning)),
         ]),
         Row::from(vec![
-            muted(theme, "Review queue "),
-            Span::styled(format!("{}", app.review_count()), theme.bold(theme.warning)),
-            Span::styled(" !", theme.fg(theme.warning)),
+            key_chip(theme, "p"),
+            Span::raw(" "),
+            Span::styled("Projects", theme.primary()),
+            muted(theme, format!("  {}/200", app.submitted_projects_count())),
+        ]),
+        Row::from(vec![
+            key_chip(theme, "d"),
+            Span::raw(" "),
+            Span::styled("Primers", theme.primary()),
+            muted(
+                theme,
+                format!(
+                    "   {}/{}",
+                    app.read_article_count(),
+                    articles::articles().len()
+                ),
+            ),
         ]),
         Row::from(vec![
             key_chip(theme, "l"),
             Span::raw(" "),
-            Span::styled("References", theme.primary()),
-            Span::styled("  ·  ", theme.fg(theme.border)),
-            key_chip(theme, "?"),
+            Span::styled("Refs", theme.primary()),
+            Span::styled(" · ", theme.fg(theme.border)),
+            key_chip(theme, "T"),
             Span::raw(" "),
-            Span::styled("Help", theme.primary()),
+            Span::styled(theme.name, theme.muted_style()),
         ]),
     ];
     frame.render_widget(
@@ -881,10 +944,11 @@ fn draw_card(frame: &mut Frame, content: Rect, scrollbar_area: Rect, app: &QuizA
             muted(theme, "   retrieval check"),
         ]));
         lines.push(Row::from(""));
-        lines.push(Row::from(Span::styled(
-            card.front.clone(),
+        lines.push(markdown::render_inline_line(
+            &card.front,
+            theme,
             Style::default().fg(theme.text).add_modifier(Modifier::BOLD),
-        )));
+        ));
         lines.push(Row::from(""));
         let prompt = if app.is_pair() {
             format!(
@@ -939,10 +1003,11 @@ fn draw_card(frame: &mut Frame, content: Rect, scrollbar_area: Rect, app: &QuizA
         ]));
         lines.push(Row::from(""));
         for part in card.back.split('\n') {
-            lines.push(Row::from(Span::styled(
-                part.to_string(),
+            lines.push(markdown::render_inline_line(
+                part,
+                theme,
                 Style::default().fg(theme.answer),
-            )));
+            ));
         }
         lines.push(Row::from(""));
         if app.is_exam() {
@@ -1425,6 +1490,679 @@ fn draw_stat_cards(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) 
 }
 
 // ---------------------------------------------------------------------------
+// 200-Project Master Catalogue browser & detail screen
+// ---------------------------------------------------------------------------
+
+fn render_generic_scrollbar(
+    frame: &mut Frame,
+    area: Rect,
+    position: usize,
+    total_lines: usize,
+    viewport: usize,
+    theme: &Theme,
+) {
+    if total_lines <= viewport || viewport == 0 || area.width == 0 || area.height == 0 {
+        return;
+    }
+    let mut state = ScrollbarState::new(total_lines)
+        .viewport_content_length(viewport)
+        .position(position.min(total_lines.saturating_sub(viewport)));
+    let sb = Scrollbar::new(ScrollbarOrientation::VerticalRight)
+        .thumb_symbol("█")
+        .track_symbol(Some("│"))
+        .begin_symbol(None)
+        .end_symbol(None)
+        .thumb_style(theme.bold(theme.accent))
+        .track_style(theme.fg(theme.border));
+    frame.render_stateful_widget(sb, area, &mut state);
+}
+
+fn draw_projects(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
+    apply_scrim(frame, area);
+    if area.width < 40 || area.height < 10 {
+        return;
+    }
+    let popup = Rect::new(
+        area.x + 1,
+        area.y + 1,
+        area.width.saturating_sub(2),
+        area.height.saturating_sub(2),
+    );
+    frame.render_widget(Clear, popup);
+    let title = Row::from(vec![
+        Span::styled(" 200-Project Master Catalogue ", theme.bold(theme.brand)),
+        Span::styled(
+            format!(" · {}/200 submitted ", app.submitted_projects_count()),
+            theme.muted_style(),
+        ),
+    ]);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(theme.fg(theme.border_focus))
+        .title_top(title)
+        .style(theme.overlay_style());
+    let inner = block.inner(popup);
+    frame.render_widget(block, popup);
+    if inner.width < 24 || inner.height < 4 {
+        return;
+    }
+    let rows = Layout::vertical([Constraint::Min(2), Constraint::Length(1)]).split(inner);
+    if app.projects_detail_open() {
+        draw_project_detail(frame, rows[0], rows[1], app, theme);
+        return;
+    }
+
+    let left_w = (rows[0].width / 4).clamp(17, 22);
+    let cols = Layout::horizontal([
+        Constraint::Length(left_w),
+        Constraint::Length(1),
+        Constraint::Min(18),
+    ])
+    .split(rows[0]);
+
+    let mut tier_lines = Vec::new();
+    for (i, key) in TIER_ORDER.iter().enumerate() {
+        let active = i == app.projects_tier();
+        let marker = if active { "▶ " } else { "  " };
+        let style = if active {
+            theme.active_style(theme.accent)
+        } else {
+            theme.muted_style()
+        };
+        let label = format!(
+            "{} ({})",
+            catalogue::tier_label(key),
+            catalogue::tier_count(key)
+        );
+        tier_lines.push(Row::from(vec![
+            Span::styled(marker, theme.bold(theme.accent)),
+            Span::styled(fit(&label, left_w.saturating_sub(2) as usize), style),
+        ]));
+    }
+    frame.render_widget(
+        Paragraph::new(Text::from(tier_lines)).style(theme.primary()),
+        cols[0],
+    );
+    frame.render_widget(
+        Block::new()
+            .borders(Borders::RIGHT)
+            .border_style(theme.fg(theme.border)),
+        cols[1],
+    );
+
+    let visible = app.projects_visible();
+    let right_rows = Layout::vertical([Constraint::Length(2), Constraint::Min(1)]).split(cols[2]);
+    let header_line = if app.projects_search_active() {
+        Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.accent)),
+            Span::styled("Search: ", theme.bold(theme.accent)),
+            Span::styled(format!("{}█", app.projects_query()), theme.bold(theme.text)),
+            muted(
+                theme,
+                format!("   {} matches · Enter apply · Esc clear", visible.len()),
+            ),
+        ])
+    } else if !app.projects_query().trim().is_empty() {
+        Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.accent)),
+            Span::styled(
+                format!("Filter: \"{}\"", app.projects_query().trim()),
+                theme.bold(theme.accent),
+            ),
+            muted(
+                theme,
+                format!("   {} matches · / edit · Esc clear", visible.len()),
+            ),
+        ])
+    } else {
+        Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.accent)),
+            Span::styled(
+                catalogue::tier_full_name(app.projects_tier_key()),
+                theme.bold(theme.accent),
+            ),
+            muted(theme, format!("   {} projects", visible.len())),
+        ])
+    };
+    frame.render_widget(
+        Paragraph::new(Text::from(vec![
+            header_line,
+            rule_line(theme, cols[2].width as usize),
+        ]))
+        .style(theme.primary()),
+        right_rows[0],
+    );
+
+    let list_area = right_rows[1];
+    if visible.is_empty() {
+        frame.render_widget(
+            Paragraph::new("No projects match this search. Press Esc to clear.")
+                .style(theme.muted_style()),
+            list_area,
+        );
+    } else {
+        let selected = app.projects_selected().min(visible.len() - 1);
+        let lines_per = 2usize;
+        let vis_count = (list_area.height as usize / lines_per).max(1);
+        let mut start = selected.saturating_sub(vis_count / 2);
+        let max_start = visible.len().saturating_sub(vis_count);
+        start = start.min(max_start);
+        let content_w = list_area.width.saturating_sub(2) as usize;
+
+        let mut lines = Vec::new();
+        for (idx, p) in visible.iter().enumerate().skip(start).take(vis_count) {
+            let is_sel = idx == selected;
+            let submitted = app.is_project_submitted(&p.id);
+            let sub_mark = if submitted { "[x]" } else { "[ ]" };
+            let sub_style = if submitted {
+                theme.bold(theme.success)
+            } else {
+                theme.muted_style()
+            };
+            let title_style = if is_sel {
+                theme.active_style(theme.brand)
+            } else {
+                theme.bold(theme.text)
+            };
+            let marker = if is_sel { "▸ " } else { "  " };
+            let prefix = format!(" {sub_mark} {:<6} ", p.code);
+            let title_max = content_w.saturating_sub(prefix.len() + 2);
+            lines.push(Row::from(vec![
+                Span::styled(marker, theme.bold(theme.accent)),
+                Span::styled(format!("{sub_mark} "), sub_style),
+                Span::styled(format!("{:<6} ", p.code), theme.bold(theme.info)),
+                Span::styled(fit(&p.title, title_max.max(6)), title_style),
+            ]));
+            let meta = format!("        {} · {}", p.concepts, p.stack);
+            lines.push(Row::from(Span::styled(
+                fit(&meta, content_w),
+                theme.dim_style(),
+            )));
+        }
+        frame.render_widget(
+            Paragraph::new(Text::from(lines)).style(theme.primary()),
+            list_area,
+        );
+        render_generic_scrollbar(frame, list_area, start, visible.len(), vis_count, theme);
+    }
+
+    let footer_line = Row::from(vec![
+        key_chip(theme, "←/→"),
+        Span::raw(" "),
+        muted(theme, "tier"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "↑/↓"),
+        Span::raw(" "),
+        muted(theme, "select"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "Enter"),
+        Span::raw(" "),
+        muted(theme, "spec & hints"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "/"),
+        Span::raw(" "),
+        muted(theme, "search"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "d"),
+        Span::raw(" "),
+        muted(theme, "Primers"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "Esc"),
+        Span::raw(" "),
+        muted(theme, "back"),
+    ]);
+    frame.render_widget(Paragraph::new(footer_line).style(theme.primary()), rows[1]);
+}
+
+fn draw_project_detail(frame: &mut Frame, body: Rect, footer: Rect, app: &QuizApp, theme: &Theme) {
+    let Some(p) = app.projects_selected_entry() else {
+        return;
+    };
+    let w = body.width.saturating_sub(3) as usize;
+    let mut md = format!(
+        "# [{}] {}\n\n{}\n\n\
+        ## Core Specs\n\n\
+        - **Tier:** {}\n\
+        - **Concepts:** {}\n\
+        - **Primary Stack:** `{}`\n\
+        - **{}:** {}\n\
+        - **Time Budget:** `{} ms` | **ID:** `{}`\n\n\
+        ## Architecture Blueprint\n\n{}\n\n\
+        ## Exercises\n\n",
+        p.code,
+        p.title,
+        p.summary,
+        catalogue::tier_full_name(&p.tier),
+        p.concepts,
+        p.stack,
+        p.stretch_label,
+        p.stretch,
+        p.time_limit_ms,
+        p.id,
+        p.architecture
+    );
+    for (i, ex) in p.exercises.iter().enumerate() {
+        md.push_str(&format!("{}. {}\n", i + 1, ex));
+    }
+    md.push_str("\n## Progressive Hints (press `h` to reveal)\n\n");
+    let revealed = app.projects_hint_level();
+    if revealed == 0 {
+        md.push_str(
+            "> Hints are hidden to protect your retrieval practice. Press `h` to reveal Hint 1.\n",
+        );
+    } else {
+        for (i, h) in p.hints.iter().take(revealed).enumerate() {
+            md.push_str(&format!("- **Hint {}:** {}\n", i + 1, h));
+        }
+        if revealed < p.hints.len() {
+            md.push_str(&format!(
+                "\n> Press `h` again to reveal Hint {}/{}.\n",
+                revealed + 1,
+                p.hints.len()
+            ));
+        }
+    }
+    md.push_str(&format!(
+        "\n## Grader & Files\n\n```bash\n{}\n{}\n```\n\n\
+        - **Template:** `catalogue/{}`\n\
+        - **Hidden tests:** `catalogue/{}`\n\
+        - **Reference solution:** `catalogue/{}`\n\n\
+        ## References\n\n",
+        p.grader_init_cmd(),
+        p.grader_grade_cmd(),
+        p.template,
+        p.tests,
+        p.solution
+    ));
+    for r in &p.references {
+        md.push_str(&format!("- {r}\n"));
+    }
+
+    let lines = markdown::render_markdown(&md, w, theme);
+    let total = lines.len();
+    let max_scroll = total.saturating_sub(body.height as usize);
+    let scroll = (app.projects_scroll() as usize).min(max_scroll);
+    let content_area = Rect::new(body.x, body.y, body.width.saturating_sub(2), body.height);
+    frame.render_widget(
+        Paragraph::new(Text::from(lines))
+            .style(theme.primary())
+            .wrap(Wrap { trim: false })
+            .scroll((scroll as u16, 0)),
+        content_area,
+    );
+    render_generic_scrollbar(frame, body, scroll, total, body.height as usize, theme);
+
+    let sub_badge = if app.is_project_submitted(&p.id) {
+        badge(theme, "SUBMITTED", theme.success)
+    } else {
+        badge(theme, "NOT STARTED", theme.muted)
+    };
+    let mut f_spans = vec![
+        sub_badge,
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "h"),
+        Span::raw(" "),
+        muted(theme, format!("hints ({revealed}/3)")),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "y"),
+        Span::raw(" "),
+        muted(theme, "copy init cmd"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "j/k"),
+        Span::raw(" "),
+        muted(theme, "scroll"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "Esc"),
+        Span::raw(" "),
+        muted(theme, "back"),
+    ];
+    if !app.status().is_empty() {
+        f_spans.push(Span::styled(" · ", theme.fg(theme.border)));
+        f_spans.push(Span::styled(
+            fit(app.status(), 30),
+            theme.bold(theme.warning),
+        ));
+    }
+    frame.render_widget(
+        Paragraph::new(Row::from(f_spans)).style(theme.primary()),
+        footer,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Articles & Primers Markdown Reader
+// ---------------------------------------------------------------------------
+
+fn draw_primers(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
+    apply_scrim(frame, area);
+    if area.width < 40 || area.height < 10 {
+        return;
+    }
+    let popup = Rect::new(
+        area.x + 1,
+        area.y + 1,
+        area.width.saturating_sub(2),
+        area.height.saturating_sub(2),
+    );
+    frame.render_widget(Clear, popup);
+    let total_articles = articles::articles().len();
+    let title = Row::from(vec![
+        Span::styled(" Articles & Primers Reader ", theme.bold(theme.brand)),
+        Span::styled(
+            format!(" · {}/{total_articles} read ", app.read_article_count()),
+            theme.muted_style(),
+        ),
+    ]);
+    let block = Block::bordered()
+        .border_type(BorderType::Rounded)
+        .border_style(theme.fg(theme.border_focus))
+        .title_top(title)
+        .style(theme.overlay_style());
+    let inner = block.inner(popup);
+    frame.render_widget(block, popup);
+    if inner.width < 24 || inner.height < 4 {
+        return;
+    }
+    let rows = Layout::vertical([Constraint::Min(2), Constraint::Length(1)]).split(inner);
+    if app.primers_reader_open() {
+        draw_primer_reader(frame, rows[0], rows[1], app, theme);
+        return;
+    }
+
+    let left_w = (rows[0].width / 4).clamp(18, 24);
+    let cols = Layout::horizontal([
+        Constraint::Length(left_w),
+        Constraint::Length(1),
+        Constraint::Min(18),
+    ])
+    .split(rows[0]);
+
+    let mut cat_lines = Vec::new();
+    for (i, cat) in ARTICLE_CATEGORIES.iter().enumerate() {
+        let active = i == app.primers_category();
+        let marker = if active { "▶ " } else { "  " };
+        let style = if active {
+            theme.active_style(theme.accent)
+        } else {
+            theme.muted_style()
+        };
+        let cat_items = articles::filter_articles(cat, "");
+        let read_n = cat_items
+            .iter()
+            .filter(|a| app.is_article_read(a.id))
+            .count();
+        let label = format!(
+            "{} ({read_n}/{})",
+            articles::category_label(cat),
+            cat_items.len()
+        );
+        cat_lines.push(Row::from(vec![
+            Span::styled(marker, theme.bold(theme.accent)),
+            Span::styled(fit(&label, left_w.saturating_sub(2) as usize), style),
+        ]));
+    }
+    frame.render_widget(
+        Paragraph::new(Text::from(cat_lines)).style(theme.primary()),
+        cols[0],
+    );
+    frame.render_widget(
+        Block::new()
+            .borders(Borders::RIGHT)
+            .border_style(theme.fg(theme.border)),
+        cols[1],
+    );
+
+    let visible = app.primers_visible();
+    let q = app.primers_query().trim().to_ascii_lowercase();
+    let right_rows = Layout::vertical([Constraint::Length(2), Constraint::Min(1)]).split(cols[2]);
+    let header_line = if app.primers_search_active() {
+        Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.accent)),
+            Span::styled("Search: ", theme.bold(theme.accent)),
+            Span::styled(format!("{}█", app.primers_query()), theme.bold(theme.text)),
+            muted(
+                theme,
+                format!("   {} articles · Enter apply · Esc clear", visible.len()),
+            ),
+        ])
+    } else if !q.is_empty() {
+        Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.accent)),
+            Span::styled(
+                format!("Full-text search: \"{}\"", app.primers_query().trim()),
+                theme.bold(theme.accent),
+            ),
+            muted(
+                theme,
+                format!("   {} articles · / edit · Esc clear", visible.len()),
+            ),
+        ])
+    } else {
+        Row::from(vec![
+            Span::styled("▌ ", theme.bold(theme.accent)),
+            Span::styled(
+                articles::category_label(app.primers_category_key()),
+                theme.bold(theme.accent),
+            ),
+            muted(
+                theme,
+                format!(
+                    "   {} in-depth articles (LeetCode · Puzzles · DS · CS Theory · Systems · Crypto)",
+                    visible.len()
+                ),
+            ),
+        ])
+    };
+    frame.render_widget(
+        Paragraph::new(Text::from(vec![
+            header_line,
+            rule_line(theme, cols[2].width as usize),
+        ]))
+        .style(theme.primary()),
+        right_rows[0],
+    );
+
+    let list_area = right_rows[1];
+    if visible.is_empty() {
+        frame.render_widget(
+            Paragraph::new("No articles match this search. Press Esc to clear.")
+                .style(theme.muted_style()),
+            list_area,
+        );
+    } else {
+        let selected = app.primers_selected().min(visible.len() - 1);
+        let lines_per = 3usize;
+        let vis_count = (list_area.height as usize / lines_per).max(1);
+        let mut start = selected.saturating_sub(vis_count / 2);
+        let max_start = visible.len().saturating_sub(vis_count);
+        start = start.min(max_start);
+        let content_w = list_area.width.saturating_sub(2) as usize;
+
+        let mut lines = Vec::new();
+        for (idx, a) in visible.iter().enumerate().skip(start).take(vis_count) {
+            let is_sel = idx == selected;
+            let is_read = app.is_article_read(a.id);
+            let read_mark = if is_read { "✓ " } else { "○ " };
+            let read_style = if is_read {
+                theme.bold(theme.success)
+            } else {
+                theme.muted_style()
+            };
+            let title_style = if is_sel {
+                theme.active_style(theme.brand)
+            } else {
+                theme.bold(theme.text)
+            };
+            let marker = if is_sel { "▸ " } else { "  " };
+            let match_info = if q.is_empty() {
+                format!("~{}m", a.est_minutes())
+            } else {
+                format!("~{}m · {} hits", a.est_minutes(), a.content_match_count(&q))
+            };
+            lines.push(Row::from(vec![
+                Span::styled(marker, theme.bold(theme.accent)),
+                Span::styled(read_mark, read_style),
+                Span::styled(
+                    fit(
+                        a.title,
+                        content_w.saturating_sub(match_info.len() + 6).max(10),
+                    ),
+                    title_style,
+                ),
+                Span::styled(format!("  {match_info}"), theme.muted_style()),
+            ]));
+            lines.push(Row::from(Span::styled(
+                fit(&format!("    {}", a.subtitle), content_w),
+                theme.dim_style(),
+            )));
+            lines.push(Row::from(Span::styled(
+                fit(&format!("    tags: {}", a.tags.join(" · ")), content_w),
+                theme.fg(theme.border),
+            )));
+        }
+        frame.render_widget(
+            Paragraph::new(Text::from(lines)).style(theme.primary()),
+            list_area,
+        );
+        render_generic_scrollbar(frame, list_area, start, visible.len(), vis_count, theme);
+    }
+
+    let footer_line = Row::from(vec![
+        key_chip(theme, "←/→"),
+        Span::raw(" "),
+        muted(theme, "category"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "↑/↓"),
+        Span::raw(" "),
+        muted(theme, "select"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "Enter"),
+        Span::raw(" "),
+        muted(theme, "read"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "m"),
+        Span::raw(" "),
+        muted(theme, "mark read"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "/"),
+        Span::raw(" "),
+        muted(theme, "search text"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "Esc"),
+        Span::raw(" "),
+        muted(theme, "back"),
+    ]);
+    frame.render_widget(Paragraph::new(footer_line).style(theme.primary()), rows[1]);
+}
+
+fn draw_primer_reader(frame: &mut Frame, body: Rect, footer: Rect, app: &QuizApp, theme: &Theme) {
+    let Some(a) = app.primers_selected_entry() else {
+        return;
+    };
+    let head_rows = Layout::vertical([Constraint::Length(2), Constraint::Min(2)]).split(body);
+    let rendered = markdown::render_markdown(
+        a.content,
+        head_rows[1].width.saturating_sub(3) as usize,
+        theme,
+    );
+    let total = rendered.len().max(1);
+    let viewport = head_rows[1].height as usize;
+    let max_scroll = total.saturating_sub(viewport);
+    let scroll = (app.primers_scroll() as usize).min(max_scroll);
+    let pct = (scroll * 100)
+        .checked_div(max_scroll)
+        .map_or(100, |p| p.min(100));
+    let is_read = app.is_article_read(a.id);
+
+    let mut header_spans = vec![
+        if is_read {
+            badge(theme, "READ ✓", theme.success)
+        } else {
+            badge(theme, "UNREAD", theme.info)
+        },
+        Span::raw(" "),
+        Span::styled(
+            fit(a.title, head_rows[0].width.saturating_sub(42) as usize),
+            theme.bold(theme.brand),
+        ),
+        muted(
+            theme,
+            format!(
+                "   ~{}m · Line {}/{total} · {pct}%",
+                a.est_minutes(),
+                scroll + 1
+            ),
+        ),
+    ];
+    if !app.primers_query().trim().is_empty() {
+        header_spans.push(Span::styled(
+            format!(" · /\"{}\"", app.primers_query().trim()),
+            theme.bold(theme.warning),
+        ));
+    }
+    frame.render_widget(
+        Paragraph::new(Text::from(vec![
+            Row::from(header_spans),
+            rule_line(theme, head_rows[0].width as usize),
+        ]))
+        .style(theme.primary()),
+        head_rows[0],
+    );
+
+    let content_area = Rect::new(
+        head_rows[1].x,
+        head_rows[1].y,
+        head_rows[1].width.saturating_sub(2),
+        head_rows[1].height,
+    );
+    frame.render_widget(
+        Paragraph::new(Text::from(rendered))
+            .style(theme.primary())
+            .wrap(Wrap { trim: false })
+            .scroll((scroll as u16, 0)),
+        content_area,
+    );
+    render_generic_scrollbar(frame, head_rows[1], scroll, total, viewport, theme);
+
+    let mut f_spans = vec![
+        key_chip(theme, "j/k"),
+        Span::raw(" "),
+        muted(theme, "scroll"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "PgDn/Space"),
+        Span::raw(" "),
+        muted(theme, "page"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "g/G"),
+        Span::raw(" "),
+        muted(theme, "top/end"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "m"),
+        Span::raw(" "),
+        muted(theme, if is_read { "unread" } else { "mark read" }),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "n/N"),
+        Span::raw(" "),
+        muted(theme, "match"),
+        Span::styled(" · ", theme.fg(theme.border)),
+        key_chip(theme, "Esc"),
+        Span::raw(" "),
+        muted(theme, "back"),
+    ];
+    if !app.status().is_empty() {
+        f_spans.push(Span::styled(" · ", theme.fg(theme.border)));
+        f_spans.push(Span::styled(
+            fit(app.status(), 26),
+            theme.bold(theme.warning),
+        ));
+    }
+    frame.render_widget(
+        Paragraph::new(Row::from(f_spans)).style(theme.primary()),
+        footer,
+    );
+}
+
+// ---------------------------------------------------------------------------
 // Rust References library screen
 // ---------------------------------------------------------------------------
 
@@ -1884,25 +2622,44 @@ fn help_left_lines(theme: &Theme) -> Vec<Row> {
 
 fn help_right_lines(theme: &Theme) -> Vec<Row> {
     vec![
-        help_heading(theme, "Navigation & tools"),
-        help_key_line(theme, &["↑", "k", "↓", "j"], "Scroll one line"),
-        help_key_line(theme, &["PgUp", "PgDn"], "Scroll eight lines"),
+        help_heading(theme, "Workspaces & tools"),
+        help_key_line(
+            theme,
+            &["p"],
+            "200-Project Master Catalogue (hints + grader)",
+        ),
+        help_key_line(theme, &["d"], "Primers & Articles Reader (CS, LC, puzzles)"),
+        help_key_line(theme, &["l"], "Rust References Library (curated links)"),
+        help_key_line(theme, &["s"], "Return to Study workspace"),
+        help_key_line(
+            theme,
+            &["T"],
+            "Cycle theme (TrueColor / 256 / 16 / NO_COLOR)",
+        ),
+        help_key_line(
+            theme,
+            &["↑", "k", "↓", "j"],
+            "Scroll/select · g/G top/bottom",
+        ),
+        help_key_line(theme, &["PgUp", "PgDn"], "Scroll page · / live search"),
+        help_key_line(
+            theme,
+            &["h", "y"],
+            "Project detail: next Hint / copy pgrade cmd",
+        ),
+        help_key_line(
+            theme,
+            &["m", "n", "N"],
+            "Primers: mark read / next & prev match",
+        ),
         help_key_line(theme, &["b"], "Bookmark current card for review"),
-        help_key_line(theme, &["l"], "Open Rust References library (curated links)"),
-        help_key_line(theme, &["/"], "Library: search references by keyword"),
-        help_key_line(theme, &["y"], "Library detail: copy URL (OSC 52)"),
         help_key_line(theme, &["?"], "Toggle this help"),
         Row::from(""),
         help_heading(theme, "Summary & collaboration"),
         help_key_line(theme, &["r"], "Review missed + bookmarked cards"),
         help_key_line(theme, &["a"], "Restart full deck"),
         help_key_line(theme, &["e"], "Export Markdown report"),
-        help_key_line(theme, &["q", "Esc"], "Quit (or close help)"),
-        Row::from(""),
-        Row::from(Span::styled(
-            "Pair Study (--pair): teams alternate cards; discuss aloud, pass the keyboard, grade honestly. Share exported reports and custom --deck files with your group.",
-            theme.dim_style(),
-        )),
+        help_key_line(theme, &["q", "Esc"], "Quit / go back / close overlay"),
     ]
 }
 
@@ -2056,7 +2813,7 @@ mod tests {
         assert!(text.contains("DECK"));
         assert!(text.contains("PROGRESS"));
         assert!(text.contains("SCORE"));
-        assert!(text.contains("SESSION"));
+        assert!(text.contains("WORKSPACE"));
         assert!(text.contains("STUDY TIP"));
         assert!(text.contains("Card 1/2"));
         // Progress dots for short decks.
@@ -2064,7 +2821,9 @@ mod tests {
         assert!(text.contains('○'));
         assert!(text.contains("Reveal answer"));
         assert!(text.contains("retrieval check"));
-        assert!(text.contains("References"));
+        assert!(text.contains("Projects"));
+        assert!(text.contains("Primers"));
+        assert!(text.contains("Refs"));
     }
 
     #[test]
@@ -2168,10 +2927,10 @@ mod tests {
         assert!(text.contains("Help"));
         assert!(text.contains("keyboard reference"));
         assert!(text.contains("Study flow"));
-        assert!(text.contains("Navigation & tools"));
+        assert!(text.contains("Workspaces & tools"));
         assert!(text.contains("Summary & collaboration"));
-        assert!(text.contains("Review missed + bookmarked cards"));
-        assert!(text.contains("Export Markdown report"));
+        assert!(text.contains("200-Project Master Catalogue"));
+        assert!(text.contains("Primers & Articles Reader"));
         // Scrim dims cells outside the modal.
         let top_left = buffer.cell((0, 0)).unwrap();
         assert!(top_left.style().add_modifier.contains(Modifier::DIM));
@@ -2401,5 +3160,84 @@ mod tests {
         assert!(text.contains("Answer") || text.contains("ANSWER"));
         app.apply(Action::PageDown);
         let _ = render_text(&app, 100, 28);
+    }
+
+    #[test]
+    fn projects_browser_and_detail_render_with_hints() {
+        let mut app = sample_app(StudyMode::Solo);
+        app.apply(Action::ToggleProjects);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("200-Project Master Catalogue"));
+        assert!(text.contains("0/200 submitted"));
+        assert!(text.contains("All (200)"));
+
+        // Switch to Tier 1 and search "redis".
+        app.apply(Action::NextCategory);
+        app.apply(Action::NextCategory);
+        app.apply(Action::OpenSearch);
+        for c in "redis".chars() {
+            app.apply(Action::SearchChar(c));
+        }
+        app.apply(Action::SearchSubmit);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Mini-Redis"));
+
+        // Open detail and cycle progressive hints (scroll down or tall viewport).
+        app.apply(Action::OpenDetail);
+        let text = render_text(&app, 120, 60);
+        assert!(text.contains("Hints are hidden"));
+        assert!(text.contains("pgrade init --project 05"));
+        app.apply(Action::CycleProjectHint);
+        let text = render_text(&app, 120, 60);
+        assert!(text.contains("Hint 1:"));
+        assert!(text.contains("hints (1/3)"));
+        app.apply(Action::CopyProjectCommand);
+        assert_eq!(
+            app.take_copy_request().as_deref(),
+            Some("./catalogue/project_grader/pgrade init --project 05")
+        );
+    }
+
+    #[test]
+    fn primers_browser_and_markdown_reader_render() {
+        let mut app = sample_app(StudyMode::Solo);
+        app.apply(Action::TogglePrimers);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Articles & Primers Reader"));
+        assert!(text.contains("0/18 read"));
+        assert!(text.contains("LeetCode & Problem-Solving"));
+
+        // Search for "sprague-grundy" and open reader.
+        app.apply(Action::OpenSearch);
+        for c in "sprague-grundy".chars() {
+            app.apply(Action::SearchChar(c));
+        }
+        app.apply(Action::SearchSubmit);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("Puzzles, Invariants"));
+        assert!(text.contains("hits"));
+        app.apply(Action::OpenDetail);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("UNREAD"));
+        assert!(text.contains("Line 1/"));
+        app.apply(Action::ToggleArticleRead);
+        assert_eq!(app.read_article_count(), 1);
+        let text = render_text(&app, 120, 36);
+        assert!(text.contains("READ ✓"));
+        app.apply(Action::NextArticleMatch);
+        assert!(app.primers_scroll() > 0 || app.status().contains("Match at line"));
+    }
+
+    #[test]
+    fn new_views_safe_on_tiny_and_no_color_terminals() {
+        let mut app = sample_app(StudyMode::Solo);
+        app.apply(Action::ToggleProjects);
+        let _ = render_text_with(&app, 24, 8, &Theme::no_color());
+        let _ = render_text_with(&app, 100, 24, &Theme::no_color());
+        app.apply(Action::TogglePrimers);
+        let _ = render_text_with(&app, 24, 8, &Theme::no_color());
+        let _ = render_text_with(&app, 100, 24, &Theme::no_color());
+        app.apply(Action::OpenDetail);
+        let _ = render_text_with(&app, 100, 24, &Theme::no_color());
     }
 }

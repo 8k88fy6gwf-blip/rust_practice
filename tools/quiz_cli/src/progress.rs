@@ -7,7 +7,7 @@
 use crate::app::Rating;
 use crate::Card;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::Path;
 
@@ -93,6 +93,8 @@ pub struct ProgressStore {
     pub version: u32,
     #[serde(default)]
     pub cards: BTreeMap<String, CardProgress>,
+    #[serde(default)]
+    pub read_articles: BTreeSet<String>,
 }
 
 impl Default for ProgressStore {
@@ -171,7 +173,27 @@ impl ProgressStore {
         Self {
             version: default_version(),
             cards: BTreeMap::new(),
+            read_articles: BTreeSet::new(),
         }
+    }
+
+    pub fn is_article_read(&self, id: &str) -> bool {
+        self.read_articles.contains(id)
+    }
+
+    /// Toggle read status for a primer/article; returns `true` if now marked read.
+    pub fn toggle_article_read(&mut self, id: &str) -> bool {
+        if self.read_articles.contains(id) {
+            self.read_articles.remove(id);
+            false
+        } else {
+            self.read_articles.insert(id.to_string());
+            true
+        }
+    }
+
+    pub fn read_article_count(&self) -> usize {
+        self.read_articles.len()
     }
 
     /// Stable key for a card based on `(source, front)` (reorder/reshuffle safe).
@@ -441,5 +463,20 @@ mod tests {
         assert_eq!(ProgressStore::load_or_default(&bad), ProgressStore::new());
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn read_articles_toggle_and_legacy_json_compat() {
+        let mut store = ProgressStore::new();
+        assert!(!store.is_article_read("primer-puzzles-games"));
+        assert!(store.toggle_article_read("primer-puzzles-games"));
+        assert_eq!(store.read_article_count(), 1);
+        assert!(store.is_article_read("primer-puzzles-games"));
+        assert!(!store.toggle_article_read("primer-puzzles-games"));
+        assert_eq!(store.read_article_count(), 0);
+
+        // Old progress.json files without read_articles still deserialize cleanly.
+        let legacy: ProgressStore = serde_json::from_str(r#"{"version":1,"cards":{}}"#).unwrap();
+        assert_eq!(legacy.read_article_count(), 0);
     }
 }
