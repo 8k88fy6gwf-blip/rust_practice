@@ -77,6 +77,9 @@
     currentProjectMeta: null,
     editor: null,
     studySession: null,
+    sidebarCollapsed: window.innerWidth <= 720,
+    briefOpen: false,
+    outputCollapsed: new Set(),
     draftSaveTimer: null,
     toastTimer: null,
   };
@@ -260,6 +263,8 @@
 
   function handleRoute() {
     flushDrafts();
+    state.briefOpen = false;
+    closeMoreMenu();
     const parts = parseRoute();
     let view = parts[0] || 'projects';
     if (!['projects', 'primers', 'study', 'references'].includes(view)) view = 'projects';
@@ -281,17 +286,16 @@
         <aside class="sidebar">
           <div class="sidebar-head">
             <div class="sidebar-title-row">
-              <span class="sidebar-title">Master Catalogue</span>
-              <span class="sidebar-sub" id="project-count-label">200 projects</span>
+              <span class="sidebar-title">Projects</span>
+              <span class="sidebar-sub" id="project-count-label">200</span>
             </div>
             <div class="search-wrap">
               <input id="project-search" class="input" type="search" placeholder="Search code, title, concepts…" autocomplete="off" spellcheck="false">
               <button class="search-clear" id="project-search-clear" type="button" title="Clear search" hidden>×</button>
             </div>
-            <div class="pills" id="tier-pills"></div>
+            <select id="tier-select" class="select" aria-label="Filter by tier"></select>
           </div>
           <div class="sidebar-list" id="project-list"></div>
-          <div class="sidebar-foot">Rust WASM core · drafts saved locally</div>
         </aside>
         <section class="workspace" id="workspace"></section>
       </div>`;
@@ -323,11 +327,9 @@
       renderProjectList();
     });
 
-    document.getElementById('tier-pills').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-tier]');
-      if (!btn) return;
-      state.filters.projectTier = btn.dataset.tier;
-      renderTierPills();
+    const tierSelect = document.getElementById('tier-select');
+    tierSelect.addEventListener('change', () => {
+      state.filters.projectTier = tierSelect.value;
       renderProjectList();
     });
 
@@ -336,6 +338,7 @@
       if (!btn) return;
       location.hash = `#/projects/${encodeURIComponent(btn.dataset.code)}`;
     });
+    applySidebarState();
   }
 
   function syncClearButton(input, clear) {
@@ -348,12 +351,29 @@
   }
 
   function renderTierPills() {
-    const el = document.getElementById('tier-pills');
+    const el = document.getElementById('tier-select');
     if (!el) return;
-    el.innerHTML = TIERS.map((t) => {
-      const active = state.filters.projectTier === t.id ? 'active' : '';
-      return `<button type="button" class="pill ${active}" data-tier="${esc(t.id)}" title="${esc(t.full)}">${esc(t.short)} <span class="pill-count">${tierCount(t.id)}</span></button>`;
-    }).join('');
+    el.innerHTML = TIERS.map((t) =>
+      `<option value="${esc(t.id)}">${esc(t.full)} · ${tierCount(t.id)}</option>`).join('');
+    el.value = state.filters.projectTier;
+  }
+
+  function applySidebarState() {
+    const layout = document.querySelector('.projects-layout');
+    if (layout) layout.classList.toggle('sidebar-hidden', !!state.sidebarCollapsed);
+    const btn = document.getElementById('btn-sidebar-toggle');
+    if (btn) {
+      btn.classList.toggle('active', state.sidebarCollapsed);
+      btn.title = state.sidebarCollapsed ? 'Show project list' : 'Hide project list';
+    }
+  }
+
+  function refreshEditor() {
+    requestAnimationFrame(() => {
+      if (state.editor) {
+        try { state.editor.refresh(); } catch (_err) { /* noop */ }
+      }
+    });
   }
 
   function filteredProjects() {
@@ -386,7 +406,7 @@
     const matches = filteredProjects();
     const label = document.getElementById('project-count-label');
     if (label) {
-      label.textContent = (q || tier !== 'all') ? `${matches.length} of ${state.projects.length}` : `${state.projects.length} projects`;
+      label.textContent = (q || tier !== 'all') ? `${matches.length} / ${state.projects.length}` : String(state.projects.length);
     }
     if (!matches.length) {
       listEl.innerHTML = `<div class="empty-state"><strong>No projects found</strong><span>Try a different search or tier.</span></div>`;
@@ -585,91 +605,163 @@
     if (!ws) return;
     const solved = !!state.solved[meta.code];
     const t = tierInfo(meta.tier);
-    const subTier = meta.sub_tier ? `<span class="badge violet">${esc(meta.sub_tier)}</span>` : '';
+    const exercises = meta.exercises || [];
+    const references = meta.references || [];
+    const hints = meta.hints || [];
 
     ws.innerHTML = `
       <div class="project-header">
-        <div class="project-kicker">
+        <div class="ph-main">
+          <button type="button" class="btn btn-ghost btn-sm sidebar-toggle" id="btn-sidebar-toggle" title="Hide project list">☰</button>
           <span class="code-chip">${esc(meta.code)}</span>
-          <span>${esc(t.full)}</span>
-          ${subTier}
+          <div class="ph-title-wrap">
+            <h1>${esc(meta.title)}</h1>
+            <div class="ph-meta">
+              <span title="${esc(t.full)}">${esc(t.short)}</span>
+              <span class="meta-sep">·</span>
+              <span>${meta.test_count} tests</span>
+              <span class="meta-sep">·</span>
+              <span>${formatMs(meta.time_limit_ms)} budget</span>
+              <span class="meta-sep">·</span>
+              <span class="solved-tag ${solved ? 'solved' : ''}" data-solved-badge>${solved ? '✓ Solved' : 'Not solved'}</span>
+            </div>
+          </div>
         </div>
-        <h1>${esc(meta.title)}</h1>
-        <p class="project-summary">${esc(meta.summary)}</p>
-        <div class="meta-row">
-          <span class="badge teal">${esc(meta.stack)}</span>
-          <span class="badge">⏱ ${formatMs(meta.time_limit_ms)} budget</span>
-          <span class="badge">${meta.test_count} hidden tests</span>
-          <span class="badge ${solved ? 'green' : ''}" data-solved-badge>${solved ? '✓ Solved' : 'Not solved yet'}</span>
+        <div class="ph-actions">
+          <button type="button" class="btn btn-sm" id="btn-brief">Problem</button>
+          <div class="menu-wrap">
+            <button type="button" class="btn btn-sm btn-icon" id="btn-more" title="More actions" aria-haspopup="menu" aria-expanded="false">⋯</button>
+            <div class="menu" id="more-menu" hidden>
+              <button type="button" class="menu-item" id="menu-reset">Reset to template</button>
+              <button type="button" class="menu-item" id="menu-solution">Load reference solution</button>
+              <button type="button" class="menu-item" id="menu-copy">Copy code</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-run">▶ Run tests</button>
         </div>
       </div>
-      <div class="project-grid">
-        <aside class="brief-panel">
-          <div class="brief-section">
-            <h3>Concepts</h3>
-            <div class="inline-md">${mdInline(meta.concepts)}</div>
+      <div class="editor-stage">
+        <div class="editor-wrap"><div id="editor"></div></div>
+        <div class="editor-statusbar">
+          <span id="save-state">Saved locally</span>
+          <span class="statusbar-hint"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> run tests</span>
+        </div>
+        <div class="output-panel" id="output-panel" hidden></div>
+      </div>
+      <div class="drawer-backdrop" id="brief-backdrop"></div>
+      <aside class="brief-drawer" id="brief-drawer" aria-hidden="true" aria-label="Problem brief">
+        <div class="drawer-head">
+          <div>
+            <div class="drawer-kicker">${esc(meta.code)} · ${esc(t.full)}</div>
+            <div class="drawer-title">${esc(meta.title)}</div>
           </div>
-          <div class="brief-section">
-            <h3>Architecture blueprint</h3>
-            <div class="inline-md">${mdInline(meta.architecture)}</div>
-          </div>
-          <div class="brief-section">
-            <h3>Stack &amp; stretch</h3>
-            <div class="kv">
-              <div class="kv-row"><span class="kv-key">Stack</span><span class="kv-val inline-md">${mdInline(meta.stack)}</span></div>
-              <div class="kv-row"><span class="kv-key">${esc(meta.stretch_label || 'Stretch')}</span><span class="kv-val inline-md">${mdInline(meta.stretch)}</span></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-brief-close" title="Close problem brief">✕</button>
+        </div>
+        <div class="drawer-body">
+          <p class="brief-summary">${esc(meta.summary)}</p>
+          <details class="brief-acc" open>
+            <summary>Approach &amp; concepts</summary>
+            <div class="acc-body">
+              <div class="brief-section">
+                <h4>Concepts</h4>
+                <div class="inline-md">${mdInline(meta.concepts)}</div>
+              </div>
+              <div class="brief-section">
+                <h4>Architecture blueprint</h4>
+                <div class="inline-md">${mdInline(meta.architecture)}</div>
+              </div>
             </div>
-          </div>
-          <div class="brief-section">
-            <h3>Exercises</h3>
-            <ol class="exercise-list">${(meta.exercises || []).map((ex) => `<li><span class="inline-md">${mdInline(ex)}</span></li>`).join('')}</ol>
-          </div>
-          <div class="brief-section">
-            <h3>Hints</h3>
-            <div class="hints-box" id="hints-box"></div>
-          </div>
-          <div class="brief-section">
-            <h3>References</h3>
-            <ul class="ref-list">${(meta.references || []).map((r) => `<li>${linkifyRef(r)}</li>`).join('')}</ul>
-          </div>
-          <div class="brief-section">
-            <h3>Submission path</h3>
-            <p class="mono faint" style="font-size:11px">submissions/catalogue/${esc(meta.submission)}</p>
-          </div>
-        </aside>
-        <section class="code-panel">
-          <div class="panel-head">
-            <div class="panel-title">
-              <span class="file-dot"></span>
-              <span class="file-path">submissions/catalogue/${esc(meta.submission)}</span>
-              <span class="save-state" id="save-state">auto-saves locally</span>
+          </details>
+          <details class="brief-acc">
+            <summary>Exercises <span class="acc-count">${exercises.length}</span></summary>
+            <div class="acc-body">
+              ${exercises.length
+                ? `<ol class="exercise-list">${exercises.map((ex) => `<li><span class="inline-md">${mdInline(ex)}</span></li>`).join('')}</ol>`
+                : '<div class="empty-acc">No exercises listed.</div>'}
             </div>
-            <div class="editor-actions">
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-reset" title="Replace the editor with the starter template">Reset template</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-solution" title="Load the reference solution into the editor">Load solution</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy">Copy</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-run">▶ Run tests</button>
+          </details>
+          <details class="brief-acc">
+            <summary>Hints <span class="acc-count">${hints.length}</span></summary>
+            <div class="acc-body">
+              <div class="hints-box" id="hints-box"></div>
             </div>
-          </div>
-          <div class="editor-wrap"><div id="editor"></div></div>
-          <div class="output-panel" id="output-panel"></div>
-        </section>
-      </div>`;
+          </details>
+          <details class="brief-acc">
+            <summary>References <span class="acc-count">${references.length}</span></summary>
+            <div class="acc-body">
+              ${references.length
+                ? `<ul class="ref-list">${references.map((r) => `<li>${linkifyRef(r)}</li>`).join('')}</ul>`
+                : '<div class="empty-acc">No references listed.</div>'}
+            </div>
+          </details>
+          <details class="brief-acc">
+            <summary>Stack &amp; details</summary>
+            <div class="acc-body">
+              <div class="brief-section">
+                <h4>Stack</h4>
+                <div class="inline-md">${mdInline(meta.stack)}</div>
+              </div>
+              <div class="brief-section">
+                <h4>${esc(meta.stretch_label || 'Stretch')}</h4>
+                <div class="inline-md">${mdInline(meta.stretch)}</div>
+              </div>
+              <div class="brief-section">
+                <h4>Submission path</h4>
+                <div class="mono" style="font-size:11px;color:var(--muted);overflow-wrap:anywhere">submissions/catalogue/${esc(meta.submission)}</div>
+              </div>
+              ${meta.sub_tier ? `<div class="brief-section"><h4>Sub-tier</h4><div class="inline-md">${esc(meta.sub_tier)}</div></div>` : ''}
+            </div>
+          </details>
+        </div>
+      </aside>`;
 
     renderHints(meta);
     initEditor(meta, files);
+    applySidebarState();
+    setBriefOpen(false);
+    renderOutput(meta.code);
+    updateRunButton(meta.code);
 
-    document.getElementById('btn-reset').addEventListener('click', () => {
+    document.getElementById('btn-sidebar-toggle').addEventListener('click', () => {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      applySidebarState();
+      refreshEditor();
+    });
+    document.getElementById('btn-brief').addEventListener('click', () => setBriefOpen(!state.briefOpen));
+    document.getElementById('btn-brief-close').addEventListener('click', () => setBriefOpen(false));
+    document.getElementById('brief-backdrop').addEventListener('click', () => setBriefOpen(false));
+
+    const moreBtn = document.getElementById('btn-more');
+    const moreMenu = document.getElementById('more-menu');
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = moreMenu.hidden;
+      closeMoreMenu();
+      moreMenu.hidden = !willOpen;
+      moreBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    moreMenu.addEventListener('click', (e) => e.stopPropagation());
+
+    const bindMenuAction = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => {
+        closeMoreMenu();
+        fn();
+      });
+    };
+
+    bindMenuAction('menu-reset', () => {
       const cm = state.editor;
       if (!cm) return;
       if (cm.getValue() !== files.template && !confirm('Reset the editor to the starter template? Your current draft for this project will be replaced.')) return;
       cm.setValue(files.template);
       state.drafts[meta.code] = files.template;
       saveStore(LS.drafts, state.drafts);
-      setSaveState('template restored');
+      setSaveState('Template restored');
+      refreshEditor();
       toast('Editor reset to starter template', 'success');
     });
-    document.getElementById('btn-solution').addEventListener('click', () => {
+    bindMenuAction('menu-solution', () => {
       const cm = state.editor;
       if (!cm) return;
       const current = cm.getValue();
@@ -677,10 +769,11 @@
       cm.setValue(files.solution);
       state.drafts[meta.code] = files.solution;
       saveStore(LS.drafts, state.drafts);
-      setSaveState('reference solution loaded');
+      setSaveState('Reference solution loaded');
+      refreshEditor();
       toast('Reference solution loaded', 'success');
     });
-    document.getElementById('btn-copy').addEventListener('click', () => {
+    bindMenuAction('menu-copy', () => {
       const cm = state.editor;
       if (!cm) return;
       const text = cm.getValue();
@@ -691,8 +784,26 @@
       }
     });
     document.getElementById('btn-run').addEventListener('click', runCurrentTests);
-    renderOutput(meta.code);
-    updateRunButton(meta.code);
+  }
+
+  function closeMoreMenu() {
+    const menu = document.getElementById('more-menu');
+    if (menu) menu.hidden = true;
+    const btn = document.getElementById('btn-more');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function setBriefOpen(open) {
+    state.briefOpen = !!open;
+    const drawer = document.getElementById('brief-drawer');
+    const backdrop = document.getElementById('brief-backdrop');
+    const btn = document.getElementById('btn-brief');
+    if (drawer) {
+      drawer.classList.toggle('open', state.briefOpen);
+      drawer.setAttribute('aria-hidden', String(!state.briefOpen));
+    }
+    if (backdrop) backdrop.classList.toggle('open', state.briefOpen);
+    if (btn) btn.classList.toggle('active', state.briefOpen);
   }
 
   function setSaveState(text) {
@@ -718,6 +829,7 @@
       styleActiveLine: true,
       lineWrapping: false,
       viewportMargin: 20,
+      scrollbarStyle: 'native',
       extraKeys: {
         Tab: (cm) => {
           if (cm.somethingSelected()) cm.indentMore();
@@ -729,20 +841,20 @@
       },
     });
     const cm = state.editor;
-    setSaveState(hasDraft && initial !== files.template ? 'draft restored' : 'auto-saves locally');
-    requestAnimationFrame(() => { try { cm.refresh(); } catch (_err) { /* noop */ } });
+    setSaveState(hasDraft && initial !== files.template ? 'Draft restored' : 'Saved locally');
+    refreshEditor();
 
     cm.on('change', () => {
       const code = state.currentProjectMeta && state.currentProjectMeta.code;
       if (!code || state.editor !== cm) return;
       state.drafts[code] = cm.getValue();
-      setSaveState('saving…');
+      setSaveState('Saving…');
       if (state.draftSaveTimer) clearTimeout(state.draftSaveTimer);
       state.draftSaveTimer = setTimeout(() => {
         state.draftSaveTimer = null;
         const ok = saveStore(LS.drafts, state.drafts);
         if (state.currentProjectMeta && state.currentProjectMeta.code === code) {
-          setSaveState(ok ? 'draft saved locally' : 'draft storage full');
+          setSaveState(ok ? 'Saved locally' : 'Draft storage full');
         }
       }, 250);
     });
@@ -794,6 +906,7 @@
     const existing = state.runStates.get(code);
     if (existing && existing.status === 'running') return;
     const source = cm.getValue();
+    state.outputCollapsed.delete(code);
     state.runStates.set(code, { status: 'running', testCount: meta.test_count });
     updateRunButton(code);
     renderOutput(code);
@@ -895,7 +1008,7 @@
     if (state.currentProjectMeta && state.currentProjectMeta.code === code) {
       const badge = document.querySelector('[data-solved-badge]');
       if (badge) {
-        badge.className = 'badge green';
+        badge.className = 'solved-tag solved';
         badge.textContent = '✓ Solved';
       }
     }
@@ -904,51 +1017,51 @@
   function renderOutput(code) {
     const panel = document.getElementById('output-panel');
     if (!panel) return;
-    const meta = state.projectsByCode.get(code);
-    const testCount = meta ? meta.test_count : '?';
     const run = state.runStates.get(code);
     if (!run) {
-      panel.innerHTML = `
-        <div class="output-head">
-          <span class="output-head-title">Test output</span>
-          <span class="status-pill">idle</span>
-        </div>
-        <div class="output-body">
-          <div class="output-hint">
-            Press <strong>Run tests</strong> to compile your solution against the <strong>${esc(testCount)}</strong> hidden tests in release mode. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs too.<br>
-            <span class="faint">Tests execute on the public Rust Playground API — nothing is sent until you press Run tests.</span>
-          </div>
-        </div>`;
+      panel.hidden = true;
+      panel.innerHTML = '';
+      panel.classList.remove('collapsed');
+      refreshEditor();
       return;
     }
 
-    const headStart = `<div class="output-head"><span class="output-head-title">Test output</span>`;
-    const clearBtn = `<div class="output-actions"><button type="button" class="btn btn-ghost btn-sm" id="btn-clear-output">Clear</button></div>`;
+    panel.hidden = false;
+    const collapsed = state.outputCollapsed.has(code) && run.status !== 'running';
+    panel.classList.toggle('collapsed', collapsed);
+    const headStart = `<div class="output-head"><span class="output-head-title">Tests</span>`;
+    const controls = run.status === 'running'
+      ? ''
+      : `<div class="output-actions"><button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-output" title="${collapsed ? 'Show test output' : 'Hide test output'}">${collapsed ? 'Show' : 'Hide'}</button>${collapsed ? '' : '<button type="button" class="btn btn-ghost btn-sm" id="btn-clear-output">Clear</button>'}</div>`;
 
     if (run.status === 'running') {
-      panel.innerHTML = `${headStart}<span class="status-pill running"><span class="run-spinner"></span> running</span><span class="output-meta">compiling on Rust Playground…</span></div>
-        <div class="output-body"><div class="output-hint">Compiling your solution + hidden tests in <strong>release</strong> mode. This usually takes 1–3 seconds.</div></div>`;
+      panel.innerHTML = `${headStart}<span class="status-pill running"><span class="run-spinner"></span> running</span><span class="output-meta">compiling on Rust Playground…</span>${controls}</div>
+        <div class="output-body"><div class="output-hint">Compiling your solution + hidden tests in <strong>release</strong> mode. This usually takes 2–4 seconds.</div></div>`;
+      bindOutputActions(code);
+      refreshEditor();
       return;
     }
 
     if (run.status === 'error') {
-      panel.innerHTML = `${headStart}<span class="status-pill error">request failed</span>${clearBtn}</div>
+      panel.innerHTML = `${headStart}<span class="status-pill error">request failed</span>${controls}</div>
         <div class="output-body">
           <div class="output-hint">Could not run tests. Check your network connection or try again.</div>
           <pre class="output-pre stderr">${esc(run.message || 'Unknown error')}</pre>
         </div>`;
-      bindClearOutput(code);
+      bindOutputActions(code);
+      refreshEditor();
       return;
     }
 
     if (run.status === 'compile_error') {
       const text = [run.stderr, run.stdout].filter(Boolean).join('\n').trim() || run.message || 'Compilation failed without diagnostics.';
-      panel.innerHTML = `${headStart}<span class="status-pill compile_error">compile error</span><span class="output-meta">${esc(formatMs(run.elapsedMs || 0))}</span>${clearBtn}</div>
+      panel.innerHTML = `${headStart}<span class="status-pill compile_error">compile error</span><span class="output-meta">${esc(formatMs(run.elapsedMs || 0))}</span>${controls}</div>
         <div class="output-body">
           <div class="output-hint">The combined harness did not compile. Check the signatures and type errors below — and make sure your code matches the starter template.</div>
           <pre class="output-pre stderr">${esc(text)}</pre>
         </div>`;
-      bindClearOutput(code);
+      bindOutputActions(code);
+      refreshEditor();
       return;
     }
 
@@ -975,20 +1088,28 @@
     const successNote = isPassed
       ? `<div class="output-hint">Nice — all hidden tests passed. This project is marked <strong>solved</strong> in your browser.</div>`
       : `<div class="output-hint">Some tests failed. Read the assertion output below, check the hints in the brief, and run again.</div>`;
-    panel.innerHTML = `${headStart}${pill}<span class="output-meta">${metaText}</span>${clearBtn}</div>
+    panel.innerHTML = `${headStart}${pill}<span class="output-meta">${metaText}</span>${controls}</div>
       <div class="output-body">
         ${successNote}
         ${testRows}
         ${failed ? failStdout : ''}
         ${rawDetails}
       </div>`;
-    bindClearOutput(code);
+    bindOutputActions(code);
+    refreshEditor();
   }
 
-  function bindClearOutput(code) {
-    const btn = document.getElementById('btn-clear-output');
-    if (btn) btn.addEventListener('click', () => {
+  function bindOutputActions(code) {
+    const toggle = document.getElementById('btn-toggle-output');
+    if (toggle) toggle.addEventListener('click', () => {
+      if (state.outputCollapsed.has(code)) state.outputCollapsed.delete(code);
+      else state.outputCollapsed.add(code);
+      renderOutput(code);
+    });
+    const clear = document.getElementById('btn-clear-output');
+    if (clear) clear.addEventListener('click', () => {
       state.runStates.delete(code);
+      state.outputCollapsed.delete(code);
       renderOutput(code);
     });
   }
@@ -1007,10 +1128,9 @@
               <input id="article-search" class="input" type="search" placeholder="Search primers & deep dives…" autocomplete="off" spellcheck="false">
               <button class="search-clear" id="article-search-clear" type="button" title="Clear search" hidden>×</button>
             </div>
-            <div class="pills" id="article-cats"></div>
+            <select id="article-cat-select" class="select" aria-label="Filter articles by category"></select>
           </div>
           <div class="sidebar-list" id="article-list"></div>
-          <div class="sidebar-foot">18 embedded primers & deep dives · ${"full text"}</div>
         </aside>
         <section class="reader" id="reader"></section>
       </div>`;
@@ -1045,10 +1165,9 @@
       input.focus();
       refresh();
     });
-    document.getElementById('article-cats').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-cat]');
-      if (!btn) return;
-      state.filters.articleCategory = btn.dataset.cat;
+    const catSelect = document.getElementById('article-cat-select');
+    catSelect.addEventListener('change', () => {
+      state.filters.articleCategory = catSelect.value;
       const matches = filteredArticles();
       if (matches.length) {
         const stillVisible = matches.some((a) => a.id === state.selectedArticleId);
@@ -1057,7 +1176,6 @@
           history.replaceState(null, '', `#/primers/${encodeURIComponent(matches[0].id)}`);
         }
       }
-      renderArticleCats();
       renderArticleList();
       renderActiveArticle();
     });
@@ -1080,14 +1198,14 @@
   }
 
   function renderArticleCats() {
-    const el = document.getElementById('article-cats');
+    const el = document.getElementById('article-cat-select');
     if (!el) return;
     const cats = state.articleCategories && state.articleCategories.length ? state.articleCategories : ['all', 'primers', 'leetcode', 'puzzles', 'cs-theory', 'systems', 'rust'];
     el.innerHTML = cats.map((cat) => {
       const count = cat === 'all' ? state.articles.length : state.articles.filter((a) => a.category === cat).length;
-      const active = state.filters.articleCategory === cat ? 'active' : '';
-      return `<button type="button" class="pill ${active}" data-cat="${esc(cat)}" title="${esc(ARTICLE_CATS[cat] || cat)}">${esc(ARTICLE_CATS[cat] || cat)} <span class="pill-count">${count}</span></button>`;
+      return `<option value="${esc(cat)}">${esc(ARTICLE_CATS[cat] || cat)} · ${count}</option>`;
     }).join('');
+    el.value = state.filters.articleCategory;
   }
 
   function activeArticle() {
@@ -1112,7 +1230,6 @@
       return `<button type="button" class="article-item ${isActive ? 'active' : ''}" data-id="${esc(a.id)}">
         <span class="a-top"><span class="a-cat">${esc(ARTICLE_CATS[a.category] || a.category)}</span><span>·</span><span>${a.est_minutes} min</span></span>
         <span class="a-title">${esc(a.title)}</span>
-        <span class="a-sub">${esc(a.subtitle)}</span>
       </button>`;
     }).join('');
   }
@@ -1172,13 +1289,12 @@
               <span class="sidebar-title">Study Decks</span>
               <span class="sidebar-sub">Active recall</span>
             </div>
-            <div class="faint" style="font-size:11.5px">Flip cards, reveal the answer, and rate your recall. Ratings are saved locally.</div>
+            <div class="faint" style="font-size:11.5px">Flip, reveal, rate — saved locally.</div>
           </div>
           <div class="sidebar-list">
             <div id="bank-list"></div>
             <div id="study-stats"></div>
           </div>
-          <div class="sidebar-foot">Space reveals · 1–4 rates · progress stays in this browser</div>
         </aside>
         <section class="study-main" id="study-main"></section>
       </div>`;
@@ -1398,7 +1514,6 @@
             </div>
           </div>
           <div class="sidebar-list" id="ref-cats"></div>
-          <div class="sidebar-foot">Curated Rust &amp; systems references · 191 entries</div>
         </aside>
         <section class="refs-main" id="refs-main"></section>
       </div>`;
@@ -1499,6 +1614,17 @@
   }
 
   // ------------------------------------------------------------- global hooks
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.menu-wrap')) closeMoreMenu();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeMoreMenu();
+      if (state.briefOpen) setBriefOpen(false);
+    }
+  });
+
   document.addEventListener('keydown', (e) => {
     if (state.view !== 'study') return;
     const target = e.target;
