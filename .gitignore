@@ -4,3 +4,6 @@
 leetcode/target/
 
 **/target/
+
+# Generated web deployment output (run ./web/build.sh)
+web/dist/

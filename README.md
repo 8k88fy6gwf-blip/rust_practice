@@ -4,6 +4,8 @@
 
 Rust practice repository: algorithms, Rust interview preparation, systems/performance projects, and an optimization course.
 
+**Live Web Studio:** [https://8k88fy6gwf-blip.github.io/rust_practice/](https://8k88fy6gwf-blip.github.io/rust_practice/) — the 200-project catalogue, 18 primers, study decks, and reference library compiled into a Rust WebAssembly core, with a browser code editor, local drafts, and a live hidden-test runner.
+
 ## Contents
 
 - **`src/`** — small Rust exercises, including a generic quicksort implementation.
@@ -23,6 +25,7 @@ Rust practice repository: algorithms, Rust interview preparation, systems/perfor
   - `HINTS.md`, `EXERCISES.md`, `REFERENCES.md`, `PROGRESS_TRACKER.md`, `QUESTIONS.md`, `FLASHCARDS.md`, `projects-data.json`
   - `project_grader/` (`./catalogue/project_grader/pgrade`) + 200 starter templates (`templates/`), 200 hidden test suites (`tests/`), and 200 verified pure-`std` reference solutions (`solutions/`)
 - **`tools/quiz_cli/`** — std-only interactive quiz/flashcard/mock drill runner over the Q&A and flashcard banks.
+- **`web/`** — Rust WebAssembly web studio (`web/wasm/` compiles the catalogue, primers, study banks, references, and test-harness builder into a single `.wasm` module; `web/site/` is the CodeMirror editor + reader UI; `./web/build.sh` builds `web/dist/`, `./web/deploy.sh` publishes it to GitHub Pages).
 - **`grader/` + `submissions/`** — local grader for all 292 problems: write solutions in `submissions/`, run `./grader/grade grade` for hidden-test correctness, time-budget/complexity targets, and improvement hints.
 - **`embedded/`** — large **Embedded Rust & Robotics** section:
   - 7 deep-dive guides + hub: embedded Rust fundamentals, HAL/ownership/async/RTIC/DMA/real-time/safety, hardware/buses/drivers, robotics math/kinematics/control/estimation/SLAM/planning/ROS 2, Rust robotics ecosystem & architectures, 12-week project ladder, 60 interview Q&A + debugging playbooks
@@ -83,6 +86,11 @@ python3 generate.py -n 1000000 -o numbers.bin
 ./catalogue/project_grader/pgrade init --project 0.07
 ./catalogue/project_grader/pgrade grade --project 0.07
 ./catalogue/project_grader/pgrade selfcheck --jobs 4
+
+# Web Studio (Rust -> WASM, local build and preview)
+rustup target add wasm32-unknown-unknown
+./web/build.sh
+python3 -m http.server 8080 --directory web/dist
 
 # Docs check (from repo root)
 python3 scripts/check_docs.py
