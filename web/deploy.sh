@@ -15,9 +15,15 @@ REMOTE="${1:-origin}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-git -C "$ROOT" worktree add --detach "$TMP" gh-pages 2>/dev/null \
-  || git -C "$ROOT" worktree add --detach "$TMP" -b gh-pages
-rm -rf "$TMP"/*
+if git -C "$ROOT" ls-remote --exit-code --heads "$REMOTE" gh-pages >/dev/null 2>&1; then
+  git -C "$ROOT" fetch "$REMOTE" gh-pages
+  git -C "$ROOT" worktree add --detach "$TMP" FETCH_HEAD
+else
+  git -C "$ROOT" worktree add --detach "$TMP" HEAD
+  git -C "$TMP" checkout --orphan gh-pages
+  git -C "$TMP" rm -rf --cached . >/dev/null 2>&1 || true
+fi
+find "$TMP" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -R "$DIST/." "$TMP/"
 git -C "$TMP" add -A
 if git -C "$TMP" diff --cached --quiet; then
