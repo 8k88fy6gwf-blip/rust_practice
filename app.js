@@ -79,6 +79,7 @@
     studySession: null,
     sidebarCollapsed: window.innerWidth <= 720,
     briefOpen: false,
+    articleScrollCleanup: null,
     outputCollapsed: new Set(),
     draftSaveTimer: null,
     toastTimer: null,
@@ -155,6 +156,31 @@
       } catch (_err) {
         /* highlighting is best-effort */
       }
+    });
+    root.querySelectorAll('pre').forEach((pre) => {
+      if (pre.parentElement && pre.parentElement.classList.contains('code-block')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-code';
+      btn.textContent = 'Copy';
+      btn.title = 'Copy code';
+      btn.setAttribute('aria-label', 'Copy code');
+      btn.addEventListener('click', () => {
+        const text = pre.textContent || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = 'Copied';
+            setTimeout(() => { if (btn.isConnected) btn.textContent = 'Copy'; }, 1400);
+          }).catch(() => toast('Could not copy code', 'error'));
+        } else {
+          toast('Clipboard is unavailable in this browser', 'error');
+        }
+      });
+      wrap.appendChild(btn);
     });
     root.querySelectorAll('a').forEach((a) => {
       const href = a.getAttribute('href') || '';
@@ -257,13 +283,20 @@
 
   function setActiveNav(view) {
     document.querySelectorAll('.mainnav a[data-nav]').forEach((a) => {
-      a.classList.toggle('active', a.dataset.nav === view);
+      const active = a.dataset.nav === view;
+      a.classList.toggle('active', active);
+      if (active) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
     });
   }
 
   function handleRoute() {
     flushDrafts();
     state.briefOpen = false;
+    if (state.articleScrollCleanup) {
+      state.articleScrollCleanup();
+      state.articleScrollCleanup = null;
+    }
     closeMoreMenu();
     const parts = parseRoute();
     let view = parts[0] || 'projects';
@@ -502,7 +535,7 @@
           <section class="welcome-tiers" aria-labelledby="tiers-title">
             <div class="wt-head">
               <h2 id="tiers-title">Browse by tier</h2>
-              <span>${total} projects · 9 tracks</span>
+              <span>${total} projects · start at Tier 0</span>
             </div>
             <div class="tier-grid">${tierButtons}</div>
           </section>
@@ -551,6 +584,10 @@
     const exercises = meta.exercises || [];
     const references = meta.references || [];
     const hints = meta.hints || [];
+    const projectIndex = state.projects.findIndex((p) => p.code === meta.code);
+    const prevProject = projectIndex > 0 ? state.projects[projectIndex - 1] : null;
+    const nextProject = projectIndex >= 0 && projectIndex < state.projects.length - 1
+      ? state.projects[projectIndex + 1] : null;
 
     ws.innerHTML = `
       <div class="project-header">
@@ -571,7 +608,7 @@
           </div>
         </div>
         <div class="ph-actions">
-          <button type="button" class="btn btn-sm" id="btn-brief">Problem</button>
+          <button type="button" class="btn btn-sm" id="btn-brief" title="Problem statement, concepts, exercises, and hints">Brief &amp; hints</button>
           <div class="menu-wrap">
             <button type="button" class="btn btn-sm btn-icon" id="btn-more" title="More actions" aria-haspopup="menu" aria-expanded="false">⋯</button>
             <div class="menu" id="more-menu" hidden>
@@ -592,7 +629,7 @@
         <div class="output-panel" id="output-panel" hidden></div>
       </div>
       <div class="drawer-backdrop" id="brief-backdrop"></div>
-      <aside class="brief-drawer" id="brief-drawer" aria-hidden="true" aria-label="Problem brief">
+      <aside class="brief-drawer" id="brief-drawer" aria-hidden="true" aria-label="Project brief and hints">
         <div class="drawer-head">
           <div>
             <div class="drawer-kicker">${esc(meta.code)} · ${esc(t.full)}</div>
@@ -655,6 +692,14 @@
               ${meta.sub_tier ? `<div class="brief-section"><h4>Sub-tier</h4><div class="inline-md">${esc(meta.sub_tier)}</div></div>` : ''}
             </div>
           </details>
+        </div>
+        <div class="drawer-foot">
+          ${prevProject
+            ? `<a class="drawer-prev" href="#/projects/${encodeURIComponent(prevProject.code)}"><span class="drawer-nav-label">← Previous</span><span class="drawer-nav-title">${esc(prevProject.code)} · ${esc(prevProject.title)}</span></a>`
+            : '<span></span>'}
+          ${nextProject
+            ? `<a class="drawer-next" href="#/projects/${encodeURIComponent(nextProject.code)}"><span class="drawer-nav-label">Next →</span><span class="drawer-nav-title">${esc(nextProject.code)} · ${esc(nextProject.title)}</span></a>`
+            : ''}
         </div>
       </aside>`;
 
@@ -1028,9 +1073,14 @@
     const rawDetails = rawOut
       ? `<details class="raw-details" ${isPassed ? '' : 'open'}><summary>${isPassed ? 'Show compiler output' : 'Show raw output'}</summary><pre class="output-pre">${esc(rawOut)}</pre></details>`
       : '';
+    const projectIndex = state.projects.findIndex((p) => p.code === code);
+    const nextAfter = projectIndex >= 0 ? state.projects[projectIndex + 1] : null;
+    const nextLink = nextAfter
+      ? ` <a class="inline-link" href="#/projects/${encodeURIComponent(nextAfter.code)}">Next: ${esc(nextAfter.code)} ${esc(nextAfter.title)} →</a>`
+      : '';
     const successNote = isPassed
-      ? `<div class="output-hint">Nice — all hidden tests passed. This project is marked <strong>solved</strong> in your browser.</div>`
-      : `<div class="output-hint">Some tests failed. Read the assertion output below, check the hints in the brief, and run again.</div>`;
+      ? `<div class="output-hint">Nice — all hidden tests passed. This project is marked <strong>solved</strong> in your browser.${nextLink}</div>`
+      : `<div class="output-hint">Some tests failed. Read the assertion output below, open <strong>Brief &amp; hints</strong> for a nudge, and run again.</div>`;
     panel.innerHTML = `${headStart}${pill}<span class="output-meta">${metaText}</span>${controls}</div>
       <div class="output-body">
         ${successNote}
@@ -1188,10 +1238,93 @@
     renderArticle(article);
   }
 
+  function slugifyHeading(text, index) {
+    const base = String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .slice(0, 48)
+      .replace(/^-|-$/g, '');
+    return `${base || 'section'}-${index}`;
+  }
+
+  function buildArticleToc(body) {
+    const headings = Array.from(body.querySelectorAll('h2, h3'));
+    if (headings.length < 2) return { list: '', headings: [] };
+    const items = headings.map((heading, index) => {
+      const id = slugifyHeading(heading.textContent, index);
+      heading.id = id;
+      return {
+        id,
+        level: heading.tagName === 'H3' ? 3 : 2,
+        text: heading.textContent.trim(),
+      };
+    });
+    const list = items.map((item) =>
+      `<button type="button" class="toc-link toc-l${item.level}" data-target="${esc(item.id)}">${esc(item.text)}</button>`).join('');
+    return { list, headings: items };
+  }
+
+  function attachArticleScrollSpy(reader, body, headings) {
+    if (state.articleScrollCleanup) {
+      state.articleScrollCleanup();
+      state.articleScrollCleanup = null;
+    }
+    if (!headings.length) return;
+    const links = Array.from(reader.querySelectorAll('.toc-link'));
+    const elements = headings.map((h) => document.getElementById(h.id)).filter(Boolean);
+    if (!elements.length) return;
+    const sync = () => {
+      const containerScrolls = reader.scrollHeight > reader.clientHeight + 4;
+      const threshold = (containerScrolls ? reader.getBoundingClientRect().top : 0) + 140;
+      let activeId = elements[0].id;
+      for (const el of elements) {
+        if (el.getBoundingClientRect().top <= threshold) activeId = el.id;
+        else break;
+      }
+      const atBottom = containerScrolls
+        ? reader.scrollTop + reader.clientHeight >= reader.scrollHeight - 12
+        : window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 12;
+      if (atBottom) {
+        activeId = elements[elements.length - 1].id;
+      }
+      links.forEach((link) => link.classList.toggle('active', link.dataset.target === activeId));
+    };
+    const handler = () => sync();
+    reader.addEventListener('scroll', handler, { passive: true });
+    window.addEventListener('scroll', handler, { passive: true });
+    state.articleScrollCleanup = () => {
+      reader.removeEventListener('scroll', handler);
+      window.removeEventListener('scroll', handler);
+    };
+    const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    links.forEach((link) => {
+      link.addEventListener('click', () => {
+        const target = document.getElementById(link.dataset.target);
+        if (!target) return;
+        const details = link.closest('details');
+        const scrollToTarget = () => target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        if (details && details.open) {
+          details.open = false;
+          requestAnimationFrame(scrollToTarget);
+        } else {
+          scrollToTarget();
+        }
+      });
+    });
+    sync();
+  }
+
   function renderArticle(article) {
     const reader = document.getElementById('reader');
     if (!reader) return;
     const catLabel = ARTICLE_CATS[article.category] || article.category;
+    const articleIndex = state.articles.findIndex((a) => a.id === article.id);
+    const prev = articleIndex > 0 ? state.articles[articleIndex - 1] : null;
+    const next = articleIndex >= 0 && articleIndex < state.articles.length - 1
+      ? state.articles[articleIndex + 1] : null;
     reader.innerHTML = `
       <div class="reader-inner">
         <div class="reader-head">
@@ -1205,12 +1338,48 @@
           <p class="r-sub">${esc(article.subtitle)}</p>
           <div class="tag-row">${(article.tags || []).map((tag) => `<span class="tag">${esc(tag)}</span>`).join('')}</div>
         </div>
-        <article class="md-body" id="article-body"></article>
+        <div id="reader-toc-inline"></div>
+        <div class="reader-grid" id="reader-grid">
+          <article class="md-body" id="article-body"></article>
+          <aside class="article-toc" id="reader-toc-aside" aria-label="On this page"></aside>
+        </div>
+        <nav class="reader-pager" aria-label="More primers">
+          ${prev
+            ? `<a class="pager-link prev" href="#/primers/${encodeURIComponent(prev.id)}"><span class="pager-label">← Previous</span><span class="pager-title">${esc(prev.title)}</span></a>`
+            : '<span class="pager-spacer"></span>'}
+          ${next
+            ? `<a class="pager-link next" href="#/primers/${encodeURIComponent(next.id)}"><span class="pager-label">Next →</span><span class="pager-title">${esc(next.title)}</span></a>`
+            : ''}
+        </nav>
       </div>`;
     const body = document.getElementById('article-body');
     if (body) {
       body.innerHTML = mdBlock(article.content);
       enhanceMarkdown(body);
+      const toc = buildArticleToc(body);
+      const inlineHost = document.getElementById('reader-toc-inline');
+      const asideHost = document.getElementById('reader-toc-aside');
+      if (toc.headings.length) {
+        if (inlineHost) {
+          inlineHost.innerHTML = `<details class="toc-inline">
+            <summary>On this page <span>${toc.headings.length} sections</span></summary>
+            <nav class="toc-list">${toc.list}</nav>
+          </details>`;
+        }
+        if (asideHost) {
+          asideHost.innerHTML = `<div class="toc-title">On this page</div><nav class="toc-list">${toc.list}</nav>`;
+        }
+        attachArticleScrollSpy(reader, body, toc.headings);
+      } else {
+        if (inlineHost) inlineHost.hidden = true;
+        if (asideHost) asideHost.hidden = true;
+        const grid = document.getElementById('reader-grid');
+        if (grid) grid.classList.add('no-toc');
+        if (state.articleScrollCleanup) {
+          state.articleScrollCleanup();
+          state.articleScrollCleanup = null;
+        }
+      }
     }
     reader.scrollTop = 0;
   }
@@ -1232,7 +1401,7 @@
               <span class="sidebar-title">Study Decks</span>
               <span class="sidebar-sub">Active recall</span>
             </div>
-            <div class="faint" style="font-size:11.5px">Flip, reveal, rate — saved locally.</div>
+            <div class="faint" style="font-size:11.5px">Think first, then reveal and rate — saved locally.</div>
           </div>
           <div class="sidebar-list">
             <div id="bank-list"></div>
