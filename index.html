@@ -4,22 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="rust_practice Web Studio — 200 Rust projects, primers, flashcards, and an in-browser solution editor with live tests.">
+  <meta name="theme-color" content="#f6f1e7">
   <title>rust_practice · Web Studio</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0f16'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle'%3E%F0%9F%A6%80%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6f1e7'/%3E%3Cpath d='M32 52V24M32 31c0-10 7-16 17-16 0 10-6.5 16.5-17 16.5ZM32 42c0-7.5-5.5-12.5-14-12.5 0 7.5 4.7 12.8 14 12.8Z' fill='none' stroke='%23b4512c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://play.rust-lang.org">
   <link rel="stylesheet" href="vendor/codemirror/codemirror.min.css">
-  <link rel="stylesheet" href="vendor/codemirror/theme/material-darker.min.css">
-  <link rel="stylesheet" href="vendor/highlight-dark.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#/projects" aria-label="rust_practice home">
-        <span class="brand-mark" aria-hidden="true">🦀</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21V9"/>
+            <path d="M12 12.5c0-4.2 3.1-7 7.5-7 0 4.2-2.8 7.2-7.5 7.2Z" fill="currentColor" fill-opacity=".16"/>
+            <path d="M12 16.5c0-3.2-2.4-5.4-6-5.4 0 3.2 2 5.6 6 5.6Z" fill="currentColor" fill-opacity=".16"/>
+          </svg>
+        </span>
         <span class="brand-text">
           <span class="brand-name">rust_practice</span>
-          <span class="brand-sub">Web Studio</span>
+          <span class="brand-sub">web studio</span>
         </span>
       </a>
 
@@ -32,10 +37,9 @@
 
       <div class="topbar-right">
         <div class="progress-chip" id="progress-chip" title="Catalogue projects passed">
-          <span class="progress-chip-label">Solved</span>
-          <span class="progress-chip-value"><strong id="solved-count">0</strong><span>/200</span></span>
+          <span class="progress-chip-value"><strong id="solved-count">0</strong> / 200 solved</span>
         </div>
-        <a class="topbar-link" href="https://github.com/8k88fy6gwf-blip/rust_practice" target="_blank" rel="noopener noreferrer" title="View repository on GitHub">
+        <a class="topbar-link" href="https://github.com/8k88fy6gwf-blip/rust_practice" target="_blank" rel="noopener noreferrer" title="View repository on GitHub" aria-label="View repository on GitHub">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         </a>
       </div>
@@ -45,8 +49,8 @@
       <div class="boot-screen">
         <div class="boot-spinner" aria-hidden="true"></div>
         <div>
-          <div class="boot-title">Loading WASM core…</div>
-          <div class="boot-sub">Embedding 200 projects, 18 primers, and the study banks</div>
+          <div class="boot-title">Opening the studio…</div>
+          <div class="boot-sub">200 projects, primers, and study decks</div>
         </div>
       </div>
     </main>

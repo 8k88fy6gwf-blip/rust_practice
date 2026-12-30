@@ -478,100 +478,40 @@
     state.currentProjectMeta = null;
     const ws = document.getElementById('workspace');
     if (!ws) return;
-    const solvedCount = Object.keys(state.solved).length;
     const total = state.projects.length;
     const last = state.lastProject ? state.projectsByCode.get(state.lastProject) : null;
-    const totalCards = state.banks.reduce((n, b) => n + b.cards.length, 0);
-    const refCount = state.references.reduce((n, c) => n + c.entries.length, 0);
     const tierButtons = TIERS.slice(1).map((t) =>
       `<button type="button" class="tier-card-btn" data-welcome-tier="${esc(t.id)}" title="${esc(t.full)}">
         <span class="tier-dot t-${esc(t.id)}"></span>
-        <span class="tier-name">${esc(t.short)}</span>
+        <span class="tier-name">${esc(t.full)}</span>
         <span class="tier-n">${tierCount(t.id)}</span>
       </button>`).join('');
 
     ws.innerHTML = `
       <div class="welcome">
         <div class="welcome-inner">
-          <span class="hero-eyebrow"><span class="pulse"></span>Rust → WebAssembly · live in your browser</span>
-          <h1>Practice Rust.<br><span class="grad">Build, run, and master 200 projects.</span></h1>
-          <p class="hero-sub">The entire <strong>rust_practice</strong> study hub — the 200-project catalogue, 18 deep-dive primers, flashcards, and reference library — compiled into a Rust WebAssembly core, now with a browser editor, local drafts, and live hidden-test grading.</p>
+          <h1>A quiet place<br>to <em>practice Rust.</em></h1>
+          <p class="hero-sub">The <strong>rust_practice</strong> study room — 200 projects from first steps to grandmaster, primers for the ideas behind them, and flashcards for the gaps. Drafts and progress stay in this browser, no account needed.</p>
           <div class="hero-actions">
             ${last
-              ? `<button type="button" class="btn btn-primary" id="btn-resume">Continue ${esc(last.code)} · ${esc(last.title)}</button>`
+              ? `<button type="button" class="btn btn-primary" id="btn-resume" title="${esc(last.title)}">Continue ${esc(last.code)}</button>`
               : `<button type="button" class="btn btn-primary" id="btn-start">Start with project 0.01</button>`}
-            <button type="button" class="btn outline-accent" id="btn-random">🎲 Surprise me</button>
-            <a class="btn" href="#/study">Study flashcards</a>
-            <a class="btn btn-ghost" href="#/primers">Read primers</a>
+            <button type="button" class="btn btn-quiet" id="btn-random">Pick one for me</button>
           </div>
 
-          <div class="stat-grid">
-            <div class="stat-card accent">
-              <div class="stat-value">${solvedCount}<span class="stat-unit">/ ${total}</span></div>
-              <div class="stat-label">Projects solved</div>
+          <section class="welcome-tiers" aria-labelledby="tiers-title">
+            <div class="wt-head">
+              <h2 id="tiers-title">Browse by tier</h2>
+              <span>${total} projects · 9 tracks</span>
             </div>
-            <div class="stat-card">
-              <div class="stat-value">${total}</div>
-              <div class="stat-label">Catalogue projects · 9 tiers</div>
-            </div>
-            <div class="stat-card violet">
-              <div class="stat-value">${state.articles.length}</div>
-              <div class="stat-label">Primers & deep dives</div>
-            </div>
-            <div class="stat-card amber">
-              <div class="stat-value">${totalCards}<span class="stat-unit">cards</span></div>
-              <div class="stat-label">Study Q&A · ${refCount} references</div>
-            </div>
-          </div>
+            <div class="tier-grid">${tierButtons}</div>
+          </section>
 
-          <div class="welcome-grid">
-            <div class="card">
-              <h2>Browse by tier</h2>
-              <div class="card-sub">Tier 0 fluency ramp → Tier God frontier · 9 tracks</div>
-              <div class="tier-grid">${tierButtons}</div>
-            </div>
-            <div class="card">
-              <h2>What’s inside</h2>
-              <div class="card-sub">Compiled from the latest rust_practice study session</div>
-              <div class="feature-list">
-                <div class="feature">
-                  <div class="feature-icon">⚙️</div>
-                  <div>
-                    <div class="feature-title">Rust WASM core</div>
-                    <div class="feature-desc">All 200 projects, templates, tests, solutions, 18 primers, 299 cards, and 191 references are embedded in one WebAssembly module built from Rust.</div>
-                  </div>
-                </div>
-                <div class="feature">
-                  <div class="feature-icon">▶</div>
-                  <div>
-                    <div class="feature-title">Editor + live test runner</div>
-                    <div class="feature-desc">Write a solution in the CodeMirror Rust editor and press Run tests. Your code + the hidden test harness compile on the public Rust Playground API in release mode.</div>
-                  </div>
-                </div>
-                <div class="feature">
-                  <div class="feature-icon">💾</div>
-                  <div>
-                    <div class="feature-title">Local-first progress</div>
-                    <div class="feature-desc">Drafts per project, solved checks, and flashcard ratings are stored in your browser’s localStorage — no account needed.</div>
-                  </div>
-                </div>
-                <div class="feature">
-                  <div class="feature-icon">📚</div>
-                  <div>
-                    <div class="feature-title">Everything from the TUI, on the web</div>
-                    <div class="feature-desc">Projects browser, Primers reader, Study decks, and the Reference Library are all one click away in the top bar.</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="recent-strip">
-            <span>Source repo:</span>
-            <a class="recent-chip" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">↗ 8k88fy6gwf-blip/rust_practice</a>
-            <span>·</span>
-            <span>Tests run externally via <a href="https://play.rust-lang.org" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">play.rust-lang.org</a> only when you press Run tests.</span>
-          </div>
+          <p class="welcome-foot">
+            <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>
+            <span class="dot-sep">·</span>
+            <span>Tests run on <a href="https://play.rust-lang.org" target="_blank" rel="noopener noreferrer">play.rust-lang.org</a> only when you press Run tests.</span>
+          </p>
         </div>
       </div>`;
 
@@ -591,9 +531,12 @@
         state.filters.projectTier = btn.dataset.welcomeTier;
         renderTierPills();
         renderProjectList();
+        if (state.sidebarCollapsed) {
+          state.sidebarCollapsed = false;
+          applySidebarState();
+        }
         const list = document.getElementById('project-list');
         if (list) list.scrollTop = 0;
-        toast(`Filtered catalogue to ${tierInfo(state.filters.projectTier).short}`, 'success');
       });
     });
   }
@@ -637,7 +580,7 @@
               <button type="button" class="menu-item" id="menu-copy">Copy code</button>
             </div>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-run">▶ Run tests</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-run">Run tests</button>
         </div>
       </div>
       <div class="editor-stage">
@@ -819,7 +762,7 @@
     state.editor = CodeMirror(container, {
       value: initial,
       mode: 'rust',
-      theme: 'material-darker',
+      theme: 'paper',
       lineNumbers: true,
       tabSize: 4,
       indentUnit: 4,
@@ -895,7 +838,7 @@
     if (!btn) return;
     const running = !!(state.runStates.get(code) && state.runStates.get(code).status === 'running');
     btn.disabled = running;
-    btn.innerHTML = running ? '<span class="run-spinner"></span> Running…' : '▶ Run tests';
+    btn.innerHTML = running ? '<span class="run-spinner"></span> Running…' : 'Run tests';
   }
 
   async function runCurrentTests() {
@@ -1419,7 +1362,7 @@
         <div class="study-wrap">
           <div class="study-card">
             <div class="study-done">
-              <div class="done-emoji">🎉</div>
+              <div class="done-rule" aria-hidden="true"></div>
               <h2>Round complete</h2>
               <p>You reviewed ${session.reviewed} card${session.reviewed === 1 ? '' : 's'} in the ${esc(bank.label)} deck.</p>
               <div class="done-stats">
@@ -1453,7 +1396,7 @@
            <button type="button" class="rate-btn easy" data-rate="easy"><strong>Easy</strong><span>4</span></button>
          </div>`
       : `<div class="study-actions">
-           <button type="button" class="btn btn-primary" id="btn-reveal">Show answer <span class="kbd" style="background:rgba(0,0,0,.14);border-color:transparent">Space</span></button>
+           <button type="button" class="btn btn-primary" id="btn-reveal">Show answer <span class="kbd">Space</span></button>
          </div>`;
     main.innerHTML = `
       <div class="study-wrap">
@@ -1592,7 +1535,7 @@
           ${g.entries.map((entry) => `
             <a class="ref-card" href="${esc(resolveRefUrl(entry.url))}" target="_blank" rel="noopener noreferrer">
               <span class="rc-title">${esc(entry.title)}</span>
-              <span class="rc-url">${esc(entry.url)}</span>
+              ${entry.url && entry.url !== entry.title ? `<span class="rc-url">${esc(entry.url)}</span>` : ''}
               ${entry.description ? `<span class="rc-desc">${esc(entry.description)}</span>` : ''}
             </a>`).join('')}
         </div>
