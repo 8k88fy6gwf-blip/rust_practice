@@ -1,9 +1,9 @@
 //! WebAssembly core for the rust_practice web studio.
 //!
 //! Embeds the same 200-project catalogue, templates, tests, reference solutions,
-//! 18 primers/articles, 189-entry reference list, and Q&A/flashcard banks that
-//! power `tools/quiz_cli`. The browser calls [`api_call`] with a UTF-8 JSON
-//! request and reads back a UTF-8 JSON response from linear memory.
+//! 31 primers/articles, 11 study banks, the `ml-labs` dataset, and the reference
+//! list that power the studio and `tools/quiz_cli`. The browser calls [`api_call`]
+//! with a UTF-8 JSON request and reads back a UTF-8 JSON response from linear memory.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -20,6 +20,18 @@ const EMBEDDED_QUESTIONS_MD: &str = include_str!("../../../embedded/QUESTIONS.md
 const EMBEDDED_FLASHCARDS_MD: &str = include_str!("../../../embedded/FLASHCARDS.md");
 const CATALOGUE_QUESTIONS_MD: &str = include_str!("../../../catalogue/QUESTIONS.md");
 const CATALOGUE_FLASHCARDS_MD: &str = include_str!("../../../catalogue/FLASHCARDS.md");
+const STUDY_FOUNDATIONS_MD: &str = include_str!("../../../study/RUST_FOUNDATIONS.md");
+const STUDY_CONCURRENCY_MD: &str = include_str!("../../../study/RUST_CONCURRENCY_ASYNC.md");
+const STUDY_UNSAFE_MD: &str = include_str!("../../../study/RUST_UNSAFE_FFI.md");
+const STUDY_CRAFT_MD: &str = include_str!("../../../study/RUST_CRAFT.md");
+const STUDY_LOW_LEVEL_MD: &str = include_str!("../../../study/STUDY_LOW_LEVEL.md");
+const STUDY_GPU_MD: &str = include_str!("../../../study/GPU_KERNELS.md");
+const STUDY_ML_LLM_MD: &str = include_str!("../../../study/STUDY_ML_LLM.md");
+const STUDY_DEEPSEEK_MD: &str = include_str!("../../../study/STUDY_DEEPSEEK.md");
+const STUDY_AI_CRASH_MD: &str = include_str!("../../../study/AI_CRASH.md");
+const STUDY_NETWORKING_MD: &str = include_str!("../../../study/NETWORKING.md");
+const LABS_JSON: &str = include_str!("../../../ml-labs/labs.json");
+const LABS_CRASH_JSON: &str = include_str!("../../../labs/labs.json");
 
 // ---------------------------------------------------------------------------
 // Catalogue projects
@@ -141,6 +153,13 @@ impl ProjectMeta {
 
 const ARTICLE_CATEGORIES: &[&str] = &[
     "all",
+    "foundations",
+    "low-level",
+    "gpu",
+    "ml",
+    "deepseek",
+    "ai",
+    "networking",
     "primers",
     "leetcode",
     "puzzles",
@@ -162,6 +181,110 @@ pub fn articles() -> &'static [Article] {
     static ARTICLES: OnceLock<Vec<Article>> = OnceLock::new();
     ARTICLES.get_or_init(|| {
         vec![
+            Article {
+                id: "rust-self-study-path",
+                category: "foundations",
+                title: "Self-Study Path: Rust from First Principles",
+                subtitle: "A guided route through ownership, types, errors, concurrency, unsafe, and real projects",
+                tags: &["rust", "self-study", "roadmap", "first-principles", "practice"],
+                content: include_str!("../../../catalogue/primers/08_rust_self_study_path.md"),
+            },
+            Article {
+                id: "rust-first-principles",
+                category: "foundations",
+                title: "Rust from First Principles: Values, Ownership & Borrowing",
+                subtitle: "Mental models for moves, copies, borrows, slices, drops, and the stack/heap",
+                tags: &["rust", "ownership", "borrowing", "memory", "first-principles"],
+                content: include_str!("../../../catalogue/primers/09_rust_values_ownership_borrowing.md"),
+            },
+            Article {
+                id: "rust-types-traits",
+                category: "foundations",
+                title: "Types, Traits & Generics: Designing with the Compiler",
+                subtitle: "Enums, pattern matching, traits, dispatch, associated types, closures, and iterators",
+                tags: &["rust", "types", "traits", "generics", "iterators"],
+                content: include_str!("../../../catalogue/primers/10_rust_types_traits_generics.md"),
+            },
+            Article {
+                id: "rust-errors-raii",
+                category: "foundations",
+                title: "Errors, Resources & RAII: Writing Robust Rust",
+                subtitle: "Option/Result, the ? operator, custom errors, Drop, panics, and invariants",
+                tags: &["rust", "errors", "result", "raii", "drop"],
+                content: include_str!("../../../catalogue/primers/11_rust_errors_resources_raii.md"),
+            },
+            Article {
+                id: "rust-lifetimes-pointers",
+                category: "foundations",
+                title: "Lifetimes, Smart Pointers & Interior Mutability",
+                subtitle: "Borrow checker contracts, Box/Rc/Arc/Weak, Cell/RefCell, Cow, and Pin",
+                tags: &["rust", "lifetimes", "smart-pointers", "refcell", "interior-mutability"],
+                content: include_str!("../../../catalogue/primers/12_rust_lifetimes_smart_pointers.md"),
+            },
+            Article {
+                id: "rust-concurrency-async",
+                category: "foundations",
+                title: "Concurrency & Async from First Principles",
+                subtitle: "Threads, Send/Sync, locks, channels, Futures, executors, Tokio, and cancellation",
+                tags: &["rust", "concurrency", "async", "tokio", "futures"],
+                content: include_str!("../../../catalogue/primers/13_rust_concurrency_async.md"),
+            },
+            Article {
+                id: "rust-unsafe-ffi",
+                category: "foundations",
+                title: "Unsafe Rust & FFI: Contracts and Soundness",
+                subtitle: "Raw pointers, MaybeUninit, layout, aliasing, Send/Sync, C interop, and Miri",
+                tags: &["rust", "unsafe", "ffi", "soundness", "miri"],
+                content: include_str!("../../../catalogue/primers/14_rust_unsafe_ffi.md"),
+            },
+            Article {
+                id: "rust-project-craft",
+                category: "foundations",
+                title: "Cargo, Modules & Project Craft: From File to Crate",
+                subtitle: "Modules, visibility, Cargo workspaces, tests, docs, feature flags, lints, and API design",
+                tags: &["rust", "cargo", "modules", "testing", "project"],
+                content: include_str!("../../../catalogue/primers/15_rust_cargo_modules_craft.md"),
+            },
+            Article {
+                id: "rust-low-level-systems",
+                category: "low-level",
+                title: "Low-Level Rust Systems: Memory, ABI, Concurrent Data Structures & Profiling",
+                subtitle: "Layout, allocation, atomics, memory ordering, intrusive lists, lock-free stacks, SIMD and perf",
+                tags: &["rust", "low-level", "systems", "atomics", "simd", "allocator", "memory-ordering"],
+                content: include_str!("../../../catalogue/primers/16_low_level_rust_systems.md"),
+            },
+            Article {
+                id: "gpu-kernel-programming",
+                category: "gpu",
+                title: "GPU Kernel Programming: From CUDA/WGSL to Warp-Specialized GEMM & FlashAttention",
+                subtitle: "Execution model, memory hierarchy, tiling, bank conflicts, WGSL/wgpu, Triton and roofline reasoning",
+                tags: &["gpu", "cuda", "wgpu", "wgsl", "triton", "kernels", "flashattention"],
+                content: include_str!("../../../catalogue/primers/17_gpu_kernel_programming.md"),
+            },
+            Article {
+                id: "frontier-ml-llm",
+                category: "ml",
+                title: "Frontier ML & LLM Research: Transformers, Attention Variants, RLHF & Reasoning",
+                subtitle: "Architecture frontier, FlashAttention, LoRA/QLoRA, speculative decoding, DPO/GRPO, test-time compute",
+                tags: &["ml", "llm", "transformers", "rlhf", "grpo", "speculative-decoding", "quantization"],
+                content: include_str!("../../../catalogue/primers/18_frontier_ml_llm.md"),
+            },
+            Article {
+                id: "deepseek-innovations",
+                category: "deepseek",
+                title: "DeepSeek Innovations: MLA, DeepSeekMoE, MTP, FP8 and R1's GRPO-Reasoning Recipe",
+                subtitle: "V2/V3/R1 architecture, aux-loss-free balancing, GRPO, R1-Zero distillation and DSA sparse attention",
+                tags: &["deepseek", "mla", "moe", "grpo", "mtp", "fp8", "reasoning", "dsa"],
+                content: include_str!("../../../catalogue/primers/19_deepseek_innovations.md"),
+            },
+            Article {
+                id: "rust-ml-candle-burn",
+                category: "ml",
+                title: "Rust ML with Candle & Burn: Tensors, Autograd, GPU Backends and Production Inference",
+                subtitle: "Candle and Burn architecture, custom ops, quantized inference, WGSL kernels, and porting ML labs",
+                tags: &["rust", "candle", "burn", "ml", "wgpu", "tensors", "autograd", "inference"],
+                content: include_str!("../../../catalogue/primers/20_rust_ml_candle_burn.md"),
+            },
             Article {
                 id: "primer-leetcode-patterns",
                 category: "primers",
@@ -306,6 +429,22 @@ pub fn articles() -> &'static [Article] {
                 tags: &["rust", "performance", "simd", "cache", "profiling"],
                 content: include_str!("../../../sort-bench/OPTIMIZATIONS.md"),
             },
+            Article {
+                id: "llm-ai-crash-course",
+                category: "ai",
+                title: "LLM & AI Crash Course: From Search to Frontier Models",
+                subtitle: "Search, perceptron, backprop, n-gram LMs, attention, a tiny GPT, LoRA, DPO/GRPO, scaling laws and diffusion",
+                tags: &["ai", "llm", "ml", "transformer", "backprop", "lora", "alignment", "scaling"],
+                content: include_str!("../../../catalogue/primers/21_llm_ai_crash_course.md"),
+            },
+            Article {
+                id: "networking-crash-course",
+                category: "networking",
+                title: "Networking Crash Course: From Bits to QUIC and BBR",
+                subtitle: "Wire encodings, checksums, IPv4/UDP/TCP, routing, ARQ, Reno/RTO, HTTP/2 HPACK, DNS, QUIC and BBR",
+                tags: &["networking", "tcp", "ip", "http", "dns", "quic", "congestion-control", "systems"],
+                content: include_str!("../../../catalogue/primers/22_networking_crash_course.md"),
+            },
         ]
     })
 }
@@ -410,6 +549,66 @@ struct StudyBank {
 fn study_banks() -> Vec<StudyBank> {
     vec![
         StudyBank {
+            id: "foundations",
+            label: "Rust Foundations",
+            description: "Ownership, types, traits, errors, lifetimes, and iterators — the concepts used everywhere",
+            cards: parse_questions(STUDY_FOUNDATIONS_MD, "foundations-questions"),
+        },
+        StudyBank {
+            id: "concurrency",
+            label: "Concurrency & Async",
+            description: "Threads, Send/Sync, shared state, futures, Tokio, and cancellation",
+            cards: parse_questions(STUDY_CONCURRENCY_MD, "concurrency-questions"),
+        },
+        StudyBank {
+            id: "unsafe-ffi",
+            label: "Unsafe & FFI",
+            description: "Soundness contracts, raw pointers, layout, interior mutability, and C interop",
+            cards: parse_questions(STUDY_UNSAFE_MD, "unsafe-questions"),
+        },
+        StudyBank {
+            id: "craft",
+            label: "Cargo & Project Craft",
+            description: "Modules, Cargo, testing, docs, lints, feature flags, and API design",
+            cards: parse_questions(STUDY_CRAFT_MD, "craft-questions"),
+        },
+        StudyBank {
+            id: "low-level",
+            label: "Low-Level & Systems Rust",
+            description: "Layout, allocators, memory ordering, lock-free structures, SIMD, kernels, and profiling",
+            cards: parse_questions(STUDY_LOW_LEVEL_MD, "low-level-questions"),
+        },
+        StudyBank {
+            id: "gpu",
+            label: "GPU Kernel Programming",
+            description: "Execution model, memory hierarchy, tiling, bank conflicts, WGSL/wgpu, warp specialization, and FlashAttention",
+            cards: parse_questions(STUDY_GPU_MD, "gpu-questions"),
+        },
+        StudyBank {
+            id: "ml-llm",
+            label: "Frontier ML & LLM",
+            description: "Transformers, attention variants, LoRA, RLHF/DPO/GRPO, quantization, speculative decoding, and scaling",
+            cards: parse_questions(STUDY_ML_LLM_MD, "ml-llm-questions"),
+        },
+        StudyBank {
+            id: "deepseek",
+            label: "DeepSeek Innovations",
+            description: "MLA, DeepSeekMoE, MTP, FP8 training, R1 GRPO reasoning, DSA sparse attention, and open weights",
+            cards: parse_questions(STUDY_DEEPSEEK_MD, "deepseek-questions"),
+        },
+        StudyBank {
+            id: "ai-crash",
+            label: "AI & LLM Crash Course",
+            description: "AI/ML fundamentals, search, backprop, language models, transformers, LoRA, alignment, scaling laws and diffusion",
+            cards: parse_questions(STUDY_AI_CRASH_MD, "ai-crash-questions"),
+        },
+        StudyBank {
+            id: "networking",
+            label: "Networking Crash Course",
+            description: "Layering, encodings, checksums, IPv4/UDP/TCP, routing, ARQ, congestion control, HTTP/2, DNS, QUIC and BBR",
+            cards: parse_questions(STUDY_NETWORKING_MD, "networking-questions"),
+        },
+        StudyBank {
             id: "catalogue",
             label: "200-Project Catalogue",
             description: "Q&A + flashcards from the 200-project master catalogue",
@@ -443,6 +642,35 @@ fn study_banks() -> Vec<StudyBank> {
             },
         },
     ]
+}
+
+// ---------------------------------------------------------------------------
+// ML labs dataset
+// ---------------------------------------------------------------------------
+
+pub fn labs() -> &'static Value {
+    static LABS: OnceLock<Value> = OnceLock::new();
+    LABS.get_or_init(|| {
+        let mut value: Value =
+            serde_json::from_str(LABS_JSON).expect("embedded ml-labs/labs.json is valid");
+        let crash: Value =
+            serde_json::from_str(LABS_CRASH_JSON).expect("embedded labs/labs.json is valid");
+        for key in ["crates", "tracks", "labs"] {
+            let extra = crash[key]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+            let base = value[key]
+                .as_array_mut()
+                .unwrap_or_else(|| panic!("labs dataset missing array {key:?}"));
+            base.extend(extra);
+        }
+        assert!(
+            value["labs"].as_array().map(|a| !a.is_empty()).unwrap_or(false),
+            "labs.json must contain at least one lab"
+        );
+        value
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -564,6 +792,8 @@ fn handle_api(request: Value) -> String {
                 "count": b.cards.len(),
             })).collect::<Vec<_>>(),
             "reference_count": parse_references(REFERENCES_MD).iter().map(|c| c.entries.len()).sum::<usize>(),
+            "lab_count": labs()["labs"].as_array().map(|a| a.len()).unwrap_or(0),
+            "labs_available": true,
         })),
 
         "projects" => {
@@ -628,6 +858,14 @@ fn handle_api(request: Value) -> String {
         "references" => {
             let cats = parse_references(REFERENCES_MD);
             json_str(&json!({ "categories": cats }))
+        }
+
+        "labs" => {
+            let mut out = labs().clone();
+            if let Some(obj) = out.as_object_mut() {
+                obj.insert("lab_count".to_string(), json!(labs()["labs"].as_array().map(|a| a.len()).unwrap_or(0)));
+            }
+            json_str(&out)
         }
 
         "harness" => {
@@ -743,13 +981,64 @@ mod tests {
     #[test]
     fn articles_cards_and_references_are_embedded() {
         let articles = call(json!({"action":"articles"}));
-        assert_eq!(articles["articles"].as_array().unwrap().len(), 18);
+        assert_eq!(articles["articles"].as_array().unwrap().len(), 33);
+        let foundations = articles["articles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|a| a["category"] == "foundations")
+            .count();
+        assert_eq!(foundations, 8);
+        for cat in ["low-level", "gpu", "ml", "deepseek", "ai", "networking"] {
+            assert!(
+                articles["articles"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|a| a["category"] == cat),
+                "missing article category {cat}"
+            );
+            assert!(articles["categories"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|c| c == cat));
+        }
         let cards = call(json!({"action":"cards"}));
         let banks = cards["banks"].as_array().unwrap();
-        assert_eq!(banks.len(), 3);
+        assert_eq!(banks.len(), 13);
         assert!(banks
             .iter()
             .all(|b| !b["cards"].as_array().unwrap().is_empty()));
+        assert!(banks.iter().any(|b| b["id"] == "foundations"));
+        assert!(banks.iter().any(|b| b["id"] == "concurrency"));
+        for id in ["low-level", "gpu", "ml-llm", "deepseek", "ai-crash", "networking"] {
+            assert!(banks.iter().any(|b| b["id"] == id), "missing bank {id}");
+        }
+        let meta = call(json!({"action":"meta"}));
+        assert_eq!(meta["article_count"], 33);
+        assert_eq!(meta["lab_count"], 34);
+        let total_cards: usize = meta["study_banks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|b| b["count"].as_u64().unwrap() as usize)
+            .sum();
+        assert_eq!(total_cards, 600);
+        let labs = call(json!({"action":"labs"}));
+        assert_eq!(labs["labs"].as_array().unwrap().len(), 34);
+        assert_eq!(labs["tracks"].as_array().unwrap().len(), 6);
+        assert_eq!(labs["crates"].as_array().unwrap().len(), 5);
+        assert!(labs["labs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["id"] == "ai-attention"));
+        assert!(labs["labs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["id"] == "net-congestion"));
         let refs = call(json!({"action":"references"}));
         let cats = refs["categories"].as_array().unwrap();
         let total: usize = cats

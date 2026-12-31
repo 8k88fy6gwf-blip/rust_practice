@@ -1,0 +1,13 @@
+[package]
+name = "ml-core-labs"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline, pure-std Rust labs for transformer internals, DeepSeek-style architectures, quantization, and RL objectives"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

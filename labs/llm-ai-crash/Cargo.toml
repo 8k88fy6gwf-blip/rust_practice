@@ -1,0 +1,13 @@
+[package]
+name = "llm-ai-crash-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline pure-std Rust labs for an AI/LLM crash course: search, perceptrons, backprop, n-grams, attention, a tiny transformer, LoRA, DPO/GRPO, scaling laws and diffusion"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

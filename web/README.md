@@ -1,18 +1,29 @@
 # rust_practice Web Studio
 
 A browser front end for the latest `rust_practice` study workspace (the 200-project
-Master Catalogue, 18 primers/deep dives, 299 study cards, and 191 references from
-the `agy` session), compiled into a Rust WebAssembly core with a solution editor and
-live hidden-test runner.
+Master Catalogue, 33 primers/deep dives, 600 study cards across 13 spaced-repetition
+decks, 34 hands-on labs, and 191 references), compiled into a Rust WebAssembly core
+with a solution editor and live hidden-test runner.
+
+Highlights: command palette (`Ctrl/⌘+K`), light/dark themes, SM-2 study scheduling
+with due/weak/new/cram modes, a review heatmap and card browser, reading progress and
+text-size controls in the primer reader, and a dedicated Rust Labs view covering
+low-level systems, GPU kernels, frontier ML/LLM, DeepSeek architectures, the 9-stage
+AI & LLM and networking crash-course ladders, and Candle and Burn.
 
 ## Layout
 
 - `wasm/` — `rust_practice_web` Rust crate compiled to `wasm32-unknown-unknown`.
   `build.rs` embeds all 200 starter templates, hidden test files, and reference
-  solutions; the crate also embeds `catalogue/projects-data.json`, the 18
-  primers/docs, the six Q&A/flashcard banks, and `RUST_REFERENCES.md`.
+  solutions; the crate also embeds `catalogue/projects-data.json`, the 31
+  primers/docs, the 13 Q&A/flashcard banks, `ml-labs/labs.json` and
+  `labs/labs.json`, and `RUST_REFERENCES.md`.
 - `site/` — static HTML/CSS/JS front end (CodeMirror Rust editor, Markdown reader,
-  flashcard trainer, reference library).
+  spaced-repetition trainer, Rust Labs browser, reference library).
+- `ml-labs/` — standalone Rust ML lab crates (`core-labs` runs offline with 45 tests;
+  `candle-lab` and `burn-lab` fetch crates from crates.io).
+- `labs/` — the 9-stage AI/LLM (`llm-ai-crash`, 35 tests) and networking
+  (`networking-crash`, 36 tests) crash-course lab crates, both pure `std` and offline.
 - `dist/` — generated deployable site (gitignored).
 
 ## Build
@@ -29,7 +40,7 @@ the site + `rust_practice_web.wasm` into `web/dist/`.
 ## How the editor runs Rust tests
 
 The WASM core exports a small JSON API (`projects`, `project`, `articles`,
-`cards`, `references`, `harness`). When you press **Run tests**, the browser asks
+`cards`, `labs`, `references`, `meta`, `harness`). When you press **Run tests**, the browser asks
 the WASM core to wrap your editor code with that project's hidden test module
 (the same harness used by `catalogue/project_grader`), then POSTs the combined
 source to the public [Rust Playground](https://play.rust-lang.org) execute API in
@@ -37,8 +48,9 @@ release mode with tests enabled. Nothing is sent anywhere until you press
 **Run tests**. Results are parsed into per-test pass/fail rows, and passing a
 project marks it solved.
 
-Drafts, solved progress, and flashcard ratings live in `localStorage` under
-`rp_web_*` keys.
+Drafts, solved progress, study scheduling (SM-2 ease/interval/due records),
+review history, theme/reader preferences, and read state live in `localStorage`
+under `rp_web_*` keys. Legacy string study ratings are migrated automatically.
 
 ## Deployment
 

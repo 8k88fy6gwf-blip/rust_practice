@@ -1,0 +1,14 @@
+[package]
+name = "ml-candle-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Candle (Hugging Face) lab: XOR MLP with real tensors, autograd, and optimizer"
+
+# Standalone crate: not part of a workspace, needs network to fetch crates.io deps.
+[workspace]
+
+[dependencies]
+candle-core = "0.9"
+candle-nn = "0.9"
+anyhow = "1"

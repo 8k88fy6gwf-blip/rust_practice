@@ -4,7 +4,7 @@
 
 Rust practice repository: algorithms, Rust interview preparation, systems/performance projects, and an optimization course.
 
-**Live Web Studio:** [https://8k88fy6gwf-blip.github.io/rust_practice/](https://8k88fy6gwf-blip.github.io/rust_practice/) — the 200-project catalogue, 18 primers, study decks, and reference library compiled into a Rust WebAssembly core, with a browser code editor, local drafts, and a live hidden-test runner.
+**Live Web Studio:** [https://8k88fy6gwf-blip.github.io/rust_practice/](https://8k88fy6gwf-blip.github.io/rust_practice/) — the 200-project catalogue, 33 primers/deep dives, 600 study cards, 34 hands-on labs, and reference library compiled into a Rust WebAssembly core, with a browser code editor, local drafts, and a live hidden-test runner.
 
 ## Contents
 
@@ -37,6 +37,7 @@ Rust practice repository: algorithms, Rust interview preparation, systems/perfor
   - `board-firmware/` — flashable bare-metal STM32F411 template (`cortex-m-rt`, raw MMIO PC13 blinky, `memory.x`, builds a real ELF)
   - `ros2-bridge/` — ROS 2/micro-ROS/Zenoh host bridge with in-memory fake firmware + real localhost UDP transport (`UdpLink`), fake-hardware integration tests (14 tests)
   - `QUESTIONS.md` + `FLASHCARDS.md` — embedded/robotics banks in `tools/quiz_cli` (`--source embedded-questions|embedded-cards|embedded`); `tools/quiz_cli` is now a polished **ratatui study workspace** (typographic sidebar + focus-ring workspace, 4-level Again/Hard/Good/Easy recall grading with persistent spaced repetition (`--progress`, `--due`, `--weakest`, next-review intervals), review queue, bookmarks, streak/timer, Pair Study team mode, custom `--deck` community decks, Markdown report export, searchable References Library with detail view + OSC 52 URL copy, scrim help modal, TrueColor/256/16/NO_COLOR semantic themes with `--color`, calm redraws, 57 tests, `--plain` fallback; design notes in `tools/quiz_cli/DESIGN.md`)
+- **`labs/`** — crash-course lab ladders: `llm-ai-crash/` (search → perceptron → backprop → n-gram LM → attention → tiny GPT → LoRA → DPO/GRPO → scaling/diffusion, 35 tests) and `networking-crash/` (encodings → checksums → IPv4/UDP/TCP → routing → ARQ → Reno/RTO → HTTP/2 HPACK → DNS → QUIC/BBR, 36 tests), both pure `std` and offline; plus the companion 9-stage primitives in `ml-labs/`.
 - **`sort-bench/`** — a parallel sorting benchmark (bubble sort vs merge sort) in C and Rust, with the optimization course (`JOURNEY.md`, `OPTIMIZATIONS.md`, `RUST_TECHNIQUES.md`, `C_TECHNIQUES.md`, `README.md`).
 - **Automation & quality** — GitHub Actions CI (host tests, embedded target checks, ARM64 sort-bench, optional ROS 2/serial features, cargo-deny, cargo-audit, llvm-cov summary), Dependabot, `deny.toml`, PR/issue templates.
 - **`LICENSE` / `CONTRIBUTING.md`** — MIT license (Copyright 2026 rust_practice contributors) + contribution/check guide (see `RUST_REFERENCES.md` for the curated learning/reference map).

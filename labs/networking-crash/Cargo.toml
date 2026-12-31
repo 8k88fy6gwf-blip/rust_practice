@@ -1,0 +1,13 @@
+[package]
+name = "networking-crash-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline pure-std Rust labs for a networking crash course: encodings, checksums, packet headers, routing, ARQ, congestion control, HTTP/2 HPACK, DNS and QUIC/BBR"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

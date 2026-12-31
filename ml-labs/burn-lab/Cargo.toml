@@ -1,0 +1,18 @@
+[package]
+name = "ml-burn-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Burn lab: backend-agnostic XOR MLP that runs on CPU (ndarray) or GPU (wgpu)"
+
+# Standalone crate: not part of a workspace, needs network to fetch crates.io deps.
+[workspace]
+
+[features]
+default = ["ndarray", "train"]
+ndarray = ["burn/ndarray"]
+wgpu = ["burn/wgpu"]
+train = ["burn/train"]
+
+[dependencies]
+burn = { version = "0.16", default-features = false }
