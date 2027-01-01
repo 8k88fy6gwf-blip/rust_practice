@@ -140,7 +140,7 @@ fn fetch_max_relaxed(cell: &AtomicU64, cand: u64) -> u64 {
     let mut cur = cell.load(Relaxed);
     while cand > cur {
         match cell.compare_exchange_weak(cur, cand, Relaxed, Relaxed) {
-            Ok(_) => return cand,
+            Ok(_) => return cur, // fetch_max returns the PREVIOUS value
             Err(actual) => cur = actual, // another thread won; retry with fresh value
         }
     }
@@ -178,29 +178,22 @@ Both the **compiler** and the **CPU** (store buffers, out-of-order loads) reorde
 | `SeqCst` | `AcqRel` + a single global total order agreed upon by **all** threads | Dekkers/Peterson-style mutual flags, rare coordination |
 
 ```rust
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::UnsafeCell;
+use std::sync::OnceLock;
 
+// Safe one-time publish: OnceLock contains a proper atomic state machine
+// (with the necessary Acquire/Release edges) inside the standard library.
 struct Slot<T> {
-    data: UnsafeCell<Option<T>>,
-    ready: AtomicBool,
+    value: OnceLock<T>,
 }
-unsafe impl<T: Send> Sync for Slot<T> {}
 
 impl<T> Slot<T> {
-    // Producer: writes data BEFORE Release store.
-    fn publish(&self, val: T) {
-        unsafe { *self.data.get() = Some(val); }
-        self.ready.store(true, Ordering::Release); // ──┐ synchronizes-with
-    }                                              //   │ (happens-before)
-    // Consumer: Acquire load observes true ────────────┘ BEFORE reading data.
-    fn take(&self) -> Option<T> {
-        if self.ready.load(Ordering::Acquire) {
-            unsafe { (*self.data.get()).take() }
-        } else { None }
-    }
+    fn new() -> Self { Self { value: OnceLock::new() } }
+    fn publish(&self, val: T) -> Result<(), T> { self.value.set(val) }
+    fn get(&self) -> Option<&T> { self.value.get() }
 }
 ```
+
+A hand-rolled `AtomicBool` + `UnsafeCell<Option<T>>` version with safe `publish(&self)` / `take(&self)` methods is **unsound**: two threads can both observe `ready == false`, write the `UnsafeCell` concurrently, and race on the data and flag. If you need a custom one-shot or lock-free protocol, use an explicit atomic state machine (`EMPTY → WRITING → READY → TAKEN`) with `compare_exchange` and a documented drop story; otherwise prefer `OnceLock`, `LazyLock`, `Mutex`, or a channel.
 
 **Why `SeqCst` is rarely free:** `Release`/`Acquire` on x86-64 compiles to plain `MOV` instructions (TSO already prevents load-load, store-store, load-store reordering). `SeqCst` *store* forces a **store-buffer drain** (`XCHG` or `MFENCE` — tens of cycles stalling the core) to prevent StoreLoad reordering. On ARM64/RISC-V (weak memory models), `SeqCst` adds stricter global ordering barriers (`LDAR`/`STLR` semantics and cross-thread visibility) that disable speculative memory overlap.
 

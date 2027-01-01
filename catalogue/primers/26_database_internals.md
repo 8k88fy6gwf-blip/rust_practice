@@ -62,7 +62,7 @@ Databases read and write in fixed-size **pages** (4–16 KiB, default 8 KiB in P
 - **Slotted pages:** header with slot array (offset + length) growing from the front, tuple data growing from the back. Indirection lets rows be moved within a page without changing RIDs, and supports fragmentation compaction.
 - **Row layout:** tuple header (MVCC visibility, null bitmap, column count), fixed-width fields inline, variable-length fields as offsets into the page or overflow pages (TOAST/large text), optional compression/encryption. Column order matters for padding; sort columns by alignment in compact layouts.
 - **Catalog:** system tables describing tables, columns, indexes, constraints, statistics, privileges. Stored in the same storage engine in modern systems (Postgres `pg_catalog`).
-- **Atomicity of writes:** a page write can tear on power loss; solutions are checksums + WAL redo (write the full page image after the log is durable when `full_page_writes` is on), copy-on-write shadow paging (LiteFS/SQLite WAL modes, LMDB, Btrfs), or double-write buffers (InnoDB).
+- **Atomicity of writes:** a page write can tear on power loss; solutions are checksums + WAL redo (write the full page image after the log is durable when `full_page_writes` is on), rollback journals (SQLite rollback mode; LiteFS replicates the WAL), copy-on-write shadow paging (LMDB, Btrfs), or double-write buffers (InnoDB).
 - **Free space management:** freelists, bitmaps, or extent maps track which pages belong to a table/index and which have space.
 
 ---
@@ -121,7 +121,7 @@ The **write-ahead log (WAL)** guarantees durability and atomicity: before a dirt
 - **LSNs:** each log record has a log sequence number; pages store the LSN of the last change, letting redo skip already-applied changes (page LSN ≥ record LSN).
 - **Checkpoints:** periodically write dirty pages and record a consistent point; fuzzy checkpoints let normal work continue while tracking the dirty page table.
 - **Durability knobs:** `fsync` on commit (or group commit to amortize cost), `synchronous_commit` levels, WAL compression, and batching. Acknowledging before fsync risks losing committed transactions.
-- **Copy-on-write / shadow paging:** never overwrite live pages; write new pages and atomically flip a root pointer (LMDB, Btrfs, SQLite rollback/WAL variants). Recovery is trivial (old root remains valid), but write amplification and fragmentation are higher.
+- **Copy-on-write / shadow paging:** never overwrite live pages; write new pages and atomically flip a root pointer (LMDB, Btrfs). Recovery is trivial (old root remains valid), but write amplification and fragmentation are higher. SQLite instead uses a rollback journal or WAL frames with checksums, not shadow paging.
 
 ```rust
 #[derive(Debug, Clone)]

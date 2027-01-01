@@ -1,12 +1,12 @@
 # Contributing
 
-Thanks for improving `rust_practice`! This repo is primarily a learning/portfolio workspace, but issues, fixes, new exercises, drivers, docs, and simulator features are welcome.
+Contributions to `rust_practice` are welcome: issue reports, fixes, new exercises, drivers, docs, and simulator features. This is a learning and portfolio workspace, so examples should stay educational and reproducible.
 
 ## Ground rules
 
-- Be respectful; keep examples educational and safe (especially motor/power/battery code — document hazards and safe states).
+- Be respectful. Keep examples educational and safe — especially motor, power, and battery code; document hazards and safe states.
 - Do not commit secrets, calibration keys, credentials, or untrusted binaries.
-- New code should be `no_std` where it targets MCUs, avoid unnecessary dependencies/unsafe, and include tests.
+- New code should be `no_std` where it targets MCUs, avoid unnecessary dependencies and `unsafe`, and include tests.
 - By contributing you agree your changes are licensed under the repo [`LICENSE`](LICENSE) (MIT).
 
 ## Local checks before opening a PR
@@ -53,8 +53,20 @@ Install `rustfmt`, `clippy`, and the `thumbv7em-none-eabihf` target via `rustup`
 - Flashcards: `embedded/FLASHCARDS.md` — Markdown table `| Front | Back |` (avoid `|` inside cells).
 - Both are compiled into `tools/quiz_cli` via `include_str!`; run `cd tools/quiz_cli && cargo test`.
 
+## Writing style
+
+These expectations apply to new primers, study cards, lab docs, README updates, and UI copy.
+
+- Voice: calm, direct, and concrete. Prefer plain statements and specific nouns and verbs; avoid hype, exclamation marks, and filler such as "powerful", "seamless", or "everything you need".
+- Terminology: use the project's names consistently — Web Studio, primers, study decks, Field Ledger, Today's Sitting, projects, labs, references. Use "study decks" for the spaced-repetition decks and "cards" for their entries.
+- Counts and links: state each fact or count once, where the reader needs it, and keep it aligned with the source data. Run `python3 scripts/check_docs.py` after changing docs or links.
+- Primers: open with what the reader will learn and any prerequisites; keep one main idea per section; use runnable `std`-only examples with expected output; define terms on first use; link to related projects, labs, and references.
+- Study cards: one fact or decision per card. The front asks a single question; the back gives the answer and a short reason. Avoid trivia, multi-part questions, and ambiguous wording; keep code snippets minimal and cite a reference when useful.
+- Lab docs: state the goal, prerequisites, and commands in order; show expected output and how to verify it; explain what to try when a check fails. Note any network requirement and keep offline claims accurate.
+- UI copy: use sentence case for labels and short imperative verbs for actions ("Run tests", "Copy link"). Dialogs should say what will happen and whether it can be undone; toasts should report the outcome in one line. Use the feature names above and avoid marketing language or exclamation marks.
+
 ## Commit / PR style
 
-- Focused commits with clear messages (what + why); keep formatting/lint/CI green.
+- Focused commits with clear messages (what and why); keep formatting, lint, and CI green.
 - Mention hardware tested (board/revision/scope/logic analyzer) or explicitly note "host-only verified".
-- Report measurements and known limitations honestly; attach logs/diagrams for robotics/firmware changes where useful.
+- Report measurements and known limitations honestly; attach logs or diagrams for robotics and firmware changes where useful.

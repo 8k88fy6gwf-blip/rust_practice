@@ -137,7 +137,8 @@ fn mod_pow(mut a: u64, mut e: u64) -> u64 {
 }
 
 fn ntt(a: &mut [u64], invert: bool) {
-    let n = a.len(); // must be a power of 2
+    let n = a.len();
+    assert!(n.is_power_of_two() && n > 0 && n <= 1 << 23, "NTT length must divide MOD-1");
     let mut j = 0usize;
     for i in 1..n {
         let mut bit = n >> 1;
@@ -304,8 +305,8 @@ Unbounded Voronoi cell                       <──>  Point on Convex Hull of P
 
 | Type | Correctness | Runtime | Examples |
 | :--- | :--- | :--- | :--- |
-| **Las Vegas** | **Always 100% exact** | Random (fast in expectation) | Randomized Quicksort, Quickselect, **Treaps**, Karger-Stein boosted |
-| **Monte Carlo** | Small bounded error $\epsilon$ | **Always fast** (deterministic bound) | **Freivalds' check**, Miller-Rabin (general), Bloom filters, HyperLogLog |
+| **Las Vegas** | **Always 100% exact** | Random (fast in expectation) | Randomized Quicksort, Quickselect, **Treaps** |
+| **Monte Carlo** | Small bounded error $\epsilon$ | **Always fast** (deterministic bound) | **Freivalds' check**, Miller-Rabin (general), Bloom filters, HyperLogLog, Karger-Stein min-cut (outputs a valid cut; minimum w.h.p. unless verified) |
 
 > Convert Las Vegas $\to$ Monte Carlo by aborting at a timeout. Convert Monte Carlo $\to$ Las Vegas only if you can cheaply verify the answer.
 

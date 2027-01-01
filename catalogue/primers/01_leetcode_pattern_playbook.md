@@ -315,8 +315,8 @@ fn dijkstra(adj: &[Vec<(usize, i64)>], src: usize) -> Vec<i64> {
 - **Rust trap:** Multiply two `i64` diffs -> cast to `i128` first to prevent overflow.
 ```rust
 fn cross(o: (i64, i64), a: (i64, i64), b: (i64, i64)) -> i128 {
-    let (ax, ay) = ((a.0 - o.0) as i128, (a.1 - o.1) as i128);
-    let (bx, by) = ((b.0 - o.0) as i128, (b.1 - o.1) as i128);
+    let (ax, ay) = (a.0 as i128 - o.0 as i128, a.1 as i128 - o.1 as i128);
+    let (bx, by) = (b.0 as i128 - o.0 as i128, b.1 as i128 - o.1 as i128);
     ax * by - ay * bx
 }
 ```

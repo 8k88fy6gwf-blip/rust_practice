@@ -28,25 +28,39 @@ The time-independent Schrödinger equation `H psi = E psi` underlies electronic 
 **Molecular mechanics** uses empirical force fields: bond stretching (harmonic), angle bending, dihedrals, and nonbonded Lennard-Jones + electrostatics (Ewald/PME for periodic systems). Force fields are parameter-specific; cutoffs, switching functions, and long-range corrections affect energies. **Molecular dynamics** integrates Newton's equations (Velocity Verlet, thermostat/barostat ensembles NVE/NVT/NPT), with timesteps ~1-2 fs for explicit hydrogen. Watch energy drift, equilibration, periodic boundary artifacts, and finite-size effects.
 
 ```rust
-// Parse a simple Hill-style formula and compute molar mass (illustrative).
+// Parse a flat Hill-style formula (e.g. "C6H12O6"); returns Err on unsupported syntax.
 use std::collections::BTreeMap;
 
-pub fn parse_formula(formula: &str) -> BTreeMap<String, u32> {
-    let mut out = BTreeMap::new();
+pub fn parse_formula(formula: &str) -> Result<BTreeMap<String, u32>, String> {
     let bytes = formula.as_bytes();
+    let mut out: BTreeMap<String, u32> = BTreeMap::new();
     let mut i = 0;
     while i < bytes.len() {
+        if !bytes[i].is_ascii_uppercase() {
+            return Err(format!("expected element at byte {i}"));
+        }
         let start = i;
-        while i < bytes.len() && bytes[i].is_ascii_alphabetic() { i += 1; }
+        i += 1; // element symbol: one uppercase letter plus optional lowercase letters
+        while i < bytes.len() && bytes[i].is_ascii_lowercase() { i += 1; }
         let elem = &formula[start..i];
         let num_start = i;
         while i < bytes.len() && bytes[i].is_ascii_digit() { i += 1; }
-        let count = if num_start == i { 1 } else { formula[num_start..i].parse::<u32>().unwrap() };
-        *out.entry(elem.to_string()).or_insert(0) += count;
+        let count = if num_start == i {
+            1
+        } else {
+            formula[num_start..i].parse::<u32>()
+                .map_err(|_| format!("invalid count for {elem}"))?
+        };
+        if count == 0 { return Err(format!("zero count for {elem}")); }
+        let slot = out.entry(elem.to_string()).or_insert(0);
+        *slot = slot.checked_add(count).ok_or_else(|| format!("count overflow for {elem}"))?;
     }
-    out
+    if out.is_empty() { return Err("empty formula".into()); }
+    Ok(out)
 }
 ```
+
+This flat parser intentionally rejects parentheses, charges and hydrate separators instead of looping forever; for full chemical notation use a dedicated parser (`pymatgen`, `RDKit`) or add recursive group parsing with tests for `CH4`, `CO2`, `NaCl` and `Ca(OH)2`.
 
 **Thermodynamics** links microscopic states to macroscopic observables: internal energy U, enthalpy H = U + PV, entropy S, Gibbs/Helmholtz free energies G/A. A reaction is spontaneous at constant T,P when ΔG < 0; equilibrium constants relate to ΔG° via `K = exp(-ΔG°/(RT))`. **Kinetics** describes rates and mechanisms: rate laws, Arrhenius `k = A exp(-Ea/(RT))`, transition-state theory, steady-state approximation, and numerical ODE integration of stiff systems (implicit methods like BDF/Rosenbrock).
 

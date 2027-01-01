@@ -19,20 +19,45 @@ Shor's algorithm breaks integer factorization and discrete logarithms (RSA, fini
 
 **Lattice-based cryptography** relies on Learning With Errors (LWE), Ring-LWE, and Module-LWE/SIS: given noisy linear equations modulo q, recover secrets or find short vectors in high-dimensional lattices. LWE supports public-key encryption/KEM (ML-KEM, formerly Kyber), and lattice signatures (ML-DSA, formerly Dilithium) via Fiat-Shamir with aborts. Module-LWE balances security, key sizes, and performance; implementation challenges include rejection sampling, constant-time arithmetic, NTT correctness, and side-channel masking.
 
-**Hash-based signatures** (SLH-DSA / SPHINCS+, plus stateful XMSS/LMS) derive security from hash preimage/collision resistance using Merkle trees and few-time signatures (WOTS+). They are conservative but have large signatures and slower verification/signing; stateful schemes must never reuse a one-time key.
+**Hash-based signatures** (SLH-DSA / SPHINCS+, plus stateful XMSS/LMS) derive security from hash preimage/collision resistance using Merkle trees with one-time signatures (WOTS+) and few-time signatures (FORS). They are conservative but have large signatures and slower verification/signing; stateful schemes must never reuse a one-time key.
 
 **Code-based** (Classic McEliece, BIKE/HQC) relies on decoding random linear codes or quasi-cyclic codes; McEliece has long-standing security but large public keys. **Multivariate** schemes rely on solving systems of quadratic equations; **isogeny-based** schemes (e.g., SIKE) suffered devastating cryptanalysis and were withdrawn — a reminder that newer assumptions need sustained scrutiny.
 
 ```rust
-// Educational modular LWE toy (INSECURE parameters; see labs/pqc-lab).
-pub fn lwe_encrypt(a: &[i64], s: &[i64], m: i64, q: i64, noise: i64) -> (i64, Vec<i64>) {
-    let mut b = 0i64;
-    for (ai, si) in a.iter().zip(s) { b = (b + ai * si) % q; }
-    b = (b + m + noise).rem_euclid(q);
-    let u: Vec<i64> = a.iter().map(|ai| (ai + noise).rem_euclid(q)).collect();
-    (b, u)
+// Educational Regev-style toy LWE (INSECURE parameters; see labs/pqc-lab).
+// Public key: rows `a[i]` (length n) and b[i] = a[i]·s + e[i] mod q.
+// Encrypt bit `message` with random small vector `r`:
+//   u[j] = sum_i a[i][j] * r[i] mod q
+//   v    = sum_i b[i] * r[i] + message * floor(q/2) mod q
+pub fn lwe_encrypt(
+    a: &[Vec<i64>],
+    b: &[i64],
+    message: i64,
+    r: &[i64],
+    q: i64,
+) -> (Vec<i64>, i64) {
+    let n = a.first().map_or(0, Vec::len);
+    let mut u = vec![0i64; n];
+    let mut v = 0i64;
+    for (ai, &ri) in a.iter().zip(r) {
+        for (uj, &aij) in u.iter_mut().zip(ai) {
+            *uj = (*uj + aij * ri) % q;
+        }
+    }
+    for (&bi, &ri) in b.iter().zip(r) { v = (v + bi * ri) % q; }
+    for uj in &mut u { *uj = uj.rem_euclid(q); }
+    v = (v + message * (q / 2)).rem_euclid(q);
+    (u, v)
+}
+
+pub fn lwe_decrypt(u: &[i64], v: i64, s: &[i64], q: i64) -> i64 {
+    let dot: i64 = u.iter().zip(s).map(|(&uj, &sj)| uj * sj).sum();
+    let diff = (v - dot).rem_euclid(q);
+    if diff > q / 2 { 1 } else { 0 }
 }
 ```
+
+The decryption phase `v − s·u` cancels the `a·s·r` term and leaves `message·⌊q/2⌋ + noise`, so rounding to the nearer multiple of `⌊q/2⌋` recovers the bit. Use `u128`/`i128` intermediates for larger toy parameters; real ML-KEM uses NTT arithmetic and centered binomial noise.
 
 ## NIST standards and migration
 

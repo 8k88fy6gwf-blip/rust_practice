@@ -106,14 +106,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
 
+class ThreadedServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
 def main():
-    socketserver.TCPServer.allow_reuse_address = True
     handler = functools.partial(Handler, directory=HERE)
-    with socketserver.TCPServer(("127.0.0.1", PORT), handler) as httpd:
+    with ThreadedServer(("127.0.0.1", PORT), handler) as httpd:
         print(f"rust_practice Web Studio: http://localhost:{PORT}  (Ctrl+C to stop)")
         try:
             httpd.serve_forever()

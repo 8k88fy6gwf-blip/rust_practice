@@ -63,7 +63,7 @@ practical `n`). `L` = key length.
   up to `K` items inline on the stack (enum-like) and spills to the heap only
   when `len > K`.
 - **Invariants:** `0 <= len <= cap`; slots `0..len` initialized, `len..cap`
-  uninitialized. `VecDeque` uses power-of-2 capacity so wraparound is `& (cap - 1)`.
+  uninitialized. `VecDeque` uses modular head/len indexing; wraparound is handled by a branch/subtract, not power-of-two masking.
 - **Use vs avoid:** Default to `Vec` for almost everything. Use `swap_remove(i)`
   for `O(1)` unordered deletion. Avoid `Vec::remove(0)` in loops (`O(n)` shift)
   — use `VecDeque::pop_front()`.
@@ -117,13 +117,14 @@ impl<T> Arena<T> {
     Needs tombstones on delete (or backward-shift deletion).
   - *Robin Hood:* steal from the rich (short probe distance) to keep variance
     tight; early-stop lookup once `probe_dist > entry.dist`.
-  - *SwissTable (`std::collections::HashMap` via `hashbrown`):* splits hash into
-    `H1` (group index, top 57 bits) and `H2` (7-bit tag, low 7 bits). A parallel
-    16-byte control array stores `[empty=0x80 | deleted=0xFE | H2]` so SIMD checks
-    16 slots in ~2 instructions before ever touching a key!
+  - *SwissTable (`std::collections::HashMap` via `hashbrown`):* derives the bucket
+    index from the low hash bits and uses the **top 7 bits** as the fingerprint
+    `H2`. A parallel 16-byte control array stores `EMPTY = 0xFF`, `DELETED = 0x80`,
+    or a full slot's 7-bit `H2` (high bit 0), so SIMD compares 16 tags in ~2
+    instructions before ever touching a key!
 ```text
-Hash (64b): [         H1 (57 bits)         | H2 (7b) ]
-Ctrl[g]:    [ 0x80 | 0x1A | 0x7F | 0x1A | ... ]  <-- 16B SIMD tag compare
+Hash (64b): [ bucket-index bits ... | H2 (top 7 bits) ]
+Ctrl[g]:    [ 0xFF | 0x1A | 0x7F | 0x1A | ... ]  <-- 16B SIMD tag compare (0xFF empty, 0x80 deleted)
 Slots[g]:   [  --  | K,V  | K,V  | K,V  | ... ]  <-- deref ONLY on H2 hit
 ```
 - **Use vs avoid:** Default to `HashMap` (SipHash DoS-safe); swap to `FxHashMap`
@@ -256,7 +257,7 @@ All trade a tiny, tunable error rate for massive memory savings.
 | **Bloom Filter** | Set membership | False positives only (no delete) | `~1.44 log2(1/eps)` bits/key |
 | **Cuckoo Filter** | Membership + delete | False positives; compact fingerprints | Better than Bloom for `eps < 3%` |
 | **HyperLogLog** | Distinct count `|S|` | ~`1.04 / sqrt(m)` std error | `m` 6-bit regs (e.g. 12 KB -> ~0.8%) |
-| **Count-Min Sketch** | Point frequencies | Overestimate only (`<= eps * N` w/p `1-d`) | `d * w` counters (`w=e/eps, d=ln(1/d)`) |
+| **Count-Min Sketch** | Point frequencies | Overestimate only (`<= eps * N` w/p `1-delta`) | `d * w` counters (`w=ceil(e/eps), d=ceil(ln(1/delta))`) |
 
 - **Bloom intuition:** `m`-bit array, `k` hashes; optimal `k = (m/n) ln 2`.
 - **HyperLogLog intuition:** Hash items uniformly; seeing a run of `rho` leading

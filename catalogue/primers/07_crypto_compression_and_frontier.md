@@ -200,7 +200,7 @@ l_{\text{new}} &= e^{m_{\text{old}} - m_{\text{new}}}\, l_{\text{old}} \;+\; \op
 O_{\text{new}} &= \operatorname{diag}\!\big(e^{m_{\text{old}} - m_{\text{new}}}\big)\, O_{\text{old}} \;+\; e^{S_{\text{tile}} - m_{\text{new}}}\, V_{\text{tile}}
 \end{aligned}$$
 
-After the final tile, divide once: $O \leftarrow \operatorname{diag}(l)^{-1} O$. **Mathematically identical** to full softmax attention, numerically overflow-free, and reduces HBM memory from $O(N^2)$ to **$O(N)$**!
+After the final tile, divide once: $O \leftarrow \operatorname{diag}(l)^{-1} O$. **Mathematically identical** to full softmax attention, numerically overflow-free, and reduces the extra attention memory footprint from $O(N^2)$ to **$O(N)$** — tiling reduces HBM traffic substantially, though traffic remains quadratic in sequence length.
 
 ```rust
 // Online safe-softmax accumulator for a single query row over one K/V tile:

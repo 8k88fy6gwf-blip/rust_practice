@@ -106,36 +106,38 @@ Custom allocators matter when:
 ### Bump Arena in Safe Rust
 
 ```rust
-use std::cell::RefCell;
+use std::ops::Range;
 
 struct BumpArena {
-    buffer: RefCell<Vec<u8>>,
-    offset: std::cell::Cell<usize>,
+    buffer: Vec<u8>,
+    offset: usize,
 }
 
 impl BumpArena {
     fn with_capacity(cap: usize) -> Self {
-        Self { buffer: RefCell::new(vec![0; cap]), offset: std::cell::Cell::new(0) }
+        Self { buffer: vec![0; cap], offset: 0 }
     }
 
-    fn alloc_bytes(&self, len: usize, align: usize) -> Option<&mut [u8]> {
-        let start = self.offset.get();
-        let aligned = (start + align - 1) & !(align - 1);
+    /// Returns a byte range into `buffer`; the borrow checker enforces exclusive
+    /// access when the caller materializes a mutable slice.
+    fn alloc_bytes(&mut self, len: usize, align: usize) -> Option<Range<usize>> {
+        assert!(align.is_power_of_two());
+        let aligned = self.offset.checked_add(align - 1)? & !(align - 1);
         let end = aligned.checked_add(len)?;
-        if end > self.buffer.borrow().len() { return None; }
-        self.offset.set(end);
-        // SAFETY: `aligned..end` is within the initialized Vec buffer and we
-        // return a mutable slice tied to `&self` only through interior mutability;
-        // see the note below — for a general API use a lifetime-carrying borrow.
-        let ptr = unsafe { self.buffer.borrow_mut().as_mut_ptr().add(aligned) };
-        Some(unsafe { std::slice::from_raw_parts_mut(ptr, len) })
+        if end > self.buffer.len() { return None; }
+        self.offset = end;
+        Some(aligned..end)
     }
 
-    fn reset(&self) { self.offset.set(0); }
+    fn bytes_mut(&mut self, range: Range<usize>) -> &mut [u8] {
+        &mut self.buffer[range]
+    }
+
+    fn reset(&mut self) { self.offset = 0; }
 }
 ```
 
-Real arenas tie the returned slice lifetime to `&self` without allowing overlapping mutable slices (for example, an arena passed as `&mut Arena<'a>` returning `&'a mut [u8]`, or typed arena crates like `bumpalo`, `typed-arena`, `slotmap`). The important idea: **bulk free** and **bump pointer arithmetic** replace per-object `malloc`/`free`.
+Returning `Range<usize>` hands ownership of the borrow to the caller instead of leaking overlapping `&mut` slices through `&self`; `reset(&mut self)` cannot run while a returned slice is alive. Real arenas use this indexed pattern, a lifetime-carrying `&mut Arena<'a>` API returning `&'a mut [u8]`, or typed arena crates like `bumpalo`, `typed-arena`, `slotmap`. The important idea: **bulk free** and **bump pointer arithmetic** replace per-object `malloc`/`free`.
 
 ### Typed Arena (`bumpalo`-style)
 
@@ -162,30 +164,16 @@ Rust's atomics mirror C++11 memory orderings. A data race is UB, so shared mutat
 **Happens-before:** a Release store to location X observed by an Acquire load from X creates a happens-before edge: everything before the store is visible to everything after the load.
 
 ```rust
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::cell::UnsafeCell;
+use std::sync::OnceLock;
 
-struct Once<T> {
-    done: AtomicBool,
-    value: UnsafeCell<Option<T>>,
-}
-unsafe impl<T: Send + Sync> Sync for Once<T> {}
-
-impl<T> Once<T> {
-    fn new() -> Self { Self { done: AtomicBool::new(false), value: UnsafeCell::new(None) } }
-    fn get_or_init(&self, f: impl FnOnce() -> T) -> &T {
-        if !self.done.load(Ordering::Acquire) {
-            // This simple version assumes single-threaded initialization or external locking;
-            // production code uses `std::sync::OnceLock` or compare_exchange.
-            unsafe { *self.value.get() = Some(f()); }
-            self.done.store(true, Ordering::Release);
-        }
-        unsafe { (*self.value.get()).as_ref().unwrap() }
-    }
+fn get_or_init<T>(cell: &OnceLock<T>, init: impl FnOnce() -> T) -> &T {
+    // OnceLock coordinates concurrent initializers with an atomic state
+    // machine and Acquire/Release edges; safe callers never see a partial value.
+    cell.get_or_init(init)
 }
 ```
 
-Better: use `std::sync::OnceLock`, `std::sync::LazyLock`, `std::sync::Once`, or `std::sync::Mutex` for standard cases. Write your own only for lock-free algorithms with a clear correctness argument.
+A safe `get_or_init(&self)` built only from `AtomicBool` + `UnsafeCell` is unsound unless it implements a full compare-exchange state machine: two threads can both observe `false`, run the closure twice, and write the `UnsafeCell` concurrently. Prefer `std::sync::OnceLock`, `LazyLock`, `Once`, or `Mutex`; write your own only for lock-free algorithms with a clear correctness argument and tests (Loom/Miri).
 
 ### Compare-and-Exchange (CAS)
 
@@ -246,10 +234,16 @@ impl<T> MyVec<T> {
 
     fn reserve(&mut self, needed: usize) {
         if needed <= self.cap { return; }
-        let new_cap = (self.cap * 2).max(needed).max(4);
+        if std::mem::size_of::<T>() == 0 {
+            // Zero-sized types never allocate; a dangling pointer plus a
+            // large sentinel capacity is sufficient (as in std's Vec).
+            self.cap = usize::MAX;
+            return;
+        }
+        let new_cap = self.cap.checked_mul(2).unwrap_or(needed).max(needed).max(4);
         let new_layout = Layout::array::<T>(new_cap).unwrap();
         let new_ptr = if self.cap == 0 {
-            // SAFETY: new_layout has non-zero size because new_cap >= 4.
+            // SAFETY: new_layout has non-zero size because new_cap >= 4 and T is not a ZST.
             unsafe { alloc(new_layout) as *mut T }
         } else {
             let old_layout = self.layout();
@@ -271,7 +265,7 @@ impl<T> MyVec<T> {
 
 impl<T> Drop for MyVec<T> {
     fn drop(&mut self) {
-        if self.cap == 0 { return; }
+        if self.cap == 0 || std::mem::size_of::<T>() == 0 { return; }
         // Drop initialized elements in order, then free the buffer.
         unsafe {
             ptr::drop_in_place(ptr::slice_from_raw_parts_mut(self.ptr.as_ptr(), self.len));

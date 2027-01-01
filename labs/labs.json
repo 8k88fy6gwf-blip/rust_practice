@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "crates": [
     {
       "id": "llm-crash",
@@ -68,7 +68,7 @@
       "path": "labs/pqc-lab",
       "offline": true,
       "toolchain": "stable, std only",
-      "description": "Toy post-quantum labs: Regev-style LWE encryption over q=97 and hash-based Merkle authentication paths. 4 unit tests.",
+      "description": "Toy post-quantum labs: Regev-style LWE encryption over q=97 and hash-based Merkle authentication paths. 5 unit tests.",
       "run": "cargo test --offline --manifest-path labs/pqc-lab/Cargo.toml",
       "runOne": "cargo test --offline --manifest-path labs/pqc-lab/Cargo.toml <module>"
     },
@@ -118,7 +118,7 @@
       "path": "labs/systems-emulation-lab",
       "offline": true,
       "toolchain": "stable, std only",
-      "description": "Offline systems labs: mini RV32I instruction executor and bounds-checked ELF64 header parser. 4 unit tests.",
+      "description": "Offline systems labs: mini RV32I instruction executor and bounds-checked ELF64 header parser. 5 unit tests.",
       "run": "cargo test --offline --manifest-path labs/systems-emulation-lab/Cargo.toml",
       "runOne": "cargo test --offline --manifest-path labs/systems-emulation-lab/Cargo.toml <module>"
     },
@@ -242,7 +242,7 @@
     {
       "id": "systems-dist",
       "title": "12 · Systems emulation & distributed labs",
-      "description": "Build a mini RV32I/ELF toolchain and distributed primitives: CRDTs, vector clocks, and LSM-style storage concepts.",
+      "description": "Build a mini RV32I/ELF toolchain and distributed primitives: G-Counter/LWW-Register CRDTs and vector clocks.",
       "labIds": [
         "sys-riscv",
         "sys-elf",
@@ -1043,7 +1043,7 @@
     {
       "id": "arch-cache",
       "title": "Set-associative LRU cache simulator",
-      "crate": "arch-sim",
+      "crate": "arch-sim-lab",
       "module": "cache",
       "path": "labs/arch-sim-lab/src/cache.rs",
       "track": "arch-pqc",
@@ -1074,7 +1074,7 @@
     {
       "id": "arch-branch",
       "title": "2-bit bimodal branch predictor",
-      "crate": "arch-sim",
+      "crate": "arch-sim-lab",
       "module": "branch",
       "path": "labs/arch-sim-lab/src/branch.rs",
       "track": "arch-pqc",
@@ -1105,7 +1105,7 @@
     {
       "id": "pqc-lwe",
       "title": "Toy Regev LWE encryption",
-      "crate": "pqc",
+      "crate": "pqc-lab",
       "module": "lwe",
       "path": "labs/pqc-lab/src/lwe.rs",
       "track": "arch-pqc",
@@ -1136,7 +1136,7 @@
     {
       "id": "pqc-merkle",
       "title": "Merkle tree authentication paths",
-      "crate": "pqc",
+      "crate": "pqc-lab",
       "module": "merkle",
       "path": "labs/pqc-lab/src/merkle.rs",
       "track": "arch-pqc",
@@ -1167,7 +1167,7 @@
     {
       "id": "chem-formula",
       "title": "Chemical formula parser & molar mass",
-      "crate": "chem",
+      "crate": "chem-mol-lab",
       "module": "formula",
       "path": "labs/chem-mol-lab/src/formula.rs",
       "track": "science-markets",
@@ -1198,7 +1198,7 @@
     {
       "id": "chem-thermo",
       "title": "Thermodynamics & kinetics calculations",
-      "crate": "chem",
+      "crate": "chem-mol-lab",
       "module": "thermo",
       "path": "labs/chem-mol-lab/src/thermo.rs",
       "track": "science-markets",
@@ -1229,7 +1229,7 @@
     {
       "id": "econ-games",
       "title": "2x2 game equilibria solver",
-      "crate": "econ",
+      "crate": "econ-game-lab",
       "module": "games",
       "path": "labs/econ-game-lab/src/games.rs",
       "track": "science-markets",
@@ -1260,7 +1260,7 @@
     {
       "id": "econ-auctions",
       "title": "Vickrey auction & truthful bidding",
-      "crate": "econ",
+      "crate": "econ-game-lab",
       "module": "auctions",
       "path": "labs/econ-game-lab/src/auctions.rs",
       "track": "science-markets",
@@ -1291,12 +1291,12 @@
     {
       "id": "mvcc-snapshot",
       "title": "Snapshot-isolated MVCC store",
-      "crate": "mvcc",
+      "crate": "mvcc-txn-lab",
       "module": "mvcc",
       "path": "labs/mvcc-txn-lab/src/mvcc.rs",
       "track": "transactions-language",
       "level": 1,
-      "primer": "primer-mvcc-txns",
+      "primer": "primer-databases",
       "difficulty": "intermediate",
       "minutes": 25,
       "tags": [
@@ -1322,12 +1322,12 @@
     {
       "id": "txn-scheduler",
       "title": "Conflict serializability checker",
-      "crate": "mvcc",
+      "crate": "mvcc-txn-lab",
       "module": "scheduler",
       "path": "labs/mvcc-txn-lab/src/scheduler.rs",
       "track": "transactions-language",
       "level": 1,
-      "primer": "primer-mvcc-txns",
+      "primer": "primer-databases",
       "difficulty": "intermediate",
       "minutes": 25,
       "tags": [
@@ -1353,7 +1353,7 @@
     {
       "id": "nlp-bm25",
       "title": "BM25 inverted index",
-      "crate": "nlp",
+      "crate": "nlp-search-lab",
       "module": "bm25",
       "path": "labs/nlp-search-lab/src/bm25.rs",
       "track": "transactions-language",
@@ -1384,7 +1384,7 @@
     {
       "id": "nlp-kg",
       "title": "Triple-store knowledge graph",
-      "crate": "nlp",
+      "crate": "nlp-search-lab",
       "module": "kg",
       "path": "labs/nlp-search-lab/src/kg.rs",
       "track": "transactions-language",
@@ -1415,7 +1415,7 @@
     {
       "id": "sys-riscv",
       "title": "Mini RV32I instruction executor",
-      "crate": "sys-emu",
+      "crate": "systems-emulation-lab",
       "module": "riscv",
       "path": "labs/systems-emulation-lab/src/riscv.rs",
       "track": "systems-dist",
@@ -1436,7 +1436,7 @@
         "PC-relative branches",
         "load/store memory"
       ],
-      "command": "cargo test --offline --manifest-path labs/systems-emulation-lab riscv",
+      "command": "cargo test --offline --manifest-path labs/systems-emulation-lab/Cargo.toml riscv",
       "challenge": "Complete all RV32I ALU/branch/load/store instructions, add compressed RVC decoding, or boot a tiny assembly program and trace retired instructions.",
       "hints": [
         "Decode opcode = insn & 0x7f, rd = (insn >> 7) & 31, funct3 = (insn >> 12) & 7.",
@@ -1446,7 +1446,7 @@
     {
       "id": "sys-elf",
       "title": "ELF64 header validator",
-      "crate": "sys-emu",
+      "crate": "systems-emulation-lab",
       "module": "elf",
       "path": "labs/systems-emulation-lab/src/elf.rs",
       "track": "systems-dist",
@@ -1467,7 +1467,7 @@
         "bounds checking",
         "error handling"
       ],
-      "command": "cargo test --offline --manifest-path labs/systems-emulation-lab elf",
+      "command": "cargo test --offline --manifest-path labs/systems-emulation-lab/Cargo.toml elf",
       "challenge": "Parse program and section header entries, symbol/string tables, and implement a readelf-like dumper with adversarial fuzz tests.",
       "hints": [
         "Check bytes[0..4] == b\"\\x7fELF\", EI_CLASS == 2 (64-bit), EI_DATA == 1 (little-endian).",
@@ -1477,7 +1477,7 @@
     {
       "id": "dist-crdt",
       "title": "G-Counter & LWW-Register CRDTs",
-      "crate": "dist-lab",
+      "crate": "distributed-systems-lab",
       "module": "crdt",
       "path": "labs/distributed-systems-lab/src/crdt.rs",
       "track": "systems-dist",
@@ -1498,7 +1498,7 @@
         "tie-breaking timestamps",
         "idempotent merge"
       ],
-      "command": "cargo test --offline --manifest-path labs/distributed-systems-lab crdt",
+      "command": "cargo test --offline --manifest-path labs/distributed-systems-lab/Cargo.toml crdt",
       "challenge": "Add PN-Counter, OR-Set, and a causal-context/dotted version vector CRDT; property-test convergence under random merges.",
       "hints": [
         "G-Counter merge takes component-wise maximum per replica; value sums counters.",
@@ -1508,7 +1508,7 @@
     {
       "id": "dist-clock",
       "title": "Vector clocks & causality",
-      "crate": "dist-lab",
+      "crate": "distributed-systems-lab",
       "module": "vector_clock",
       "path": "labs/distributed-systems-lab/src/vector_clock.rs",
       "track": "systems-dist",
@@ -1528,7 +1528,7 @@
         "happens-before partial order",
         "concurrency detection"
       ],
-      "command": "cargo test --offline --manifest-path labs/distributed-systems-lab vector_clock",
+      "command": "cargo test --offline --manifest-path labs/distributed-systems-lab/Cargo.toml vector_clock",
       "challenge": "Implement causal broadcast delivery queues and dynamic membership; compare compact version vectors.",
       "hints": [
         "A happens-before B iff every component <= and at least one <.",
@@ -1538,7 +1538,7 @@
     {
       "id": "db-bptree",
       "title": "B+ tree page index",
-      "crate": "db-lab",
+      "crate": "databases-lab",
       "module": "bptree",
       "path": "labs/databases-lab/src/bptree.rs",
       "track": "db-ml-fin",
@@ -1559,7 +1559,7 @@
         "separator keys",
         "range scan"
       ],
-      "command": "cargo test --offline --manifest-path labs/databases-lab bptree",
+      "command": "cargo test --offline --manifest-path labs/databases-lab/Cargo.toml bptree",
       "challenge": "Implement deletion with borrow/merge underflow handling, page serialization, and persistent copy-on-write variants.",
       "hints": [
         "Insertion into internal nodes uses partition_point to pick the child; split promotes the middle separator.",
@@ -1569,7 +1569,7 @@
     {
       "id": "db-wal",
       "title": "ARIES-style WAL recovery",
-      "crate": "db-lab",
+      "crate": "databases-lab",
       "module": "wal",
       "path": "labs/databases-lab/src/wal.rs",
       "track": "db-ml-fin",
@@ -1590,7 +1590,7 @@
         "compensation log records",
         "undo_next chains"
       ],
-      "command": "cargo test --offline --manifest-path labs/databases-lab wal",
+      "command": "cargo test --offline --manifest-path labs/databases-lab/Cargo.toml wal",
       "challenge": "Add fuzzy checkpoints with dirty page table/transaction table, crash-during-recovery tests, and on-disk page persistence.",
       "hints": [
         "Committed transactions are redone; transactions without Commit/End are losers.",
@@ -1600,7 +1600,7 @@
     {
       "id": "ml-cart",
       "title": "CART decision tree & random forest",
-      "crate": "ml-fin",
+      "crate": "ml-finance-lab",
       "module": "cart",
       "path": "labs/ml-finance-lab/src/cart.rs",
       "track": "db-ml-fin",
@@ -1621,7 +1621,7 @@
         "feature bagging",
         "bootstrap aggregation"
       ],
-      "command": "cargo test --offline --manifest-path labs/ml-finance-lab cart",
+      "command": "cargo test --offline --manifest-path labs/ml-finance-lab/Cargo.toml cart",
       "challenge": "Add regression trees (MSE), cost-complexity pruning, out-of-bag error, and random hyperparameter search.",
       "hints": [
         "Test threshold midpoints per feature; maximize parent_gini - weighted child_gini.",
@@ -1631,7 +1631,7 @@
     {
       "id": "ml-orderbook",
       "title": "Limit order book matching engine",
-      "crate": "ml-fin",
+      "crate": "ml-finance-lab",
       "module": "orderbook",
       "path": "labs/ml-finance-lab/src/orderbook.rs",
       "track": "db-ml-fin",
@@ -1652,7 +1652,7 @@
         "limit vs market orders",
         "trade printing at resting price"
       ],
-      "command": "cargo test --offline --manifest-path labs/ml-finance-lab orderbook",
+      "command": "cargo test --offline --manifest-path labs/ml-finance-lab/Cargo.toml orderbook",
       "challenge": "Add order modification/cancel-replace, self-trade prevention, auctions, and deterministic replay/ITCH-like feeds.",
       "hints": [
         "Match against best opposite level; trade price is the resting order's price.",

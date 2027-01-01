@@ -661,29 +661,29 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 
 ## Neuroscience, Cognition & Brain-Computer Interfaces
 
-- [BCI Society](https://bcisociety.org/) — International society and resources for brain-computer interface research, standards, and community.
+- [BCI Society](https://bcisociety.org/) — International society for brain-computer interface research: BCI Meeting, awards, and community resources.
 - [Neurodata Without Borders](https://nwb.org/) — Standard data format and ecosystem for neurophysiology and behavioral data.
-- [MNE-Python documentation](https://mne.tools/stable/index.html) — Reference pipelines for MEG/EEG preprocessing, source estimation, and decoding.
+- [MNE-Python documentation](https://mne.tools/stable/index.html) — Open-source MEG/EEG analysis library: preprocessing, source estimation, time-frequency, and decoding.
 - [OpenBCI](https://openbci.com/) — Open-source EEG/EMG/ECG hardware and documentation for BCI prototyping.
 - [OpenNeuro](https://openneuro.org/) — Public repository of open neuroimaging datasets (BIDS) for reproducible analysis.
 - [PhysioNet](https://www.physionet.org/) — Public physiological signal databases and challenges (EEG, ECG, polysomnography).
 - [BrainFacts.org](https://www.brainfacts.org/) — Society for Neuroscience educational resource on brain and nervous system basics.
-- [Rust `rerun` documentation](https://docs.rs/rerun/latest/rerun/) — Visualization and logging for real-time signals, robotics, and neural data streams.
+- [Rust `rerun` documentation](https://docs.rs/rerun/latest/rerun/) — Multimodal logging and visualization SDK for images, point clouds, robotics, and neural data streams.
 - [Rust `biquad` documentation](https://docs.rs/biquad/latest/biquad/) — Real-time biquad IIR filters for EEG/audio/biosignal preprocessing.
-- [Rust `ndarray-linalg` documentation](https://docs.rs/ndarray-linalg/latest/ndarray_linalg/) — Linear algebra bindings for decoding, PCA, and signal processing with `ndarray`.
+- [Rust `ndarray-linalg` documentation](https://docs.rs/ndarray-linalg/latest/ndarray_linalg/) — LAPACK-backed linear algebra for `ndarray`: decompositions, linear solves, and SVD.
 
 ## Law, Ethics, Privacy & Technology Policy
 
 - [GDPR — official regulation text (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2016/679/oj) — Authoritative EU General Data Protection Regulation text.
-- [GDPR.eu / gdpr-info.eu](https://gdpr-info.eu/) — Article-by-article GDPR text with recitals and guidance cross-references.
+- [gdpr-info.eu — GDPR legal text](https://gdpr-info.eu/) — Final GDPR text article by article with recitals, chapter navigation, and key-issue pages.
 - [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) — Govern/Map/Measure/Manage framework for trustworthy AI risk management.
-- [European Commission — AI Act overview](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai) — Official overview of the EU AI Act risk-based regulatory framework.
+- [European Commission — AI Act overview](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai) — Official overview of the EU AI Act (Regulation (EU) 2024/1689) and its risk-based framework.
 - [NIST Privacy Framework](https://www.nist.gov/privacy-framework) — Risk-based privacy engineering framework for organizations and products.
 - [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework) — Widely adopted framework for managing cybersecurity risk.
 - [EDPB guidelines and recommendations](https://www.edpb.europa.eu/our-work-tools/general-guidance/guidelines-recommendations-best-practices_en) — European Data Protection Board interpretive guidance on GDPR compliance.
 - [CNIL — French data protection authority](https://www.cnil.fr/en) — Practical GDPR guidance, developer resources, and enforcement decisions.
-- [Rust `cargo-deny` documentation](https://docs.rs/cargo-deny/latest/cargo_deny/) — License, advisory, bans, and source policy checks for Rust dependency compliance.
-- [Rust `cedar-policy` documentation](https://docs.rs/cedar-policy/latest/cedar_policy/) — Authorization and policy-as-code engine for expressing access and compliance rules.
+- [Rust `cargo-deny` documentation](https://docs.rs/cargo-deny/latest/cargo_deny/) — Cargo plugin for license, security-advisory, ban, and source policy checks on dependencies.
+- [Rust `cedar-policy` documentation](https://docs.rs/cedar-policy/latest/cedar_policy/) — Authorization policy language and evaluation engine for access-control decisions.
 
 ## Philosophy, Logic & Decision Theory
 
@@ -693,9 +693,9 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [SEP — Modal Logic](https://plato.stanford.edu/entries/logic-modal/) — Necessity, possibility, possible-worlds semantics, and proof systems.
 - [SEP — Classical Logic](https://plato.stanford.edu/entries/logic-classical/) — Propositional and first-order logic semantics, proof theory, and connectives.
 - [SEP — Temporal Logic](https://plato.stanford.edu/entries/logic-temporal/) — Reasoning about time and events; foundations for verification and specification.
-- [SEP — Paradoxes of Contemporary Logic](https://plato.stanford.edu/entries/paradoxes-contemporary-logic/) — Semantic, set-theoretic, and self-reference paradoxes in modern logic.
+- [SEP — Paradoxes and Contemporary Logic](https://plato.stanford.edu/entries/paradoxes-contemporary-logic/) — Semantic, set-theoretic, and self-reference paradoxes in modern logic.
 - [SEP — Epistemology](https://plato.stanford.edu/entries/epistemology/) — Knowledge, justification, belief, and evidence.
-- [SEP — Computability and Recursion Theory](https://plato.stanford.edu/entries/computability/) — Turing machines, decidability, and limits of effective computation.
+- [SEP — Computability and Complexity](https://plato.stanford.edu/entries/computability/) — Turing machines, decidability, recursive functions, and complexity classes.
 - [SEP — Interpretations of Probability](https://plato.stanford.edu/entries/probability-interpret/) — Frequentist, Bayesian, and propensity interpretations of probability.
 - [MIT OpenCourseWare — Logic courses](https://ocw.mit.edu/search/?q=logic) — Free university courses covering logic, proof, and foundations.
 
@@ -705,9 +705,9 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [Google OR-Tools — MPSolver guide](https://developers.google.com/optimization/lp/mpsolver) — Modeling linear and mixed-integer programs across solvers.
 - [Google OR-Tools — Vehicle Routing](https://developers.google.com/optimization/routing/vrp) — Capacity, time-window, and pickup-delivery routing formulations.
 - [Google OR-Tools — TSP guide](https://developers.google.com/optimization/routing/tsp) — Traveling-salesman modeling, search strategies, and heuristics.
-- [HiGHS optimization solver](https://github.com/ERGO-Code/HiGHS) — Open-source high-performance LP/MIP solver.
+- [HiGHS optimization solver](https://github.com/ERGO-Code/HiGHS) — Open-source high-performance LP, MIP, and convex QP solver.
 - [Rust `good_lp` documentation](https://docs.rs/good_lp/latest/good_lp/) — Linear/MIP modeling API in Rust over multiple solver backends.
-- [Rust `highs` documentation](https://docs.rs/highs/latest/highs/) — Rust bindings to the HiGHS LP/MIP solver.
+- [Rust `highs` documentation](https://docs.rs/highs/latest/highs/) — Safe Rust bindings to the HiGHS LP/MIP solver.
 - [Rust `coin_cbc` documentation](https://docs.rs/coin_cbc/latest/coin_cbc/) — Rust bindings to the COIN-OR CBC MIP solver.
 - [MIT OCW 6.251J — Introduction to Mathematical Programming](https://ocw.mit.edu/courses/6-251j-introduction-to-mathematical-programming-fall-2009/) — Graduate LP, simplex, duality, and integer optimization course.
 - [Optimization Online](https://optimization-online.org/) — Open repository of optimization research papers and preprints.
@@ -716,10 +716,10 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 
 - [Rust `image` documentation](https://docs.rs/image/latest/image/) — Image encoding, decoding, and pixel manipulation.
 - [Rust `kurbo` documentation](https://docs.rs/kurbo/latest/kurbo/) — 2D geometry curves, paths, and transformations.
-- [Rust `tiny-skia` documentation](https://docs.rs/tiny-skia/latest/tiny_skia/) — Pure-Rust 2D vector rasterization library.
+- [Rust `tiny-skia` documentation](https://docs.rs/tiny-skia/latest/tiny_skia/) — Pure-Rust 2D rendering library (Skia subset) for paths, fills, and strokes.
 - [Rust `palette` documentation](https://docs.rs/palette/latest/palette/) — Color spaces, conversions, and perceptual color math.
-- [Rust `rodio` documentation](https://docs.rs/rodio/latest/rodio/) — Audio playback and output for interactive applications.
-- [Rust `symphonia` documentation](https://docs.rs/symphonia/latest/symphonia/) — Pure-Rust audio decoding and media probing.
+- [Rust `rodio` documentation](https://docs.rs/rodio/latest/rodio/) — Audio playback and recording for interactive applications.
+- [Rust `symphonia` documentation](https://docs.rs/symphonia/latest/symphonia/) — Pure-Rust media container demuxing, format probing, and audio decoding.
 - [Rust `accesskit` documentation](https://docs.rs/accesskit/latest/accesskit/) — Cross-platform accessibility tree for GUI toolkits.
 - [Rust `unicode-bidi` documentation](https://docs.rs/unicode-bidi/latest/unicode_bidi/) — Unicode bidirectional text algorithm for internationalized UI.
 - [Every Layout](https://every-layout.dev/) — Algorithmic CSS layout patterns (stack, cluster, sidebar, switcher) for resilient UI.

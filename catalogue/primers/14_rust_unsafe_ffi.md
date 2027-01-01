@@ -6,15 +6,16 @@ Safe Rust is a proof assistant: the compiler checks ownership, lifetimes, bounds
 
 ## 1. What `unsafe` Unlocks (and What It Does Not)
 
-`unsafe` enables exactly five things:
+The main operations that require `unsafe` include:
 
 1. Dereference raw pointers `*const T` / `*mut T`.
 2. Call an `unsafe fn` (including `extern` functions and trait methods marked `unsafe`).
 3. Access or modify `static mut` items (and mutable statics via `&mut`).
 4. Implement an `unsafe trait` (`Send`, `Sync`, custom marker traits).
 5. Use inline assembly (`asm!` / `global_asm!`).
+6. Read or write fields of a `union`.
 
-`unsafe` does **not** disable the borrow checker, type checker, bounds checks (in safe indexing), or drop checking. Safe code inside an `unsafe fn` still obeys safe rules; the block only grants the five capabilities.
+`unsafe` does **not** disable the borrow checker, type checker, bounds checks (in safe indexing), or drop checking. Safe code inside an `unsafe fn` still obeys safe rules; the block only grants these specific operations.
 
 ```rust
 let mut x = 10;
@@ -101,8 +102,8 @@ fn make_array() -> [String; 3] {
     for (i, slot) in arr.iter_mut().enumerate() {
         slot.write(format!("item-{i}"));
     }
-    // SAFETY: every element was written above.
-    unsafe { MaybeUninit::array_assume_init(arr) }
+    // SAFETY: every element was written above; `assume_init` consumes each slot once.
+    arr.map(|slot| unsafe { slot.assume_init() })
 }
 ```
 
@@ -123,7 +124,7 @@ The central obligation: if a function is safe, no sequence of safe calls (includ
 Test unsafe code with:
 
 - **Miri** (`cargo +nightly miri test`) — detects UB, out-of-bounds, alignment, uninitialized reads, Stacked Borrows violations, data races in supported cases.
-- **Looms** for concurrency (`loom` crate), **cargo-fuzz**/AFL for parsers, and **Kani** for bounded proofs.
+- **Loom** for concurrency (`loom` crate), **cargo-fuzz**/AFL for parsers, and **Kani** for bounded proofs.
 - **Debug assertions** and custom invariant checks in tests.
 
 ## 5. FFI: Calling C from Rust and Rust from C
@@ -153,7 +154,7 @@ In Rust 2024, `extern` blocks must be marked `unsafe extern "C"`. For most proje
 
 Rules for FFI boundaries:
 
-- **ABI types:** use `#[repr(C)]` structs, `std::ffi::{c_char, c_int, c_void, size_t}`, and fixed-width integers. Never pass Rust `String`, `Vec`, `Box`, or trait objects across C directly without a defined ABI (or `#[repr(C)]` wrappers).
+- **ABI types:** use `#[repr(C)]` structs, `core::ffi::{c_char, c_int, c_void}`, `usize` (or `libc::size_t`; `c_size_t` is currently unstable), and fixed-width integers. Never pass Rust `String`, `Vec`, `Box`, or trait objects across C directly without a defined ABI (or `#[repr(C)]` wrappers).
 - **Strings:** C strings are NUL-terminated and not length-delimited. Use `CString`/`CStr`; validate interior NULs. Free memory with the matching allocator (`CString` frees its own; do not pass to `free`).
 - **Ownership:** document who owns and frees every pointer. Rust -> C: keep alive for the call, or transfer via `Box::into_raw` and reclaim with `Box::from_raw` in an explicit destroy function. Add a `destroy` function to your C-facing API.
 - **Panics:** never unwind across `extern "C"` (it is UB on most ABIs; `panic = "abort"` also kills the process). Use `catch_unwind` at the boundary and return error codes.
@@ -174,22 +175,25 @@ pub extern "C" fn pair_sum(p: Pair) -> c_int {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn pair_add(p: *mut Pair, delta: c_int) -> c_int {
+pub unsafe extern "C" fn pair_add(p: *mut Pair, delta: c_int) -> c_int {
     if p.is_null() { return -1; }
-    // SAFETY: caller guarantees `p` is a valid, aligned, mutable pointer for this call.
+    // SAFETY: caller guarantees `p` is a valid, aligned, mutable pointer for this call,
+    // with no aliasing mutable reference alive.
     let p = unsafe { &mut *p };
     p.a = p.a.wrapping_add(delta);
     p.a
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn free_pair(p: *mut Pair) {
+pub unsafe extern "C" fn free_pair(p: *mut Pair) {
     if !p.is_null() {
-        // SAFETY: `p` came from `Box::into_raw`.
+        // SAFETY: `p` came from `Box::into_raw` and has not been freed yet.
         unsafe { drop(Box::from_raw(p)); }
     }
 }
 ```
+
+The Rust `unsafe` marker documents the pointer/ownership contract without changing the C ABI; C callers are still responsible for passing valid pointers and calling `free_pair` exactly once.
 
 (`#[unsafe(no_mangle)]` is the Rust 2024 form; use `#[no_mangle]` on older editions.) Provide a C header (`cbindgen` or hand-written) and test linking from a tiny C program.
 

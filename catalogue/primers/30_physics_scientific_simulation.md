@@ -17,7 +17,7 @@ Use physical intuition to choose methods, then treat every result as a numerical
 
 ## Dynamics and symplectic integration
 
-For ODEs `dx/dt = f(x, t)`, explicit Euler is simple but dissipative/energy-drifting. Runge-Kutta (`RK4`, adaptive Dormand-Prince) gives high accuracy for general smooth systems. Hamiltonian systems such as `q' = p`, `p' = -dV/dq` benefit from **symplectic** integrators: velocity Verlet (leapfrog) is time-reversible and bounded in energy error over long runs.
+For ODEs `dx/dt = f(x, t)`, explicit Euler is simple but non-symplectic and drifts energy (usually gaining energy on oscillators). Runge-Kutta (`RK4`, adaptive Dormand-Prince) gives high accuracy for general smooth systems. Hamiltonian systems such as `q' = p`, `p' = -dV/dq` benefit from **symplectic** integrators: velocity Verlet (leapfrog) is time-reversible and bounded in energy error over long runs.
 
 ```rust
 #[derive(Clone)]

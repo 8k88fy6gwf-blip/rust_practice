@@ -203,8 +203,9 @@ send-before-receive, and transitivity. Events with neither `a -> b` nor
 `b -> a` are **concurrent** (`a || b`).
 - **Lamport clock:** `L = max(L, msg_L) + 1` on receive. Guarantee:
   `a -> b ==> L(a) < L(b)` (one-way only!).
-- **Vector clock (`V[0..n]`):** `V[i] += 1` locally; element-wise `max` on
-  receive. Exact iff: **`a -> b <==> V(a) < V(b)`** (detects concurrency!).
+- **Vector clock (`V[0..n]`):** increment your own component on every local event;
+  on receive set `V = max(V, msg)` and then increment your own component too.
+  Exact iff: **`a -> b <==> V(a) < V(b)`** (detects concurrency!).
 
 ```text
 P0: [1,0] --send-->            [3,1]   (msg carries [1,0])

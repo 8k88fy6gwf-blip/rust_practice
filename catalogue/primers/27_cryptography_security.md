@@ -244,7 +244,7 @@ Defensive extras: security headers review, rate limiting at edge and per-user, C
 ## 12. Common pitfalls and glossary
 
 - **Rolling your own crypto / mode:** almost always broken (custom XOR "encryption", ECB, fixed IV/nonce, homemade MAC-then-encrypt).
-- **Nonce reuse:** breaks GCM/ChaCha20-Poly1305 confidentiality and, for GCM, authenticity. Use random 192-bit nonces or strict counters and rekeying.
+- **Nonce reuse:** breaks both confidentiality and authenticity for GCM and ChaCha20-Poly1305. Use XChaCha20-Poly1305 with random 192-bit nonces, AES-GCM-SIV, or strict counters/rekeying; 96-bit random-nonce modes have message-count limits.
 - **Password hashing with fast hashes:** SHA-256/MD5 are not password KDFs; use Argon2id with per-user salt.
 - **Comparing secrets with `==`:** timing leaks; use constant-time equality.
 - **Trusting client-side checks:** authorization must be server-side; IDs must be checked against the authenticated principal.
