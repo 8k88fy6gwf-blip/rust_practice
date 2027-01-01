@@ -28,7 +28,7 @@
   ];
 
   const TIERS = [
-    { id: 'all', short: 'All', full: 'All Tiers', count: 200 },
+    { id: 'all', short: 'All', full: 'All Tiers', count: 260 },
     { id: 'tier0', short: 'T0 · Ramp', full: 'Tier 0 — Absolute Beginner & Fluency Ramp' },
     { id: 'tier1', short: 'T1 · Found.', full: 'Tier 1 — Educational Foundations' },
     { id: 'tier2', short: 'T2 · Prod.', full: 'Tier 2 — Production Architecture & Async' },
@@ -37,7 +37,7 @@
     { id: 'tier5', short: 'T5 · Grand', full: 'Tier 5 — Grandmaster Challenges' },
     { id: 'tier_god', short: 'Tier God', full: 'Tier God — Frontier of Technology & Knowledge' },
     { id: 'lc', short: 'LeetCode', full: 'LeetCode Tier — Competitive Mastery' },
-    { id: 'alg', short: 'Alg HoF', full: 'Algorithms Hall of Fame — 40 Landmarks' },
+    { id: 'alg', short: 'Alg HoF', full: 'Algorithms Hall of Fame — 100 Landmarks' },
   ];
 
   const ARTICLE_CATS = {
@@ -61,6 +61,24 @@
     databases: 'Database Internals',
     security: 'Cryptography & Security',
     testing: 'Testing & Verification',
+    finance: 'Finance & Quant',
+    physics: 'Physics & Simulation',
+    math: 'Mathematics & Numerics',
+    bioinformatics: 'Bioinformatics',
+    cloud: 'Cloud, DevOps & SRE',
+    'data-engineering': 'Data Engineering',
+    graphics: 'Graphics, Games & Audio',
+    hardware: 'Hardware, EDA & Chips',
+    aerospace: 'Aerospace & Control',
+    energy: 'Energy, Climate & GIS',
+    health: 'Health Informatics',
+    education: 'Education, HCI & a11y',
+    architecture: 'Architecture & Performance',
+    pqc: 'Post-Quantum Crypto',
+    'formal-methods': 'Formal Methods & PL',
+    chemistry: 'Chemistry & Materials',
+    economics: 'Economics & Game Theory',
+    nlp: 'Linguistics, NLP & KG',
   };
 
   const SOURCE_LABELS = {
@@ -86,6 +104,24 @@
     'databases-questions': 'Database Internals',
     'security-questions': 'Cryptography & Security',
     'testing-questions': 'Testing & Verification',
+    'finance-cards': 'Finance & Quantitative Systems',
+    'physics-cards': 'Physics & Scientific Simulation',
+    'math-cards': 'Mathematics & Numerical Computing',
+    'bioinformatics-cards': 'Bioinformatics & Computational Biology',
+    'cloud-devops-cards': 'Cloud, DevOps & Platform Engineering',
+    'data-engineering-cards': 'Data Engineering & Analytics',
+    'graphics-audio-cards': 'Graphics, Game Dev & Audio',
+    'hardware-eda-cards': 'Hardware, EDA & Chip Design',
+    'aerospace-control-cards': 'Aerospace, Automotive & Control',
+    'energy-geospatial-cards': 'Energy, Climate & Geospatial',
+    'health-informatics-cards': 'Healthcare & Health Informatics',
+    'education-hci-cards': 'Education, Accessibility & HCI',
+    'architecture-cards': 'Computer Architecture & Performance',
+    'pqc-cards': 'Post-Quantum Cryptography',
+    'formal-methods-cards': 'Formal Methods & PL Theory',
+    'chemistry-cards': 'Chemistry, Materials & Molecular Computing',
+    'economics-cards': 'Economics, Game Theory & Mechanism Design',
+    'nlp-cards': 'Linguistics, NLP & Knowledge Systems',
   };
 
   const DIFFICULTY_ORDER = ['foundation', 'intermediate', 'advanced', 'research'];
@@ -194,6 +230,148 @@
         { kind: 'project', id: '45' },
         { kind: 'project', id: '74' },
         { kind: 'project', id: '85' },
+      ],
+    },
+    {
+      id: 'quant-physics-math',
+      title: 'Quant, Physics & Numerical Computing',
+      tagline: 'Models, markets, simulation and proofs in Rust.',
+      desc: 'Travel from option pricing and market-risk math through symplectic physics, quantum circuits, spectral solvers, linear algebra, number theory and optimization — backed by pure-std algorithm projects.',
+      steps: [
+        { kind: 'primer', id: 'primer-finance' },
+        { kind: 'deck', id: 'finance' },
+        { kind: 'project', id: 'ALG-59' },
+        { kind: 'project', id: 'ALG-64' },
+        { kind: 'project', id: 'ALG-63' },
+        { kind: 'primer', id: 'primer-physics' },
+        { kind: 'deck', id: 'physics' },
+        { kind: 'project', id: 'ALG-65' },
+        { kind: 'project', id: 'ALG-69' },
+        { kind: 'project', id: 'ALG-70' },
+        { kind: 'primer', id: 'primer-math' },
+        { kind: 'deck', id: 'math' },
+        { kind: 'project', id: 'ALG-72' },
+        { kind: 'project', id: 'ALG-74' },
+        { kind: 'project', id: 'ALG-75' },
+        { kind: 'project', id: 'ALG-99' },
+      ],
+    },
+    {
+      id: 'bio-data-cloud',
+      title: 'Bioinformatics, Data & Cloud Platform',
+      tagline: 'From genomes and tables to streaming pipelines and Kubernetes.',
+      desc: 'Learn sequence formats, alignment and assembly, then master columnar analytics, lakehouse tables, streaming/CDC, cloud-native architecture, SRE and observability.',
+      steps: [
+        { kind: 'primer', id: 'primer-bioinformatics' },
+        { kind: 'deck', id: 'bioinformatics' },
+        { kind: 'project', id: 'ALG-93' },
+        { kind: 'project', id: 'ALG-94' },
+        { kind: 'primer', id: 'primer-data-engineering' },
+        { kind: 'deck', id: 'data-engineering' },
+        { kind: 'project', id: 'ALG-80' },
+        { kind: 'project', id: 'ALG-81' },
+        { kind: 'primer', id: 'primer-cloud' },
+        { kind: 'deck', id: 'cloud-devops' },
+        { kind: 'project', id: 'ALG-58' },
+        { kind: 'project', id: 'ALG-87' },
+      ],
+    },
+    {
+      id: 'graphics-hardware',
+      title: 'Graphics, Audio & Hardware Engineering',
+      tagline: 'Render, synthesize, simulate and design silicon.',
+      desc: 'Build rendering and audio systems with BVH ray tracing, noise and DSP, then go down to the metal with digital logic, RTL verification, timing/power, RISC-V and embedded Rust.',
+      steps: [
+        { kind: 'primer', id: 'primer-graphics-audio' },
+        { kind: 'deck', id: 'graphics-audio' },
+        { kind: 'project', id: 'ALG-89' },
+        { kind: 'project', id: 'ALG-90' },
+        { kind: 'project', id: 'ALG-91' },
+        { kind: 'primer', id: 'primer-hardware-eda' },
+        { kind: 'deck', id: 'hardware-eda' },
+        { kind: 'project', id: 'ALG-95' },
+        { kind: 'project', id: 'ALG-97' },
+        { kind: 'project', id: 'ALG-100' },
+      ],
+    },
+    {
+      id: 'aerospace-energy-health',
+      title: 'Aerospace, Energy, Health & Inclusive HCI',
+      tagline: 'Safety-critical control, grids, medicine and accessible interfaces.',
+      desc: 'Cover dynamics and estimation, functional safety standards, power grids and geospatial data, clinical standards and biosignals, learning science, WCAG accessibility and ethical interface design.',
+      steps: [
+        { kind: 'primer', id: 'primer-aerospace-control' },
+        { kind: 'deck', id: 'aerospace-control' },
+        { kind: 'project', id: 'ALG-99' },
+        { kind: 'primer', id: 'primer-energy-geospatial' },
+        { kind: 'deck', id: 'energy-geospatial' },
+        { kind: 'project', id: 'ALG-81' },
+        { kind: 'primer', id: 'primer-health-informatics' },
+        { kind: 'deck', id: 'health-informatics' },
+        { kind: 'project', id: 'ALG-88' },
+        { kind: 'primer', id: 'primer-education-hci' },
+        { kind: 'deck', id: 'education-hci' },
+        { kind: 'project', id: 'ALG-82' },
+        { kind: 'project', id: 'ALG-86' },
+      ],
+    },
+    {
+      id: 'architecture-pqc-formal',
+      title: 'Architecture, PQC & Formal Methods',
+      tagline: 'Measure the machine, prove the program, future-proof the crypto.',
+      desc: 'Understand pipelines, caches and profiling; specify and verify Rust with Kani/Verus/TLA+; and engineer post-quantum cryptography and constant-time code.',
+      steps: [
+        { kind: 'primer', id: 'primer-architecture' },
+        { kind: 'deck', id: 'architecture' },
+        { kind: 'primer', id: 'primer-formal-methods' },
+        { kind: 'deck', id: 'formal-methods' },
+        { kind: 'primer', id: 'primer-pqc' },
+        { kind: 'deck', id: 'pqc' },
+        { kind: 'project', id: 'ALG-83' },
+        { kind: 'project', id: 'ALG-84' },
+        { kind: 'project', id: 'ALG-88' },
+        { kind: 'project', id: 'ALG-95' },
+        { kind: 'project', id: 'ALG-96' },
+        { kind: 'project', id: 'ALG-97' },
+        { kind: 'project', id: 'ALG-98' },
+      ],
+    },
+    {
+      id: 'chemistry-economics-markets',
+      title: 'Chemistry, Economics & Computational Science',
+      tagline: 'From molecules and thermodynamics to incentives and causal inference.',
+      desc: 'Compute molecular formulas and thermodynamics, simulate physical systems, solve games and auctions, and analyze markets with econometrics and simulation.',
+      steps: [
+        { kind: 'primer', id: 'primer-chemistry' },
+        { kind: 'deck', id: 'chemistry' },
+        { kind: 'primer', id: 'primer-economics' },
+        { kind: 'deck', id: 'economics' },
+        { kind: 'project', id: 'ALG-51' },
+        { kind: 'project', id: 'ALG-52' },
+        { kind: 'project', id: 'ALG-60' },
+        { kind: 'project', id: 'ALG-62' },
+        { kind: 'project', id: 'ALG-66' },
+        { kind: 'project', id: 'ALG-67' },
+        { kind: 'project', id: 'ALG-74' },
+      ],
+    },
+    {
+      id: 'nlp-transactions',
+      title: 'NLP, Knowledge Graphs & Transaction Systems',
+      tagline: 'Words, triples, snapshots and serializable schedules.',
+      desc: 'Build tokenizers, BM25 retrieval and RDF-style knowledge graphs, then study transactional storage, snapshot isolation and conflict serializability.',
+      steps: [
+        { kind: 'primer', id: 'primer-nlp' },
+        { kind: 'deck', id: 'nlp' },
+        { kind: 'primer', id: 'primer-databases' },
+        { kind: 'deck', id: 'databases' },
+        { kind: 'project', id: 'ALG-57' },
+        { kind: 'project', id: 'ALG-58' },
+        { kind: 'project', id: 'ALG-77' },
+        { kind: 'project', id: 'ALG-78' },
+        { kind: 'project', id: 'ALG-80' },
+        { kind: 'project', id: 'ALG-95' },
+        { kind: 'project', id: 'ALG-97' },
       ],
     },
   ];
@@ -523,7 +701,7 @@
   let wasm = null;
 
   async function initWasm() {
-    const url = 'rust_practice_web.wasm?v=cde2cad66d81';
+    const url = 'rust_practice_web.wasm?v=f1505644b0e0';
     const response = await fetch(url);
     if (!response.ok) throw new Error(`failed to fetch ${url}: HTTP ${response.status}`);
     let instance;
@@ -633,7 +811,7 @@
           <div class="sidebar-head">
             <div class="sidebar-title-row">
               <span class="sidebar-title">Projects</span>
-              <span class="sidebar-sub" id="project-count-label">200</span>
+              <span class="sidebar-sub" id="project-count-label">260</span>
             </div>
             <div class="search-wrap">
               <input id="project-search" class="input" type="search" placeholder="Search code, title, concepts…" autocomplete="off" spellcheck="false">
@@ -963,7 +1141,7 @@
       <div class="welcome">
         <div class="welcome-inner">
           <h1>A quiet place<br>to <em>practice Rust.</em></h1>
-          <p class="hero-sub">The <strong>rust_practice</strong> study room — primers that teach Rust from first principles, 200 projects from first steps to grandmaster, new deep dives into compilers, operating systems, distributed systems, databases, security and testing, and spaced-repetition decks for everything. Drafts and progress stay in this browser, no account needed.</p>
+          <p class="hero-sub">The <strong>rust_practice</strong> study room — primers that teach Rust from first principles, 260 projects from first steps to grandmaster, new deep dives into compilers, operating systems, distributed systems, databases, security and testing, and spaced-repetition decks for everything. Drafts and progress stay in this browser, no account needed.</p>
           <div class="hero-actions">
             ${last
               ? `<button type="button" class="btn btn-primary" id="btn-resume" title="${esc(last.title)}">Continue ${esc(last.code)}</button>`
@@ -3384,7 +3562,7 @@
     const add = (group, label, sub, icon, run) => items.push({ group, label, sub, icon, run });
     const labCount = state.labs && Array.isArray(state.labs.labs) ? state.labs.labs.length : (state.meta && state.meta.lab_count) || 0;
     const navItems = [
-      ['Projects', '200-project catalogue', '▦', '#/projects'],
+      ['Projects', '260-project catalogue', '▦', '#/projects'],
       ['Primers', `${state.articles.length} long-form primers & deep dives`, '▤', '#/primers'],
       ['Study dashboard', 'Spaced-repetition overview, heatmap and decks', '◈', '#/study'],
       ['Rust Labs', `${labCount} ML / AI / networking / GPU labs`, '⚗', '#/labs'],
