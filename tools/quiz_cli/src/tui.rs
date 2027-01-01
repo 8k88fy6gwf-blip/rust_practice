@@ -3204,7 +3204,7 @@ mod tests {
         app.apply(Action::TogglePrimers);
         let text = render_text(&app, 120, 36);
         assert!(text.contains("Articles & Primers Reader"));
-        assert!(text.contains("0/18 read"));
+        assert!(text.contains("0/21 read"));
         assert!(text.contains("LeetCode & Problem-Solving"));
 
         // Search for "sprague-grundy" and open reader.

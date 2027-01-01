@@ -1,7 +1,7 @@
 # rust_practice Web Studio
 
 A browser front end for the latest `rust_practice` study workspace (the 300-project
-Master Catalogue, 60 primers/deep dives, 1250 study cards across 40 spaced-repetition
+Master Catalogue, 60 primers/deep dives, 1330 study cards across 40 spaced-repetition
 decks, 60 hands-on labs, 16 learning paths, and 600 references across 41 categories),
 compiled into a Rust WebAssembly core with a solution editor and live hidden-test
 runner.

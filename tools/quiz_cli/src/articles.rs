@@ -11,6 +11,9 @@ pub const ARTICLE_CATEGORIES: &[&str] = &[
     "cs-theory",
     "systems",
     "rust",
+    "neuroscience",
+    "law-ethics",
+    "operations-research",
 ];
 
 #[derive(Debug, Clone)]
@@ -68,6 +71,9 @@ pub fn category_label(cat: &str) -> &'static str {
         "cs-theory" => "CS Theory & Math",
         "systems" => "Systems & Crypto",
         "rust" => "Rust & Perf",
+        "neuroscience" => "Neuroscience & BCI",
+        "law-ethics" => "Law, Ethics & Privacy",
+        "operations-research" => "Operations Research",
         _ => "Other",
     }
 }
@@ -220,6 +226,30 @@ pub fn articles() -> &'static [Article] {
                 tags: &["rust", "performance", "simd", "cache", "profiling"],
                 content: include_str!("../../../sort-bench/OPTIMIZATIONS.md"),
             },
+            Article {
+                id: "primer-neuroscience-bci",
+                category: "neuroscience",
+                title: "Neuroscience, Cognition & Brain-Computer Interfaces: Signals, Models & Neurotechnology",
+                subtitle: "Neurons, neural coding, cognitive models, EEG/ECoG/spikes, BCI decoding, neuroethics and Rust for real-time neural signals",
+                tags: &["neuroscience", "bci", "eeg", "ecog", "cognition", "neural-decoding", "rust"],
+                content: include_str!("../../../catalogue/primers/47_neuroscience_cognition_bci.md"),
+            },
+            Article {
+                id: "primer-law-ethics-privacy",
+                category: "law-ethics",
+                title: "Law, Ethics, Privacy & Technology Policy: Building Accountable Software",
+                subtitle: "Ethics frameworks, GDPR/CCPA privacy engineering, sector regulation, IP/licensing, AI governance and Rust compliance tooling",
+                tags: &["law", "ethics", "privacy", "gdpr", "ai-act", "policy", "licensing", "rust"],
+                content: include_str!("../../../catalogue/primers/48_law_ethics_privacy_policy.md"),
+            },
+            Article {
+                id: "primer-operations-research",
+                category: "operations-research",
+                title: "Operations Research, Supply Chain & Logistics: Optimization Under Constraints",
+                subtitle: "LP/MIP/convex optimization, network flow, scheduling, routing, inventory, queueing, simulation and Rust optimization tooling",
+                tags: &["operations-research", "optimization", "supply-chain", "logistics", "scheduling", "routing", "rust"],
+                content: include_str!("../../../catalogue/primers/49_operations_research_supply_chain.md"),
+            },
         ]
     })
 }
@@ -260,7 +290,7 @@ mod tests {
     #[test]
     fn articles_load_and_all_categories_match() {
         let all = articles();
-        assert_eq!(all.len(), 18);
+        assert_eq!(all.len(), 21);
         for a in all {
             assert!(!a.title.is_empty());
             assert!(

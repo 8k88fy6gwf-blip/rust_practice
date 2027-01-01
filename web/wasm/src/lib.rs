@@ -1528,7 +1528,7 @@ mod tests {
             .iter()
             .map(|b| b["count"].as_u64().unwrap() as usize)
             .sum();
-        assert_eq!(total_cards, 1250);
+        assert_eq!(total_cards, 1330);
         let labs = call(json!({"action":"labs"}));
         assert_eq!(labs["labs"].as_array().unwrap().len(), 60);
         assert_eq!(labs["tracks"].as_array().unwrap().len(), 13);
