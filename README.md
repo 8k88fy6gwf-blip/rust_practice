@@ -4,7 +4,7 @@
 
 Rust practice repository: algorithms, Rust interview preparation, systems/performance projects, and an optimization course.
 
-**Live Web Studio:** [https://8k88fy6gwf-blip.github.io/rust_practice/](https://8k88fy6gwf-blip.github.io/rust_practice/) — the 300-project catalogue, 60 primers/deep dives, 1330 study cards across 40 decks, 60 hands-on labs, 16 learning paths, and a 600-entry reference library compiled into a Rust WebAssembly core, with a browser code editor, local drafts, a live hidden-test runner, and a downloadable offline bundle.
+**Live Web Studio:** [https://8k88fy6gwf-blip.github.io/rust_practice/](https://8k88fy6gwf-blip.github.io/rust_practice/) — the 300-project catalogue, 60 primers/deep dives, 1330 study cards across 40 decks, 60 hands-on labs, 16 learning paths, and a 600-entry reference library compiled into a Rust WebAssembly core, with three study atmospheres, a Today's Sitting ritual timer, a Field Ledger of completion seals, a browser code editor, local drafts, a live hidden-test runner, and a downloadable offline bundle.
 
 ## Contents
 

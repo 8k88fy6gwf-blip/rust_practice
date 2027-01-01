@@ -47,7 +47,28 @@
           <kbd id="cmdk-trigger-kbd">⌘K</kbd>
         </button>
         <button type="button" class="topbar-icon-btn" id="btn-download" title="Download offline bundle (G then D)" aria-label="Download offline bundle">↓</button>
-        <button type="button" class="topbar-icon-btn" id="btn-theme" title="Toggle light / dark theme" aria-label="Toggle color theme">◐</button>
+        <div class="theme-wrap">
+          <button type="button" class="topbar-icon-btn" id="btn-theme" title="Choose atmosphere" aria-label="Choose atmosphere" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu">◐</button>
+          <div class="theme-menu" id="theme-menu" role="menu" aria-label="Study atmosphere" hidden>
+            <div class="theme-menu-head">Atmosphere</div>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="true" data-theme-option="dark">
+              <span class="theme-swatch swatch-dark" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="theme-option-copy"><strong>Night Foundry</strong><small>Deep navy · rust &amp; ochre</small></span>
+              <span class="theme-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-option="blueprint">
+              <span class="theme-swatch swatch-blueprint" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="theme-option-copy"><strong>Blueprint</strong><small>Drafting blue · cyan grid</small></span>
+              <span class="theme-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-option="light">
+              <span class="theme-swatch swatch-light" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="theme-option-copy"><strong>Oxide Paper</strong><small>Warm paper · ink &amp; rust</small></span>
+              <span class="theme-check" aria-hidden="true">✓</span>
+            </button>
+            <div class="theme-menu-foot">Shortcut <kbd>T</kbd></div>
+          </div>
+        </div>
         <button type="button" class="topbar-icon-btn" id="btn-help" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
         <div class="progress-chip" id="progress-chip" title="Catalogue projects passed">
           <span class="progress-chip-value"><strong id="solved-count">0</strong> / 300 solved</span>
@@ -105,6 +126,7 @@
             <dt><kbd>G</kbd> then <kbd>P</kbd>/<kbd>R</kbd>/<kbd>S</kbd>/<kbd>L</kbd>/<kbd>F</kbd></dt><dd>Go to Projects / Primers / Study / Labs / reFerences</dd>
             <dt><kbd>G</kbd> then <kbd>T</kbd></dt><dd>Open learning paths</dd>
             <dt><kbd>G</kbd> then <kbd>D</kbd></dt><dd>Open the offline download guide</dd>
+            <dt><kbd>T</kbd></dt><dd>Cycle atmosphere (Night Foundry → Blueprint → Oxide Paper)</dd>
           </dl>
         </section>
         <section>
@@ -202,6 +224,34 @@ cd rust-practice-studio</code></pre>
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="modal-backdrop" id="ledger-backdrop" hidden>
+    <div class="offline-dialog ledger-dialog" role="dialog" aria-modal="true" aria-labelledby="ledger-title">
+      <div class="help-head">
+        <div>
+          <div class="help-kicker">Field ledger</div>
+          <h2 id="ledger-title">Seals &amp; sittings</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-ledger-close" aria-label="Close field ledger">✕</button>
+      </div>
+      <div class="offline-body" id="ledger-body"></div>
+      <div class="help-foot">
+        <span id="ledger-foot">A local record of work done, kept in this browser.</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-ledger-done">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sitting-dock" id="sitting-dock" hidden role="region" aria-label="Active sitting timer">
+    <span class="sd-mark" aria-hidden="true">◷</span>
+    <div class="sd-copy">
+      <strong id="sd-label">Sitting</strong>
+      <span id="sd-meta">Three quiet acts</span>
+    </div>
+    <div class="sd-progress" aria-hidden="true"><i id="sd-progress-bar"></i></div>
+    <span class="sd-clock" id="sd-clock" aria-live="off">00:00</span>
+    <button type="button" class="btn btn-sm btn-quiet" id="sd-end">End</button>
   </div>
 
   <div id="toast-root" aria-live="polite"></div>

@@ -6,7 +6,7 @@ decks, 60 hands-on labs, 16 learning paths, and 600 references across 41 categor
 compiled into a Rust WebAssembly core with a solution editor and live hidden-test
 runner.
 
-Highlights: command palette (`Ctrl/⌘+K`), dark-first light/dark themes, SM-2 study
+Highlights: command palette (`Ctrl/⌘+K`), three study atmospheres (Night Foundry, Blueprint, Oxide Paper), a guided Today's Sitting timer, completion seals and a local Field Ledger, SM-2 study
 scheduling with due/weak/new/cram modes, a review heatmap and card browser, a home
 dashboard with Today's plan, daily goal ring and streaks, progress bars, a Learning
 Paths view (`#/paths`), reference bookmarks/saved filter/sort/copy-link, reading
