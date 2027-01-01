@@ -4,13 +4,13 @@
 
 Rust practice repository: algorithms, Rust interview preparation, systems/performance projects, and an optimization course.
 
-**Live Web Studio:** [https://8k88fy6gwf-blip.github.io/rust_practice/](https://8k88fy6gwf-blip.github.io/rust_practice/) — the 200-project catalogue, 39 primers/deep dives, 720 study cards across 19 decks, 34 hands-on labs, 6 learning paths, and a 440-entry reference library compiled into a Rust WebAssembly core, with a browser code editor, local drafts, a live hidden-test runner, and a downloadable offline bundle.
+**Live Web Studio:** [https://8k88fy6gwf-blip.github.io/rust_practice/](https://8k88fy6gwf-blip.github.io/rust_practice/) — the 260-project catalogue, 57 primers/deep dives, 1203 study cards across 37 decks, 52 hands-on labs, 13 learning paths, and a 547-entry reference library compiled into a Rust WebAssembly core, with a browser code editor, local drafts, a live hidden-test runner, and a downloadable offline bundle.
 
 ## Contents
 
 - **`src/`** — small Rust exercises, including a generic quicksort implementation.
 - **`ROADMAP.md`** — recommended end-to-end Rust proficiency roadmap (phases, weekly rhythm, specialization tracks, mastery rubric).
-- **`RUST_REFERENCES.md`** — curated master list of useful Rust and systems references (440 annotated entries across 18 categories: official docs/books, ownership/language depth, async/concurrency, embedded & robotics, algorithms, performance/systems/unsafe, testing/safety/tooling, crates/ecosystem, community, this repo's own docs, compilers/VMs, OS/kernel, distributed/databases, networking/protocols/web, GPU/graphics/WASM, AI/ML/LLM, security/crypto/verification, and math/CS theory). Browse it inside the quiz TUI Library screen with `l`, or in the Web Studio Reference Library with bookmarks and search.
+- **`RUST_REFERENCES.md`** — curated master list of useful Rust and systems references (547 annotated entries across 36 categories, including official docs/books, language depth, async/concurrency, embedded/robotics, algorithms, performance/systems/unsafe, testing/safety/tooling, crates/ecosystem, compilers/VMs, OS/kernel, distributed/databases, networking/web, GPU/graphics/WASM, AI/ML/LLM, security/crypto/verification, math/CS theory, and new finance, physics, bioinformatics, cloud/DevOps, data engineering, hardware/EDA, aerospace/control, energy/geospatial, health informatics, education/HCI, architecture/performance, post-quantum crypto, formal methods, chemistry/materials, economics/game theory, and linguistics/NLP/knowledge-graph sections). Browse it inside the quiz TUI Library screen with `l`, or in the Web Studio Reference Library with bookmarks and search.
 - **`leetcode/`** — 100 LeetCode Hard problems solved in std-only Rust (267 tests), plus an `easy_medium/` crate with 192 runnable Easy/Medium solutions/tests, and:
   - `HINTS.md` — hints, patterns, reuse notes, Rust twists, C/Python contrasts for all 100
   - `docs/` — deep dives on DP, graphs, monotonic/search structures, data-structure design, strings/tries/automata, bitmask/digit math, geometry/sweep, backtracking/greedy/games, Rust patterns
@@ -20,10 +20,10 @@ Rust practice repository: algorithms, Rust interview preparation, systems/perfor
   - `CROSS_LANGUAGE.md` — side-by-side C/Python/Rust implementations for 10 problems
 - **`interview/`** — Rust interview course: `RUST_LANGUAGE_GUIDE.md`, 65-question `QUESTIONS.md`, `EXERCISES.md`, and runnable examples/tests (`src/`, 27 tests).
 - **`projects/`** — portfolio projects: `task-cli` (std-only CLI + library), `tokio-service` (async Tokio key-value HTTP service), and `web-api` (Axum + Serde JSON task API), all with tests.
-- **`catalogue/`** — full **200-Project Must-Do Rust Projects Master Catalogue** across 9 tiers (Tier 0 fluency ramp, Tiers 1–5 systems to grandmaster, Tier God frontier, LeetCode Tier LC-01–LC-20, and Algorithms Hall of Fame ALG-01–ALG-40):
-  - `tiers/` — 9 deep-dive guides with specs, concepts, architectures, exercises, progressive hints, and references for all 200 projects
+- **`catalogue/`** — full **260-Project Must-Do Rust Projects Master Catalogue** across 9 tiers (Tier 0 fluency ramp, Tiers 1–5 systems to grandmaster, Tier God frontier, LeetCode Tier LC-01–LC-20, and Algorithms Hall of Fame ALG-01–ALG-100):
+  - `tiers/` — 9 deep-dive guides with specs, concepts, architectures, exercises, progressive hints, and references for all 260 projects
   - `HINTS.md`, `EXERCISES.md`, `REFERENCES.md`, `PROGRESS_TRACKER.md`, `QUESTIONS.md`, `FLASHCARDS.md`, `projects-data.json`
-  - `project_grader/` (`./catalogue/project_grader/pgrade`) + 200 starter templates (`templates/`), 200 hidden test suites (`tests/`), and 200 verified pure-`std` reference solutions (`solutions/`)
+  - `project_grader/` (`./catalogue/project_grader/pgrade`) + 260 starter templates (`templates/`), 260 hidden test suites (`tests/`), and 260 verified pure-`std` reference solutions (`solutions/`)
 - **`tools/quiz_cli/`** — std-only interactive quiz/flashcard/mock drill runner over the Q&A and flashcard banks.
 - **`web/`** — Rust WebAssembly web studio (`web/wasm/` compiles the catalogue, primers, study banks, references, and test-harness builder into a single `.wasm` module; `web/site/` is the CodeMirror editor + reader UI; `./web/build.sh` builds `web/dist/`, `./web/deploy.sh` publishes it to GitHub Pages).
 - **`grader/` + `submissions/`** — local grader for all 292 problems: write solutions in `submissions/`, run `./grader/grade grade` for hidden-test correctness, time-budget/complexity targets, and improvement hints.
@@ -80,7 +80,7 @@ python3 generate.py -n 1000000 -o numbers.bin
 ./grader/grade grade --problem 1          # compile + test + hints
 ./grader/grade selfcheck                  # verify grader works
 
-# 200-Project Master Catalogue (Tiers 0–5, Tier God, LC, Algorithms HoF)
+# 260-Project Master Catalogue (Tiers 0–5, Tier God, LC, Algorithms HoF)
 ./catalogue/project_grader/pgrade list --tier tier0
 ./catalogue/project_grader/pgrade info ALG-13
 ./catalogue/project_grader/pgrade hint 0.07 --level 1

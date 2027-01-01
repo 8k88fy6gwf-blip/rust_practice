@@ -250,3 +250,63 @@ Back to [Master Catalogue Hub](README.md).
 | [ ] | `ALG-38` | [Earley & CYK General Context-Free Parsers](tiers/tier_algorithms_hof.md#alg-38-earley-cyk-general-context-free) | `std only` | `alg_38_earley_cyk_general_context_free` |
 | [ ] | `ALG-39` | [Hindley-Milner Type Inference (Algorithm W)](tiers/tier_algorithms_hof.md#alg-39-hindley-milner-type-inference) | `std only` | `alg_39_hindley_milner_type_inference` |
 | [ ] | `ALG-40` | [Robin Hood Hashing & SwissTable (hashbrown)](tiers/tier_algorithms_hof.md#alg-40-robin-hood-hashing-swisstable) | `std, wide` | `alg_40_robin_hood_hashing_swisstable` |
+| [ ] | `ALG-41` | [HyperLogLog & Flajolet-Martin Cardinality Sketches](tiers/tier_algorithms_hof.md#alg-41-hyperloglog-flajolet-martin-cardinality-sketches) | `std only` | `alg_41_hyperloglog_flajolet_martin_cardinality` |
+| [ ] | `ALG-42` | [Count-Min Sketch & Misra-Gries Heavy Hitters](tiers/tier_algorithms_hof.md#alg-42-count-min-sketch-misra-gries-heavy-hitters) | `std only` | `alg_42_count_min_sketch_misra_gries_heavy_hitters` |
+| [ ] | `ALG-43` | [Cuckoo Hashing & Hopscotch Hashing](tiers/tier_algorithms_hof.md#alg-43-cuckoo-hashing-hopscotch-hashing) | `std only` | `alg_43_cuckoo_hashing_hopscotch_hashing` |
+| [ ] | `ALG-44` | [Wavelet Tree & Range Quantile Index](tiers/tier_algorithms_hof.md#alg-44-wavelet-tree-range-quantile-index) | `std only` | `alg_44_wavelet_tree_range_quantile_index` |
+| [ ] | `ALG-45` | [MinHash & SimHash Near-Duplicate Detection](tiers/tier_algorithms_hof.md#alg-45-minhash-simhash-near-duplicate-detection) | `std only` | `alg_45_minhash_simhash_near_duplicate` |
+| [ ] | `ALG-46` | [t-digest & Reservoir Sampling Quantile Sketches](tiers/tier_algorithms_hof.md#alg-46-t-digest-reservoir-sampling-quantile-sketches) | `std only` | `alg_46_t_digest_reservoir_quantile_sketches` |
+| [ ] | `ALG-47` | [Dinic & Push-Relabel Max Flow](tiers/tier_algorithms_hof.md#alg-47-dinic-push-relabel-max-flow) | `std only` | `alg_47_dinic_push_relabel_max_flow` |
+| [ ] | `ALG-48` | [Min-Cost Max-Flow (Successive Shortest Paths)](tiers/tier_algorithms_hof.md#alg-48-min-cost-max-flow-successive-shortest-paths) | `std only` | `alg_48_min_cost_max_flow_successive_shortest_path` |
+| [ ] | `ALG-49` | [Link-Cut Tree & Heavy-Light Decomposition](tiers/tier_algorithms_hof.md#alg-49-link-cut-tree-heavy-light-decomposition) | `std only` | `alg_49_link_cut_tree_heavy_light_decomposition` |
+| [ ] | `ALG-50` | [Dominator Tree & Lengauer-Tarjan](tiers/tier_algorithms_hof.md#alg-50-dominator-tree-lengauer-tarjan) | `std only` | `alg_50_dominator_tree_lengauer_tarjan` |
+| [ ] | `ALG-51` | [Gale-Shapley Stable Matching & Deferred Acceptance](tiers/tier_algorithms_hof.md#alg-51-gale-shapley-stable-matching-deferred-acceptance) | `std only` | `alg_51_gale_shapley_stable_matching_deferred_acceptance` |
+| [ ] | `ALG-52` | [Simulated Annealing & Genetic Algorithm Metaheuristics](tiers/tier_algorithms_hof.md#alg-52-simulated-annealing-genetic-algorithm-metaheuristics) | `std only` | `alg_52_simulated_annealing_genetic_algorithm` |
+| [ ] | `ALG-53` | [Suffix Automaton & Eertree Palindromic Tree](tiers/tier_algorithms_hof.md#alg-53-suffix-automaton-eertree-palindromic-tree) | `std only` | `alg_53_suffix_automaton_eertree_palindromic_tree` |
+| [ ] | `ALG-54` | [Rope, Piece Table & Gap Buffer Text Editors](tiers/tier_algorithms_hof.md#alg-54-rope-piece-table-gap-buffer-text-editors) | `std only` | `alg_54_rope_piece_table_gap_buffer` |
+| [ ] | `ALG-55` | [Graph-Coloring Register Allocator](tiers/tier_algorithms_hof.md#alg-55-graph-coloring-register-allocator) | `std only` | `alg_55_graph_coloring_register_allocation` |
+| [ ] | `ALG-56` | [Arithmetic Coder & rANS Entropy Coding](tiers/tier_algorithms_hof.md#alg-56-arithmetic-coder-rans-entropy-coding) | `std only` | `alg_56_arithmetic_coder_rans_entropy_coding` |
+| [ ] | `ALG-57` | [Merkle DAG & Content-Addressed Storage](tiers/tier_algorithms_hof.md#alg-57-merkle-dag-content-addressed-storage) | `std only` | `alg_57_merkle_dag_content_addressed_storage` |
+| [ ] | `ALG-58` | [Raft Leader Election & Log Replication](tiers/tier_algorithms_hof.md#alg-58-raft-leader-election-log-replication) | `std only` | `alg_58_raft_leader_election_log_replication` |
+| [ ] | `ALG-59` | [Black-Scholes-Merton Pricing & Greeks](tiers/tier_algorithms_hof.md#alg-59-black-scholes-merton-pricing-greeks) | `std only` | `alg_59_black_scholes_merton_greeks` |
+| [ ] | `ALG-60` | [Binomial & Trinomial American Option Pricing](tiers/tier_algorithms_hof.md#alg-60-binomial-trinomial-american-option-pricing) | `std only` | `alg_60_binomial_trinomial_american_options` |
+| [ ] | `ALG-61` | [Yield Curve Bootstrapping & Nelson-Siegel-Svensson](tiers/tier_algorithms_hof.md#alg-61-yield-curve-bootstrapping-nelson-siegel-svensson) | `std only` | `alg_61_yield_curve_bootstrapping_nelson_siegel` |
+| [ ] | `ALG-62` | [Markowitz Mean-Variance Optimization & Risk Parity](tiers/tier_algorithms_hof.md#alg-62-markowitz-mean-variance-optimization-risk-parity) | `std only` | `alg_62_markowitz_mean_variance_risk_parity` |
+| [ ] | `ALG-63` | [Value-at-Risk, Expected Shortfall & GARCH Volatility](tiers/tier_algorithms_hof.md#alg-63-value-at-risk-expected-shortfall-garch-volatility) | `std only` | `alg_63_value_at_risk_expected_shortfall_garch` |
+| [ ] | `ALG-64` | [Almgren-Chriss Optimal Execution](tiers/tier_algorithms_hof.md#alg-64-almgren-chriss-optimal-execution) | `std only` | `alg_64_almgren_chriss_optimal_execution` |
+| [ ] | `ALG-65` | [Barnes-Hut N-Body & Velocity Verlet](tiers/tier_algorithms_hof.md#alg-65-barnes-hut-n-body-velocity-verlet) | `std only` | `alg_65_barnes_hut_n_body_verlet` |
+| [ ] | `ALG-66` | [Lennard-Jones Molecular Dynamics & Thermostats](tiers/tier_algorithms_hof.md#alg-66-lennard-jones-molecular-dynamics-thermostats) | `std only` | `alg_66_lennard_jones_molecular_dynamics` |
+| [ ] | `ALG-67` | [Ising Model Metropolis & Wolff Cluster Monte Carlo](tiers/tier_algorithms_hof.md#alg-67-ising-model-metropolis-wolff-cluster-monte-carlo) | `std only` | `alg_67_ising_model_metropolis_wolff` |
+| [ ] | `ALG-68` | [Lattice Boltzmann D2Q9 Fluid Solver](tiers/tier_algorithms_hof.md#alg-68-lattice-boltzmann-d2q9-fluid-solver) | `std only` | `alg_68_lattice_boltzmann_d2q9_fluid_solver` |
+| [ ] | `ALG-69` | [Split-Step Fourier Schrödinger & Spectral Solvers](tiers/tier_algorithms_hof.md#alg-69-split-step-fourier-schrdinger-spectral-solvers) | `std only` | `alg_69_split_step_fourier_schrodinger` |
+| [ ] | `ALG-70` | [Quantum Statevector Circuit Simulator](tiers/tier_algorithms_hof.md#alg-70-quantum-statevector-circuit-simulator) | `std only` | `alg_70_quantum_statevector_circuit_simulator` |
+| [ ] | `ALG-71` | [Conjugate Gradient & GMRES Krylov Solvers](tiers/tier_algorithms_hof.md#alg-71-conjugate-gradient-gmres-krylov-solvers) | `std only` | `alg_71_conjugate_gradient_krylov_solvers` |
+| [ ] | `ALG-72` | [QR Algorithm & Jacobi Eigensolver](tiers/tier_algorithms_hof.md#alg-72-qr-algorithm-jacobi-eigensolver) | `std only` | `alg_72_eigenvalue_qr_jacobi_eigensolver` |
+| [ ] | `ALG-73` | [Number-Theoretic Transform & Polynomial Arithmetic](tiers/tier_algorithms_hof.md#alg-73-number-theoretic-transform-polynomial-arithmetic) | `std only` | `alg_73_number_theoretic_transform_polynomials` |
+| [ ] | `ALG-74` | [Pollard's Rho & Pollard's p-1 Factorization](tiers/tier_algorithms_hof.md#alg-74-pollards-rho-pollards-p-1-factorization) | `std only` | `alg_74_pollard_rho_p_minus_one_factorization` |
+| [ ] | `ALG-75` | [Convex Hull, Rotating Calipers & Polygon Clipping](tiers/tier_algorithms_hof.md#alg-75-convex-hull-rotating-calipers-polygon-clipping) | `std only` | `alg_75_convex_hull_rotating_calipers_clipping` |
+| [ ] | `ALG-76` | [Aberth-Ehrlich Polynomial Root Finder](tiers/tier_algorithms_hof.md#alg-76-aberth-ehrlich-polynomial-root-finder) | `std only` | `alg_76_aberth_polynomial_root_finder` |
+| [ ] | `ALG-77` | [BPE, Unigram & WordPiece Tokenizers](tiers/tier_algorithms_hof.md#alg-77-bpe-unigram-wordpiece-tokenizers) | `std only` | `alg_77_bpe_unigram_wordpiece_tokenizers` |
+| [ ] | `ALG-78` | [Word2Vec Skip-Gram & Negative Sampling](tiers/tier_algorithms_hof.md#alg-78-word2vec-skip-gram-negative-sampling) | `std only` | `alg_78_word2vec_skip_gram_negative_sampling` |
+| [ ] | `ALG-79` | [Gaussian Process Regression & Kernel Ridge](tiers/tier_algorithms_hof.md#alg-79-gaussian-process-regression-kernel-ridge) | `std only` | `alg_79_gaussian_process_kernel_ridge` |
+| [ ] | `ALG-80` | [Apriori & FP-Growth Frequent Itemsets](tiers/tier_algorithms_hof.md#alg-80-apriori-fp-growth-frequent-itemsets) | `std only` | `alg_80_apriori_fp_growth_itemsets` |
+| [ ] | `ALG-81` | [R-Tree & Hilbert Curve Spatial Indexing](tiers/tier_algorithms_hof.md#alg-81-r-tree-hilbert-curve-spatial-indexing) | `std only` | `alg_81_r_tree_hilbert_spatial_index` |
+| [ ] | `ALG-82` | [Spectral Clustering & Laplacian Eigenmaps](tiers/tier_algorithms_hof.md#alg-82-spectral-clustering-laplacian-eigenmaps) | `std only` | `alg_82_spectral_clustering_laplacian_eigenmaps` |
+| [ ] | `ALG-83` | [scrypt Memory-Hard KDF & PBKDF2-HMAC](tiers/tier_algorithms_hof.md#alg-83-scrypt-memory-hard-kdf-pbkdf2-hmac) | `std only` | `alg_83_scrypt_pbkdf2_hmac_kdf` |
+| [ ] | `ALG-84` | [Pedersen Commitments & Schnorr Proofs](tiers/tier_algorithms_hof.md#alg-84-pedersen-commitments-schnorr-proofs) | `std only` | `alg_84_pedersen_commitments_schnorr_proofs` |
+| [ ] | `ALG-85` | [Fountain Codes (LT) & Erasure Coding](tiers/tier_algorithms_hof.md#alg-85-fountain-codes-lt-erasure-coding) | `std only` | `alg_85_fountain_codes_lt_erasure_coding` |
+| [ ] | `ALG-86` | [CUBIC Congestion Control & CoDel AQM](tiers/tier_algorithms_hof.md#alg-86-cubic-congestion-control-codel-aqm) | `std only` | `alg_86_cubic_congestion_control_codel` |
+| [ ] | `ALG-87` | [Kademlia DHT Routing & RPC](tiers/tier_algorithms_hof.md#alg-87-kademlia-dht-routing-rpc) | `std only` | `alg_87_kademlia_dht_routing_rpc` |
+| [ ] | `ALG-88` | [Sparse Merkle Tree & Membership Proofs](tiers/tier_algorithms_hof.md#alg-88-sparse-merkle-tree-membership-proofs) | `std only` | `alg_88_sparse_merkle_tree_membership_proofs` |
+| [ ] | `ALG-89` | [BVH with Surface Area Heuristic & Ray Traversal](tiers/tier_algorithms_hof.md#alg-89-bvh-with-surface-area-heuristic-ray-traversal) | `std only` | `alg_89_bvh_surface_area_heuristic_ray_traversal` |
+| [ ] | `ALG-90` | [Perlin/Simplex Noise & Poisson-Disk Sampling](tiers/tier_algorithms_hof.md#alg-90-perlinsimplex-noise-poisson-disk-sampling) | `std only` | `alg_90_perlin_simplex_noise_poisson_disk` |
+| [ ] | `ALG-91` | [YIN Pitch Detection & Phase Vocoder](tiers/tier_algorithms_hof.md#alg-91-yin-pitch-detection-phase-vocoder) | `std only` | `alg_91_yin_pitch_detection_phase_vocoder` |
+| [ ] | `ALG-92` | [ICP & RANSAC Point-Cloud Registration](tiers/tier_algorithms_hof.md#alg-92-icp-ransac-point-cloud-registration) | `std only` | `alg_92_icp_ransac_point_cloud_registration` |
+| [ ] | `ALG-93` | [De Bruijn Graph Genome Assembler](tiers/tier_algorithms_hof.md#alg-93-de-bruijn-graph-genome-assembler) | `std only` | `alg_93_de_bruijn_graph_genome_assembler` |
+| [ ] | `ALG-94` | [Neighbor-Joining & UPGMA Phylogenetics](tiers/tier_algorithms_hof.md#alg-94-neighbor-joining-upgma-phylogenetics) | `std only` | `alg_94_neighbor_joining_upgma_phylogenetics` |
+| [ ] | `ALG-95` | [Treap, Splay Tree & Persistent Segment Tree](tiers/tier_algorithms_hof.md#alg-95-treap-splay-tree-persistent-segment-tree) | `std only` | `alg_95_treap_splay_persistent_segment_tree` |
+| [ ] | `ALG-96` | [CDCL SAT Solver with Watched Literals](tiers/tier_algorithms_hof.md#alg-96-cdcl-sat-solver-with-watched-literals) | `std only` | `alg_96_cdcl_sat_solver_watched_literals` |
+| [ ] | `ALG-97` | [Buddy & Slab Memory Allocators](tiers/tier_algorithms_hof.md#alg-97-buddy-slab-memory-allocators) | `std only` | `alg_97_buddy_slab_allocators` |
+| [ ] | `ALG-98` | [LRU-K, CLOCK & ARC Cache Replacement](tiers/tier_algorithms_hof.md#alg-98-lru-k-clock-arc-cache-replacement) | `std only` | `alg_98_lru_k_clock_arc_cache_replacement` |
+| [ ] | `ALG-99` | [LQR & Model Predictive Control](tiers/tier_algorithms_hof.md#alg-99-lqr-model-predictive-control) | `std only` | `alg_99_lqr_model_predictive_control` |
+| [ ] | `ALG-100` | [Job-Shop Scheduling with Branch-and-Bound](tiers/tier_algorithms_hof.md#alg-100-job-shop-scheduling-with-branch-and-bound) | `std only` | `alg_100_job_shop_scheduling_branch_bound` |

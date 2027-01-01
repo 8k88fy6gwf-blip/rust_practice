@@ -1,0 +1,8 @@
+[package]
+name = "quant-finance-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline pure-std quantitative finance labs: option pricing and risk analytics"
+
+[dependencies]

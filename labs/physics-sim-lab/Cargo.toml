@@ -1,0 +1,8 @@
+[package]
+name = "physics-sim-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline pure-std physics simulation labs: symplectic dynamics, potentials, and quantum states"
+
+[dependencies]

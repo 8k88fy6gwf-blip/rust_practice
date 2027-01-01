@@ -125,6 +125,67 @@ Curated project-to-reference mapping across all 9 tiers of the *Must-Do Rust Pro
 - [Knuth's Dancing Links (DLX)](https://arxiv.org/abs/cs/0011047) (`ALG-37`).
 - [SwissTable / hashbrown Design Notes](https://abseil.io/about/design/swisstables) (`ALG-40`).
 
+- Flajolet, Fusy, Gandouet & Meunier, HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm (AofA 2007) (`ALG-41`).
+- Cormode & Muthukrishnan, An Improved Data Stream Summary: The Count-Min Sketch and its Applications (JCSS 2005) (`ALG-42`).
+- Pagh & Rodler, Cuckoo Hashing (Journal of Algorithms 2004) (`ALG-43`).
+- Grossi, Gupta & Vitter, High-order entropy-compressed text indexes (SODA 2003) (`ALG-44`).
+- Broder, On the resemblance and containment of documents (SEQUENCES 1997) (`ALG-45`).
+- Vitter, Random sampling with a reservoir (ACM TOMS 1985) (`ALG-46`).
+- Dinic, Algorithm for solution of a problem of maximum flow in networks with power estimation (Soviet Math Doklady 1970) (`ALG-47`).
+- Busacker & Gowen, A Procedure for Determining a Family of Minimum-Cost Network Flow Patterns (ORO 1961) (`ALG-48`).
+- Sleator & Tarjan, A data structure for dynamic trees (JCSS 1983) (`ALG-49`).
+- Lengauer & Tarjan, A fast algorithm for finding dominators in a flowgraph (TOPLAS 1979) (`ALG-50`).
+- Gale & Shapley, College Admissions and the Stability of Marriage (American Mathematical Monthly 1962) (`ALG-51`).
+- Kirkpatrick, Gelatt & Vecchi, Optimization by Simulated Annealing (Science 1983) (`ALG-52`).
+- Blumer, Blumer, Haussler, Ehrenfeucht, Chen & Seiferas, The smallest automaton recognizing the subwords of a text (TCS 1985) (`ALG-53`).
+- Boehm, Atkinson & Plass, Ropes: an alternative to strings (Software Practice & Experience 1987) (`ALG-54`).
+- Chaitin et al., Register allocation via coloring (Computer Languages 1981) (`ALG-55`).
+- Witten, Neal & Cleary, Arithmetic coding for data compression (CACM 1987) (`ALG-56`).
+- Merkle, A digital signature based on a conventional encryption function (CRYPTO 1987) (`ALG-57`).
+- Ongaro & Ousterhout, In Search of an Understandable Consensus Algorithm (USENIX ATC 2014) (`ALG-58`).
+- Black & Scholes, The Pricing of Options and Corporate Liabilities (Journal of Political Economy 1973) (`ALG-59`).
+- Cox, Ross & Rubinstein, Option pricing: A simplified approach (Journal of Financial Economics 1979) (`ALG-60`).
+- Nelson & Siegel, Parsimonious Modeling of Yield Curves (Journal of Business 1987) (`ALG-61`).
+- Markowitz, Portfolio Selection (Journal of Finance 1952) (`ALG-62`).
+- Jorion, Value at Risk: The New Benchmark for Managing Financial Risk (McGraw-Hill) (`ALG-63`).
+- Almgren & Chriss, Optimal execution of portfolio transactions (Journal of Risk 2000/2001) (`ALG-64`).
+- Barnes & Hut, A hierarchical O(N log N) force-calculation algorithm (Nature 1986) (`ALG-65`).
+- Lennard-Jones, Cohesion (Proceedings of the Physical Society 1931) (`ALG-66`).
+- Metropolis, Rosenbluth, Rosenbluth, Teller & Teller, Equation of state calculations by fast computing machines (Journal of Chemical Physics 1953) (`ALG-67`).
+- McNamara & Zanetti, Use of the Boltzmann equation to simulate lattice-gas automata (Physical Review Letters 1988) (`ALG-68`).
+- Cooley & Tukey, An algorithm for the machine calculation of complex Fourier series (Mathematics of Computation 1965) (`ALG-69`).
+- Feynman, Simulating physics with computers (International Journal of Theoretical Physics 1982) (`ALG-70`).
+- Hestenes & Stiefel, Methods of conjugate gradients for solving linear systems (J. Res. NBS 1952) (`ALG-71`).
+- Golub & Van Loan, Matrix Computations (Johns Hopkins University Press) (`ALG-72`).
+- Cooley & Tukey, An algorithm for the machine calculation of complex Fourier series (1965) (`ALG-73`).
+- Miller, Riemann's hypothesis and tests for primality (JCSS 1976) (`ALG-74`).
+- Andrew, Another efficient algorithm for convex hulls in two dimensions (Information Processing Letters 1979) (`ALG-75`).
+- Aberth, Iteration methods for finding all zeros of a polynomial simultaneously (Mathematics of Computation 1973) (`ALG-76`).
+- Sennrich, Haddow & Birch, Neural Machine Translation of Rare Words with Subword Units (ACL 2016) (`ALG-77`).
+- Mikolov, Chen, Corrado & Dean, Efficient Estimation of Word Representations in Vector Space (arXiv:1301.3781) (`ALG-78`).
+- Rasmussen & Williams, Gaussian Processes for Machine Learning (MIT Press 2006) (`ALG-79`).
+- Agrawal & Srikant, Fast Algorithms for Mining Association Rules (VLDB 1994) (`ALG-80`).
+- Guttman, R-Trees: A Dynamic Index Structure for Spatial Searching (SIGMOD 1984) (`ALG-81`).
+- Ng, Jordan & Weiss, On Spectral Clustering: Analysis and an Algorithm (NIPS 2001) (`ALG-82`).
+- Percival, Stronger key derivation via sequential memory-hard functions (BSDCon 2009) (`ALG-83`).
+- Pedersen, Non-interactive and information-theoretic secure verifiable secret sharing (CRYPTO 1991) (`ALG-84`).
+- Luby, LT Codes (FOCS 2002) (`ALG-85`).
+- Ha, Rhee & Xu, CUBIC: a new TCP-friendly high-speed TCP variant (ACM SIGOPS OSR 2008) (`ALG-86`).
+- Maymounkov & Mazières, Kademlia: A Peer-to-Peer Information System Based on the XOR Metric (IPTPS 2002) (`ALG-87`).
+- Laurie, Langley & Kasper, Certificate Transparency (RFC 6962, IETF 2013) (`ALG-88`).
+- Möller & Trumbore, Fast, Minimum Storage Ray/Triangle Intersection (Journal of Graphics Tools 1997) (`ALG-89`).
+- Perlin, An image synthesizer (SIGGRAPH 1985) (`ALG-90`).
+- de Cheveigné & Kawahara, YIN, a fundamental frequency estimator for speech and music (JASA 2002) (`ALG-91`).
+- Besl & McKay, A Method for Registration of 3-D Shapes (IEEE TPAMI 1992) (`ALG-92`).
+- Pevzner, Tang & Waterman, An Eulerian path approach to DNA fragment assembly (PNAS 2001) (`ALG-93`).
+- Saitou & Nei, The neighbor-joining method: a new method for reconstructing phylogenetic trees (Molecular Biology and Evolution 1987) (`ALG-94`).
+- Aragon & Seidel, Randomized search trees (FOCS 1989) (`ALG-95`).
+- Marques-Silva & Sakallah, GRASP: A Search Algorithm for Propositional Satisfiability (IEEE Transactions on Computers 1999) (`ALG-96`).
+- Knowlton, A Fast Storage Allocator (Communications of the ACM 1965) (`ALG-97`).
+- O'Neil, O'Neil & Weikum, The LRU-K Page Replacement Algorithm For Database Disk Buffering (SIGMOD 1993) (`ALG-98`).
+- Anderson & Moore, Optimal Control: Linear Quadratic Methods (Prentice Hall 1990) (`ALG-99`).
+- Giffler & Thompson, Algorithms for Solving Production-Scheduling Problems (Operations Research 1960) (`ALG-100`).
+
 ## Verification Toolkit
 
 - [Miri](https://github.com/rust-lang/miri) — undefined-behavior detector for `unsafe` code.

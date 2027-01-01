@@ -1,0 +1,8 @@
+[package]
+name = "nlp-search-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline NLP labs: BM25 inverted index and triple-store knowledge graph"
+
+[dependencies]

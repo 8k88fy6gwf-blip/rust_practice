@@ -1,0 +1,8 @@
+[package]
+name = "math-numeric-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline pure-std numerical math labs: linear algebra, number theory, and exact arithmetic"
+
+[dependencies]

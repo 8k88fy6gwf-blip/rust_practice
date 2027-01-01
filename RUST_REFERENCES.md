@@ -82,7 +82,7 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [Serde](https://serde.rs/) — serialization/deserialization framework, data formats, attributes.
 - [SQLx](https://docs.rs/sqlx/latest/sqlx/) — async SQL with compile-time checked queries (Postgres/MySQL/SQLite).
 - [Diesel](https://diesel.rs/) — safe, extensible ORM/query builder.
-- [SeaORM](https://www.sea-orm.io/) — async ORM for Rust.
+- [SeaORM](https://github.com/SeaQL/sea-orm) — async ORM for Rust.
 - [Tracing Docs](https://docs.rs/tracing/latest/tracing/) — structured, async-aware instrumentation and spans.
 - [Tonic Docs](https://docs.rs/tonic/latest/tonic/) — gRPC over HTTP/2 in Rust.
 - [Quinn Docs](https://docs.rs/quinn/latest/quinn/) — QUIC transport implementation.
@@ -91,7 +91,6 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 
 - [The Embedded Rust Book](https://docs.rust-embedded.org/book/) — `no_std`, HALs, interrupts, debugging, DMA, async on MCUs.
 - [Embedded Rust Discovery Book](https://docs.rust-embedded.org/discovery/) — hands-on microcontroller course with a board.
-- [The Embedded Rust WG](https://www.rust-embedded.org/) — ecosystem docs, newsletter, tools, and standards.
 - [Awesome Embedded Rust](https://github.com/rust-embedded/awesome-embedded-rust) — curated HALs, drivers, runtimes, boards, tools.
 - [Embassy Book](https://embassy.dev/book/) — async embedded executor, timers, HALs, networking, USB, bootloaders.
 - [RTIC Book](https://rtic.rs/) — Real-Time Interrupt-driven Concurrency framework with compile-time resource ceilings.
@@ -106,7 +105,7 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [Embassy Time Docs](https://docs.rs/embassy-time/latest/embassy_time/) — timers, instants, durations, tick rates.
 - [Embassy Sync Docs](https://docs.rs/embassy-sync/latest/embassy_sync/) — channels, signals, watch, pubsub, async mutexes.
 - [Embedded Graphics](https://docs.rs/embedded-graphics/latest/embedded_graphics/) — 2D drawing primitives for displays.
-- [nalgebra](https://nalgebra.org/) — linear algebra, geometry, quaternions, fixed-size matrices (host + `no_std`).
+- [nalgebra](https://docs.rs/nalgebra/latest/nalgebra/) — linear algebra, geometry, quaternions, fixed-size matrices (host + `no_std`).
 - [glam](https://docs.rs/glam/latest/glam/) — fast, SIMD-friendly vector/matrix/quaternion math.
 - [Rapier](https://rapier.rs/) — 2D/3D rigid-body physics and collision detection.
 - [Parry](https://parry.rs/) — 2D/3D collision detection library powering Rapier.
@@ -121,7 +120,6 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 ## Algorithms & data structures
 
 - [TheAlgorithms/Rust](https://github.com/TheAlgorithms/Rust) — educational implementations of common algorithms in Rust.
-- [rust-algorithms](https://github.com/rust-algorithms/rust-algorithms) — algorithm and data-structure implementations with tests.
 - [cp-algorithms](https://cp-algorithms.com/) — competitive programming algorithms (language-agnostic, pairs with Rust solutions).
 - [std::collections Docs](https://doc.rust-lang.org/std/collections/) — `Vec`, `HashMap`, `BTreeMap`, `BinaryHeap`, `VecDeque`, `LinkedList`.
 - [Petgraph Docs](https://docs.rs/petgraph/latest/petgraph/) — graph data structures and algorithms (BFS, DFS, Dijkstra, SCC, etc.).
@@ -201,7 +199,7 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [criterion](https://docs.rs/criterion/latest/criterion/) — benchmarking harness.
 - [proptest](https://docs.rs/proptest/latest/proptest/) — property-based testing.
 - [loom](https://docs.rs/loom/latest/loom/) — concurrency model checker.
-- [nalgebra](https://nalgebra.org/) — linear algebra and geometry.
+- [nalgebra](https://docs.rs/nalgebra/latest/nalgebra/) — linear algebra and geometry.
 - [glam](https://docs.rs/glam/latest/glam/) — fast vector/matrix math.
 - [rapier](https://rapier.rs/) — physics engines for robotics/games.
 - [rerun](https://rerun.io/) — robotics visualization/logging.
@@ -309,12 +307,8 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [Stateright](https://github.com/stateright/stateright) — model checker and explorer for Rust distributed protocols.
 - [raft-rs](https://github.com/tikv/raft-rs) — TiKV's production Raft implementation in Rust.
 - [OpenRaft](https://github.com/databendlabs/openraft) — advanced Raft consensus crate for async Rust applications.
-- [The Log: What every software engineer should know about real-time data](https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying) — Jay Kreps on logs as the unifying abstraction for distributed data systems.
 - [Amazon Builders' Library](https://aws.amazon.com/builders-library/) — practical articles on distributed systems design, retries, timeouts, and operations.
 - [Database Internals](https://www.databass.dev/) — Alex Petrov's deep dive into storage engines, B-trees, LSM trees, and distributed databases.
-- [Architecture of a Database System](https://dsf.berkeley.edu/papers/fntdb07-architecture.pdf) — Hellerstein, Stonebraker, and Hamilton on database architecture.
-- [Readings in Database Systems (Red Book)](https://www.redbook.io/) — curated classic papers on database systems with commentary.
-- [CMU 15-445/645 Database Systems](https://15445.courses.cs.cmu.edu/) — course lectures and building a query engine/storage manager in Rust/C++.
 - [MIT 6.830 Database Systems](https://ocw.mit.edu/courses/6-830-database-systems-fall-2010/) — database internals course with labs on query optimization and transactions.
 - [Use The Index, Luke](https://use-the-index-luke.com/) — SQL indexing and query performance guide.
 - [SQLite Architecture](https://www.sqlite.org/arch.html) — overview of SQLite's parser, code generator, B-tree, pager, and VDBE.
@@ -363,7 +357,6 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 
 ## GPU, graphics & WebAssembly
 
-- [CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/) — official CUDA programming model, memory hierarchy, warps, and APIs.
 - [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/) — performance optimization guidance for CUDA kernels.
 - [PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/) — NVIDIA's virtual instruction set architecture reference.
 - [GPU Gems](https://developer.nvidia.com/gpugems/gpugems) — free classic volumes on GPU programming techniques.
@@ -382,7 +375,7 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [The Book of Shaders](https://thebookofshaders.com/) — gentle interactive guide to fragment shaders and procedural graphics.
 - [Ray Tracing in One Weekend](https://raytracing.github.io/) — free series building a ray tracer from scratch.
 - [Rust and WebAssembly book](https://rustwasm.github.io/docs/book/) — compiling Rust to Wasm, wasm-bindgen, and web integration.
-- [wasm-bindgen Guide](https://rustwasm.github.io/wasm-bindgen/) — JS/Rust bindings, types, and tooling for WebAssembly.
+- [wasm-bindgen Guide](https://docs.rs/wasm-bindgen/latest/wasm_bindgen/) — JS/Rust bindings, types, and tooling for WebAssembly.
 - [Emscripten Documentation](https://emscripten.org/docs/) — toolchain for compiling C/C++ to WebAssembly.
 - [Khronos Vulkan Guide](https://docs.vulkan.org/guide/latest/) — official Vulkan guide covering modern best practices and synchronization.
 
@@ -430,7 +423,6 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 
 ## Security, cryptography & verification
 
-- [Serious Cryptography](https://nostarch.com/seriouscryptography) — Aumasson's practical guide to modern cryptographic primitives and protocols.
 - [Real-World Cryptography](https://www.manning.com/books/real-world-cryptography) — Wong's guide to applied crypto across TLS, signatures, and messaging.
 - [Cryptography I (Coursera)](https://www.coursera.org/learn/crypto) — Dan Boneh's cryptography course covering primitives and attacks.
 - [Cryptopals Challenges](https://cryptopals.com/) — practical cryptanalysis exercises from ECB to nonce reuse.
@@ -456,7 +448,7 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [Passkeys](https://passkeys.dev/) — WebAuthn/passkey developer resources for phishing-resistant sign-in.
 - [Verus](https://github.com/verus-lang/verus) — SMT-based verifier for Rust with specifications and proofs.
 - [Creusot](https://github.com/creusot-rs/creusot) — deductive verification for Rust via Why3.
-- [Prusti](https://viperproject.github.io/prusti-dev/) — Viper-based deductive verifier for Rust programs.
+- [Prusti](https://github.com/viperproject/prusti-dev) — Viper-based deductive verifier for Rust programs.
 - [HACL* / Project Everest](https://hacl-star.github.io/) — formally verified cryptographic library in F*.
 - [subtle](https://docs.rs/subtle/latest/subtle/) — constant-time comparison and selection traits for Rust (used with Kani for proofs).
 - [zeroize](https://docs.rs/zeroize/latest/zeroize/) — securely zero memory on drop for secrets.
@@ -488,12 +480,181 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [Rust Subreddit](https://www.reddit.com/r/rust/) — news, releases, project showcases.
 - [This Week in Rust](https://this-week-in-rust.org/) — weekly newsletter of releases, crates, articles, jobs.
 - [Rust Blog](https://blog.rust-lang.org/) — official release announcements and roadmap updates.
-- [Rust Events](https://www.rust-lang.org/community/events) — conferences, meetups, and community events.
 - [Rust Foundation](https://foundation.rust-lang.org/) — governance, funding, and community initiatives.
-- [Rust Embedded Matrix/Discord](https://www.rust-embedded.org/) — embedded working group community links.
 - [Shuttle / Rust Cheatsheets](https://cheats.rs/) — Rust language cheat sheet (syntax, types, traits, ecosystem).
 - [Awesome Rust](https://github.com/rust-unofficial/awesome-rust) — giant curated list of crates, tools, and resources.
 - [Awesome Ratatui](https://github.com/ratatui/awesome-ratatui) — TUI apps, widgets, and tutorials.
 - [Rustacean Station Podcast](https://rustacean-station.org/) — interviews with Rust maintainers and teams.
 - [Jon Gjengset YouTube](https://www.youtube.com/c/JonGjengset) — deep Rust streams/courses (ownership, async, atomics, performance).
 - [Rust Exercises](https://rust-exercises.com/) — 100 exercises from basics to advanced Rust.
+
+## Finance, Quant & Economics
+
+- [QuantLib documentation](https://www.quantlib.org/) — Open-source quantitative finance library reference for pricing, curves, and calibration.
+- [BIS Basel Framework — FRTB market risk](https://www.bis.org/bcbs/publ/d424.htm) — Basel Committee standards for market-risk capital and model risk governance.
+- [Rust `rust_decimal` documentation](https://docs.rs/rust_decimal/latest/rust_decimal/) — Fixed-precision decimal arithmetic for prices, accounting, and financial calculations.
+- [Rust `nalgebra` documentation](https://docs.rs/nalgebra/latest/nalgebra/) — Dense linear algebra for portfolio optimization, factor models, and analytics.
+- [Rust `ndarray` documentation](https://docs.rs/ndarray/latest/ndarray/) — N-dimensional arrays for returns matrices, risk factors, and scenario grids.
+
+## Physics, Simulation & Scientific Computing
+
+- [Rust `nalgebra` documentation](https://docs.rs/nalgebra/latest/nalgebra/) — Matrices, vectors, and transformations for mechanics and simulation.
+- [Rust `ndarray` documentation](https://docs.rs/ndarray/latest/ndarray/) — Multi-dimensional arrays for PDE grids, fields, and Monte Carlo batches.
+- [Cambridge: Quantum Computation and Quantum Information](https://www.cambridge.org/core/books/quantum-computation-and-quantum-information/01E10196D0A682A6AEFFEA52D53BE9AE) — Nielsen & Chuang reference on quantum circuits and statevector concepts.
+- [SciPy documentation](https://docs.scipy.org/doc/scipy/) — Reference algorithms and conventions for numerical integration, FFT, optimization, and scientific computing.
+- [Rust `rustfft` documentation](https://docs.rs/rustfft/latest/rustfft/) — High-performance FFT crate for spectral methods, audio, and signals.
+
+## Mathematics & Numerical Methods
+
+- [Rust `nalgebra` documentation](https://docs.rs/nalgebra/latest/nalgebra/) — Dense matrices, decompositions, and linear-algebra abstractions.
+- [Rust `num` crate documentation](https://docs.rs/num/latest/num/) — Numeric traits, complex numbers, big integers, and rationals.
+- [Robust geometric predicates (Shewchuk)](https://www.cs.cmu.edu/~quake/robust.html) — Adaptive precision orientation/incircle predicates for computational geometry.
+- [Kani Rust Verifier](https://model-checking.github.io/kani/) — Bounded model checking for Rust code, useful for arithmetic and unsafe kernels.
+- [Rust `num-bigint` documentation](https://docs.rs/num-bigint/latest/num_bigint/) — Arbitrary-precision integer arithmetic for exact number theory.
+- [Rust `num-rational` documentation](https://docs.rs/num-rational/latest/num_rational/) — Exact rational numbers and arithmetic.
+- [Rust `rustfft` documentation](https://docs.rs/rustfft/latest/rustfft/) — FFT implementations for spectral algorithms and convolutions.
+
+## Bioinformatics, Genomics & Computational Biology
+
+- [Rust `bio` (rust-bio) documentation](https://docs.rs/bio/latest/bio/) — K-mers, suffix arrays/FM-index, alignment, and bioinformatics I/O.
+- [Rust `noodles` documentation](https://docs.rs/noodles/latest/noodles/) — Modular SAM/BAM/CRAM/VCF/BED/GFF/FASTQ parsers and writers.
+- [SAM/BAM specification](https://samtools.github.io/hts-specs/SAMv1.pdf) — Sequence Alignment/Map format specification for aligned reads.
+- [VCF specification 4.2](https://samtools.github.io/hts-specs/VCFv4.2.pdf) — Variant Call Format specification for genomic variants.
+- [HTSlib documentation](https://www.htslib.org/doc/) — Reference library documentation for BAM/CRAM/VCF tooling.
+- [Biopython tutorial and cookbook](https://biopython.org/DIST/docs/tutorial/Tutorial.html) — Accessible reference for sequence formats, alignment, and phylogenetics concepts.
+- [NCBI BLAST documentation](https://blast.ncbi.nlm.nih.gov/doc/blast-help/) — Sequence similarity search and alignment documentation.
+
+## Cloud, DevOps, SRE & Platform Engineering
+
+- [Kubernetes architecture documentation](https://kubernetes.io/docs/concepts/architecture/) — Control plane, nodes, reconciliation, and core object model.
+- [OpenTelemetry documentation](https://opentelemetry.io/docs/) — Vendor-neutral traces, metrics, logs, and context propagation.
+- [Google SRE Books](https://sre.google/books/) — SLOs, error budgets, incident response, and reliability engineering practices.
+- [Rust `kube` documentation](https://docs.rs/kube/latest/kube/) — Kubernetes API client and controller/operator ecosystem in Rust.
+- [Rust `opentelemetry` documentation](https://docs.rs/opentelemetry/latest/opentelemetry/) — Rust OpenTelemetry SDK/API instrumentation.
+- [SLSA supply-chain security framework](https://slsa.dev/) — Provenance, build hardening, and supply-chain integrity levels.
+- [CNCF Cloud Native Landscape](https://landscape.cncf.io/) — Map of cloud-native projects, runtimes, and observability tooling.
+
+## Data Engineering, Analytics & Lakehouse Systems
+
+- [Apache Arrow columnar format specification](https://arrow.apache.org/docs/format/Columnar.html) — In-memory columnar layout, validity bitmaps, and IPC model.
+- [Apache Parquet documentation](https://parquet.apache.org/docs/) — Columnar file format, encodings, statistics, and predicate pushdown.
+- [Apache DataFusion documentation](https://datafusion.apache.org/) — Rust SQL query planner/executor built on Arrow.
+- [Rust `arrow` documentation](https://docs.rs/arrow/latest/arrow/) — Rust implementation of Arrow arrays, compute kernels, and IPC/Parquet.
+- [Rust `datafusion` documentation](https://docs.rs/datafusion/latest/datafusion/) — Rust DataFusion SQL/DataFrame API and execution engine.
+- [Delta Lake documentation](https://docs.delta.io/) — Lakehouse table format with ACID transactions, time travel, and schema evolution.
+- [Flink documentation — event time and watermarks](https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/) — Streaming semantics for event-time windows and late data.
+
+## Graphics, Games, Audio & Creative Coding
+
+- [WebGPU specification](https://www.w3.org/TR/webgpu/) — Modern GPU API standard underlying wgpu and browser rendering.
+- [Rust `wgpu` documentation](https://docs.rs/wgpu/latest/wgpu/) — Cross-platform Rust GPU abstraction for rendering and compute.
+- [Rust `bevy` documentation](https://docs.rs/bevy/latest/bevy/) — ECS game engine with rendering, audio, and input ecosystems.
+- [Rust `rapier3d` documentation](https://docs.rs/rapier3d/latest/rapier3d/) — Rigid-body physics and collision detection in Rust.
+- [Rust `cpal` documentation](https://docs.rs/cpal/latest/cpal/) — Cross-platform audio device I/O for real-time DSP.
+- [Rust `dioxus` documentation](https://docs.rs/dioxus/latest/dioxus/) — Cross-platform UI framework for web/desktop/mobile in Rust.
+
+## Hardware, EDA & Chip Design
+
+- [Verilator documentation](https://verilator.org/guide/latest/) — Fast SystemVerilog/Verilog simulation and linting.
+- [Yosys documentation](https://yosyshq.readthedocs.io/) — Open-source RTL synthesis framework.
+- [OpenROAD documentation](https://openroad.readthedocs.io/) — Open-source RTL-to-GDSII ASIC physical design flow.
+- [RISC-V specifications](https://riscv.org/technical/specifications/) — Official RISC-V ISA and privilege architecture specifications.
+- [Veryl hardware description language](https://github.com/veryl-lang/veryl) — Modern Rust-inspired HDL that generates SystemVerilog.
+- [Spade HDL documentation](https://spade-lang.org/) — Hardware description language focused on correctness and tooling.
+- [The Embedded Rust Book](https://docs.rust-embedded.org/book/) — Embedded Rust fundamentals, PACs, HALs, and firmware patterns.
+- [Ibex RISC-V core documentation](https://ibex-core.readthedocs.io/) — Open-source 32-bit RISC-V core and verification documentation.
+
+## Aerospace, Automotive, Robotics & Control
+
+- [ROS 2 documentation](https://docs.ros.org/en/rolling/) — Robotics middleware architecture, DDS communication, and tooling.
+- [PX4 Autopilot documentation](https://docs.px4.io/main/en/) — Open-source flight controller architecture, estimation, and control.
+- [MAVLink developer guide](https://mavlink.io/en/) — Lightweight UAV/drone telemetry and command protocol.
+- [Ferrocene safety-qualified Rust](https://ferrocene.dev/) — Qualified Rust toolchain for safety-critical standards.
+- [RTIC documentation](https://rtic.rs/) — Real-time interrupt-driven concurrency framework for embedded Rust.
+- [Embassy documentation](https://embassy.dev/) — Async embedded Rust framework and ecosystem.
+- [Rust `nalgebra` documentation](https://docs.rs/nalgebra/latest/nalgebra/) — Linear algebra for state estimation, kinematics, and control.
+
+## Energy, Climate & Geospatial Computing
+
+- [Rust `geo` documentation](https://docs.rs/geo/latest/geo/) — Geometry types, algorithms, projections, and GeoJSON in Rust.
+- [Rust `h3o` documentation](https://docs.rs/h3o/latest/h3o/) — H3 hexagonal hierarchical spatial indexing for Rust.
+- [GDAL documentation](https://gdal.org/en/stable/) — Raster/vector geospatial data translation and processing.
+- [PROJ documentation](https://proj.org/en/stable/) — Coordinate reference system transformations and geodesic calculations.
+- [Copernicus Climate Data Store](https://cds.climate.copernicus.eu/) — Climate reanalysis, projections, and observational datasets.
+- [Rust `rstar` documentation](https://docs.rs/rstar/latest/rstar/) — R-tree and nearest-neighbor spatial indexes in Rust.
+
+## Healthcare, Medical Informatics & Biosignals
+
+- [HL7 FHIR R4 specification](https://hl7.org/fhir/R4/) — Resource model, REST API, and profiles for clinical interoperability.
+- [DICOM standard](https://www.dicomstandard.org/) — Medical imaging data format and communication standard.
+- [dicom-rs project](https://github.com/Enet4/dicom-rs) — Rust DICOM object, dictionary, and pixel-data crates.
+- [HL7 v2 product brief](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=185) — Overview of HL7 v2 messaging used across hospital interfaces.
+- [WHO digital health guidelines](https://www.who.int/publications/i/item/9789240020924) — Guidance on digital health interventions, governance, and equity.
+
+## Education, Accessibility, HCI & i18n
+
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/) — Web Content Accessibility Guidelines success criteria and conformance.
+- [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) — Accessible widget patterns, roles, and keyboard interactions.
+- [AccessKit](https://accesskit.dev/) — Cross-platform accessibility tree infrastructure for Rust UIs.
+- [Project Fluent](https://projectfluent.org/) — Localization message syntax with plural/select constructs.
+- [Unicode ICU documentation](https://unicode-org.github.io/icu/) — Locale data, formatting, collation, and plural rules.
+- [Rust `dioxus` documentation](https://docs.rs/dioxus/latest/dioxus/) — Cross-platform UI framework for Rust/WASM applications.
+- [Rust `ratatui` documentation](https://docs.rs/ratatui/latest/ratatui/) — Terminal UI library used by interactive learning tools.
+- [Nielsen usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) — Foundational interaction-design heuristics for evaluation.
+
+## Computer Architecture & Performance Engineering
+
+- [Performance Analysis and Tuning on Modern CPUs](https://easyperf.net/) — Practical guide to CPU profiling, hardware counters, and performance analysis.
+- [LLVM Language Reference](https://llvm.org/docs/LangRef.html) — IR semantics underlying Rust/LLVM code generation and optimization.
+- [Rust `criterion` documentation](https://docs.rs/criterion/latest/criterion/) — Statistical benchmarking and regression detection for Rust.
+- [Linux perf wiki](https://perfwiki.github.io/main/) — Documentation for `perf` profiling and hardware performance counters.
+- [What Every Programmer Should Know About Memory](https://people.freebsd.org/~lstewart/articles/cpumemory.pdf) — Classic treatment of caches, memory hierarchies, and performance.
+
+## Post-Quantum Cryptography & Advanced Crypto
+
+- [NIST Post-Quantum Cryptography project](https://csrc.nist.gov/projects/post-quantum-cryptography) — Standardization process, submissions, and migration guidance.
+- [NIST FIPS 203 — ML-KEM](https://csrc.nist.gov/pubs/fips/203/final) — Module-lattice key encapsulation standard.
+- [NIST FIPS 204 — ML-DSA](https://csrc.nist.gov/pubs/fips/204/final) — Module-lattice digital signature standard.
+- [NIST FIPS 205 — SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final) — Stateless hash-based digital signature standard.
+- [PQ-Crystals Kyber and Dilithium](https://pq-crystals.org/) — Reference designs and specifications for ML-KEM/ML-DSA families.
+- [Rust `subtle` documentation](https://docs.rs/subtle/latest/subtle/) — Constant-time comparison and choice primitives.
+- [Rust `zeroize` documentation](https://docs.rs/zeroize/latest/zeroize/) — Secure zeroization of secret memory.
+- [Rust `pqcrypto` documentation](https://docs.rs/pqcrypto/latest/pqcrypto/) — Rust bindings to post-quantum reference implementations (audit maturity before production).
+
+## Formal Methods & Programming Language Theory
+
+- [Kani Rust Verifier documentation](https://model-checking.github.io/kani/) — Bounded model checking for Rust/MIR.
+- [Verus guide](https://verus-lang.github.io/verus/guide/) — SMT-backed specification and verification language embedded in Rust.
+- [Lean theorem prover](https://lean-lang.org/) — Interactive proof assistant and programming language.
+- [TLA+ resources](https://lamport.azurewebsites.net/tla/tla.html) — Specification language and model checking for concurrent/distributed systems.
+- [The Rust Reference](https://doc.rust-lang.org/reference/) — Normative semantics of Rust syntax, types, and behavior.
+- [Coq proof assistant](https://coq.inria.fr/) — Interactive theorem prover for mathematics and verified software.
+- [Apalache TLA+ model checker](https://apalache-mc.org/) — Symbolic TLA+ model checking.
+
+## Chemistry, Materials & Molecular Computing
+
+- [Rust `uom` documentation](https://docs.rs/uom/latest/uom/) — Compile-time units and dimensional analysis.
+- [Rust `nalgebra` documentation](https://docs.rs/nalgebra/latest/nalgebra/) — Linear algebra for molecular geometry and simulation.
+- [Rust `ndarray` documentation](https://docs.rs/ndarray/latest/ndarray/) — Multi-dimensional arrays for grids, tensors, and fields.
+- [Rust `petgraph` documentation](https://docs.rs/petgraph/latest/petgraph/) — Graph algorithms for molecules, reaction networks, and crystals.
+- [NIST Chemistry WebBook](https://webbook.nist.gov/chemistry/) — Thermochemical and spectroscopic reference data.
+- [SciPy documentation](https://docs.scipy.org/doc/scipy/) — Reference numerical methods for ODE/PDE and optimization.
+
+## Economics, Game Theory & Mechanism Design
+
+- [Rust `statrs` documentation](https://docs.rs/statrs/latest/statrs/) — Distributions and statistical utilities for econometrics.
+- [Rust `polars` documentation](https://docs.rs/polars/latest/polars/) — DataFrames for panel/econometric data analysis.
+- [Rust `argmin` documentation](https://docs.rs/argmin/latest/argmin/) — Numerical optimization for calibration and estimation.
+- [Nobel Prize in Economic Sciences resources](https://www.nobelprize.org/prizes/economic-sciences/) — Accessible summaries of major economics and mechanism-design contributions.
+- [NBER working papers](https://www.nber.org/papers) — Empirical and theoretical economics research.
+
+## Linguistics, NLP & Knowledge Graphs
+
+- [Rust `unicode-segmentation` documentation](https://docs.rs/unicode-segmentation/latest/unicode_segmentation/) — Unicode grapheme and word segmentation.
+- [Rust `tantivy` documentation](https://docs.rs/tantivy/latest/tantivy/) — Full-text search engine with BM25 ranking.
+- [Rust `oxigraph` documentation](https://docs.rs/oxigraph/latest/oxigraph/) — RDF triples, SPARQL queries, and graph storage.
+- [Rust `sophia` documentation](https://docs.rs/sophia/latest/sophia/) — RDF/OWL/SPARQL toolkit for Rust.
+- [Rust `tokenizers` documentation](https://docs.rs/tokenizers/latest/tokenizers/) — Fast BPE/WordPiece/Unigram tokenizers.
+- [W3C RDF 1.1 Concepts](https://www.w3.org/TR/rdf11-concepts/) — RDF graph data model specification.
+- [W3C SPARQL 1.1 Query Language](https://www.w3.org/TR/sparql11-query/) — Standard query language for RDF graphs.
+- [Universal Dependencies guidelines](https://universaldependencies.org/guidelines.html) — Cross-linguistic morphosyntactic annotation guidelines.

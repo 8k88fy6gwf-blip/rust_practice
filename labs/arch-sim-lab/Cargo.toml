@@ -1,0 +1,8 @@
+[package]
+name = "arch-sim-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline pure-std computer architecture labs: cache simulator and branch predictor"
+
+[dependencies]

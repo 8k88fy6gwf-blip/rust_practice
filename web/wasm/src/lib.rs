@@ -1,7 +1,7 @@
 //! WebAssembly core for the rust_practice web studio.
 //!
-//! Embeds the same 200-project catalogue, templates, tests, reference solutions,
-//! 39 primers/articles, 19 study banks, the `ml-labs` dataset, and the reference
+//! Embeds the same 260-project catalogue, templates, tests, reference solutions,
+//! 57 primers/articles, 37 study banks, the `ml-labs` dataset, and the reference
 //! list that power the studio and `tools/quiz_cli`. The browser calls [`api_call`]
 //! with a UTF-8 JSON request and reads back a UTF-8 JSON response from linear memory.
 
@@ -36,6 +36,26 @@ const STUDY_DISTRIBUTED_MD: &str = include_str!("../../../study/DISTRIBUTED_SYST
 const STUDY_DATABASES_MD: &str = include_str!("../../../study/DATABASES.md");
 const STUDY_SECURITY_MD: &str = include_str!("../../../study/CRYPTOGRAPHY_SECURITY.md");
 const STUDY_TESTING_MD: &str = include_str!("../../../study/TESTING_VERIFICATION.md");
+const STUDY_FINANCE_MD: &str = include_str!("../../../study/FINANCE.md");
+const STUDY_PHYSICS_MD: &str = include_str!("../../../study/PHYSICS.md");
+const STUDY_MATH_MD: &str = include_str!("../../../study/MATH.md");
+const STUDY_BIOINFORMATICS_MD: &str = include_str!("../../../study/BIOINFORMATICS.md");
+const STUDY_CLOUD_DEVOPS_MD: &str = include_str!("../../../study/CLOUD_DEVOPS.md");
+const STUDY_DATA_ENGINEERING_MD: &str = include_str!("../../../study/DATA_ENGINEERING.md");
+const STUDY_GRAPHICS_AUDIO_MD: &str = include_str!("../../../study/GRAPHICS_AUDIO.md");
+const STUDY_HARDWARE_EDA_MD: &str = include_str!("../../../study/HARDWARE_EDA.md");
+const STUDY_AEROSPACE_CONTROL_MD: &str = include_str!("../../../study/AEROSPACE_CONTROL.md");
+const STUDY_ENERGY_GEOSPATIAL_MD: &str = include_str!("../../../study/ENERGY_GEOSPATIAL.md");
+const STUDY_HEALTH_INFORMATICS_MD: &str = include_str!("../../../study/HEALTH_INFORMATICS.md");
+const STUDY_EDUCATION_HCI_MD: &str = include_str!("../../../study/EDUCATION_HCI.md");
+const STUDY_ARCHITECTURE_PERFORMANCE_MD: &str = include_str!("../../../study/ARCHITECTURE_PERFORMANCE.md");
+const STUDY_POST_QUANTUM_CRYPTO_MD: &str = include_str!("../../../study/POST_QUANTUM_CRYPTO.md");
+const STUDY_FORMAL_METHODS_MD: &str = include_str!("../../../study/FORMAL_METHODS.md");
+const STUDY_CHEMISTRY_MATERIALS_MD: &str = include_str!("../../../study/CHEMISTRY_MATERIALS.md");
+const STUDY_ECONOMICS_GAME_THEORY_MD: &str = include_str!("../../../study/ECONOMICS_GAME_THEORY.md");
+const STUDY_NLP_KNOWLEDGE_MD: &str = include_str!("../../../study/NLP_KNOWLEDGE.md");
+
+
 const LABS_JSON: &str = include_str!("../../../ml-labs/labs.json");
 const LABS_CRASH_JSON: &str = include_str!("../../../labs/labs.json");
 
@@ -178,6 +198,24 @@ const ARTICLE_CATEGORIES: &[&str] = &[
     "cs-theory",
     "systems",
     "rust",
+    "finance",
+    "physics",
+    "math",
+    "bioinformatics",
+    "cloud",
+    "data-engineering",
+    "graphics",
+    "hardware",
+    "aerospace",
+    "energy",
+    "health",
+    "education",
+    "architecture",
+    "pqc",
+    "formal-methods",
+    "chemistry",
+    "economics",
+    "nlp",
 ];
 
 pub struct Article {
@@ -505,6 +543,150 @@ pub fn articles() -> &'static [Article] {
                 tags: &["testing", "fuzzing", "property-based", "verification", "tla-plus", "kani", "loom", "ci"],
                 content: include_str!("../../../catalogue/primers/28_testing_and_verification.md"),
             },
+            Article {
+                id: "primer-finance",
+                category: "finance",
+                title: "Finance & Quantitative Systems: Market Microstructure, Derivatives & Risk Engineering",
+                subtitle: "Order books, matching engines, fixed income, option pricing, portfolio optimization, VaR and optimal execution in Rust",
+                tags: &["finance", "quant", "trading", "derivatives", "risk", "market-microstructure", "rust"],
+                content: include_str!("../../../catalogue/primers/29_finance_quantitative_systems.md"),
+            },
+            Article {
+                id: "primer-physics",
+                category: "physics",
+                title: "Physics & Scientific Simulation: Numerical Methods, Mechanics & Quantum Computing",
+                subtitle: "From ODE integrators and N-body/MD to PDEs, Monte Carlo, spectral methods and quantum circuit simulation",
+                tags: &["physics", "simulation", "numerics", "pde", "monte-carlo", "quantum", "rust"],
+                content: include_str!("../../../catalogue/primers/30_physics_scientific_simulation.md"),
+            },
+            Article {
+                id: "primer-math",
+                category: "math",
+                title: "Mathematics & Numerical Computing: Linear Algebra, Number Theory & Optimization",
+                subtitle: "Floating-point numerics, matrix factorizations, Krylov methods, FFT/NTT, factorization, optimization and verifying math software",
+                tags: &["math", "numerics", "linear-algebra", "number-theory", "optimization", "fft", "rust"],
+                content: include_str!("../../../catalogue/primers/31_mathematics_numerical_computing.md"),
+            },
+            Article {
+                id: "primer-bioinformatics",
+                category: "bioinformatics",
+                title: "Bioinformatics & Computational Biology: Sequences, Genomics & Biological Data",
+                subtitle: "Alignment, indexes, assembly, variants, phylogenetics, omics data formats and performant Rust pipelines",
+                tags: &["bioinformatics", "genomics", "sequences", "alignment", "rust", "data"],
+                content: include_str!("../../../catalogue/primers/32_bioinformatics_computational_biology.md"),
+            },
+            Article {
+                id: "primer-cloud",
+                category: "cloud",
+                title: "Cloud, DevOps & Platform Engineering: Infrastructure, Observability & Reliability",
+                subtitle: "Containers, Kubernetes, IaC, CI/CD, SLOs, telemetry, supply-chain security and Rust-based platform tooling",
+                tags: &["cloud", "devops", "sre", "kubernetes", "observability", "ci-cd", "rust"],
+                content: include_str!("../../../catalogue/primers/33_cloud_devops_platform_engineering.md"),
+            },
+            Article {
+                id: "primer-data-engineering",
+                category: "data-engineering",
+                title: "Data Engineering & Analytics: Pipelines, Warehouses, Streams & Query Engines",
+                subtitle: "Batch and stream processing, columnar formats, lakehouses, CDC, query planning, data quality and Rust engines",
+                tags: &["data-engineering", "analytics", "parquet", "arrow", "streaming", "sql", "rust"],
+                content: include_str!("../../../catalogue/primers/34_data_engineering_analytics.md"),
+            },
+            Article {
+                id: "primer-graphics-audio",
+                category: "graphics",
+                title: "Graphics, Game Development & Audio: Rendering, Simulation & Real-Time Creative Coding",
+                subtitle: "Transforms, rasterization and ray tracing, wgpu/WASM, ECS game loops, physics, animation, DSP and synthesis",
+                tags: &["graphics", "gamedev", "audio", "dsp", "wgpu", "wasm", "rust"],
+                content: include_str!("../../../catalogue/primers/35_graphics_game_audio_creative.md"),
+            },
+            Article {
+                id: "primer-hardware-eda",
+                category: "hardware",
+                title: "Hardware, EDA & Chip Design: From RTL and Verification to Embedded Silicon",
+                subtitle: "Digital logic, RTL/HDL, simulation and verification, FPGA/ASIC flow, timing/power, RISC-V and hardware DSLs in Rust",
+                tags: &["hardware", "eda", "chip-design", "rtl", "fpga", "verification", "rust"],
+                content: include_str!("../../../catalogue/primers/36_hardware_eda_chip_design.md"),
+            },
+            Article {
+                id: "primer-aerospace-control",
+                category: "aerospace",
+                title: "Aerospace, Automotive & Control Systems: Dynamics, Estimation, Guidance & Safety-Critical Software",
+                subtitle: "Rigid-body dynamics, PID/LQR/MPC, Kalman filtering, sensor fusion, ROS 2, ISO 26262, DO-178C and Rust safety",
+                tags: &["aerospace", "automotive", "control", "robotics", "estimation", "safety-critical", "rust"],
+                content: include_str!("../../../catalogue/primers/37_aerospace_automotive_control.md"),
+            },
+            Article {
+                id: "primer-energy-geospatial",
+                category: "energy",
+                title: "Energy, Climate & Geospatial Computing: Grids, Weather, GIS & Sustainability",
+                subtitle: "Power flow and grid optimization, energy storage, climate and weather data, raster/vector GIS, spatial indexes and Rust tooling",
+                tags: &["energy", "climate", "geospatial", "gis", "weather", "optimization", "rust"],
+                content: include_str!("../../../catalogue/primers/38_energy_climate_geospatial.md"),
+            },
+            Article {
+                id: "primer-health-informatics",
+                category: "health",
+                title: "Healthcare, Medicine & Health Informatics: Clinical Data, Imaging, Signals & Safer Software",
+                subtitle: "FHIR/HL7, DICOM imaging, EHR pipelines, ECG/EEG signal processing, privacy, medical-device standards and validated Rust software",
+                tags: &["health", "medical", "informatics", "fhir", "dicom", "privacy", "rust"],
+                content: include_str!("../../../catalogue/primers/39_healthcare_medical_informatics.md"),
+            },
+            Article {
+                id: "primer-education-hci",
+                category: "education",
+                title: "Education, Accessibility & Human-Computer Interaction: Learning Systems, Assistive Tech & Ethical Interfaces",
+                subtitle: "Learning science, spaced repetition, item response theory, WCAG/ARIA, i18n, interface design, evaluation methods and Rust UI tooling",
+                tags: &["education", "accessibility", "a11y", "hci", "wcag", "i18n", "rust"],
+                content: include_str!("../../../catalogue/primers/40_education_accessibility_hci.md"),
+            },
+            Article {
+                id: "primer-architecture",
+                category: "architecture",
+                title: "Computer Architecture & Systems Performance: From Transistors to Profiling",
+                subtitle: "Pipelines, caches, memory models, profiling, benchmarking, and performance engineering in Rust",
+                tags: &["architecture", "performance", "cpu", "caches", "profiling", "benchmarking", "rust"],
+                content: include_str!("../../../catalogue/primers/41_computer_architecture_performance.md"),
+            },
+            Article {
+                id: "primer-pqc",
+                category: "pqc",
+                title: "Post-Quantum Cryptography & Cryptographic Engineering: Lattices, Hashes, Codes & Migration",
+                subtitle: "Quantum threats, ML-KEM/ML-DSA/SLH-DSA, hybrid protocols, constant-time Rust and crypto-agility",
+                tags: &["pqc", "cryptography", "lattice", "ml-kem", "ml-dsa", "side-channel", "rust"],
+                content: include_str!("../../../catalogue/primers/42_post_quantum_cryptography.md"),
+            },
+            Article {
+                id: "primer-formal-methods",
+                category: "formal-methods",
+                title: "Formal Methods & Programming Language Theory: Proofs, Types, Model Checking & Verified Rust",
+                subtitle: "Semantics, types, SAT/SMT, temporal logic, abstract interpretation, Kani, Verus, TLA+ and proof assistants",
+                tags: &["formal-methods", "types", "smt", "model-checking", "verification", "rust"],
+                content: include_str!("../../../catalogue/primers/43_formal_methods_pl_theory.md"),
+            },
+            Article {
+                id: "primer-chemistry",
+                category: "chemistry",
+                title: "Chemistry, Materials & Molecular Computing: Simulation, Cheminformatics & Discovery",
+                subtitle: "Quantum chemistry, MD, thermodynamics, kinetics, cheminformatics, crystallography and materials informatics",
+                tags: &["chemistry", "materials", "quantum-chemistry", "molecular-dynamics", "cheminformatics", "rust"],
+                content: include_str!("../../../catalogue/primers/44_chemistry_materials_molecular.md"),
+            },
+            Article {
+                id: "primer-economics",
+                category: "economics",
+                title: "Economics, Game Theory & Mechanism Design: Markets, Incentives & Computational Economics",
+                subtitle: "Microeconomics, Nash equilibria, auctions, matching, mechanism design, econometrics and simulations",
+                tags: &["economics", "game-theory", "mechanism-design", "auctions", "causal-inference", "rust"],
+                content: include_str!("../../../catalogue/primers/45_economics_game_theory_mechanism.md"),
+            },
+            Article {
+                id: "primer-nlp",
+                category: "nlp",
+                title: "Linguistics, NLP & Knowledge Systems: Language, Retrieval, Parsing & Graphs",
+                subtitle: "Linguistics foundations, tokenization, IR/BM25, parsing, embeddings, knowledge graphs and Rust NLP tooling",
+                tags: &["nlp", "linguistics", "information-retrieval", "bm25", "knowledge-graph", "rdf", "rust"],
+                content: include_str!("../../../catalogue/primers/46_linguistics_nlp_knowledge.md"),
+            },
         ]
     })
 }
@@ -704,10 +886,120 @@ fn study_banks() -> Vec<StudyBank> {
             description: "Test design, property tests, fuzzing, loom, deterministic simulation, mutation testing and formal methods",
             cards: parse_questions(STUDY_TESTING_MD, "testing-questions"),
         },
+
+        StudyBank {
+            id: "finance",
+            label: "Finance & Quantitative Systems",
+            description: "Order books, derivatives, fixed income, portfolio optimization, VaR/ES, GARCH and optimal execution",
+            cards: parse_questions(STUDY_FINANCE_MD, "finance-cards"),
+        },
+        StudyBank {
+            id: "physics",
+            label: "Physics & Scientific Simulation",
+            description: "Integrators, N-body/MD, Ising Monte Carlo, lattice Boltzmann, spectral Schrödinger and quantum circuits",
+            cards: parse_questions(STUDY_PHYSICS_MD, "physics-cards"),
+        },
+        StudyBank {
+            id: "math",
+            label: "Mathematics & Numerical Computing",
+            description: "Floating point, factorizations, Krylov solvers, FFT/NTT, number theory, optimization and geometry",
+            cards: parse_questions(STUDY_MATH_MD, "math-cards"),
+        },
+        StudyBank {
+            id: "bioinformatics",
+            label: "Bioinformatics & Computational Biology",
+            description: "Sequence formats, alignment, FM-index, de Bruijn assembly, variants, phylogenetics and omics",
+            cards: parse_questions(STUDY_BIOINFORMATICS_MD, "bioinformatics-cards"),
+        },
+        StudyBank {
+            id: "cloud-devops",
+            label: "Cloud, DevOps & Platform Engineering",
+            description: "Containers, Kubernetes, IaC, progressive delivery, SRE, observability and supply-chain security",
+            cards: parse_questions(STUDY_CLOUD_DEVOPS_MD, "cloud-devops-cards"),
+        },
+        StudyBank {
+            id: "data-engineering",
+            label: "Data Engineering & Analytics",
+            description: "Columnar formats, lakehouses, streaming semantics, CDC, query planning and data quality",
+            cards: parse_questions(STUDY_DATA_ENGINEERING_MD, "data-engineering-cards"),
+        },
+        StudyBank {
+            id: "graphics-audio",
+            label: "Graphics, Game Development & Audio",
+            description: "Transforms, rasterization/ray tracing, wgpu/WASM, ECS, physics, animation and DSP",
+            cards: parse_questions(STUDY_GRAPHICS_AUDIO_MD, "graphics-audio-cards"),
+        },
+        StudyBank {
+            id: "hardware-eda",
+            label: "Hardware, EDA & Chip Design",
+            description: "Logic, RTL, verification, synthesis/P&R, timing/power, FPGA/ASIC, RISC-V and Rust HDLs",
+            cards: parse_questions(STUDY_HARDWARE_EDA_MD, "hardware-eda-cards"),
+        },
+        StudyBank {
+            id: "aerospace-control",
+            label: "Aerospace, Automotive & Control Systems",
+            description: "Dynamics, PID/LQR/MPC, Kalman filtering, ROS 2, functional safety and embedded Rust",
+            cards: parse_questions(STUDY_AEROSPACE_CONTROL_MD, "aerospace-control-cards"),
+        },
+        StudyBank {
+            id: "energy-geospatial",
+            label: "Energy, Climate & Geospatial Computing",
+            description: "Power flow and OPF, unit commitment, climate data, GIS/CRS, spatial indexes and remote sensing",
+            cards: parse_questions(STUDY_ENERGY_GEOSPATIAL_MD, "energy-geospatial-cards"),
+        },
+        StudyBank {
+            id: "health-informatics",
+            label: "Healthcare, Medicine & Health Informatics",
+            description: "FHIR/HL7, DICOM imaging, biosignals, privacy/de-identification, medical-device standards and Rust crates",
+            cards: parse_questions(STUDY_HEALTH_INFORMATICS_MD, "health-informatics-cards"),
+        },
+        StudyBank {
+            id: "education-hci",
+            label: "Education, Accessibility & HCI",
+            description: "Learning science, spaced repetition, IRT, WCAG/ARIA, i18n, usability evaluation and Rust UI tooling",
+            cards: parse_questions(STUDY_EDUCATION_HCI_MD, "education-hci-cards"),
+        },
+
+        StudyBank {
+            id: "architecture",
+            label: "Computer Architecture & Performance",
+            description: "Pipelines, caches, memory ordering, profiling, benchmarks, and Rust optimization",
+            cards: parse_questions(STUDY_ARCHITECTURE_PERFORMANCE_MD, "architecture-cards"),
+        },
+        StudyBank {
+            id: "pqc",
+            label: "Post-Quantum Cryptography",
+            description: "Quantum threats, LWE/lattices, ML-KEM/ML-DSA/SLH-DSA, hybrid migration and constant-time Rust",
+            cards: parse_questions(STUDY_POST_QUANTUM_CRYPTO_MD, "pqc-cards"),
+        },
+        StudyBank {
+            id: "formal-methods",
+            label: "Formal Methods & PL Theory",
+            description: "Semantics, types, SAT/SMT, temporal logic, Kani, Verus, TLA+ and proof assistants",
+            cards: parse_questions(STUDY_FORMAL_METHODS_MD, "formal-methods-cards"),
+        },
+        StudyBank {
+            id: "chemistry",
+            label: "Chemistry, Materials & Molecular Computing",
+            description: "Stoichiometry, quantum chemistry, MD, thermodynamics, kinetics, cheminformatics and materials",
+            cards: parse_questions(STUDY_CHEMISTRY_MATERIALS_MD, "chemistry-cards"),
+        },
+        StudyBank {
+            id: "economics",
+            label: "Economics, Game Theory & Mechanism Design",
+            description: "Microeconomics, Nash equilibria, auctions, matching, mechanism design, causality and simulations",
+            cards: parse_questions(STUDY_ECONOMICS_GAME_THEORY_MD, "economics-cards"),
+        },
+        StudyBank {
+            id: "nlp",
+            label: "Linguistics, NLP & Knowledge Graphs",
+            description: "Linguistics, tokenization, BM25/IR, parsing, embeddings, RDF/SPARQL and knowledge graphs",
+            cards: parse_questions(STUDY_NLP_KNOWLEDGE_MD, "nlp-cards"),
+        },
         StudyBank {
             id: "catalogue",
-            label: "200-Project Catalogue",
-            description: "Q&A + flashcards from the 200-project master catalogue",
+            label: "260-Project Catalogue",
+            description: "Q&A + flashcards from the 260-project master catalogue",
             cards: {
                 let mut c = parse_questions(CATALOGUE_QUESTIONS_MD, "catalogue-questions");
                 c.extend(parse_table_cards(
@@ -1041,7 +1333,7 @@ mod tests {
     #[test]
     fn catalogue_embeds_all_200_projects_and_files() {
         let all = projects();
-        assert_eq!(all.len(), 200);
+        assert_eq!(all.len(), 260);
         for p in all {
             assert!(
                 !embedded_file(&p.template).unwrap_or("").is_empty(),
@@ -1064,7 +1356,7 @@ mod tests {
     #[test]
     fn project_api_returns_metadata_and_files() {
         let projects = call(json!({"action":"projects"}));
-        assert_eq!(projects["projects"].as_array().unwrap().len(), 200);
+        assert_eq!(projects["projects"].as_array().unwrap().len(), 260);
         let detail = call(json!({"action":"project","code":"0.01"}));
         let p = &detail["project"];
         assert_eq!(p["code"], "0.01");
@@ -1077,7 +1369,7 @@ mod tests {
     #[test]
     fn articles_cards_and_references_are_embedded() {
         let articles = call(json!({"action":"articles"}));
-        assert_eq!(articles["articles"].as_array().unwrap().len(), 39);
+        assert_eq!(articles["articles"].as_array().unwrap().len(), 57);
         let foundations = articles["articles"]
             .as_array()
             .unwrap()
@@ -1098,6 +1390,24 @@ mod tests {
             "databases",
             "security",
             "testing",
+            "finance",
+            "physics",
+            "math",
+            "bioinformatics",
+            "cloud",
+            "data-engineering",
+            "graphics",
+            "hardware",
+            "aerospace",
+            "energy",
+            "health",
+            "education",
+            "architecture",
+            "pqc",
+            "formal-methods",
+            "chemistry",
+            "economics",
+            "nlp",
         ] {
             assert!(
                 articles["articles"]
@@ -1115,7 +1425,7 @@ mod tests {
         }
         let cards = call(json!({"action":"cards"}));
         let banks = cards["banks"].as_array().unwrap();
-        assert_eq!(banks.len(), 19);
+        assert_eq!(banks.len(), 37);
         assert!(banks
             .iter()
             .all(|b| !b["cards"].as_array().unwrap().is_empty()));
@@ -1134,23 +1444,41 @@ mod tests {
             "databases",
             "security",
             "testing",
+            "finance",
+            "physics",
+            "math",
+            "bioinformatics",
+            "cloud-devops",
+            "data-engineering",
+            "graphics-audio",
+            "hardware-eda",
+            "aerospace-control",
+            "energy-geospatial",
+            "health-informatics",
+            "education-hci",
+            "architecture",
+            "pqc",
+            "formal-methods",
+            "chemistry",
+            "economics",
+            "nlp",
         ] {
             assert!(banks.iter().any(|b| b["id"] == id), "missing bank {id}");
         }
         let meta = call(json!({"action":"meta"}));
-        assert_eq!(meta["article_count"], 39);
-        assert_eq!(meta["lab_count"], 34);
+        assert_eq!(meta["article_count"], 57);
+        assert_eq!(meta["lab_count"], 52);
         let total_cards: usize = meta["study_banks"]
             .as_array()
             .unwrap()
             .iter()
             .map(|b| b["count"].as_u64().unwrap() as usize)
             .sum();
-        assert_eq!(total_cards, 720);
+        assert_eq!(total_cards, 1203);
         let labs = call(json!({"action":"labs"}));
-        assert_eq!(labs["labs"].as_array().unwrap().len(), 34);
-        assert_eq!(labs["tracks"].as_array().unwrap().len(), 6);
-        assert_eq!(labs["crates"].as_array().unwrap().len(), 5);
+        assert_eq!(labs["labs"].as_array().unwrap().len(), 52);
+        assert_eq!(labs["tracks"].as_array().unwrap().len(), 11);
+        assert_eq!(labs["crates"].as_array().unwrap().len(), 14);
         assert!(labs["labs"]
             .as_array()
             .unwrap()
@@ -1167,7 +1495,7 @@ mod tests {
             .iter()
             .map(|c| c["entries"].as_array().unwrap().len())
             .sum();
-        assert!(total >= 440, "only {total} references");
+        assert!(total >= 547, "only {total} references");
     }
 
     #[test]

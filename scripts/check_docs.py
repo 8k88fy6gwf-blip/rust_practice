@@ -362,8 +362,8 @@ def check_catalogue() -> None:
         return
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     projects = manifest.get("projects", [])
-    if len(projects) != 200:
-        fail(f"catalogue manifest expected 200 projects, found {len(projects)}")
+    if len(projects) != 260:
+        fail(f"catalogue manifest expected 260 projects, found {len(projects)}")
     seen = set()
     tier_counts: dict[str, int] = {}
     for p in projects:
@@ -390,7 +390,7 @@ def check_catalogue() -> None:
         "tier5": 20,
         "tier_god": 20,
         "lc": 20,
-        "alg": 40,
+        "alg": 100,
     }
     if tier_counts != expected_tiers:
         fail(f"catalogue tier counts wrong: {tier_counts}")

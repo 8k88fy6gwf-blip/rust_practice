@@ -1,6 +1,6 @@
-# Algorithms Hall of Fame — 40 Landmark Algorithms
+# Algorithms Hall of Fame — 100 Landmark Algorithms
 
-Re-implement the 40 most influential algorithms in computing history—from Dijkstra and Timsort to Zstd, ChaCha20, SHA-256, FlashAttention, Paxos, Myers Diff, DLX, and SwissTable.
+Re-implement the 100 most influential algorithms in computing—from Dijkstra, Timsort, Zstd and ChaCha20 to SwissTable, Raft, Black-Scholes, Barnes-Hut, quantum simulation, scrypt, SAH BVH and job-shop optimization, spanning core CS, systems, finance, physics, numerical math, ML, bioinformatics and operations research.
 
 > **Grader quick commands:** `./catalogue/project_grader/pgrade list --tier alg` · `./catalogue/project_grader/pgrade init --tier alg` · `./catalogue/project_grader/pgrade grade --tier alg`
 
@@ -50,6 +50,66 @@ Back to [Master Catalogue Hub](../README.md) · [Hints](../HINTS.md) · [Exercis
 | `ALG-38` | [Earley & CYK General Context-Free Parsers](#alg-38-earley-cyk-general-context-free) | Earley state-set prediction/scanning/completion, Chomsky Normal Form conversion, and packed shared parse forests (SPPF). | std only | [template](../templates/alg/alg_38_earley_cyk_general_context_free.rs) · [tests](../tests/alg/alg_38_earley_cyk_general_context_free.rs) · [solution](../solutions/alg/alg_38_earley_cyk_general_context_free.rs) |
 | `ALG-39` | [Hindley-Milner Type Inference (Algorithm W)](#alg-39-hindley-milner-type-inference) | Union-find type-variable unification, occurs-check cycle prevention, and let-generalization / instantiation. | std only | [template](../templates/alg/alg_39_hindley_milner_type_inference.rs) · [tests](../tests/alg/alg_39_hindley_milner_type_inference.rs) · [solution](../solutions/alg/alg_39_hindley_milner_type_inference.rs) |
 | `ALG-40` | [Robin Hood Hashing & SwissTable (hashbrown)](#alg-40-robin-hood-hashing-swisstable) | H1/H2 hash splitting, SIMD group matching (movemask), tombstone-free deletion, and cache-line alignment. | std, wide | [template](../templates/alg/alg_40_robin_hood_hashing_swisstable.rs) · [tests](../tests/alg/alg_40_robin_hood_hashing_swisstable.rs) · [solution](../solutions/alg/alg_40_robin_hood_hashing_swisstable.rs) |
+| `ALG-41` | [HyperLogLog & Flajolet-Martin Cardinality Sketches](#alg-41-hyperloglog-flajolet-martin-cardinality-sketches) | HyperLogLog registers, harmonic-mean estimator, linear counting, mergeability. | std only | [template](../templates/alg/alg_41_hyperloglog_flajolet_martin_cardinality.rs) · [tests](../tests/alg/alg_41_hyperloglog_flajolet_martin_cardinality.rs) · [solution](../solutions/alg/alg_41_hyperloglog_flajolet_martin_cardinality.rs) |
+| `ALG-42` | [Count-Min Sketch & Misra-Gries Heavy Hitters](#alg-42-count-min-sketch-misra-gries-heavy-hitters) | Count-Min Sketch, Misra-Gries, heavy hitters, turnstile/stream updates. | std only | [template](../templates/alg/alg_42_count_min_sketch_misra_gries_heavy_hitters.rs) · [tests](../tests/alg/alg_42_count_min_sketch_misra_gries_heavy_hitters.rs) · [solution](../solutions/alg/alg_42_count_min_sketch_misra_gries_heavy_hitters.rs) |
+| `ALG-43` | [Cuckoo Hashing & Hopscotch Hashing](#alg-43-cuckoo-hashing-hopscotch-hashing) | Two-hash cuckoo tables, eviction chains, rehash, hopscotch neighborhoods, displacement. | std only | [template](../templates/alg/alg_43_cuckoo_hashing_hopscotch_hashing.rs) · [tests](../tests/alg/alg_43_cuckoo_hashing_hopscotch_hashing.rs) · [solution](../solutions/alg/alg_43_cuckoo_hashing_hopscotch_hashing.rs) |
+| `ALG-44` | [Wavelet Tree & Range Quantile Index](#alg-44-wavelet-tree-range-quantile-index) | Wavelet matrix, rank/select, range quantile, stable partitioning. | std only | [template](../templates/alg/alg_44_wavelet_tree_range_quantile_index.rs) · [tests](../tests/alg/alg_44_wavelet_tree_range_quantile_index.rs) · [solution](../solutions/alg/alg_44_wavelet_tree_range_quantile_index.rs) |
+| `ALG-45` | [MinHash & SimHash Near-Duplicate Detection](#alg-45-minhash-simhash-near-duplicate-detection) | MinHash, Jaccard estimation, SimHash, Hamming distance, LSH bands. | std only | [template](../templates/alg/alg_45_minhash_simhash_near_duplicate.rs) · [tests](../tests/alg/alg_45_minhash_simhash_near_duplicate.rs) · [solution](../solutions/alg/alg_45_minhash_simhash_near_duplicate.rs) |
+| `ALG-46` | [t-digest & Reservoir Sampling Quantile Sketches](#alg-46-t-digest-reservoir-sampling-quantile-sketches) | Reservoir sampling, LCG, centroid merging, quantile estimation, mergeable sketches. | std only | [template](../templates/alg/alg_46_t_digest_reservoir_quantile_sketches.rs) · [tests](../tests/alg/alg_46_t_digest_reservoir_quantile_sketches.rs) · [solution](../solutions/alg/alg_46_t_digest_reservoir_quantile_sketches.rs) |
+| `ALG-47` | [Dinic & Push-Relabel Max Flow](#alg-47-dinic-push-relabel-max-flow) | Residual networks, BFS level graph, blocking flow, push-relabel, min-cut. | std only | [template](../templates/alg/alg_47_dinic_push_relabel_max_flow.rs) · [tests](../tests/alg/alg_47_dinic_push_relabel_max_flow.rs) · [solution](../solutions/alg/alg_47_dinic_push_relabel_max_flow.rs) |
+| `ALG-48` | [Min-Cost Max-Flow (Successive Shortest Paths)](#alg-48-min-cost-max-flow-successive-shortest-paths) | Residual costs, shortest augmenting paths, negative edges, flow decomposition. | std only | [template](../templates/alg/alg_48_min_cost_max_flow_successive_shortest_path.rs) · [tests](../tests/alg/alg_48_min_cost_max_flow_successive_shortest_path.rs) · [solution](../solutions/alg/alg_48_min_cost_max_flow_successive_shortest_path.rs) |
+| `ALG-49` | [Link-Cut Tree & Heavy-Light Decomposition](#alg-49-link-cut-tree-heavy-light-decomposition) | Heavy-light decomposition, LCA, splay trees, link-cut trees, dynamic forests. | std only | [template](../templates/alg/alg_49_link_cut_tree_heavy_light_decomposition.rs) · [tests](../tests/alg/alg_49_link_cut_tree_heavy_light_decomposition.rs) · [solution](../solutions/alg/alg_49_link_cut_tree_heavy_light_decomposition.rs) |
+| `ALG-50` | [Dominator Tree & Lengauer-Tarjan](#alg-50-dominator-tree-lengauer-tarjan) | Dominators, reverse postorder, idom intersection, dominance frontiers, CFG analysis. | std only | [template](../templates/alg/alg_50_dominator_tree_lengauer_tarjan.rs) · [tests](../tests/alg/alg_50_dominator_tree_lengauer_tarjan.rs) · [solution](../solutions/alg/alg_50_dominator_tree_lengauer_tarjan.rs) |
+| `ALG-51` | [Gale-Shapley Stable Matching & Deferred Acceptance](#alg-51-gale-shapley-stable-matching-deferred-acceptance) | Stable marriage, deferred acceptance, blocking pairs, lattice structure. | std only | [template](../templates/alg/alg_51_gale_shapley_stable_matching_deferred_acceptance.rs) · [tests](../tests/alg/alg_51_gale_shapley_stable_matching_deferred_acceptance.rs) · [solution](../solutions/alg/alg_51_gale_shapley_stable_matching_deferred_acceptance.rs) |
+| `ALG-52` | [Simulated Annealing & Genetic Algorithm Metaheuristics](#alg-52-simulated-annealing-genetic-algorithm-metaheuristics) | Metropolis acceptance, cooling schedules, tournament selection, crossover, mutation, elitism. | std only | [template](../templates/alg/alg_52_simulated_annealing_genetic_algorithm.rs) · [tests](../tests/alg/alg_52_simulated_annealing_genetic_algorithm.rs) · [solution](../solutions/alg/alg_52_simulated_annealing_genetic_algorithm.rs) |
+| `ALG-53` | [Suffix Automaton & Eertree Palindromic Tree](#alg-53-suffix-automaton-eertree-palindromic-tree) | Suffix automaton, occurrence propagation, longest common substring, palindromic tree, suffix links. | std only | [template](../templates/alg/alg_53_suffix_automaton_eertree_palindromic_tree.rs) · [tests](../tests/alg/alg_53_suffix_automaton_eertree_palindromic_tree.rs) · [solution](../solutions/alg/alg_53_suffix_automaton_eertree_palindromic_tree.rs) |
+| `ALG-54` | [Rope, Piece Table & Gap Buffer Text Editors](#alg-54-rope-piece-table-gap-buffer-text-editors) | Rope concatenation/split, piece tables, gap buffers, text editing operations. | std only | [template](../templates/alg/alg_54_rope_piece_table_gap_buffer.rs) · [tests](../tests/alg/alg_54_rope_piece_table_gap_buffer.rs) · [solution](../solutions/alg/alg_54_rope_piece_table_gap_buffer.rs) |
+| `ALG-55` | [Graph-Coloring Register Allocator](#alg-55-graph-coloring-register-allocator) | Interference graphs, live ranges, K-coloring, simplify/select, spill heuristics. | std only | [template](../templates/alg/alg_55_graph_coloring_register_allocation.rs) · [tests](../tests/alg/alg_55_graph_coloring_register_allocation.rs) · [solution](../solutions/alg/alg_55_graph_coloring_register_allocation.rs) |
+| `ALG-56` | [Arithmetic Coder & rANS Entropy Coding](#alg-56-arithmetic-coder-rans-entropy-coding) | Arithmetic coding, E1/E2/E3 renormalization, pending bits, rANS state, frequency normalization. | std only | [template](../templates/alg/alg_56_arithmetic_coder_rans_entropy_coding.rs) · [tests](../tests/alg/alg_56_arithmetic_coder_rans_entropy_coding.rs) · [solution](../solutions/alg/alg_56_arithmetic_coder_rans_entropy_coding.rs) |
+| `ALG-57` | [Merkle DAG & Content-Addressed Storage](#alg-57-merkle-dag-content-addressed-storage) | SHA-256, content addressing, Merkle DAG, chunking, deduplication, tamper detection. | std only | [template](../templates/alg/alg_57_merkle_dag_content_addressed_storage.rs) · [tests](../tests/alg/alg_57_merkle_dag_content_addressed_storage.rs) · [solution](../solutions/alg/alg_57_merkle_dag_content_addressed_storage.rs) |
+| `ALG-58` | [Raft Leader Election & Log Replication](#alg-58-raft-leader-election-log-replication) | Terms, leader election, log matching property, commit index, failover, deterministic simulation. | std only | [template](../templates/alg/alg_58_raft_leader_election_log_replication.rs) · [tests](../tests/alg/alg_58_raft_leader_election_log_replication.rs) · [solution](../solutions/alg/alg_58_raft_leader_election_log_replication.rs) |
+| `ALG-59` | [Black-Scholes-Merton Pricing & Greeks](#alg-59-black-scholes-merton-pricing-greeks) | Normal CDF/PDF, continuous dividend yield, put-call parity, option Greeks, edge cases. | std only | [template](../templates/alg/alg_59_black_scholes_merton_greeks.rs) · [tests](../tests/alg/alg_59_black_scholes_merton_greeks.rs) · [solution](../solutions/alg/alg_59_black_scholes_merton_greeks.rs) |
+| `ALG-60` | [Binomial & Trinomial American Option Pricing](#alg-60-binomial-trinomial-american-option-pricing) | CRR tree, trinomial lattice, early exercise, risk-neutral probabilities, implied volatility. | std only | [template](../templates/alg/alg_60_binomial_trinomial_american_options.rs) · [tests](../tests/alg/alg_60_binomial_trinomial_american_options.rs) · [solution](../solutions/alg/alg_60_binomial_trinomial_american_options.rs) |
+| `ALG-61` | [Yield Curve Bootstrapping & Nelson-Siegel-Svensson](#alg-61-yield-curve-bootstrapping-nelson-siegel-svensson) | Bootstrapping, log-linear discount interpolation, par swap repricing, NSS curve fitting. | std only | [template](../templates/alg/alg_61_yield_curve_bootstrapping_nelson_siegel.rs) · [tests](../tests/alg/alg_61_yield_curve_bootstrapping_nelson_siegel.rs) · [solution](../solutions/alg/alg_61_yield_curve_bootstrapping_nelson_siegel.rs) |
+| `ALG-62` | [Markowitz Mean-Variance Optimization & Risk Parity](#alg-62-markowitz-mean-variance-optimization-risk-parity) | Covariance estimation, simplex projection, minimum variance, tangency portfolio, risk parity. | std only | [template](../templates/alg/alg_62_markowitz_mean_variance_risk_parity.rs) · [tests](../tests/alg/alg_62_markowitz_mean_variance_risk_parity.rs) · [solution](../solutions/alg/alg_62_markowitz_mean_variance_risk_parity.rs) |
+| `ALG-63` | [Value-at-Risk, Expected Shortfall & GARCH Volatility](#alg-63-value-at-risk-expected-shortfall-garch-volatility) | VaR, Expected Shortfall, coherence, EWMA, GARCH(1,1), maximum likelihood, volatility clustering. | std only | [template](../templates/alg/alg_63_value_at_risk_expected_shortfall_garch.rs) · [tests](../tests/alg/alg_63_value_at_risk_expected_shortfall_garch.rs) · [solution](../solutions/alg/alg_63_value_at_risk_expected_shortfall_garch.rs) |
+| `ALG-64` | [Almgren-Chriss Optimal Execution](#alg-64-almgren-chriss-optimal-execution) | Market impact, inventory trajectory, hyperbolic-sine solution, TWAP limit, efficient frontier. | std only | [template](../templates/alg/alg_64_almgren_chriss_optimal_execution.rs) · [tests](../tests/alg/alg_64_almgren_chriss_optimal_execution.rs) · [solution](../solutions/alg/alg_64_almgren_chriss_optimal_execution.rs) |
+| `ALG-65` | [Barnes-Hut N-Body & Velocity Verlet](#alg-65-barnes-hut-n-body-velocity-verlet) | Velocity Verlet, octree quadrupole approximation, center of mass, energy/momentum diagnostics. | std only | [template](../templates/alg/alg_65_barnes_hut_n_body_verlet.rs) · [tests](../tests/alg/alg_65_barnes_hut_n_body_verlet.rs) · [solution](../solutions/alg/alg_65_barnes_hut_n_body_verlet.rs) |
+| `ALG-66` | [Lennard-Jones Molecular Dynamics & Thermostats](#alg-66-lennard-jones-molecular-dynamics-thermostats) | Lennard-Jones potential/force, minimum image convention, Velocity Verlet, Berendsen thermostat, temperature. | std only | [template](../templates/alg/alg_66_lennard_jones_molecular_dynamics.rs) · [tests](../tests/alg/alg_66_lennard_jones_molecular_dynamics.rs) · [solution](../solutions/alg/alg_66_lennard_jones_molecular_dynamics.rs) |
+| `ALG-67` | [Ising Model Metropolis & Wolff Cluster Monte Carlo](#alg-67-ising-model-metropolis-wolff-cluster-monte-carlo) | Ising Hamiltonian, detailed balance, Metropolis acceptance, Wolff cluster, phase transition. | std only | [template](../templates/alg/alg_67_ising_model_metropolis_wolff.rs) · [tests](../tests/alg/alg_67_ising_model_metropolis_wolff.rs) · [solution](../solutions/alg/alg_67_ising_model_metropolis_wolff.rs) |
+| `ALG-68` | [Lattice Boltzmann D2Q9 Fluid Solver](#alg-68-lattice-boltzmann-d2q9-fluid-solver) | D2Q9 lattice, BGK collision, equilibrium distributions, streaming, viscous decay, mass/momentum conservation. | std only | [template](../templates/alg/alg_68_lattice_boltzmann_d2q9_fluid_solver.rs) · [tests](../tests/alg/alg_68_lattice_boltzmann_d2q9_fluid_solver.rs) · [solution](../solutions/alg/alg_68_lattice_boltzmann_d2q9_fluid_solver.rs) |
+| `ALG-69` | [Split-Step Fourier Schrödinger & Spectral Solvers](#alg-69-split-step-fourier-schrdinger-spectral-solvers) | FFT, spectral differentiation, split-step operator splitting, norm conservation, wavepacket spreading. | std only | [template](../templates/alg/alg_69_split_step_fourier_schrodinger.rs) · [tests](../tests/alg/alg_69_split_step_fourier_schrodinger.rs) · [solution](../solutions/alg/alg_69_split_step_fourier_schrodinger.rs) |
+| `ALG-70` | [Quantum Statevector Circuit Simulator](#alg-70-quantum-statevector-circuit-simulator) | Qubits, statevector amplitudes, unitary gates, controlled gates, Born rule measurement, collapse. | std only | [template](../templates/alg/alg_70_quantum_statevector_circuit_simulator.rs) · [tests](../tests/alg/alg_70_quantum_statevector_circuit_simulator.rs) · [solution](../solutions/alg/alg_70_quantum_statevector_circuit_simulator.rs) |
+| `ALG-71` | [Conjugate Gradient & GMRES Krylov Solvers](#alg-71-conjugate-gradient-gmres-krylov-solvers) | Sparse matrix-vector products, preconditioned CG, Krylov subspace, Arnoldi, GMRES, Givens rotations. | std only | [template](../templates/alg/alg_71_conjugate_gradient_krylov_solvers.rs) · [tests](../tests/alg/alg_71_conjugate_gradient_krylov_solvers.rs) · [solution](../solutions/alg/alg_71_conjugate_gradient_krylov_solvers.rs) |
+| `ALG-72` | [QR Algorithm & Jacobi Eigensolver](#alg-72-qr-algorithm-jacobi-eigensolver) | Jacobi rotations, orthogonal similarity, shifted QR, Hessenberg/QR iteration, power iteration, inverse iteration. | std only | [template](../templates/alg/alg_72_eigenvalue_qr_jacobi_eigensolver.rs) · [tests](../tests/alg/alg_72_eigenvalue_qr_jacobi_eigensolver.rs) · [solution](../solutions/alg/alg_72_eigenvalue_qr_jacobi_eigensolver.rs) |
+| `ALG-73` | [Number-Theoretic Transform & Polynomial Arithmetic](#alg-73-number-theoretic-transform-polynomial-arithmetic) | Number-theoretic transform, primitive roots, convolution, polynomial division, Newton series inverse. | std only | [template](../templates/alg/alg_73_number_theoretic_transform_polynomials.rs) · [tests](../tests/alg/alg_73_number_theoretic_transform_polynomials.rs) · [solution](../solutions/alg/alg_73_number_theoretic_transform_polynomials.rs) |
+| `ALG-74` | [Pollard's Rho & Pollard's p-1 Factorization](#alg-74-pollards-rho-pollards-p-1-factorization) | Miller-Rabin bases, modular multiplication with u128, cycle detection, Brent rho, p-1 smoothness, trial division. | std only | [template](../templates/alg/alg_74_pollard_rho_p_minus_one_factorization.rs) · [tests](../tests/alg/alg_74_pollard_rho_p_minus_one_factorization.rs) · [solution](../solutions/alg/alg_74_pollard_rho_p_minus_one_factorization.rs) |
+| `ALG-75` | [Convex Hull, Rotating Calipers & Polygon Clipping](#alg-75-convex-hull-rotating-calipers-polygon-clipping) | Cross products, monotone chain, rotating calipers, diameter/width, polygon clipping, point-in-polygon. | std only | [template](../templates/alg/alg_75_convex_hull_rotating_calipers_clipping.rs) · [tests](../tests/alg/alg_75_convex_hull_rotating_calipers_clipping.rs) · [solution](../solutions/alg/alg_75_convex_hull_rotating_calipers_clipping.rs) |
+| `ALG-76` | [Aberth-Ehrlich Polynomial Root Finder](#alg-76-aberth-ehrlich-polynomial-root-finder) | Complex arithmetic, Horner scheme, Cauchy root bound, Aberth correction, simultaneous iteration. | std only | [template](../templates/alg/alg_76_aberth_polynomial_root_finder.rs) · [tests](../tests/alg/alg_76_aberth_polynomial_root_finder.rs) · [solution](../solutions/alg/alg_76_aberth_polynomial_root_finder.rs) |
+| `ALG-77` | [BPE, Unigram & WordPiece Tokenizers](#alg-77-bpe-unigram-wordpiece-tokenizers) | Subword tokenization, BPE merges, WordPiece continuation prefixes, Unigram language model, Viterbi. | std only | [template](../templates/alg/alg_77_bpe_unigram_wordpiece_tokenizers.rs) · [tests](../tests/alg/alg_77_bpe_unigram_wordpiece_tokenizers.rs) · [solution](../solutions/alg/alg_77_bpe_unigram_wordpiece_tokenizers.rs) |
+| `ALG-78` | [Word2Vec Skip-Gram & Negative Sampling](#alg-78-word2vec-skip-gram-negative-sampling) | Skip-gram, negative sampling, sigmoid/logistic gradients, subsampling, noise distribution, cosine similarity. | std only | [template](../templates/alg/alg_78_word2vec_skip_gram_negative_sampling.rs) · [tests](../tests/alg/alg_78_word2vec_skip_gram_negative_sampling.rs) · [solution](../solutions/alg/alg_78_word2vec_skip_gram_negative_sampling.rs) |
+| `ALG-79` | [Gaussian Process Regression & Kernel Ridge](#alg-79-gaussian-process-regression-kernel-ridge) | Kernels, positive-definite matrices, Cholesky decomposition, kernel ridge, GP posterior, marginal likelihood. | std only | [template](../templates/alg/alg_79_gaussian_process_kernel_ridge.rs) · [tests](../tests/alg/alg_79_gaussian_process_kernel_ridge.rs) · [solution](../solutions/alg/alg_79_gaussian_process_kernel_ridge.rs) |
+| `ALG-80` | [Apriori & FP-Growth Frequent Itemsets](#alg-80-apriori-fp-growth-frequent-itemsets) | Frequent itemsets, support/confidence/lift, Apriori pruning, FP-tree, conditional pattern base. | std only | [template](../templates/alg/alg_80_apriori_fp_growth_itemsets.rs) · [tests](../tests/alg/alg_80_apriori_fp_growth_itemsets.rs) · [solution](../solutions/alg/alg_80_apriori_fp_growth_itemsets.rs) |
+| `ALG-81` | [R-Tree & Hilbert Curve Spatial Indexing](#alg-81-r-tree-hilbert-curve-spatial-indexing) | Hilbert space-filling curve, bounding boxes, R-tree splitting, rectangle intersection, branch-and-bound nearest neighbor. | std only | [template](../templates/alg/alg_81_r_tree_hilbert_spatial_index.rs) · [tests](../tests/alg/alg_81_r_tree_hilbert_spatial_index.rs) · [solution](../solutions/alg/alg_81_r_tree_hilbert_spatial_index.rs) |
+| `ALG-82` | [Spectral Clustering & Laplacian Eigenmaps](#alg-82-spectral-clustering-laplacian-eigenmaps) | Affinity graphs, normalized Laplacian, spectral embedding, Jacobi eigen-decomposition, k-means. | std only | [template](../templates/alg/alg_82_spectral_clustering_laplacian_eigenmaps.rs) · [tests](../tests/alg/alg_82_spectral_clustering_laplacian_eigenmaps.rs) · [solution](../solutions/alg/alg_82_spectral_clustering_laplacian_eigenmaps.rs) |
+| `ALG-83` | [scrypt Memory-Hard KDF & PBKDF2-HMAC](#alg-83-scrypt-memory-hard-kdf-pbkdf2-hmac) | SHA-256, HMAC, PBKDF2, scrypt, Salsa20/8, ROMix, BlockMix, memory-hard KDF. | std only | [template](../templates/alg/alg_83_scrypt_pbkdf2_hmac_kdf.rs) · [tests](../tests/alg/alg_83_scrypt_pbkdf2_hmac_kdf.rs) · [solution](../solutions/alg/alg_83_scrypt_pbkdf2_hmac_kdf.rs) |
+| `ALG-84` | [Pedersen Commitments & Schnorr Proofs](#alg-84-pedersen-commitments-schnorr-proofs) | Pedersen commitments, blinding, hiding/binding, Schnorr identification, Fiat-Shamir, modular arithmetic. | std only | [template](../templates/alg/alg_84_pedersen_commitments_schnorr_proofs.rs) · [tests](../tests/alg/alg_84_pedersen_commitments_schnorr_proofs.rs) · [solution](../solutions/alg/alg_84_pedersen_commitments_schnorr_proofs.rs) |
+| `ALG-85` | [Fountain Codes (LT) & Erasure Coding](#alg-85-fountain-codes-lt-erasure-coding) | LT codes, robust soliton distribution, XOR encoding, belief propagation, peeling decoder, overhead. | std only | [template](../templates/alg/alg_85_fountain_codes_lt_erasure_coding.rs) · [tests](../tests/alg/alg_85_fountain_codes_lt_erasure_coding.rs) · [solution](../solutions/alg/alg_85_fountain_codes_lt_erasure_coding.rs) |
+| `ALG-86` | [CUBIC Congestion Control & CoDel AQM](#alg-86-cubic-congestion-control-codel-aqm) | Cubic window function, loss reduction, TCP-friendly region, CoDel sojourn, drop schedule. | std only | [template](../templates/alg/alg_86_cubic_congestion_control_codel.rs) · [tests](../tests/alg/alg_86_cubic_congestion_control_codel.rs) · [solution](../solutions/alg/alg_86_cubic_congestion_control_codel.rs) |
+| `ALG-87` | [Kademlia DHT Routing & RPC](#alg-87-kademlia-dht-routing-rpc) | XOR metric, k-buckets, routing table refresh, iterative lookup, DHT store/find value, replication. | std only | [template](../templates/alg/alg_87_kademlia_dht_routing_rpc.rs) · [tests](../tests/alg/alg_87_kademlia_dht_routing_rpc.rs) · [solution](../solutions/alg/alg_87_kademlia_dht_routing_rpc.rs) |
+| `ALG-88` | [Sparse Merkle Tree & Membership Proofs](#alg-88-sparse-merkle-tree-membership-proofs) | Sparse Merkle tree, default zero hashes, inclusion proof, non-inclusion proof, root verification. | std only | [template](../templates/alg/alg_88_sparse_merkle_tree_membership_proofs.rs) · [tests](../tests/alg/alg_88_sparse_merkle_tree_membership_proofs.rs) · [solution](../solutions/alg/alg_88_sparse_merkle_tree_membership_proofs.rs) |
+| `ALG-89` | [BVH with Surface Area Heuristic & Ray Traversal](#alg-89-bvh-with-surface-area-heuristic-ray-traversal) | AABB, ray-slab intersection, Möller-Trumbore, surface area heuristic, BVH traversal, closest hit. | std only | [template](../templates/alg/alg_89_bvh_surface_area_heuristic_ray_traversal.rs) · [tests](../tests/alg/alg_89_bvh_surface_area_heuristic_ray_traversal.rs) · [solution](../solutions/alg/alg_89_bvh_surface_area_heuristic_ray_traversal.rs) |
+| `ALG-90` | [Perlin/Simplex Noise & Poisson-Disk Sampling](#alg-90-perlinsimplex-noise-poisson-disk-sampling) | Gradient noise, permutation tables, fade curves, fBm, simplex skewing, Bridson sampling, spatial grid. | std only | [template](../templates/alg/alg_90_perlin_simplex_noise_poisson_disk.rs) · [tests](../tests/alg/alg_90_perlin_simplex_noise_poisson_disk.rs) · [solution](../solutions/alg/alg_90_perlin_simplex_noise_poisson_disk.rs) |
+| `ALG-91` | [YIN Pitch Detection & Phase Vocoder](#alg-91-yin-pitch-detection-phase-vocoder) | Difference function, CMNDF, parabolic interpolation, STFT, phase unwrapping, overlap-add, time stretching. | std only | [template](../templates/alg/alg_91_yin_pitch_detection_phase_vocoder.rs) · [tests](../tests/alg/alg_91_yin_pitch_detection_phase_vocoder.rs) · [solution](../solutions/alg/alg_91_yin_pitch_detection_phase_vocoder.rs) |
+| `ALG-92` | [ICP & RANSAC Point-Cloud Registration](#alg-92-icp-ransac-point-cloud-registration) | Rigid transforms, Kabsch 2D rotation, nearest neighbors, ICP convergence, RANSAC, robust fitting. | std only | [template](../templates/alg/alg_92_icp_ransac_point_cloud_registration.rs) · [tests](../tests/alg/alg_92_icp_ransac_point_cloud_registration.rs) · [solution](../solutions/alg/alg_92_icp_ransac_point_cloud_registration.rs) |
+| `ALG-93` | [De Bruijn Graph Genome Assembler](#alg-93-de-bruijn-graph-genome-assembler) | K-mers, de Bruijn graph, spectrum, graph compaction, tips/bubbles, contigs. | std only | [template](../templates/alg/alg_93_de_bruijn_graph_genome_assembler.rs) · [tests](../tests/alg/alg_93_de_bruijn_graph_genome_assembler.rs) · [solution](../solutions/alg/alg_93_de_bruijn_graph_genome_assembler.rs) |
+| `ALG-94` | [Neighbor-Joining & UPGMA Phylogenetics](#alg-94-neighbor-joining-upgma-phylogenetics) | Distance matrices, ultrametric clustering, additive tree recovery, branch lengths, Newick serialization. | std only | [template](../templates/alg/alg_94_neighbor_joining_upgma_phylogenetics.rs) · [tests](../tests/alg/alg_94_neighbor_joining_upgma_phylogenetics.rs) · [solution](../solutions/alg/alg_94_neighbor_joining_upgma_phylogenetics.rs) |
+| `ALG-95` | [Treap, Splay Tree & Persistent Segment Tree](#alg-95-treap-splay-tree-persistent-segment-tree) | Treap priorities, split/merge, splay rotations, amortized analysis, persistence, path copying. | std only | [template](../templates/alg/alg_95_treap_splay_persistent_segment_tree.rs) · [tests](../tests/alg/alg_95_treap_splay_persistent_segment_tree.rs) · [solution](../solutions/alg/alg_95_treap_splay_persistent_segment_tree.rs) |
+| `ALG-96` | [CDCL SAT Solver with Watched Literals](#alg-96-cdcl-sat-solver-with-watched-literals) | Boolean satisfiability, unit propagation, watched literals, implication graph, 1-UIP learning, backjumping. | std only | [template](../templates/alg/alg_96_cdcl_sat_solver_watched_literals.rs) · [tests](../tests/alg/alg_96_cdcl_sat_solver_watched_literals.rs) · [solution](../solutions/alg/alg_96_cdcl_sat_solver_watched_literals.rs) |
+| `ALG-97` | [Buddy & Slab Memory Allocators](#alg-97-buddy-slab-memory-allocators) | Buddy system, free lists by order, coalescing, slab allocation, size classes, fragmentation metrics. | std only | [template](../templates/alg/alg_97_buddy_slab_allocators.rs) · [tests](../tests/alg/alg_97_buddy_slab_allocators.rs) · [solution](../solutions/alg/alg_97_buddy_slab_allocators.rs) |
+| `ALG-98` | [LRU-K, CLOCK & ARC Cache Replacement](#alg-98-lru-k-clock-arc-cache-replacement) | LRU-K history, CLOCK reference bits, ARC T1/T2/B1/B2, adaptive target p, ghost lists. | std only | [template](../templates/alg/alg_98_lru_k_clock_arc_cache_replacement.rs) · [tests](../tests/alg/alg_98_lru_k_clock_arc_cache_replacement.rs) · [solution](../solutions/alg/alg_98_lru_k_clock_arc_cache_replacement.rs) |
+| `ALG-99` | [LQR & Model Predictive Control](#alg-99-lqr-model-predictive-control) | Discrete Riccati equation, LQR gain, finite horizon MPC, receding horizon, projected gradient, input saturation. | std only | [template](../templates/alg/alg_99_lqr_model_predictive_control.rs) · [tests](../tests/alg/alg_99_lqr_model_predictive_control.rs) · [solution](../solutions/alg/alg_99_lqr_model_predictive_control.rs) |
+| `ALG-100` | [Job-Shop Scheduling with Branch-and-Bound](#alg-100-job-shop-scheduling-with-branch-and-bound) | Job-shop scheduling, disjunctive constraints, Giffler-Thompson active schedules, lower bounds, branch-and-bound. | std only | [template](../templates/alg/alg_100_job_shop_scheduling_branch_bound.rs) · [tests](../tests/alg/alg_100_job_shop_scheduling_branch_bound.rs) · [solution](../solutions/alg/alg_100_job_shop_scheduling_branch_bound.rs) |
 
 <a id="alg-01-dijkstra-bidirectional-dijkstra-a"></a>
 
@@ -1970,3 +2030,2886 @@ During backward-shift delete, shift entries backward only while `next.dist > 0` 
 **Try it:** `./catalogue/project_grader/pgrade init --project ALG-40 && ./catalogue/project_grader/pgrade grade --project ALG-40`
 
 ---
+
+<a id="alg-41-hyperloglog-flajolet-martin-cardinality-sketches"></a>
+
+## ALG-41 — HyperLogLog & Flajolet-Martin Cardinality Sketches
+
+**ID:** `alg_41_hyperloglog_flajolet_martin_cardinality` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Estimate distinct stream cardinality in fixed memory with HyperLogLog registers, linear-counting small-range correction and sketch merges.
+
+- **Core Concepts:** HyperLogLog registers, harmonic-mean estimator, linear counting, mergeability.
+- **Stretch:** Implement sparse HLL plus bias correction and validate against exact cardinalities across a 100x range.
+- **Architecture:** Implements HyperLogLog(p) with 2^p u8 registers, a deterministic FNV-1a hash with avalanche finalizer, leading-zero rank updates, alpha correction, linear counting for small cardinalities, and register-wise merge.
+- **Starter / Tests / Reference:** [`templates/alg/alg_41_hyperloglog_flajolet_martin_cardinality.rs`](../templates/alg/alg_41_hyperloglog_flajolet_martin_cardinality.rs) · [`tests/alg/alg_41_hyperloglog_flajolet_martin_cardinality.rs`](../tests/alg/alg_41_hyperloglog_flajolet_martin_cardinality.rs) · [`solutions/alg/alg_41_hyperloglog_flajolet_martin_cardinality.rs`](../solutions/alg/alg_41_hyperloglog_flajolet_martin_cardinality.rs)
+
+### Exercises
+
+1. Add the Flajolet-Martin PCSA estimator as a comparison baseline and plot relative error curves.
+2. Support sparse representation below a threshold and promote to dense registers on growth.
+3. Add configurable hashing (seedable) and empirical bias correction for medium ranges.
+4. Benchmark memory versus standard-error tradeoffs for p in 4..16 on 1M synthetic keys.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Use the low p bits of the hash as the register index and leading zeros of the remaining bits as rank.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Switch to linear counting when the raw estimate is at most 2.5m and some registers are still zero.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Merging is a register-wise maximum; clear() resets the sketch for reuse.
+
+</details>
+
+### References
+
+- Flajolet, Fusy, Gandouet & Meunier, HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm (AofA 2007)
+- Heule, Nunkesser & Hall, HyperLogLog in Practice (EDBT 2013)
+- Redis documentation: HyperLogLog (redis.io/docs/data-types/hyperloglog/)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-41 && ./catalogue/project_grader/pgrade grade --project ALG-41`
+
+---
+
+<a id="alg-42-count-min-sketch-misra-gries-heavy-hitters"></a>
+
+## ALG-42 — Count-Min Sketch & Misra-Gries Heavy Hitters
+
+**ID:** `alg_42_count_min_sketch_misra_gries_heavy_hitters` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Combine a Count-Min point-query sketch with Misra-Gries k-counter heavy-hitter summaries for streaming frequency estimation.
+
+- **Core Concepts:** Count-Min Sketch, Misra-Gries, heavy hitters, turnstile/stream updates.
+- **Stretch:** Add MergeableSummaries and range heavy-hitter queries.
+- **Architecture:** CountMinSketch stores width x depth counters with seeded splitmix hashes for conservative point estimates; MisraGries maintains at most k-1 weighted candidates with global decrement steps and lower-bound queries.
+- **Starter / Tests / Reference:** [`templates/alg/alg_42_count_min_sketch_misra_gries_heavy_hitters.rs`](../templates/alg/alg_42_count_min_sketch_misra_gries_heavy_hitters.rs) · [`tests/alg/alg_42_count_min_sketch_misra_gries_heavy_hitters.rs`](../tests/alg/alg_42_count_min_sketch_misra_gries_heavy_hitters.rs) · [`solutions/alg/alg_42_count_min_sketch_misra_gries_heavy_hitters.rs`](../solutions/alg/alg_42_count_min_sketch_misra_gries_heavy_hitters.rs)
+
+### Exercises
+
+1. Extend Count-Min to range queries with a dyadic interval decomposition.
+2. Implement a mergeable Misra-Gries by adding counters and subtracting the overlapping mass.
+3. Add weighted updates and test heavy hitters on Zipfian streams.
+4. Compare error bounds experimentally against exact HashMap counts.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Use independent hash rows for Count-Min estimates and take the minimum across rows.
+
+</details>
+<details><summary>Hint 2</summary>
+
+In Misra-Gries, increment a counter; when the table reaches k, decrement every counter and delete zeros.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Both structures accept pre-hashed keys for deterministic composition.
+
+</details>
+
+### References
+
+- Cormode & Muthukrishnan, An Improved Data Stream Summary: The Count-Min Sketch and its Applications (JCSS 2005)
+- Misra & Gries, Finding repeated elements (Science of Computer Programming 1982)
+- Cormode, Misra-Gries Summaries (Encyclopedia of Algorithms)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-42 && ./catalogue/project_grader/pgrade grade --project ALG-42`
+
+---
+
+<a id="alg-43-cuckoo-hashing-hopscotch-hashing"></a>
+
+## ALG-43 — Cuckoo Hashing & Hopscotch Hashing
+
+**ID:** `alg_43_cuckoo_hashing_hopscotch_hashing` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement two high-load open-addressing maps: Cuckoo hashing with two choices and eviction chains, and Hopscotch hashing with bounded neighborhoods.
+
+- **Core Concepts:** Two-hash cuckoo tables, eviction chains, rehash, hopscotch neighborhoods, displacement.
+- **Stretch:** Add concurrent lock-striped cuckoo/hopscotch variants and measure throughput.
+- **Architecture:** CuckooMap indexes with two splitmix-derived hash functions and a randomized eviction walk with rehash on cycles; HopscotchMap keeps entries within 32 slots of home by relocating items into free slots and growing at 70% load.
+- **Starter / Tests / Reference:** [`templates/alg/alg_43_cuckoo_hashing_hopscotch_hashing.rs`](../templates/alg/alg_43_cuckoo_hashing_hopscotch_hashing.rs) · [`tests/alg/alg_43_cuckoo_hashing_hopscotch_hashing.rs`](../tests/alg/alg_43_cuckoo_hashing_hopscotch_hashing.rs) · [`solutions/alg/alg_43_cuckoo_hashing_hopscotch_hashing.rs`](../solutions/alg/alg_43_cuckoo_hashing_hopscotch_hashing.rs)
+
+### Exercises
+
+1. Compare average probe lengths of cuckoo and hopscotch maps at 50-90% load.
+2. Add deletion support with tombstones or backward-shift cleanup to hopscotch.
+3. Use a universal-family hash and test adversarial key patterns.
+4. Implement an iterator yielding all live key/value pairs deterministically.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+For cuckoo hashing, keep probing when both candidate slots are occupied by evicting one entry and retrying.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Rehash by doubling capacity once an insertion chain fails or the load-factor threshold is crossed.
+
+</details>
+<details><summary>Hint 3</summary>
+
+For hopscotch, search only the 32-slot neighborhood and move an entry into a free slot while preserving distances.
+
+</details>
+
+### References
+
+- Pagh & Rodler, Cuckoo Hashing (Journal of Algorithms 2004)
+- Herlihy, Shavit & Tzafrir, Hopscotch Hashing (DISC 2008)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-43 && ./catalogue/project_grader/pgrade grade --project ALG-43`
+
+---
+
+<a id="alg-44-wavelet-tree-range-quantile-index"></a>
+
+## ALG-44 — Wavelet Tree & Range Quantile Index
+
+**ID:** `alg_44_wavelet_tree_range_quantile_index` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Build a wavelet matrix supporting O(log sigma) rank, k-th smallest in a subarray, count <= x and range quantile queries.
+
+- **Core Concepts:** Wavelet matrix, rank/select, range quantile, stable partitioning.
+- **Stretch:** Implement range predecessor/successor and dynamic updates.
+- **Architecture:** WaveletMatrix::build records prefix-zero counts per bit level and zero-partition midpoints; rank, kth and count_less walk the levels using zero-prefix ranks.
+- **Starter / Tests / Reference:** [`templates/alg/alg_44_wavelet_tree_range_quantile_index.rs`](../templates/alg/alg_44_wavelet_tree_range_quantile_index.rs) · [`tests/alg/alg_44_wavelet_tree_range_quantile_index.rs`](../tests/alg/alg_44_wavelet_tree_range_quantile_index.rs) · [`solutions/alg/alg_44_wavelet_tree_range_quantile_index.rs`](../solutions/alg/alg_44_wavelet_tree_range_quantile_index.rs)
+
+### Exercises
+
+1. Add range frequency (rank of a value in [l,r)) and range predecessor/successor queries.
+2. Extend to a compressed wavelet tree over a coordinate-compressed alphabet.
+3. Measure memory and query latency against a segment tree of sorted arrays.
+4. Support updates via a dynamic wavelet matrix or Fenwick-of-wavelets.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Store prefix_zeros[level][i] = number of zeros in the first i entries at that level.
+
+</details>
+<details><summary>Hint 2</summary>
+
+To descend a level, map [l,r) to zero or one partitions using prefix zeros and the level midpoint.
+
+</details>
+<details><summary>Hint 3</summary>
+
+For kth, decide left/right by comparing k to the number of zeros in the current range.
+
+</details>
+
+### References
+
+- Grossi, Gupta & Vitter, High-order entropy-compressed text indexes (SODA 2003)
+- Navarro & Mäkinen, Compressed full-text indexes (ACM Computing Surveys 2007)
+- Claude, Navarro & Ordóñez, Wavelet trees for all (Journal of Discrete Algorithms 2014)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-44 && ./catalogue/project_grader/pgrade grade --project ALG-44`
+
+---
+
+<a id="alg-45-minhash-simhash-near-duplicate-detection"></a>
+
+## ALG-45 — MinHash & SimHash Near-Duplicate Detection
+
+**ID:** `alg_45_minhash_simhash_near_duplicate` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Estimate Jaccard similarity with MinHash signatures and detect near-duplicates with 64-bit SimHash and a banded candidate index.
+
+- **Core Concepts:** MinHash, Jaccard estimation, SimHash, Hamming distance, LSH bands.
+- **Stretch:** Build a full LSH pipeline with recall/precision evaluation on generated documents.
+- **Architecture:** minhash_signature computes deterministic min-hash per seed over sorted features; simhash_weighted votes bits with signed weights; SimHashIndex uses bands to return candidate IDs filtered by Hamming distance.
+- **Starter / Tests / Reference:** [`templates/alg/alg_45_minhash_simhash_near_duplicate.rs`](../templates/alg/alg_45_minhash_simhash_near_duplicate.rs) · [`tests/alg/alg_45_minhash_simhash_near_duplicate.rs`](../tests/alg/alg_45_minhash_simhash_near_duplicate.rs) · [`solutions/alg/alg_45_minhash_simhash_near_duplicate.rs`](../solutions/alg/alg_45_minhash_simhash_near_duplicate.rs)
+
+### Exercises
+
+1. Add MinHash LSH banding and measure recall/precision tradeoffs.
+2. Support weighted features in MinHash and streaming signature updates.
+3. Implement a denser SimHash index using multi-index hashing.
+4. Evaluate on a synthetic corpus with known near-duplicate pairs.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+MinHash signatures need independent hash functions; using a fixed seed per coordinate makes signatures mergeable and reproducible.
+
+</details>
+<details><summary>Hint 2</summary>
+
+SimHash sets each bit from the sign of the weighted feature votes; close documents differ in few bits.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Band the 64-bit SimHash into buckets to reduce candidate comparisons.
+
+</details>
+
+### References
+
+- Broder, On the resemblance and containment of documents (SEQUENCES 1997)
+- Charikar, Similarity estimation techniques from rounding algorithms (STOC 2002)
+- Leskovec, Rajaraman & Ullman, Mining of Massive Datasets (Chapter 3)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-45 && ./catalogue/project_grader/pgrade grade --project ALG-45`
+
+---
+
+<a id="alg-46-t-digest-reservoir-sampling-quantile-sketches"></a>
+
+## ALG-46 — t-digest & Reservoir Sampling Quantile Sketches
+
+**ID:** `alg_46_t_digest_reservoir_quantile_sketches` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement deterministic reservoir sampling and a t-digest-style centroid sketch with scale-aware merging and quantile queries.
+
+- **Core Concepts:** Reservoir sampling, LCG, centroid merging, quantile estimation, mergeable sketches.
+- **Stretch:** Implement KLL quantiles and compare accuracy per byte against t-digest.
+- **Architecture:** ReservoirSampler uses Algorithm R with a seeded LCG; TDigest buffers points, compresses centroids with a 4q(1-q)/compression weight limit and answers quantiles by interpolating centroid midpoints.
+- **Starter / Tests / Reference:** [`templates/alg/alg_46_t_digest_reservoir_quantile_sketches.rs`](../templates/alg/alg_46_t_digest_reservoir_quantile_sketches.rs) · [`tests/alg/alg_46_t_digest_reservoir_quantile_sketches.rs`](../tests/alg/alg_46_t_digest_reservoir_quantile_sketches.rs) · [`solutions/alg/alg_46_t_digest_reservoir_quantile_sketches.rs`](../solutions/alg/alg_46_t_digest_reservoir_quantile_sketches.rs)
+
+### Exercises
+
+1. Add KLL or Greenwald-Khanna sketches and compare quantile error.
+2. Track min/max and implement a streaming CDF query.
+3. Benchmark t-digest quantiles on skewed and multimodal distributions.
+4. Extend reservoir sampling to weighted items and sliding windows.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Use Algorithm R with the number of seen items for unbiased reservoir replacement.
+
+</details>
+<details><summary>Hint 2</summary>
+
+During t-digest compression, cap combined centroid weight by the q-dependent limit so tails stay accurate.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Merge by combining buffers and centroids, then recompress.
+
+</details>
+
+### References
+
+- Vitter, Random sampling with a reservoir (ACM TOMS 1985)
+- Dunning & Ertl, Computing extremely accurate quantiles using t-digests (arXiv:1902.04023)
+- Greenwald & Khanna, Space-efficient online computation of quantile summaries (SIGMOD 2001)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-46 && ./catalogue/project_grader/pgrade grade --project ALG-46`
+
+---
+
+<a id="alg-47-dinic-push-relabel-max-flow"></a>
+
+## ALG-47 — Dinic & Push-Relabel Max Flow
+
+**ID:** `alg_47_dinic_push_relabel_max_flow` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Solve maximum s-t flow with Dinic level graphs and push-relabel with height labels, excess tracking and residual min-cut extraction.
+
+- **Core Concepts:** Residual networks, BFS level graph, blocking flow, push-relabel, min-cut.
+- **Stretch:** Add capacity scaling and verify min-cut/flow duality on adversarial graphs.
+- **Architecture:** FlowNetwork stores paired forward/reverse edges with flow fields; max_flow_dinic builds level graphs and runs blocking-flow DFS; max_flow_push_relabel initializes height and excess, discharges active vertices and relabels; min_cut_reachable BFSes residual edges.
+- **Starter / Tests / Reference:** [`templates/alg/alg_47_dinic_push_relabel_max_flow.rs`](../templates/alg/alg_47_dinic_push_relabel_max_flow.rs) · [`tests/alg/alg_47_dinic_push_relabel_max_flow.rs`](../tests/alg/alg_47_dinic_push_relabel_max_flow.rs) · [`solutions/alg/alg_47_dinic_push_relabel_max_flow.rs`](../solutions/alg/alg_47_dinic_push_relabel_max_flow.rs)
+
+### Exercises
+
+1. Add capacity scaling Dinic to improve performance on large capacities.
+2. Implement gap and global relabeling heuristics for push-relabel.
+3. Extend to lower bounds on edges and circulation feasibility.
+4. Compare both solvers on random sparse networks and verify min-cut capacity equals flow.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Always pair each forward edge with a zero-capacity reverse edge so residual capacity updates are reversible.
+
+</details>
+<details><summary>Hint 2</summary>
+
+In Dinic, advance the current-arc iterator when an edge cannot push so each edge is scanned once per phase.
+
+</details>
+<details><summary>Hint 3</summary>
+
+In push-relabel, maintain valid heights h[u] <= h[v]+1 over residual edges and relabel to min neighbor height + 1.
+
+</details>
+
+### References
+
+- Dinic, Algorithm for solution of a problem of maximum flow in networks with power estimation (Soviet Math Doklady 1970)
+- Goldberg & Tarjan, A new approach to the maximum-flow problem (JACM 1988)
+- Ahuja, Magnanti & Orlin, Network Flows: Theory, Algorithms, and Applications
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-47 && ./catalogue/project_grader/pgrade grade --project ALG-47`
+
+---
+
+<a id="alg-48-min-cost-max-flow-successive-shortest-paths"></a>
+
+## ALG-48 — Min-Cost Max-Flow (Successive Shortest Paths)
+
+**ID:** `alg_48_min_cost_max_flow_successive_shortest_path` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Send maximum flow at minimum cost using successive shortest augmenting paths with negative-cost support via SPFA.
+
+- **Core Concepts:** Residual costs, shortest augmenting paths, negative edges, flow decomposition.
+- **Stretch:** Add potentials+Dijkstra min-cost flow and test on larger house-allocation problems.
+- **Architecture:** MinCostFlow keeps residual capacities and costs in paired edges; min_cost_max_flow repeatedly finds shortest s-t paths by SPFA, augments bottleneck capacity and accumulates cost until no path remains.
+- **Starter / Tests / Reference:** [`templates/alg/alg_48_min_cost_max_flow_successive_shortest_path.rs`](../templates/alg/alg_48_min_cost_max_flow_successive_shortest_path.rs) · [`tests/alg/alg_48_min_cost_max_flow_successive_shortest_path.rs`](../tests/alg/alg_48_min_cost_max_flow_successive_shortest_path.rs) · [`solutions/alg/alg_48_min_cost_max_flow_successive_shortest_path.rs`](../solutions/alg/alg_48_min_cost_max_flow_successive_shortest_path.rs)
+
+### Exercises
+
+1. Replace SPFA with Johnson potentials and Dijkstra after an initial Bellman-Ford pass.
+2. Implement min-cost circulation with negative cycles detection.
+3. Add multi-source/multi-sink transportation problem helpers.
+4. Compare runtime on assignment and flow shop instances.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Shortest paths in the residual graph must use residual capacities, including reverse edges with negative cost.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Because negative costs can appear, use SPFA/Bellman-Ford rather than plain Dijkstra on the first iterations.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Augment by the minimum residual capacity along the found path to keep iterations polynomial in practice.
+
+</details>
+
+### References
+
+- Busacker & Gowen, A Procedure for Determining a Family of Minimum-Cost Network Flow Patterns (ORO 1961)
+- Ahuja, Magnanti & Orlin, Network Flows (successive shortest path chapter)
+- Schrijver, Combinatorial Optimization: Polyhedra and Efficiency
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-48 && ./catalogue/project_grader/pgrade grade --project ALG-48`
+
+---
+
+<a id="alg-49-link-cut-tree-heavy-light-decomposition"></a>
+
+## ALG-49 — Link-Cut Tree & Heavy-Light Decomposition
+
+**ID:** `alg_49_link_cut_tree_heavy_light_decomposition` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Support tree path queries with static Heavy-Light Decomposition and dynamic forest paths with a splay-based Link-Cut Tree.
+
+- **Core Concepts:** Heavy-light decomposition, LCA, splay trees, link-cut trees, dynamic forests.
+- **Stretch:** Add subtree aggregates and test amortized link-cut complexity on long access sequences.
+- **Architecture:** Hld precomputes parent/depth/subtree sizes/heavy child/chain heads/positions for O(log n) path sum/max and LCA; LinkCutTree uses access/splay/makeroot/link/cut with lazy reversal and sum aggregates.
+- **Starter / Tests / Reference:** [`templates/alg/alg_49_link_cut_tree_heavy_light_decomposition.rs`](../templates/alg/alg_49_link_cut_tree_heavy_light_decomposition.rs) · [`tests/alg/alg_49_link_cut_tree_heavy_light_decomposition.rs`](../tests/alg/alg_49_link_cut_tree_heavy_light_decomposition.rs) · [`solutions/alg/alg_49_link_cut_tree_heavy_light_decomposition.rs`](../solutions/alg/alg_49_link_cut_tree_heavy_light_decomposition.rs)
+
+### Exercises
+
+1. Add subtree updates and queries using Euler-tour ordering plus HLD.
+2. Support link-cut path maximum with lazy path assignment.
+3. Compare LCT and HLD on dynamic connectivity workloads.
+4. Implement edge-node expansion for edge-weight path queries.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+In HLD, assign contiguous positions along heavy chains so path queries decompose into O(log n) intervals.
+
+</details>
+<details><summary>Hint 2</summary>
+
+In a link-cut tree, access(x) exposes the root-to-x path and splay rotations maintain preferred paths.
+
+</details>
+<details><summary>Hint 3</summary>
+
+make_root toggles a reversal flag and swaps children; push lazy flags before rotations.
+
+</details>
+
+### References
+
+- Sleator & Tarjan, A data structure for dynamic trees (JCSS 1983)
+- Harel & Tarjan, Fast algorithms for finding nearest common ancestors (SIAM J. Comput. 1984)
+- Sleator & Tarjan, Self-adjusting binary search trees (JACM 1985)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-49 && ./catalogue/project_grader/pgrade grade --project ALG-49`
+
+---
+
+<a id="alg-50-dominator-tree-lengauer-tarjan"></a>
+
+## ALG-50 — Dominator Tree & Lengauer-Tarjan
+
+**ID:** `alg_50_dominator_tree_lengauer_tarjan` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Compute immediate dominators in directed flow graphs and dominance frontiers using iterative Cooper-Harvey-Kennedy refinement.
+
+- **Core Concepts:** Dominators, reverse postorder, idom intersection, dominance frontiers, CFG analysis.
+- **Stretch:** Implement the union-find Lengauer-Tarjan algorithm and validate on large CFGs.
+- **Architecture:** DominatorTree::new runs DFS for reverse postorder, then iterates idom updates via intersect until fixed point; dominates/dominators walk idom chains and dominance_frontier applies the standard runner algorithm.
+- **Starter / Tests / Reference:** [`templates/alg/alg_50_dominator_tree_lengauer_tarjan.rs`](../templates/alg/alg_50_dominator_tree_lengauer_tarjan.rs) · [`tests/alg/alg_50_dominator_tree_lengauer_tarjan.rs`](../tests/alg/alg_50_dominator_tree_lengauer_tarjan.rs) · [`solutions/alg/alg_50_dominator_tree_lengauer_tarjan.rs`](../solutions/alg/alg_50_dominator_tree_lengauer_tarjan.rs)
+
+### Exercises
+
+1. Implement full Lengauer-Tarjan with union-find eval/link and compare performance.
+2. Extend to post-dominators using the reversed graph.
+3. Integrate with a simple SSA construction pass on reducible graphs.
+4. Visualize dominator trees for irreducible CFG examples.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Build reverse postorder from the root; only reachable nodes have dominators.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Intersect two predecessor candidates by walking the one with larger postorder index up its idom chain.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Dominance frontier for edge (u,v) walks from u up to idom[v], adding v at each step.
+
+</details>
+
+### References
+
+- Lengauer & Tarjan, A fast algorithm for finding dominators in a flowgraph (TOPLAS 1979)
+- Cooper, Harvey & Kennedy, A Simple, Fast Dominance Algorithm (Software Practice & Experience 2001)
+- Cytron et al., Efficiently computing static single assignment form and the control dependence graph (TOPLAS 1991)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-50 && ./catalogue/project_grader/pgrade grade --project ALG-50`
+
+---
+
+<a id="alg-51-gale-shapley-stable-matching-deferred-acceptance"></a>
+
+## ALG-51 — Gale-Shapley Stable Matching & Deferred Acceptance
+
+**ID:** `alg_51_gale_shapley_stable_matching_deferred_acceptance` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Compute proposer-optimal and receiver-optimal stable matchings with the deferred-acceptance algorithm and verify absence of blocking pairs.
+
+- **Core Concepts:** Stable marriage, deferred acceptance, blocking pairs, lattice structure.
+- **Stretch:** Extend to many-to-one matching with capacities and test rural-hospitals style properties.
+- **Architecture:** gale_shapley maintains free proposers, receiver preference ranks and tentative matches with eviction; receiver_optimal swaps market sides then inverts; is_stable checks ranks for every blocking pair.
+- **Starter / Tests / Reference:** [`templates/alg/alg_51_gale_shapley_stable_matching_deferred_acceptance.rs`](../templates/alg/alg_51_gale_shapley_stable_matching_deferred_acceptance.rs) · [`tests/alg/alg_51_gale_shapley_stable_matching_deferred_acceptance.rs`](../tests/alg/alg_51_gale_shapley_stable_matching_deferred_acceptance.rs) · [`solutions/alg/alg_51_gale_shapley_stable_matching_deferred_acceptance.rs`](../solutions/alg/alg_51_gale_shapley_stable_matching_deferred_acceptance.rs)
+
+### Exercises
+
+1. Implement hospital-residents matching with capacities.
+2. Add instability counting to guide tie-breaking or preference perturbation.
+3. Extend to stable roommates or incomplete preference lists.
+4. Test strategy-proofness properties on random preference profiles.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Use receiver rank tables so comparisons are O(1) per proposal.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Each proposer proposes down its list once; receivers keep the best proposal seen so far.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Receiver-optimal is obtained by running the same algorithm with roles reversed and inverting the result.
+
+</details>
+
+### References
+
+- Gale & Shapley, College Admissions and the Stability of Marriage (American Mathematical Monthly 1962)
+- Gusfield & Irving, The Stable Marriage Problem: Structure and Algorithms (MIT Press 1989)
+- Roth & Sotomayor, Two-Sided Matching (Cambridge University Press)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-51 && ./catalogue/project_grader/pgrade grade --project ALG-51`
+
+---
+
+<a id="alg-52-simulated-annealing-genetic-algorithm-metaheuristics"></a>
+
+## ALG-52 — Simulated Annealing & Genetic Algorithm Metaheuristics
+
+**ID:** `alg_52_simulated_annealing_genetic_algorithm` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement deterministic seeded simulated annealing and a binary genetic algorithm for combinatorial and bit-vector optimization.
+
+- **Core Concepts:** Metropolis acceptance, cooling schedules, tournament selection, crossover, mutation, elitism.
+- **Stretch:** Implement permutation GA operators and benchmarking on TSPLIB-style instances.
+- **Architecture:** Rng is a splitmix-backed LCG; simulated_annealing uses swap moves and geometric cooling; genetic_algorithm evolves bitstrings with tournament selection, one-point crossover, mutation, and elitism.
+- **Starter / Tests / Reference:** [`templates/alg/alg_52_simulated_annealing_genetic_algorithm.rs`](../templates/alg/alg_52_simulated_annealing_genetic_algorithm.rs) · [`tests/alg/alg_52_simulated_annealing_genetic_algorithm.rs`](../tests/alg/alg_52_simulated_annealing_genetic_algorithm.rs) · [`solutions/alg/alg_52_simulated_annealing_genetic_algorithm.rs`](../solutions/alg/alg_52_simulated_annealing_genetic_algorithm.rs)
+
+### Exercises
+
+1. Add adaptive restarting or reheating to simulated annealing.
+2. Implement permutation crossover (OX/PMX) and test on TSP instances.
+3. Add multi-objective Pareto ranking and NSGA-II style selection.
+4. Evaluate convergence on benchmark landscapes and tune hyperparameters.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Use a deterministic PRNG so experimental comparisons are reproducible.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Geometric cooling schedules need t_start > typical cost deltas and t_end small enough to freeze.
+
+</details>
+<details><summary>Hint 3</summary>
+
+For the GA, preserve the best genomes by elitism and keep mutation probability low.
+
+</details>
+
+### References
+
+- Kirkpatrick, Gelatt & Vecchi, Optimization by Simulated Annealing (Science 1983)
+- Holland, Adaptation in Natural and Artificial Systems (University of Michigan Press 1975)
+- Goldberg, Genetic Algorithms in Search, Optimization, and Machine Learning (1989)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-52 && ./catalogue/project_grader/pgrade grade --project ALG-52`
+
+---
+
+<a id="alg-53-suffix-automaton-eertree-palindromic-tree"></a>
+
+## ALG-53 — Suffix Automaton & Eertree Palindromic Tree
+
+**ID:** `alg_53_suffix_automaton_eertree_palindromic_tree` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Build a suffix automaton for substring indexing and an eertree for online distinct-palindrome enumeration.
+
+- **Core Concepts:** Suffix automaton, occurrence propagation, longest common substring, palindromic tree, suffix links.
+- **Stretch:** Combine suffix automaton with DP for minimum palindromic factorization and distinct-substring ranking.
+- **Architecture:** SuffixAutomaton stores transitions, suffix links, lengths and occurrence counts for online construction and substring queries; PalindromicTree maintains two roots and suffix links to count distinct palindromes on append.
+- **Starter / Tests / Reference:** [`templates/alg/alg_53_suffix_automaton_eertree_palindromic_tree.rs`](../templates/alg/alg_53_suffix_automaton_eertree_palindromic_tree.rs) · [`tests/alg/alg_53_suffix_automaton_eertree_palindromic_tree.rs`](../tests/alg/alg_53_suffix_automaton_eertree_palindromic_tree.rs) · [`solutions/alg/alg_53_suffix_automaton_eertree_palindromic_tree.rs`](../solutions/alg/alg_53_suffix_automaton_eertree_palindromic_tree.rs)
+
+### Exercises
+
+1. Add lexicographically k-th distinct substring extraction.
+2. Support online longest common substring between two streams.
+3. Count palindromic occurrences and find minimum palindromic factorization.
+4. Benchmark memory against suffix arrays for large texts.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+When extending a suffix automaton, clone states as needed to preserve suffix-link endpos classes.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Count occurrences by propagating counts from longer states to suffix links in decreasing len order.
+
+</details>
+<details><summary>Hint 3</summary>
+
+An eertree has roots of length -1 (odd) and 0 (even); follow suffix links until a matching outer character is found.
+
+</details>
+
+### References
+
+- Blumer, Blumer, Haussler, Ehrenfeucht, Chen & Seiferas, The smallest automaton recognizing the subwords of a text (TCS 1985)
+- Rubinchik & Shur, Eertree: An Efficient Data Structure for Processing Palindromes in Strings (2015)
+- Crochemore, Hancart & Lecroq, Algorithms on Strings
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-53 && ./catalogue/project_grader/pgrade grade --project ALG-53`
+
+---
+
+<a id="alg-54-rope-piece-table-gap-buffer-text-editors"></a>
+
+## ALG-54 — Rope, Piece Table & Gap Buffer Text Editors
+
+**ID:** `alg_54_rope_piece_table_gap_buffer` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement three classic text-editor buffers: a binary rope, a piece table over original/added buffers and a movable-gap buffer.
+
+- **Core Concepts:** Rope concatenation/split, piece tables, gap buffers, text editing operations.
+- **Stretch:** Add rope balancing and editor undo/redo stacks.
+- **Architecture:** Rope is a recursive binary tree with split/concat/insert/delete; PieceTable tracks slices of original and append-only added text; GapBuffer maintains a movable gap inside a byte vector with UTF-8 aware deletion.
+- **Starter / Tests / Reference:** [`templates/alg/alg_54_rope_piece_table_gap_buffer.rs`](../templates/alg/alg_54_rope_piece_table_gap_buffer.rs) · [`tests/alg/alg_54_rope_piece_table_gap_buffer.rs`](../tests/alg/alg_54_rope_piece_table_gap_buffer.rs) · [`solutions/alg/alg_54_rope_piece_table_gap_buffer.rs`](../solutions/alg/alg_54_rope_piece_table_gap_buffer.rs)
+
+### Exercises
+
+1. Re-balance the rope by height or weight and implement rope indexing by char.
+2. Add piece-table undo/redo by recording piece-list snapshots or deltas.
+3. Make gap buffer operations Unicode-scalar aware and benchmark growth strategies.
+4. Implement a shared text editor fuzz harness comparing all three buffers to String.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+A rope split descends using subtree lengths and rebuilds concatenations on the way back up.
+
+</details>
+<details><summary>Hint 2</summary>
+
+The piece table inserts new text only at the end of the add buffer and splits pieces at edit boundaries.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Gap buffer edits happen at the gap; move_gap slides characters across one at a time.
+
+</details>
+
+### References
+
+- Boehm, Atkinson & Plass, Ropes: an alternative to strings (Software Practice & Experience 1987)
+- Knuth, The Art of Computer Programming, Volume 3 (dynamic memory / buffer techniques)
+- Crowther & others, piece table implementations in editor design literature
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-54 && ./catalogue/project_grader/pgrade grade --project ALG-54`
+
+---
+
+<a id="alg-55-graph-coloring-register-allocator"></a>
+
+## ALG-55 — Graph-Coloring Register Allocator
+
+**ID:** `alg_55_graph_coloring_register_allocation` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Build interference graphs from live intervals and allocate K registers with Chaitin-Briggs simplify/select graph coloring.
+
+- **Core Concepts:** Interference graphs, live ranges, K-coloring, simplify/select, spill heuristics.
+- **Stretch:** Add coalescing and spill-cost heuristics with benchmark live-range sets.
+- **Architecture:** InterferenceGraph stores adjacency sets; build_interference_graph adds edges for overlapping live intervals; chaitin_briggs repeatedly removes low-degree nodes, spills max-degree nodes when needed, then selects lowest available colors.
+- **Starter / Tests / Reference:** [`templates/alg/alg_55_graph_coloring_register_allocation.rs`](../templates/alg/alg_55_graph_coloring_register_allocation.rs) · [`tests/alg/alg_55_graph_coloring_register_allocation.rs`](../tests/alg/alg_55_graph_coloring_register_allocation.rs) · [`solutions/alg/alg_55_graph_coloring_register_allocation.rs`](../solutions/alg/alg_55_graph_coloring_register_allocation.rs)
+
+### Exercises
+
+1. Add move coalescing and biased coloring for register pairs.
+2. Implement iterative spilling with spill code insertion or a second coloring pass.
+3. Try different spill heuristics (degree, spill cost per use).
+4. Test coloring on random interval graphs and compare register counts.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Represent live intervals as half-open [start,end) and add interference for strict overlaps.
+
+</details>
+<details><summary>Hint 2</summary>
+
+During simplify, remove nodes of degree < K first; if none exist choose a max-degree node as potential spill.
+
+</details>
+<details><summary>Hint 3</summary>
+
+During select, assign the smallest color not used by already-colored neighbors.
+
+</details>
+
+### References
+
+- Chaitin et al., Register allocation via coloring (Computer Languages 1981)
+- Briggs, Cooper, Torczon & Torczon, Improvements to graph coloring register allocation (TOPLAS 1994)
+- George & Appel, Iterated register coalescing (TOPLAS 1996)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-55 && ./catalogue/project_grader/pgrade grade --project ALG-55`
+
+---
+
+<a id="alg-56-arithmetic-coder-rans-entropy-coding"></a>
+
+## ALG-56 — Arithmetic Coder & rANS Entropy Coding
+
+**ID:** `alg_56_arithmetic_coder_rans_entropy_coding` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement static-model arithmetic coding and byte-renormalized order-0 rANS with a shared 12-bit frequency model.
+
+- **Core Concepts:** Arithmetic coding, E1/E2/E3 renormalization, pending bits, rANS state, frequency normalization.
+- **Stretch:** Add interleaved rANS for parallel decoding and order-1 adaptive coding.
+- **Architecture:** Model::from_data builds 12-bit normalized frequencies and cumulative tables; arithmetic_encode/decode use classic low/high interval renormalization with pending bits; rans_encode iterates symbols in reverse with 32-bit state and 12-bit scale.
+- **Starter / Tests / Reference:** [`templates/alg/alg_56_arithmetic_coder_rans_entropy_coding.rs`](../templates/alg/alg_56_arithmetic_coder_rans_entropy_coding.rs) · [`tests/alg/alg_56_arithmetic_coder_rans_entropy_coding.rs`](../tests/alg/alg_56_arithmetic_coder_rans_entropy_coding.rs) · [`solutions/alg/alg_56_arithmetic_coder_rans_entropy_coding.rs`](../solutions/alg/alg_56_arithmetic_coder_rans_entropy_coding.rs)
+
+### Exercises
+
+1. Implement adaptive frequency models for arithmetic and rANS coding.
+2. Add order-1 context models and measure compression ratio on text.
+3. Compare 16-bit versus 32-bit rANS state and interleaved rANS for SIMD decoding.
+4. Integrate a simple LZ77 front-end before entropy coding.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Arithmetic coding needs the E3 underflow rule (low in upper half and high in lower half) with pending-bit counting.
+
+</details>
+<details><summary>Hint 2</summary>
+
+For rANS, encode symbols backwards and renormalize bytes when state exceeds the frequency-dependent bound.
+
+</details>
+<details><summary>Hint 3</summary>
+
+The decoder must pop emitted bytes in reverse order after restoring the final state.
+
+</details>
+
+### References
+
+- Witten, Neal & Cleary, Arithmetic coding for data compression (CACM 1987)
+- Duda, Asymmetric numeral systems (arXiv:1311.2540)
+- Sayood, Introduction to Data Compression (Morgan Kaufmann)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-56 && ./catalogue/project_grader/pgrade grade --project ALG-56`
+
+---
+
+<a id="alg-57-merkle-dag-content-addressed-storage"></a>
+
+## ALG-57 — Merkle DAG & Content-Addressed Storage
+
+**ID:** `alg_57_merkle_dag_content_addressed_storage` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement SHA-256, content-addressed blocks, chunk deduplication, Merkle DAG construction and recursive verification.
+
+- **Core Concepts:** SHA-256, content addressing, Merkle DAG, chunking, deduplication, tamper detection.
+- **Stretch:** Add inclusion proofs, streaming chunking, and garbage collection.
+- **Architecture:** sha256 implements FIPS 180-4 compression; MerkleStore stores DagNode(data, children) keyed by SHA-256 digests, build_dag chunks and builds binary parent nodes, verify_and_read recomputes every digest.
+- **Starter / Tests / Reference:** [`templates/alg/alg_57_merkle_dag_content_addressed_storage.rs`](../templates/alg/alg_57_merkle_dag_content_addressed_storage.rs) · [`tests/alg/alg_57_merkle_dag_content_addressed_storage.rs`](../tests/alg/alg_57_merkle_dag_content_addressed_storage.rs) · [`solutions/alg/alg_57_merkle_dag_content_addressed_storage.rs`](../solutions/alg/alg_57_merkle_dag_content_addressed_storage.rs)
+
+### Exercises
+
+1. Add binary Merkle inclusion proofs for individual chunks.
+2. Implement a streaming chunker and measure deduplication ratios on real datasets.
+3. Add garbage collection via reachability from roots.
+4. Support BLAKE3-style keyed or domain-separated hashing variants.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Implement SHA-256 over 512-bit blocks with big-endian length padding and the standard K constants.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Hash leaves by raw data and internal nodes by domain-separated data plus ordered child digests.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Verification must recompute the hash at every node and reject on the first mismatch.
+
+</details>
+
+### References
+
+- Merkle, A digital signature based on a conventional encryption function (CRYPTO 1987)
+- NIST FIPS 180-4, Secure Hash Standard (SHS)
+- Benet, IPFS - Content Addressed, Versioned, P2P File System (arXiv:1407.3561)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-57 && ./catalogue/project_grader/pgrade grade --project ALG-57`
+
+---
+
+<a id="alg-58-raft-leader-election-log-replication"></a>
+
+## ALG-58 — Raft Leader Election & Log Replication
+
+**ID:** `alg_58_raft_leader_election_log_replication` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Simulate Raft terms, randomized election timeouts, RequestVote, AppendEntries log matching and majority commit in one deterministic process.
+
+- **Core Concepts:** Terms, leader election, log matching property, commit index, failover, deterministic simulation.
+- **Stretch:** Add log persistence, snapshots, and adversarial partition schedules.
+- **Architecture:** RaftCluster holds RaftNode state (term, voted_for, log, commit_index, role, timers, next/match indices); tick advances elections/heartbeats; replicate aligns logs and advances commit by majority; crash/recover model partitions.
+- **Starter / Tests / Reference:** [`templates/alg/alg_58_raft_leader_election_log_replication.rs`](../templates/alg/alg_58_raft_leader_election_log_replication.rs) · [`tests/alg/alg_58_raft_leader_election_log_replication.rs`](../tests/alg/alg_58_raft_leader_election_log_replication.rs) · [`solutions/alg/alg_58_raft_leader_election_log_replication.rs`](../solutions/alg/alg_58_raft_leader_election_log_replication.rs)
+
+### Exercises
+
+1. Add persistent term/vote/log state and snapshot installation.
+2. Simulate network delays and reordering with an event queue.
+3. Add client request forwarding and linearizable read-index checks.
+4. Fuzz partition/heal schedules under a deterministic simulator.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Use randomized timeouts to break split votes and reset timers on valid AppendEntries.
+
+</details>
+<details><summary>Hint 2</summary>
+
+A leader only commits an index once a majority replicates an entry from its current term chain.
+
+</details>
+<details><summary>Hint 3</summary>
+
+New leaders initialize next_index and back off until peer logs match on term and index.
+
+</details>
+
+### References
+
+- Ongaro & Ousterhout, In Search of an Understandable Consensus Algorithm (USENIX ATC 2014)
+- Ongaro, Consensus: Bridging Theory and Practice (PhD thesis, Stanford 2014)
+- Howard et al., Raft Refloated: Do We Have Consensus? (ACM SIGOPS OSR 2015)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-58 && ./catalogue/project_grader/pgrade grade --project ALG-58`
+
+---
+
+<a id="alg-59-black-scholes-merton-pricing-greeks"></a>
+
+## ALG-59 — Black-Scholes-Merton Pricing & Greeks
+
+**ID:** `alg_59_black_scholes_merton_greeks` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Price European calls and puts with continuous dividend yield and compute analytic Delta, Gamma, Vega, Theta and Rho.
+
+- **Core Concepts:** Normal CDF/PDF, continuous dividend yield, put-call parity, option Greeks, edge cases.
+- **Stretch:** Add American approximations and calibration to market option surfaces.
+- **Architecture:** BsmInput captures S,K,r,q,sigma,T; norm_cdf uses the A&S erf approximation; bsm_price and bsm_greeks implement closed-form formulas; put_call_parity_gap verifies parity.
+- **Starter / Tests / Reference:** [`templates/alg/alg_59_black_scholes_merton_greeks.rs`](../templates/alg/alg_59_black_scholes_merton_greeks.rs) · [`tests/alg/alg_59_black_scholes_merton_greeks.rs`](../tests/alg/alg_59_black_scholes_merton_greeks.rs) · [`solutions/alg/alg_59_black_scholes_merton_greeks.rs`](../solutions/alg/alg_59_black_scholes_merton_greeks.rs)
+
+### Exercises
+
+1. Add numerical Greeks via central differences and compare to analytic values.
+2. Implement implied-volatility solvers and Bachelier normal model comparisons.
+3. Add Monte Carlo pricing with antithetic variates and confidence intervals.
+4. Test behavior in deep ITM/OTM wings and near expiry.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Compute d1 and d2 with continuous dividend yield; check expiry and zero-volatility limits separately.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Call delta is e^{-qT} N(d1); put delta is e^{-qT}(N(d1)-1); vega and gamma share the discounted PDF.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Use put-call parity as an invariant test across all parameters.
+
+</details>
+
+### References
+
+- Black & Scholes, The Pricing of Options and Corporate Liabilities (Journal of Political Economy 1973)
+- Merton, Theory of Rational Option Pricing (Bell Journal of Economics and Management Science 1973)
+- Hull, Options, Futures, and Other Derivatives (Pearson)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-59 && ./catalogue/project_grader/pgrade grade --project ALG-59`
+
+---
+
+<a id="alg-60-binomial-trinomial-american-option-pricing"></a>
+
+## ALG-60 — Binomial & Trinomial American Option Pricing
+
+**ID:** `alg_60_binomial_trinomial_american_options` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Price American options with CRR binomial and Boyle trinomial trees and recover implied volatility with a deterministic bisection solver.
+
+- **Core Concepts:** CRR tree, trinomial lattice, early exercise, risk-neutral probabilities, implied volatility.
+- **Stretch:** Implement Longstaff-Schwartz American pricing and validate against trees.
+- **Architecture:** crr builds a recombining up/down tree with risk-neutral p and backward induction; trinomial_american uses u=exp(sigma*sqrt(2dt)) and log-drift-corrected probabilities; implied_volatility bisects on BSM price.
+- **Starter / Tests / Reference:** [`templates/alg/alg_60_binomial_trinomial_american_options.rs`](../templates/alg/alg_60_binomial_trinomial_american_options.rs) · [`tests/alg/alg_60_binomial_trinomial_american_options.rs`](../tests/alg/alg_60_binomial_trinomial_american_options.rs) · [`solutions/alg/alg_60_binomial_trinomial_american_options.rs`](../solutions/alg/alg_60_binomial_trinomial_american_options.rs)
+
+### Exercises
+
+1. Implement the Longstaff-Schwartz least-squares Monte Carlo method.
+2. Add discrete dividend handling and compare tree vs PDE prices.
+3. Calibrate a tree to market prices and compute finite-difference Greeks.
+4. Vectorize or parallelize tree levels for performance.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Backward induction takes max(continuation, intrinsic) at every node for American exercise.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Trinomial probabilities must match both log drift and variance: pu-pd = mu*dt/h.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Bracket implied volatility with price monotonicity and bisect to tolerance.
+
+</details>
+
+### References
+
+- Cox, Ross & Rubinstein, Option pricing: A simplified approach (Journal of Financial Economics 1979)
+- Boyle, A lattice framework for option pricing with two state variables (JFQA 1988)
+- Brigo & Mercurio, Interest Rate Models - Theory and Practice (Springer)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-60 && ./catalogue/project_grader/pgrade grade --project ALG-60`
+
+---
+
+<a id="alg-61-yield-curve-bootstrapping-nelson-siegel-svensson"></a>
+
+## ALG-61 — Yield Curve Bootstrapping & Nelson-Siegel-Svensson
+
+**ID:** `alg_61_yield_curve_bootstrapping_nelson_siegel` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Bootstrap a discount curve from deposits and par swaps, compute forward rates, and fit Nelson-Siegel-Svensson parameters to yields.
+
+- **Core Concepts:** Bootstrapping, log-linear discount interpolation, par swap repricing, NSS curve fitting.
+- **Stretch:** Implement multi-curve OIS/discount bootstrap and monotone convex interpolation.
+- **Architecture:** discount_factor interpolates log discount factors; bootstrap_curve pins intermediate coupon dates and solves swap pillars from par rates; Nss evaluates the four-factor curve and fit_nss minimizes squared error by coordinate descent.
+- **Starter / Tests / Reference:** [`templates/alg/alg_61_yield_curve_bootstrapping_nelson_siegel.rs`](../templates/alg/alg_61_yield_curve_bootstrapping_nelson_siegel.rs) · [`tests/alg/alg_61_yield_curve_bootstrapping_nelson_siegel.rs`](../tests/alg/alg_61_yield_curve_bootstrapping_nelson_siegel.rs) · [`solutions/alg/alg_61_yield_curve_bootstrapping_nelson_siegel.rs`](../solutions/alg/alg_61_yield_curve_bootstrapping_nelson_siegel.rs)
+
+### Exercises
+
+1. Add cubic spline or monotone convex interpolation and compare forward-rate stability.
+2. Implement Jacobian-based Gauss-Newton NSS fitting with analytic derivatives.
+3. Bootstrap FRAs, OIS and basis swaps in a multi-curve framework.
+4. Stress-test curves under parallel and steepener shocks.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+For each swap pillar, pin earlier coupon dates to the current curve before solving for the new discount factor.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Log-linear discount interpolation keeps positive discounts and reasonable forward rates.
+
+</details>
+<details><summary>Hint 3</summary>
+
+NSS has linear beta parameters and nonlinear lambdas; coordinate descent over both is simple and deterministic.
+
+</details>
+
+### References
+
+- Nelson & Siegel, Parsimonious Modeling of Yield Curves (Journal of Business 1987)
+- Svensson, Estimating and Interpreting Forward Interest Rates (IMF Working Paper 1994)
+- Filipović, Term-Structure Models: A Graduate Course (Springer)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-61 && ./catalogue/project_grader/pgrade grade --project ALG-61`
+
+---
+
+<a id="alg-62-markowitz-mean-variance-optimization-risk-parity"></a>
+
+## ALG-62 — Markowitz Mean-Variance Optimization & Risk Parity
+
+**ID:** `alg_62_markowitz_mean_variance_risk_parity` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Solve minimum-variance and maximum-Sharpe portfolios with analytic and long-only projected-gradient methods, plus equal-risk-contribution parity.
+
+- **Core Concepts:** Covariance estimation, simplex projection, minimum variance, tangency portfolio, risk parity.
+- **Stretch:** Add shrinkage covariance estimation and efficient frontier plotting across constraints.
+- **Architecture:** sample_covariance, global_min_variance and max_sharpe_weights use linear solves for unconstrained portfolios and projected gradient with simplex projection for long-only; risk_parity_weights iterates w_i proportional to 1/(Sigma w)_i.
+- **Starter / Tests / Reference:** [`templates/alg/alg_62_markowitz_mean_variance_risk_parity.rs`](../templates/alg/alg_62_markowitz_mean_variance_risk_parity.rs) · [`tests/alg/alg_62_markowitz_mean_variance_risk_parity.rs`](../tests/alg/alg_62_markowitz_mean_variance_risk_parity.rs) · [`solutions/alg/alg_62_markowitz_mean_variance_risk_parity.rs`](../solutions/alg/alg_62_markowitz_mean_variance_risk_parity.rs)
+
+### Exercises
+
+1. Add transaction-cost-aware rebalancing and turnover constraints.
+2. Implement lasso/shrinkage covariance estimators (Ledoit-Wolf).
+3. Add quadratic-programming equality/inequality constraints and test efficient frontiers.
+4. Compare out-of-sample Sharpe ratios on rolling market data.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Project weights onto the probability simplex after each gradient step for long-only constraints.
+
+</details>
+<details><summary>Hint 2</summary>
+
+The tangency portfolio solves Sigma y = mu - rf*1 and normalizes y by its sum.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Risk parity updates w_i = 1/(Sigma w)_i then renormalizes to sum one.
+
+</details>
+
+### References
+
+- Markowitz, Portfolio Selection (Journal of Finance 1952)
+- Maillard, Roncalli & Teïletche, The properties of equally weighted risk contribution portfolios (Journal of Portfolio Management 2010)
+- Boyd & Vandenberghe, Convex Optimization (Cambridge University Press)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-62 && ./catalogue/project_grader/pgrade grade --project ALG-62`
+
+---
+
+<a id="alg-63-value-at-risk-expected-shortfall-garch-volatility"></a>
+
+## ALG-63 — Value-at-Risk, Expected Shortfall & GARCH Volatility
+
+**ID:** `alg_63_value_at_risk_expected_shortfall_garch` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Compute historical and parametric VaR/ES, EWMA volatility and fit/forecast a GARCH(1,1) model with deterministic grid likelihood search.
+
+- **Core Concepts:** VaR, Expected Shortfall, coherence, EWMA, GARCH(1,1), maximum likelihood, volatility clustering.
+- **Stretch:** Add EGARCH and VaR backtesting with regulatory traffic-light tests.
+- **Architecture:** historical_var_es sorts losses and averages the worst tail; parametric_var_es uses normal quantiles and tail expectation; ewma_variance recurses; garch_fit grid-searches alpha/beta with variance targeting and log-likelihood scoring.
+- **Starter / Tests / Reference:** [`templates/alg/alg_63_value_at_risk_expected_shortfall_garch.rs`](../templates/alg/alg_63_value_at_risk_expected_shortfall_garch.rs) · [`tests/alg/alg_63_value_at_risk_expected_shortfall_garch.rs`](../tests/alg/alg_63_value_at_risk_expected_shortfall_garch.rs) · [`solutions/alg/alg_63_value_at_risk_expected_shortfall_garch.rs`](../solutions/alg/alg_63_value_at_risk_expected_shortfall_garch.rs)
+
+### Exercises
+
+1. Add Student-t and Cornish-Fisher parametric VaR/ES.
+2. Implement GARCH with Gaussian quasi-MLE gradients or Nelder-Mead refinement.
+3. Backtest VaR with Kupiec and Christoffersen tests.
+4. Extend to GJR-GARCH and EGARCH asymmetry.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Sort losses descending so ES is the mean of the worst ceil(alpha*n) outcomes and is at least VaR.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Parametric normal ES is sigma*phi(z)/alpha - mu.
+
+</details>
+<details><summary>Hint 3</summary>
+
+In GARCH MLE, variance-target omega = sample_var*(1-alpha-beta) and reject unstable alpha+beta near one.
+
+</details>
+
+### References
+
+- Jorion, Value at Risk: The New Benchmark for Managing Financial Risk (McGraw-Hill)
+- Rockafellar & Uryasev, Optimization of Conditional Value-at-Risk (Journal of Risk 2000)
+- Bollerslev, Generalized autoregressive conditional heteroskedasticity (Journal of Econometrics 1986)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-63 && ./catalogue/project_grader/pgrade grade --project ALG-63`
+
+---
+
+<a id="alg-64-almgren-chriss-optimal-execution"></a>
+
+## ALG-64 — Almgren-Chriss Optimal Execution
+
+**ID:** `alg_64_almgren_chriss_optimal_execution` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Optimize trade schedules under temporary/permanent market impact with a risk-aversion tradeoff between expected cost and execution variance.
+
+- **Core Concepts:** Market impact, inventory trajectory, hyperbolic-sine solution, TWAP limit, efficient frontier.
+- **Stretch:** Add nonlinear impact and multi-asset execution trajectories.
+- **Architecture:** kappa computes sqrt(lambda sigma^2/eta); optimal_holdings builds the closed-form sinh trajectory; optimal_trades differ holdings; expected_cost_variance computes temporary/permanent cost and risk; efficient_frontier sweeps lambdas.
+- **Starter / Tests / Reference:** [`templates/alg/alg_64_almgren_chriss_optimal_execution.rs`](../templates/alg/alg_64_almgren_chriss_optimal_execution.rs) · [`tests/alg/alg_64_almgren_chriss_optimal_execution.rs`](../tests/alg/alg_64_almgren_chriss_optimal_execution.rs) · [`solutions/alg/alg_64_almgren_chriss_optimal_execution.rs`](../solutions/alg/alg_64_almgren_chriss_optimal_execution.rs)
+
+### Exercises
+
+1. Add temporary impact nonlinearity and a simple dynamic-programming solver.
+2. Implement multi-asset cross-impact optimization.
+3. Calibrate impact parameters from synthetic order-book fills.
+4. Compare against VWAP/POV schedules and compute implementation shortfall.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+For lambda=0, kappa vanishes and the optimal trajectory tends to linear TWAP.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Implement the sinh solution using the limit expansion when kappa is tiny to avoid 0/0 numerical issues.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Execution variance depends on remaining holdings after each period, excluding the final zero holding.
+
+</details>
+
+### References
+
+- Almgren & Chriss, Optimal execution of portfolio transactions (Journal of Risk 2000/2001)
+- Almgren, Optimal execution with nonlinear impact functions and trading-enhanced risk (Applied Mathematical Finance 2003)
+- Cartea, Jaimungal & Penalva, Algorithmic and High-Frequency Trading (Cambridge University Press)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-64 && ./catalogue/project_grader/pgrade grade --project ALG-64`
+
+---
+
+<a id="alg-65-barnes-hut-n-body-velocity-verlet"></a>
+
+## ALG-65 — Barnes-Hut N-Body & Velocity Verlet
+
+**ID:** `alg_65_barnes_hut_n_body_verlet` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Simulate gravitational N-body systems with velocity Verlet integration and Barnes-Hut octree force approximation.
+
+- **Core Concepts:** Velocity Verlet, octree quadrupole approximation, center of mass, energy/momentum diagnostics.
+- **Stretch:** Build a Morton-ordered octree and parallelize with rayon.
+- **Architecture:** Vec3/Body define particle state; Octree recursively inserts bodies and computes center-of-mass; direct_accelerations and barnes_hut_accelerations evaluate forces within opening angle theta; velocity_verlet_step performs kick-drift-kick integration.
+- **Starter / Tests / Reference:** [`templates/alg/alg_65_barnes_hut_n_body_verlet.rs`](../templates/alg/alg_65_barnes_hut_n_body_verlet.rs) · [`tests/alg/alg_65_barnes_hut_n_body_verlet.rs`](../tests/alg/alg_65_barnes_hut_n_body_verlet.rs) · [`solutions/alg/alg_65_barnes_hut_n_body_verlet.rs`](../solutions/alg/alg_65_barnes_hut_n_body_verlet.rs)
+
+### Exercises
+
+1. Implement a flat Morton-code octree for cache-friendly traversal.
+2. Add softening schedules and periodic boundary support.
+3. Validate energy drift over long symplectic integrations and compare theta accuracy.
+4. Parallelize force computation with rayon and benchmark scaling.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Octree insertion merges coincident regions carefully and accumulates mass and center of mass.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Use the opening criterion size/theta larger than distance to accept a node as a single mass.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Velocity Verlet updates velocities by half-step forces before and after the position drift.
+
+</details>
+
+### References
+
+- Barnes & Hut, A hierarchical O(N log N) force-calculation algorithm (Nature 1986)
+- Verlet, Computer experiments on classical fluids (Physical Review 1967)
+- Hairer, Lubich & Wanner, Geometric Numerical Integration (Springer)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-65 && ./catalogue/project_grader/pgrade grade --project ALG-65`
+
+---
+
+<a id="alg-66-lennard-jones-molecular-dynamics-thermostats"></a>
+
+## ALG-66 — Lennard-Jones Molecular Dynamics & Thermostats
+
+**ID:** `alg_66_lennard_jones_molecular_dynamics` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Simulate Lennard-Jones particles with Velocity Verlet, periodic minimum-image boundaries and Berendsen/rescale thermostats.
+
+- **Core Concepts:** Lennard-Jones potential/force, minimum image convention, Velocity Verlet, Berendsen thermostat, temperature.
+- **Stretch:** Add neighbor lists and Langevin dynamics with statistical validation.
+- **Architecture:** lj_potential and lj_force evaluate the pair potential and radial force; forces_with_box uses minimum-image displacements; velocity_verlet_step integrates with optional wrapping; berendsen_thermostat and rescale_to_temperature control kinetic temperature.
+- **Starter / Tests / Reference:** [`templates/alg/alg_66_lennard_jones_molecular_dynamics.rs`](../templates/alg/alg_66_lennard_jones_molecular_dynamics.rs) · [`tests/alg/alg_66_lennard_jones_molecular_dynamics.rs`](../tests/alg/alg_66_lennard_jones_molecular_dynamics.rs) · [`solutions/alg/alg_66_lennard_jones_molecular_dynamics.rs`](../solutions/alg/alg_66_lennard_jones_molecular_dynamics.rs)
+
+### Exercises
+
+1. Add cell lists or neighbor lists for O(N) force evaluation.
+2. Implement Nosé-Hoover chains or stochastic Langevin thermostats.
+3. Add cutoff/shift and long-range corrections to potential energy.
+4. Measure radial distribution functions and diffusion coefficients.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Force on particle i points along the negative of (r_j - r_i), so accumulate opposite forces on j.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Use minimum image dx - L*round(dx/L) for periodic boxes before computing separation.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Scale all velocities by sqrt(target_T/T_current) for exact velocity rescaling.
+
+</details>
+
+### References
+
+- Lennard-Jones, Cohesion (Proceedings of the Physical Society 1931)
+- Berendsen et al., Molecular dynamics with coupling to an external bath (Journal of Chemical Physics 1984)
+- Frenkel & Smit, Understanding Molecular Simulation (Academic Press)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-66 && ./catalogue/project_grader/pgrade grade --project ALG-66`
+
+---
+
+<a id="alg-67-ising-model-metropolis-wolff-cluster-monte-carlo"></a>
+
+## ALG-67 — Ising Model Metropolis & Wolff Cluster Monte Carlo
+
+**ID:** `alg_67_ising_model_metropolis_wolff` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Simulate the 2D Ising model with Metropolis single-spin updates and Wolff cluster flips, measuring energy and magnetization.
+
+- **Core Concepts:** Ising Hamiltonian, detailed balance, Metropolis acceptance, Wolff cluster, phase transition.
+- **Stretch:** Implement Swendsen-Wang and parallel tempering near Tc.
+- **Architecture:** Ising stores spins on an n x n torus with energy counting right/down bonds; metropolis_sweep flips spins according to deltaE and Boltzmann acceptance; wolff_step grows a same-spin cluster with probability 1-exp(-2 beta J) and flips it.
+- **Starter / Tests / Reference:** [`templates/alg/alg_67_ising_model_metropolis_wolff.rs`](../templates/alg/alg_67_ising_model_metropolis_wolff.rs) · [`tests/alg/alg_67_ising_model_metropolis_wolff.rs`](../tests/alg/alg_67_ising_model_metropolis_wolff.rs) · [`solutions/alg/alg_67_ising_model_metropolis_wolff.rs`](../solutions/alg/alg_67_ising_model_metropolis_wolff.rs)
+
+### Exercises
+
+1. Implement Swendsen-Wang clusters and compare autocorrelation times.
+2. Add heat capacity and susceptibility measurements from fluctuations.
+3. Simulate three dimensions and estimate critical exponents.
+4. Add parallel tempering/replica exchange for near-critical temperatures.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Flipping spin s changes energy by 2 J s sum(neighbors) under H = -J sum s_i s_j.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Wolff cluster growth accepts same-spin neighbors with p = 1 - exp(-2 beta J).
+
+</details>
+<details><summary>Hint 3</summary>
+
+Use periodic neighbor indexing with modular arithmetic for the torus.
+
+</details>
+
+### References
+
+- Metropolis, Rosenbluth, Rosenbluth, Teller & Teller, Equation of state calculations by fast computing machines (Journal of Chemical Physics 1953)
+- Wolff, Collective Monte Carlo updating for spin systems (Physical Review Letters 1989)
+- Newman & Barkema, Monte Carlo Methods in Statistical Physics (Oxford University Press)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-67 && ./catalogue/project_grader/pgrade grade --project ALG-67`
+
+---
+
+<a id="alg-68-lattice-boltzmann-d2q9-fluid-solver"></a>
+
+## ALG-68 — Lattice Boltzmann D2Q9 Fluid Solver
+
+**ID:** `alg_68_lattice_boltzmann_d2q9_fluid_solver` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Solve 2D incompressible flow with the D2Q9 lattice Boltzmann method using BGK collision and periodic streaming.
+
+- **Core Concepts:** D2Q9 lattice, BGK collision, equilibrium distributions, streaming, viscous decay, mass/momentum conservation.
+- **Stretch:** Add bounce-back boundaries and lid-driven cavity with convergence validation.
+- **Architecture:** Lbm stores f[i][dir] with D2Q9 weights/directions; equilibrium computes the quadratic Maxwellian; macroscopic recovers density and velocity; step collides toward equilibrium with relaxation omega and streams periodically.
+- **Starter / Tests / Reference:** [`templates/alg/alg_68_lattice_boltzmann_d2q9_fluid_solver.rs`](../templates/alg/alg_68_lattice_boltzmann_d2q9_fluid_solver.rs) · [`tests/alg/alg_68_lattice_boltzmann_d2q9_fluid_solver.rs`](../tests/alg/alg_68_lattice_boltzmann_d2q9_fluid_solver.rs) · [`solutions/alg/alg_68_lattice_boltzmann_d2q9_fluid_solver.rs`](../solutions/alg/alg_68_lattice_boltzmann_d2q9_fluid_solver.rs)
+
+### Exercises
+
+1. Add bounce-back walls and a lid-driven cavity boundary condition.
+2. Implement a body-force term for Poiseuille/channel flow.
+3. Add Smagorinsky subgrid turbulence model or multi-relaxation-time collision.
+4. Compare decay rates of Fourier modes against analytic Navier-Stokes solutions.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Precompute equilibrium distributions and stream by pulling from upstream neighbors.
+
+</details>
+<details><summary>Hint 2</summary>
+
+BGK relaxation omega controls viscosity: nu = (1/omega - 1/2)/3.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Periodic streaming preserves total mass and momentum up to floating-point drift.
+
+</details>
+
+### References
+
+- McNamara & Zanetti, Use of the Boltzmann equation to simulate lattice-gas automata (Physical Review Letters 1988)
+- Succi, The Lattice Boltzmann Equation for Fluid Dynamics and Beyond (Oxford University Press)
+- Krüger et al., The Lattice Boltzmann Method: Principles and Practice (Springer)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-68 && ./catalogue/project_grader/pgrade grade --project ALG-68`
+
+---
+
+<a id="alg-69-split-step-fourier-schrdinger-spectral-solvers"></a>
+
+## ALG-69 — Split-Step Fourier Schrödinger & Spectral Solvers
+
+**ID:** `alg_69_split_step_fourier_schrodinger` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Propagate 1D quantum wavepackets with FFT split-step Fourier methods and a radix-2 FFT implementation.
+
+- **Core Concepts:** FFT, spectral differentiation, split-step operator splitting, norm conservation, wavepacket spreading.
+- **Stretch:** Add 2D propagation, imaginary-time ground states, and Crank-Nicolson comparisons.
+- **Architecture:** Complex and fft implement radix-2 Cooley-Tukey transforms; step applies half potential phases, FFT, kinetic phase exp(-i k^2 dt/2), inverse FFT, half potential; propagate loops steps; diagnostic helpers compute norm/position/variance.
+- **Starter / Tests / Reference:** [`templates/alg/alg_69_split_step_fourier_schrodinger.rs`](../templates/alg/alg_69_split_step_fourier_schrodinger.rs) · [`tests/alg/alg_69_split_step_fourier_schrodinger.rs`](../tests/alg/alg_69_split_step_fourier_schrodinger.rs) · [`solutions/alg/alg_69_split_step_fourier_schrodinger.rs`](../solutions/alg/alg_69_split_step_fourier_schrodinger.rs)
+
+### Exercises
+
+1. Implement 2D split-step propagation and absorbing boundary layers.
+2. Add imaginary-time propagation for ground-state eigenstates.
+3. Compare split-step against Crank-Nicolson for accuracy and cost.
+4. Compute momentum/position uncertainties and test Heisenberg limits.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Split the kinetic and potential operators symmetrically for second-order accuracy.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Use the FFT frequency ordering (0..N/2, -N/2..-1) when building k values.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Normalize discrete wavefunctions by sqrt(dx) to keep probability integrals consistent.
+
+</details>
+
+### References
+
+- Cooley & Tukey, An algorithm for the machine calculation of complex Fourier series (Mathematics of Computation 1965)
+- Strang, On the construction and comparison of difference schemes (SIAM J. Numer. Anal. 1968)
+- Press et al., Numerical Recipes: The Art of Scientific Computing (Cambridge University Press)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-69 && ./catalogue/project_grader/pgrade grade --project ALG-69`
+
+---
+
+<a id="alg-70-quantum-statevector-circuit-simulator"></a>
+
+## ALG-70 — Quantum Statevector Circuit Simulator
+
+**ID:** `alg_70_quantum_statevector_circuit_simulator` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Simulate pure quantum circuits with a statevector: single-qubit gates, rotations, CNOT/CZ/swap, probabilities and seeded measurement collapse.
+
+- **Core Concepts:** Qubits, statevector amplitudes, unitary gates, controlled gates, Born rule measurement, collapse.
+- **Stretch:** Add density-matrix simulation and QFT/Grover circuits.
+- **Architecture:** C defines complex arithmetic; QuantumCircuit stores 2^n amplitudes; apply_1q updates paired amplitudes; cnot/cz/swap operate on masked basis states; measure computes qubit marginals, samples and renormalizes.
+- **Starter / Tests / Reference:** [`templates/alg/alg_70_quantum_statevector_circuit_simulator.rs`](../templates/alg/alg_70_quantum_statevector_circuit_simulator.rs) · [`tests/alg/alg_70_quantum_statevector_circuit_simulator.rs`](../tests/alg/alg_70_quantum_statevector_circuit_simulator.rs) · [`solutions/alg/alg_70_quantum_statevector_circuit_simulator.rs`](../solutions/alg/alg_70_quantum_statevector_circuit_simulator.rs)
+
+### Exercises
+
+1. Add parameterized gates, QFT and Grover search circuits.
+2. Implement density matrices and noisy channels.
+3. Add statevector stabilizer or tensor-network simulation comparisons.
+4. Optimize gate fusion and benchmark against larger qubit counts.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Index qubit q with bit mask 1<<q and iterate pairs i0/i1 where bit q is zero.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Gate application is a 2x2 matrix multiply on each (i0,i1) amplitude pair.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Measurement zeroes inconsistent amplitudes and renormalizes by the square root of the outcome probability.
+
+</details>
+
+### References
+
+- Feynman, Simulating physics with computers (International Journal of Theoretical Physics 1982)
+- Nielsen & Chuang, Quantum Computation and Quantum Information (Cambridge University Press)
+- Preskill, Quantum Computing in the NISQ era and beyond (Quantum 2018)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-70 && ./catalogue/project_grader/pgrade grade --project ALG-70`
+
+---
+
+<a id="alg-71-conjugate-gradient-gmres-krylov-solvers"></a>
+
+## ALG-71 — Conjugate Gradient & GMRES Krylov Solvers
+
+**ID:** `alg_71_conjugate_gradient_krylov_solvers` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Solve sparse SPD systems with Jacobi-preconditioned CG and general systems with restarted GMRES using Arnoldi and Givens rotations.
+
+- **Core Concepts:** Sparse matrix-vector products, preconditioned CG, Krylov subspace, Arnoldi, GMRES, Givens rotations.
+- **Stretch:** Add ILU preconditioning and matrix-free operator abstractions.
+- **Architecture:** SparseMatrix stores adjacency rows with mul/diagonal; conjugate_gradient implements PCG; gmres restarts Arnoldi with modified Gram-Schmidt, applies Givens rotations to the Hessenberg least-squares problem and updates x.
+- **Starter / Tests / Reference:** [`templates/alg/alg_71_conjugate_gradient_krylov_solvers.rs`](../templates/alg/alg_71_conjugate_gradient_krylov_solvers.rs) · [`tests/alg/alg_71_conjugate_gradient_krylov_solvers.rs`](../tests/alg/alg_71_conjugate_gradient_krylov_solvers.rs) · [`solutions/alg/alg_71_conjugate_gradient_krylov_solvers.rs`](../solutions/alg/alg_71_conjugate_gradient_krylov_solvers.rs)
+
+### Exercises
+
+1. Add incomplete Cholesky or ILU preconditioners.
+2. Implement BiCGSTAB and compare against GMRES on nonsymmetric systems.
+3. Use matrix-free operator traits and block Krylov methods.
+4. Test convergence on 2D/3D Poisson and convection-diffusion discretizations.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+In PCG, apply Jacobi preconditioning to residuals and maintain conjugate directions with beta.
+
+</details>
+<details><summary>Hint 2</summary>
+
+GMRES applies previous Givens rotations to each new Hessenberg column before computing the next rotation.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Back-substitute the upper-triangular Hessenberg to get y and update x with the Krylov basis.
+
+</details>
+
+### References
+
+- Hestenes & Stiefel, Methods of conjugate gradients for solving linear systems (J. Res. NBS 1952)
+- Saad & Schultz, GMRES: A generalized minimal residual algorithm for solving nonsymmetric linear systems (SIAM J. Sci. Stat. Comput. 1986)
+- Saad, Iterative Methods for Sparse Linear Systems (SIAM)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-71 && ./catalogue/project_grader/pgrade grade --project ALG-71`
+
+---
+
+<a id="alg-72-qr-algorithm-jacobi-eigensolver"></a>
+
+## ALG-72 — QR Algorithm & Jacobi Eigensolver
+
+**ID:** `alg_72_eigenvalue_qr_jacobi_eigensolver` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Compute symmetric eigenpairs with cyclic Jacobi rotations and shifted QR iterations, plus power and inverse iteration.
+
+- **Core Concepts:** Jacobi rotations, orthogonal similarity, shifted QR, Hessenberg/QR iteration, power iteration, inverse iteration.
+- **Stretch:** Implement Hessenberg + implicit QR and one-sided Jacobi SVD.
+- **Architecture:** jacobi_eigen_symmetric rotates off-diagonal entries to zero and updates eigenvectors; qr_decompose uses modified Gram-Schmidt and qr_eigenvalues applies shifted QR; power_iteration and inverse_iteration solve shifted systems.
+- **Starter / Tests / Reference:** [`templates/alg/alg_72_eigenvalue_qr_jacobi_eigensolver.rs`](../templates/alg/alg_72_eigenvalue_qr_jacobi_eigensolver.rs) · [`tests/alg/alg_72_eigenvalue_qr_jacobi_eigensolver.rs`](../tests/alg/alg_72_eigenvalue_qr_jacobi_eigensolver.rs) · [`solutions/alg/alg_72_eigenvalue_qr_jacobi_eigensolver.rs`](../solutions/alg/alg_72_eigenvalue_qr_jacobi_eigensolver.rs)
+
+### Exercises
+
+1. Implement full Hessenberg reduction and implicit double-shift QR for general real matrices.
+2. Add SVD via one-sided Jacobi and compare with bidiagonal QR.
+3. Use Householder reflections for a more stable QR factorization.
+4. Test convergence and orthogonality on ill-conditioned matrices.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+In Jacobi, choose theta = 0.5 atan2(2 apq, aqq - app) and apply the rotation to rows/columns and eigenvectors.
+
+</details>
+<details><summary>Hint 2</summary>
+
+For symmetric matrices, Wilkinson-like shifts (bottom-right entry) accelerate QR convergence.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Inverse iteration requires solving (A - sigma I) w = v repeatedly and normalizing.
+
+</details>
+
+### References
+
+- Golub & Van Loan, Matrix Computations (Johns Hopkins University Press)
+- Jacobi, Über ein leichtes Verfahren, die in der Theorie der Säkularstörungen vorkommenden Gleichungen numerisch aufzulösen (1846)
+- Francis, The QR transformation: a unitary analogue to the LR transformation (Computer Journal 1961)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-72 && ./catalogue/project_grader/pgrade grade --project ALG-72`
+
+---
+
+<a id="alg-73-number-theoretic-transform-polynomial-arithmetic"></a>
+
+## ALG-73 — Number-Theoretic Transform & Polynomial Arithmetic
+
+**ID:** `alg_73_number_theoretic_transform_polynomials` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement NTT modulo 998244353 for fast polynomial multiplication, evaluation, division/remainder and series inversion.
+
+- **Core Concepts:** Number-theoretic transform, primitive roots, convolution, polynomial division, Newton series inverse.
+- **Stretch:** Add product-tree multipoint evaluation and FPS exp/log.
+- **Architecture:** ntt performs iterative Cooley-Tukey butterflies with primitive root 3 modulo 998244353; poly_mul pads to power of two; poly_divmod does long division with modular inverses; poly_inv_series uses Newton doubling.
+- **Starter / Tests / Reference:** [`templates/alg/alg_73_number_theoretic_transform_polynomials.rs`](../templates/alg/alg_73_number_theoretic_transform_polynomials.rs) · [`tests/alg/alg_73_number_theoretic_transform_polynomials.rs`](../tests/alg/alg_73_number_theoretic_transform_polynomials.rs) · [`solutions/alg/alg_73_number_theoretic_transform_polynomials.rs`](../solutions/alg/alg_73_number_theoretic_transform_polynomials.rs)
+
+### Exercises
+
+1. Implement multipoint evaluation and interpolation with a product tree.
+2. Add FPS log/exp and formal power series composition.
+3. Support arbitrary NTT-friendly moduli and CRT convolution for large coefficients.
+4. Benchmark against schoolbook multiplication and FFT-based convolution.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Use wlen = g^((MOD-1)/len) and its modular inverse for the inverse transform, then scale by n^{-1}.
+
+</details>
+<details><summary>Hint 2</summary>
+
+For long division, subtract lead_coeff * x^shift * divisor repeatedly.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Newton iteration for series inverse: g <- g * (2 - a*g) mod x^k.
+
+</details>
+
+### References
+
+- Cooley & Tukey, An algorithm for the machine calculation of complex Fourier series (1965)
+- Nussbaumer, Fast Fourier Transform and Convolution Algorithms (Springer)
+- von zur Gathen & Gerhard, Modern Computer Algebra (Cambridge University Press)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-73 && ./catalogue/project_grader/pgrade grade --project ALG-73`
+
+---
+
+<a id="alg-74-pollards-rho-pollards-p-1-factorization"></a>
+
+## ALG-74 — Pollard's Rho & Pollard's p-1 Factorization
+
+**ID:** `alg_74_pollard_rho_p_minus_one_factorization` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Factor 64-bit integers with deterministic Miller-Rabin, Pollard-Brent rho, Pollard p-1 and complete recursive factorization.
+
+- **Core Concepts:** Miller-Rabin bases, modular multiplication with u128, cycle detection, Brent rho, p-1 smoothness, trial division.
+- **Stretch:** Add Montgomery multiplication and ECM for 128-bit-scale factorization.
+- **Architecture:** is_prime uses deterministic 64-bit witness bases; pollard_rho implements Brent cycle detection with gcd batching; pollard_p_minus_one raises a to successive j; factorize recurses and sorts prime factors.
+- **Starter / Tests / Reference:** [`templates/alg/alg_74_pollard_rho_p_minus_one_factorization.rs`](../templates/alg/alg_74_pollard_rho_p_minus_one_factorization.rs) · [`tests/alg/alg_74_pollard_rho_p_minus_one_factorization.rs`](../tests/alg/alg_74_pollard_rho_p_minus_one_factorization.rs) · [`solutions/alg/alg_74_pollard_rho_p_minus_one_factorization.rs`](../solutions/alg/alg_74_pollard_rho_p_minus_one_factorization.rs)
+
+### Exercises
+
+1. Add Pollard rho with Montgomery multiplication for larger integers.
+2. Implement ECM (elliptic curve method) for harder composites.
+3. Add a quadratic sieve prototype and benchmark against rho.
+4. Test on Carmichael numbers and semiprimes near 2^63.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Use u128 intermediate products for 64-bit modular multiplication.
+
+</details>
+<details><summary>Hint 2</summary>
+
+In Brent rho, batch gcd products over blocks and fall back to single-step gcd when g == n.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Handle even factors and prime inputs before invoking rho; sort the factor multiset.
+
+</details>
+
+### References
+
+- Miller, Riemann's hypothesis and tests for primality (JCSS 1976)
+- Rabin, Probabilistic algorithm for testing primality (Journal of Number Theory 1980)
+- Pollard, A Monte Carlo method for factorization (BIT Numerical Mathematics 1975)
+- Pollard, Theorems on factorization and primality testing (Proc. Cambridge Philos. Soc. 1974)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-74 && ./catalogue/project_grader/pgrade grade --project ALG-74`
+
+---
+
+<a id="alg-75-convex-hull-rotating-calipers-polygon-clipping"></a>
+
+## ALG-75 — Convex Hull, Rotating Calipers & Polygon Clipping
+
+**ID:** `alg_75_convex_hull_rotating_calipers_clipping` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Compute convex hulls with Andrew monotone chain, diameters/width with rotating calipers, and clip polygons with Sutherland-Hodgman.
+
+- **Core Concepts:** Cross products, monotone chain, rotating calipers, diameter/width, polygon clipping, point-in-polygon.
+- **Stretch:** Add Minkowski sums, triangulation, and robust orientation predicates.
+- **Architecture:** convex_hull sorts/dedups points and builds lower/upper chains using orientation; polygon_diameter uses antipodal calipers; clip_polygon_sutherland_hodgman clips against each CCW edge and intersects segment boundaries.
+- **Starter / Tests / Reference:** [`templates/alg/alg_75_convex_hull_rotating_calipers_clipping.rs`](../templates/alg/alg_75_convex_hull_rotating_calipers_clipping.rs) · [`tests/alg/alg_75_convex_hull_rotating_calipers_clipping.rs`](../tests/alg/alg_75_convex_hull_rotating_calipers_clipping.rs) · [`solutions/alg/alg_75_convex_hull_rotating_calipers_clipping.rs`](../solutions/alg/alg_75_convex_hull_rotating_calipers_clipping.rs)
+
+### Exercises
+
+1. Add polygon offsetting/minkowski sums and triangulation.
+2. Implement half-plane intersection for linear programming in 2D.
+3. Add robust predicates/shewchuk adaptive orientation tests.
+4. Test clipping and hulls on degenerate collinear and duplicate inputs.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Sort points lexicographically and pop while orient(a,b,p) <= 0 to remove collinear interior points.
+
+</details>
+<details><summary>Hint 2</summary>
+
+In rotating calipers, advance the antipodal pointer while triangle area increases.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Sutherland-Hodgman emits intersections when crossing each clip-edge half-plane.
+
+</details>
+
+### References
+
+- Andrew, Another efficient algorithm for convex hulls in two dimensions (Information Processing Letters 1979)
+- Shamos & Hoey, Geometric intersection problems (FOCS 1976)
+- Sutherland & Hodgman, Reentrant polygon clipping (CACM 1974)
+- de Berg et al., Computational Geometry: Algorithms and Applications (Springer)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-75 && ./catalogue/project_grader/pgrade grade --project ALG-75`
+
+---
+
+<a id="alg-76-aberth-ehrlich-polynomial-root-finder"></a>
+
+## ALG-76 — Aberth-Ehrlich Polynomial Root Finder
+
+**ID:** `alg_76_aberth_polynomial_root_finder` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Find all complex roots of a polynomial simultaneously with Aberth-Ehrlich iteration, Cauchy bounds and Horner evaluation.
+
+- **Core Concepts:** Complex arithmetic, Horner scheme, Cauchy root bound, Aberth correction, simultaneous iteration.
+- **Stretch:** Add multiple-root deflation and compensated Horner evaluation.
+- **Architecture:** Complex implements arithmetic/division; eval_poly and derivative_poly use Horner; aberth_ehrlich initializes roots on a Cauchy-bound circle and applies the Newton-like Aberth correction including pairwise repulsion terms.
+- **Starter / Tests / Reference:** [`templates/alg/alg_76_aberth_polynomial_root_finder.rs`](../templates/alg/alg_76_aberth_polynomial_root_finder.rs) · [`tests/alg/alg_76_aberth_polynomial_root_finder.rs`](../tests/alg/alg_76_aberth_polynomial_root_finder.rs) · [`solutions/alg/alg_76_aberth_polynomial_root_finder.rs`](../solutions/alg/alg_76_aberth_polynomial_root_finder.rs)
+
+### Exercises
+
+1. Implement Durand-Kerner as a fallback and compare convergence basins.
+2. Add defensive handling for multiple roots via gcd(p,p') deflation.
+3. Use compensated Horner evaluation for ill-conditioned polynomials.
+4. Benchmark conditioning on Wilkinson and Chebyshev polynomials.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Trim leading/trailing zero coefficients and use the Cauchy bound 1 + max |a_i/a_n| for initial radius.
+
+</details>
+<details><summary>Hint 2</summary>
+
+The Aberth correction is w / (1 - w * sum_{j!=k} 1/(z_k - z_j)) where w = p(z)/p'(z).
+
+</details>
+<details><summary>Hint 3</summary>
+
+Spread initial guesses around a circle to avoid symmetry traps on roots of unity.
+
+</details>
+
+### References
+
+- Aberth, Iteration methods for finding all zeros of a polynomial simultaneously (Mathematics of Computation 1973)
+- Ehrlich, A modified Newton method for polynomials (CACM 1967)
+- Higham, Accuracy and Stability of Numerical Algorithms (SIAM)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-76 && ./catalogue/project_grader/pgrade grade --project ALG-76`
+
+---
+
+<a id="alg-77-bpe-unigram-wordpiece-tokenizers"></a>
+
+## ALG-77 — BPE, Unigram & WordPiece Tokenizers
+
+**ID:** `alg_77_bpe_unigram_wordpiece_tokenizers` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement byte-pair-encoding merge training, WordPiece greedy longest-match with continuations, and Unigram Viterbi segmentation.
+
+- **Core Concepts:** Subword tokenization, BPE merges, WordPiece continuation prefixes, Unigram language model, Viterbi.
+- **Stretch:** Implement byte-level BPE and Unigram EM vocabulary pruning.
+- **Architecture:** train_bpe counts adjacent symbol pairs on whitespace words, merges the most frequent pair and records merge order; BpeTokenizer applies merges in order; WordPieceTokenizer greedily matches longest vocab pieces; UnigramModel segments by Viterbi over log probabilities.
+- **Starter / Tests / Reference:** [`templates/alg/alg_77_bpe_unigram_wordpiece_tokenizers.rs`](../templates/alg/alg_77_bpe_unigram_wordpiece_tokenizers.rs) · [`tests/alg/alg_77_bpe_unigram_wordpiece_tokenizers.rs`](../tests/alg/alg_77_bpe_unigram_wordpiece_tokenizers.rs) · [`solutions/alg/alg_77_bpe_unigram_wordpiece_tokenizers.rs`](../solutions/alg/alg_77_bpe_unigram_wordpiece_tokenizers.rs)
+
+### Exercises
+
+1. Add byte-level BPE with a 256-byte base vocabulary.
+2. Train Unigram vocabulary pruning via EM and likelihood loss.
+3. Implement pair-frequency caching for fast BPE training on large corpora.
+4. Compare tokenization fertility and compression across languages.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+BPE starts from characters and repeatedly merges the most frequent adjacent pair.
+
+</details>
+<details><summary>Hint 2</summary>
+
+WordPiece prepends ## to pieces that do not start at the beginning of a word.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Unigram segmentation maximizes the sum of token log-probabilities with DP/Viterbi.
+
+</details>
+
+### References
+
+- Sennrich, Haddow & Birch, Neural Machine Translation of Rare Words with Subword Units (ACL 2016)
+- Wu et al., Google's Neural Machine Translation System (arXiv:1609.08144, WordPiece)
+- Kudo, Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates (ACL 2018)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-77 && ./catalogue/project_grader/pgrade grade --project ALG-77`
+
+---
+
+<a id="alg-78-word2vec-skip-gram-negative-sampling"></a>
+
+## ALG-78 — Word2Vec Skip-Gram & Negative Sampling
+
+**ID:** `alg_78_word2vec_skip_gram_negative_sampling` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Train deterministic skip-gram word embeddings with negative sampling, unigram^0.75 noise distribution and cosine nearest neighbors.
+
+- **Core Concepts:** Skip-gram, negative sampling, sigmoid/logistic gradients, subsampling, noise distribution, cosine similarity.
+- **Stretch:** Add subsampling and Hogwild parallel training with an alias-table sampler.
+- **Architecture:** Word2Vec::train initializes input/output matrices, builds a unigram^0.75 CDF noise table, iterates sentence center-context pairs within a window, draws negative samples and updates embeddings with logistic gradients.
+- **Starter / Tests / Reference:** [`templates/alg/alg_78_word2vec_skip_gram_negative_sampling.rs`](../templates/alg/alg_78_word2vec_skip_gram_negative_sampling.rs) · [`tests/alg/alg_78_word2vec_skip_gram_negative_sampling.rs`](../tests/alg/alg_78_word2vec_skip_gram_negative_sampling.rs) · [`solutions/alg/alg_78_word2vec_skip_gram_negative_sampling.rs`](../solutions/alg/alg_78_word2vec_skip_gram_negative_sampling.rs)
+
+### Exercises
+
+1. Implement frequent-word subsampling and Hogwild-style parallel updates.
+2. Compare CBOW versus skip-gram and tune window/dimension.
+3. Add negative sampling alias table for O(1) sampling.
+4. Evaluate analogies and nearest-neighbor quality on a small corpus.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+For each positive pair maximize log sigmoid(u·v); for negatives maximize log sigmoid(-u·v).
+
+</details>
+<details><summary>Hint 2</summary>
+
+The gradient of the logistic loss is (label - sigmoid(score)) times lr.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Sample negatives from a unigram^0.75 distribution to flatten frequent words.
+
+</details>
+
+### References
+
+- Mikolov, Chen, Corrado & Dean, Efficient Estimation of Word Representations in Vector Space (arXiv:1301.3781)
+- Mikolov et al., Distributed Representations of Words and Phrases and their Compositionality (NIPS 2013)
+- Goldberg & Levy, word2vec Explained: Deriving Mikolov et al.'s Negative-Sampling Word-Embedding Method (arXiv:1402.3722)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-78 && ./catalogue/project_grader/pgrade grade --project ALG-78`
+
+---
+
+<a id="alg-79-gaussian-process-regression-kernel-ridge"></a>
+
+## ALG-79 — Gaussian Process Regression & Kernel Ridge
+
+**ID:** `alg_79_gaussian_process_kernel_ridge` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement RBF and Matérn-3/2 kernels, Cholesky solves, kernel ridge prediction, GP posterior mean/variance and log marginal likelihood.
+
+- **Core Concepts:** Kernels, positive-definite matrices, Cholesky decomposition, kernel ridge, GP posterior, marginal likelihood.
+- **Stretch:** Add marginal-likelihood hyperparameter optimization and inducing-point sparsity.
+- **Architecture:** Kernel::eval handles RBF and Matérn-3/2; cholesky/cholesky_solve implement factorization and triangular solves; GaussianProcess::fit solves (K+noise I) alpha = y; predict computes posterior mean and variance; KernelRidge adds lambda on the diagonal.
+- **Starter / Tests / Reference:** [`templates/alg/alg_79_gaussian_process_kernel_ridge.rs`](../templates/alg/alg_79_gaussian_process_kernel_ridge.rs) · [`tests/alg/alg_79_gaussian_process_kernel_ridge.rs`](../tests/alg/alg_79_gaussian_process_kernel_ridge.rs) · [`solutions/alg/alg_79_gaussian_process_kernel_ridge.rs`](../solutions/alg/alg_79_gaussian_process_kernel_ridge.rs)
+
+### Exercises
+
+1. Add hyperparameter optimization by marginal likelihood gradients.
+2. Implement sparse inducing-point GP approximations.
+3. Add ARD kernels and automatic relevance determination.
+4. Compare GP and KRR inference time and uncertainty calibration.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Cholesky fails when the kernel matrix is not positive definite; add jitter/noise to the diagonal.
+
+</details>
+<details><summary>Hint 2</summary>
+
+GP posterior variance is k(x,x) - k_*^T (K+noise I)^{-1} k_*.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Log marginal likelihood is -1/2(y^T alpha + log|K+noise I| + n log 2pi).
+
+</details>
+
+### References
+
+- Rasmussen & Williams, Gaussian Processes for Machine Learning (MIT Press 2006)
+- Schölkopf & Smola, Learning with Kernels (MIT Press 2002)
+- Murphy, Machine Learning: A Probabilistic Perspective (MIT Press 2012)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-79 && ./catalogue/project_grader/pgrade grade --project ALG-79`
+
+---
+
+<a id="alg-80-apriori-fp-growth-frequent-itemsets"></a>
+
+## ALG-80 — Apriori & FP-Growth Frequent Itemsets
+
+**ID:** `alg_80_apriori_fp_growth_itemsets` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Mine frequent itemsets with Apriori candidate generation and FP-Growth over FP-trees, plus confidence/lift association rule metrics.
+
+- **Core Concepts:** Frequent itemsets, support/confidence/lift, Apriori pruning, FP-tree, conditional pattern base.
+- **Stretch:** Add Eclat bitsets and closed itemset mining.
+- **Architecture:** apriori joins frequent k-itemsets, counts support and prunes by threshold; build_fp_tree sorts items by frequency and stores prefix counts, mine_fp recursively projects conditional pattern bases; rule_confidence_lift computes metrics directly.
+- **Starter / Tests / Reference:** [`templates/alg/alg_80_apriori_fp_growth_itemsets.rs`](../templates/alg/alg_80_apriori_fp_growth_itemsets.rs) · [`tests/alg/alg_80_apriori_fp_growth_itemsets.rs`](../tests/alg/alg_80_apriori_fp_growth_itemsets.rs) · [`solutions/alg/alg_80_apriori_fp_growth_itemsets.rs`](../solutions/alg/alg_80_apriori_fp_growth_itemsets.rs)
+
+### Exercises
+
+1. Add Eclat/vertical bitset mining and compare on dense datasets.
+2. Implement closed/maximal itemset mining with CHARM or LCM.
+3. Add support for weighted/cost-based association rules.
+4. Benchmark on synthetic retail and market-basket datasets.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Apriori only joins itemsets sharing a (k-1)-prefix and then checks full support.
+
+</details>
+<details><summary>Hint 2</summary>
+
+FP-tree compresses transactions by sharing prefixes and ordering items by descending frequency.
+
+</details>
+<details><summary>Hint 3</summary>
+
+For each item, collect parent paths as conditional patterns and recurse on the projected tree.
+
+</details>
+
+### References
+
+- Agrawal & Srikant, Fast Algorithms for Mining Association Rules (VLDB 1994)
+- Han, Pei & Yin, Mining Frequent Patterns without Candidate Generation (SIGMOD 2000)
+- Tan, Steinbach & Kumar, Introduction to Data Mining (Pearson)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-80 && ./catalogue/project_grader/pgrade grade --project ALG-80`
+
+---
+
+<a id="alg-81-r-tree-hilbert-curve-spatial-indexing"></a>
+
+## ALG-81 — R-Tree & Hilbert Curve Spatial Indexing
+
+**ID:** `alg_81_r_tree_hilbert_spatial_index` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement Hilbert curve coordinate mapping and a bounding-box tree with insert, rectangle intersection queries and nearest-neighbor search.
+
+- **Core Concepts:** Hilbert space-filling curve, bounding boxes, R-tree splitting, rectangle intersection, branch-and-bound nearest neighbor.
+- **Stretch:** Add deletion with condensing, bulk loading, and k-NN search.
+- **Architecture:** xy2d/d2xy implement Hilbert rotation recursion; Rect provides area/union/intersection/distance; RTree stores leaf buckets and internal children with bounding boxes, splitting leaves by spread along the wider axis and recursing on minimal enlargement.
+- **Starter / Tests / Reference:** [`templates/alg/alg_81_r_tree_hilbert_spatial_index.rs`](../templates/alg/alg_81_r_tree_hilbert_spatial_index.rs) · [`tests/alg/alg_81_r_tree_hilbert_spatial_index.rs`](../tests/alg/alg_81_r_tree_hilbert_spatial_index.rs) · [`solutions/alg/alg_81_r_tree_hilbert_spatial_index.rs`](../solutions/alg/alg_81_r_tree_hilbert_spatial_index.rs)
+
+### Exercises
+
+1. Add quadratic/linear R-tree splitting and deletion with condensing.
+2. Add bulk loading by Hilbert sort or STR packing.
+3. Implement k-NN queries with a priority queue.
+4. Benchmark query throughput versus brute force on clustered points.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+In Hilbert coordinates, rotate and reflect sub-quadrants at each scale bit.
+
+</details>
+<details><summary>Hint 2</summary>
+
+When splitting a full leaf, sort by center along the wider axis and halve into two leaves.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Nearest-neighbor search sorts children by bounding-box distance and prunes distant branches.
+
+</details>
+
+### References
+
+- Guttman, R-Trees: A Dynamic Index Structure for Spatial Searching (SIGMOD 1984)
+- Skilling, Programming the Hilbert curve (AIP Conference Proceedings 2004)
+- Beckmann, Kriegel, Schneider & Seeger, The R*-tree (SIGMOD 1990)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-81 && ./catalogue/project_grader/pgrade grade --project ALG-81`
+
+---
+
+<a id="alg-82-spectral-clustering-laplacian-eigenmaps"></a>
+
+## ALG-82 — Spectral Clustering & Laplacian Eigenmaps
+
+**ID:** `alg_82_spectral_clustering_laplacian_eigenmaps` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Cluster data via spectral embedding: RBF/kNN affinity, symmetric normalized Laplacian, eigen-decomposition and k-means.
+
+- **Core Concepts:** Affinity graphs, normalized Laplacian, spectral embedding, Jacobi eigen-decomposition, k-means.
+- **Stretch:** Add self-tuning affinity and out-of-sample extension.
+- **Architecture:** rbf_affinity/knn_affinity build similarity matrices; normalized_laplacian forms I - D^-1/2 W D^-1/2; eigen_symmetric uses Jacobi rotations; spectral_embedding takes row-normalized smallest eigenvectors; kmeans uses farthest-point initialization and Lloyd updates.
+- **Starter / Tests / Reference:** [`templates/alg/alg_82_spectral_clustering_laplacian_eigenmaps.rs`](../templates/alg/alg_82_spectral_clustering_laplacian_eigenmaps.rs) · [`tests/alg/alg_82_spectral_clustering_laplacian_eigenmaps.rs`](../tests/alg/alg_82_spectral_clustering_laplacian_eigenmaps.rs) · [`solutions/alg/alg_82_spectral_clustering_laplacian_eigenmaps.rs`](../solutions/alg/alg_82_spectral_clustering_laplacian_eigenmaps.rs)
+
+### Exercises
+
+1. Add self-tuning local scaling affinity (Zelnik-Manor & Perona).
+2. Implement diffusion maps and heat-kernel scaling.
+3. Add Nyström out-of-sample extension for new points.
+4. Evaluate clustering quality with NMI/ARI on synthetic and image data.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+For normalized spectral clustering, row-normalize the first k eigenvectors before k-means.
+
+</details>
+<details><summary>Hint 2</summary>
+
+The smallest eigenvalue of the normalized Laplacian is zero with eigenvector sqrt(degrees).
+
+</details>
+<details><summary>Hint 3</summary>
+
+Use farthest-point deterministic initialization in k-means for reproducible clusters.
+
+</details>
+
+### References
+
+- Ng, Jordan & Weiss, On Spectral Clustering: Analysis and an Algorithm (NIPS 2001)
+- von Luxburg, A tutorial on spectral clustering (Statistics and Computing 2007)
+- Belkin & Niyogi, Laplacian Eigenmaps for Dimensionality Reduction and Data Representation (Neural Computation 2003)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-82 && ./catalogue/project_grader/pgrade grade --project ALG-82`
+
+---
+
+<a id="alg-83-scrypt-memory-hard-kdf-pbkdf2-hmac"></a>
+
+## ALG-83 — scrypt Memory-Hard KDF & PBKDF2-HMAC
+
+**ID:** `alg_83_scrypt_pbkdf2_hmac_kdf` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement SHA-256, HMAC-SHA256, PBKDF2-HMAC-SHA256 and scrypt ROMix/BlockMix/Salsa20-8 against RFC 7914 vectors.
+
+- **Core Concepts:** SHA-256, HMAC, PBKDF2, scrypt, Salsa20/8, ROMix, BlockMix, memory-hard KDF.
+- **Stretch:** Add Argon2id and parallel scrypt lanes with constant-time verification.
+- **Architecture:** sha256 implements FIPS 180-4; hmac_sha256 pads keys to 64 bytes; pbkdf2_hmac_sha256 iterates HMAC blocks; salsa20_8_core, block_mix and romix implement scrypt; scrypt derives p*128*r blocks via PBKDF2 and applies ROMix per lane.
+- **Starter / Tests / Reference:** [`templates/alg/alg_83_scrypt_pbkdf2_hmac_kdf.rs`](../templates/alg/alg_83_scrypt_pbkdf2_hmac_kdf.rs) · [`tests/alg/alg_83_scrypt_pbkdf2_hmac_kdf.rs`](../tests/alg/alg_83_scrypt_pbkdf2_hmac_kdf.rs) · [`solutions/alg/alg_83_scrypt_pbkdf2_hmac_kdf.rs`](../solutions/alg/alg_83_scrypt_pbkdf2_hmac_kdf.rs)
+
+### Exercises
+
+1. Implement Argon2id and compare memory-hardness parameters.
+2. Add constant-time comparison and zeroizing key buffers.
+3. Parallelize scrypt lanes p using threads.
+4. Benchmark memory/time cost across N, r, p parameters.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Salsa20/8 core reads 16 little-endian u32 words and performs 4 double rounds.
+
+</details>
+<details><summary>Hint 2</summary>
+
+BlockMix XORs each 64-byte block with a running value, applies Salsa20/8 and reorders even then odd blocks.
+
+</details>
+<details><summary>Hint 3</summary>
+
+ROMix fills V[i] with sequential BlockMix outputs and then randomly XORs V[Integerify(X) mod N].
+
+</details>
+
+### References
+
+- Percival, Stronger key derivation via sequential memory-hard functions (BSDCon 2009)
+- RFC 7914, The scrypt Password-Based Key Derivation Function (IETF 2016)
+- RFC 8018, PKCS #5: Password-Based Cryptography Specification Version 2.1
+- RFC 2104, HMAC: Keyed-Hashing for Message Authentication
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-83 && ./catalogue/project_grader/pgrade grade --project ALG-83`
+
+---
+
+<a id="alg-84-pedersen-commitments-schnorr-proofs"></a>
+
+## ALG-84 — Pedersen Commitments & Schnorr Proofs
+
+**ID:** `alg_84_pedersen_commitments_schnorr_proofs` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement toy-field Pedersen commitments and Fiat-Shamir Schnorr signatures with completeness, soundness and forgery checks.
+
+- **Core Concepts:** Pedersen commitments, blinding, hiding/binding, Schnorr identification, Fiat-Shamir, modular arithmetic.
+- **Stretch:** Move to a 256-bit group and add batch verification and range proofs.
+- **Architecture:** Uses subgroup order-11 generator arithmetic mod 23 as a pedagogical field; pedersen_commit computes g^m h^r; schnorr_keypair/sign/verify implement deterministic nonce hashing, challenge and verification equations using modular exponentiation.
+- **Starter / Tests / Reference:** [`templates/alg/alg_84_pedersen_commitments_schnorr_proofs.rs`](../templates/alg/alg_84_pedersen_commitments_schnorr_proofs.rs) · [`tests/alg/alg_84_pedersen_commitments_schnorr_proofs.rs`](../tests/alg/alg_84_pedersen_commitments_schnorr_proofs.rs) · [`solutions/alg/alg_84_pedersen_commitments_schnorr_proofs.rs`](../solutions/alg/alg_84_pedersen_commitments_schnorr_proofs.rs)
+
+### Exercises
+
+1. Replace toy parameters with a 256-bit prime-order subgroup and hash-to-scalar.
+2. Implement batch verification and zero-knowledge range proofs.
+3. Add transcript-separated Fiat-Shamir and domain separation.
+4. Test against RFC 8032 EdDSA-related Schnorr variants.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Pedersen commitment is g^m h^r; additive homomorphism means commitments multiply under addition of messages.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Schnorr signing picks nonce k, computes R=g^k, challenge e=H(R,msg), response s=k+e*x.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Verification recomputes R' = g^s * y^{-e} and checks H(R',msg) == e.
+
+</details>
+
+### References
+
+- Pedersen, Non-interactive and information-theoretic secure verifiable secret sharing (CRYPTO 1991)
+- Schnorr, Efficient signature generation by smart cards (Journal of Cryptology 1991)
+- Boneh & Shoup, A Graduate Course in Applied Cryptography
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-84 && ./catalogue/project_grader/pgrade grade --project ALG-84`
+
+---
+
+<a id="alg-85-fountain-codes-lt-erasure-coding"></a>
+
+## ALG-85 — Fountain Codes (LT) & Erasure Coding
+
+**ID:** `alg_85_fountain_codes_lt_erasure_coding` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Encode data into XORed LT fountain symbols with robust-soliton degrees and recover it with a belief-propagation peeling decoder.
+
+- **Core Concepts:** LT codes, robust soliton distribution, XOR encoding, belief propagation, peeling decoder, overhead.
+- **Stretch:** Add a systematic Raptor-style precode and overhead curves.
+- **Architecture:** sample_degree samples a robust soliton degree distribution; source_indices deterministically picks source blocks from a seed; lt_encode XORs selected blocks; lt_decode maintains equation sets and peels singleton equations while propagating XORs.
+- **Starter / Tests / Reference:** [`templates/alg/alg_85_fountain_codes_lt_erasure_coding.rs`](../templates/alg/alg_85_fountain_codes_lt_erasure_coding.rs) · [`tests/alg/alg_85_fountain_codes_lt_erasure_coding.rs`](../tests/alg/alg_85_fountain_codes_lt_erasure_coding.rs) · [`solutions/alg/alg_85_fountain_codes_lt_erasure_coding.rs`](../solutions/alg/alg_85_fountain_codes_lt_erasure_coding.rs)
+
+### Exercises
+
+1. Add belief-propagation LDPC/raptor precode before LT encoding.
+2. Measure decoding failure probability versus overhead for many seeds.
+3. Implement Gaussian elimination fallback for small k.
+4. Optimize memory layout for SIMD XOR of blocks.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Both encoder and decoder derive the same source indices from symbol seeds.
+
+</details>
+<details><summary>Hint 2</summary>
+
+In peeling, equations with zero unknowns must be checked for consistency and discarded.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Removing a solved variable XORs its value into every equation containing it and can create new singletons.
+
+</details>
+
+### References
+
+- Luby, LT Codes (FOCS 2002)
+- Shokrollahi, Raptor Codes (IEEE Transactions on Information Theory 2006)
+- MacKay, Fountain Codes (IEE Proceedings - Communications 2005)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-85 && ./catalogue/project_grader/pgrade grade --project ALG-85`
+
+---
+
+<a id="alg-86-cubic-congestion-control-codel-aqm"></a>
+
+## ALG-86 — CUBIC Congestion Control & CoDel AQM
+
+**ID:** `alg_86_cubic_congestion_control_codel` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement CUBIC window growth with TCP-friendly estimation and CoDel controlled-delay AQM dropping.
+
+- **Core Concepts:** Cubic window function, loss reduction, TCP-friendly region, CoDel sojourn, drop schedule.
+- **Stretch:** Add FQ-CoDel and HyStart++ to the congestion simulation.
+- **Architecture:** Cubic tracks cwnd, w_max, k, beta and w_est; on_loss reduces cwnd by beta and recomputes k; on_ack takes max of cubic and Reno-friendly estimates; CoDel tracks first_above_time and schedules drops at interval/sqrt(count).
+- **Starter / Tests / Reference:** [`templates/alg/alg_86_cubic_congestion_control_codel.rs`](../templates/alg/alg_86_cubic_congestion_control_codel.rs) · [`tests/alg/alg_86_cubic_congestion_control_codel.rs`](../tests/alg/alg_86_cubic_congestion_control_codel.rs) · [`solutions/alg/alg_86_cubic_congestion_control_codel.rs`](../solutions/alg/alg_86_cubic_congestion_control_codel.rs)
+
+### Exercises
+
+1. Implement pacing and HyStart++ slow start.
+2. Add FQ-CoDel with flow hashing and per-flow queues.
+3. Simulate a TCP/BBR and CoDel network with a deterministic link model.
+4. Visualize cwnd, RTT and drop traces over time.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+CUBIC window is C*(t-K)^3 + W_max where K = cbrt(W_max*(1-beta)/C).
+
+</details>
+<details><summary>Hint 2</summary>
+
+CoDel enters dropping only after sojourn stays above target for a full interval.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Drop spacing shrinks as interval/sqrt(count) to drain persistent queues.
+
+</details>
+
+### References
+
+- Ha, Rhee & Xu, CUBIC: a new TCP-friendly high-speed TCP variant (ACM SIGOPS OSR 2008)
+- Nichols & Jacobson, Controlling Queue Delay (ACM Queue 2012)
+- RFC 8289, Controlled Delay Active Queue Management (IETF 2018)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-86 && ./catalogue/project_grader/pgrade grade --project ALG-86`
+
+---
+
+<a id="alg-87-kademlia-dht-routing-rpc"></a>
+
+## ALG-87 — Kademlia DHT Routing & RPC
+
+**ID:** `alg_87_kademlia_dht_routing_rpc` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Simulate a Kademlia DHT with XOR-distance IDs, k-buckets, iterative FIND_NODE/FIND_VALUE lookups and STORE replication.
+
+- **Core Concepts:** XOR metric, k-buckets, routing table refresh, iterative lookup, DHT store/find value, replication.
+- **Stretch:** Add bucket splitting, refresh RPCs, and churn simulation.
+- **Architecture:** KadNode keeps 64 k-buckets indexed by leading zeros of XOR distance and a local key-value store; KadNetwork runs iterative lookups over alpha closest unqueried peers; store replicates to k closest nodes; get performs FIND_VALUE.
+- **Starter / Tests / Reference:** [`templates/alg/alg_87_kademlia_dht_routing_rpc.rs`](../templates/alg/alg_87_kademlia_dht_routing_rpc.rs) · [`tests/alg/alg_87_kademlia_dht_routing_rpc.rs`](../tests/alg/alg_87_kademlia_dht_routing_rpc.rs) · [`solutions/alg/alg_87_kademlia_dht_routing_rpc.rs`](../solutions/alg/alg_87_kademlia_dht_routing_rpc.rs)
+
+### Exercises
+
+1. Add bucket splitting and periodic bucket refresh RPCs.
+2. Simulate message delays, churn and node failures.
+3. Implement RPC ID matching and iterative vs recursive lookup modes.
+4. Measure lookup hops and replication stability under churn.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Bucket index is leading_zeros(id ^ peer), and eviction keeps the k closest peers.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Iterative lookup maintains a shortlist sorted by XOR distance to the target key.
+
+</details>
+<details><summary>Hint 3</summary>
+
+FIND_VALUE returns immediately on a value hit; otherwise the lookup converges to k closest peers.
+
+</details>
+
+### References
+
+- Maymounkov & Mazières, Kademlia: A Peer-to-Peer Information System Based on the XOR Metric (IPTPS 2002)
+- Baumgart & Heep, Kademlia: A Design Specification (kademlia.scs.stanford.edu)
+- Stoica et al., Chord: A Scalable Peer-to-peer Lookup Service for Internet Applications (SIGCOMM 2001)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-87 && ./catalogue/project_grader/pgrade grade --project ALG-87`
+
+---
+
+<a id="alg-88-sparse-merkle-tree-membership-proofs"></a>
+
+## ALG-88 — Sparse Merkle Tree & Membership Proofs
+
+**ID:** `alg_88_sparse_merkle_tree_membership_proofs` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Maintain a fixed-depth sparse Merkle tree with deterministic 256-bit digests, inclusion/non-inclusion proofs and tamper verification.
+
+- **Core Concepts:** Sparse Merkle tree, default zero hashes, inclusion proof, non-inclusion proof, root verification.
+- **Stretch:** Add persistent versions, compressed proofs, and SHA-256 domain separation.
+- **Architecture:** SparseMerkleTree caches node hashes by (level,prefix), precomputes zero hashes for empty subtrees, updates the path to root and produces sibling arrays; verify_proof folds leaf-to-root using key bits.
+- **Starter / Tests / Reference:** [`templates/alg/alg_88_sparse_merkle_tree_membership_proofs.rs`](../templates/alg/alg_88_sparse_merkle_tree_membership_proofs.rs) · [`tests/alg/alg_88_sparse_merkle_tree_membership_proofs.rs`](../tests/alg/alg_88_sparse_merkle_tree_membership_proofs.rs) · [`solutions/alg/alg_88_sparse_merkle_tree_membership_proofs.rs`](../solutions/alg/alg_88_sparse_merkle_tree_membership_proofs.rs)
+
+### Exercises
+
+1. Add batch updates and persistent root versions.
+2. Replace the toy digest with SHA-256/BLAKE3 and domain separation per level.
+3. Implement compressed SMT proofs for non-inclusion.
+4. Benchmark proof size and verification against binary Merkle trees.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Empty leaves use a canonical zero hash and empty internal nodes hash two zero children.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Update only rehashes the path from the leaf to the root, memoizing (level,prefix) nodes.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Verification recomputes the root from leaf value or empty leaf and sibling list.
+
+</details>
+
+### References
+
+- Laurie, Langley & Kasper, Certificate Transparency (RFC 6962, IETF 2013)
+- Mykletun, Narasimha & Tsudik, Authentication and Integrity in Outsourced Databases (ACM TOS 2006)
+- Wood, Ethereum: A Secure Decentralised Generalised Transaction Ledger (Yellow Paper)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-88 && ./catalogue/project_grader/pgrade grade --project ALG-88`
+
+---
+
+<a id="alg-89-bvh-with-surface-area-heuristic-ray-traversal"></a>
+
+## ALG-89 — BVH with Surface Area Heuristic & Ray Traversal
+
+**ID:** `alg_89_bvh_surface_area_heuristic_ray_traversal` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Build a bounding-volume hierarchy with binned SAH splits and trace rays through triangles with slab tests and Möller-Trumbore intersection.
+
+- **Core Concepts:** AABB, ray-slab intersection, Möller-Trumbore, surface area heuristic, BVH traversal, closest hit.
+- **Stretch:** Add BVH refitting, animation, and SIMD traversal.
+- **Architecture:** Vec3/Ray/Aabb/Triangle primitives support intersection; Bvh::build_node computes binned SAH splits over centroid axes (or median strategy); trace_node visits nearer child first and tracks closest hit.
+- **Starter / Tests / Reference:** [`templates/alg/alg_89_bvh_surface_area_heuristic_ray_traversal.rs`](../templates/alg/alg_89_bvh_surface_area_heuristic_ray_traversal.rs) · [`tests/alg/alg_89_bvh_surface_area_heuristic_ray_traversal.rs`](../tests/alg/alg_89_bvh_surface_area_heuristic_ray_traversal.rs) · [`solutions/alg/alg_89_bvh_surface_area_heuristic_ray_traversal.rs`](../solutions/alg/alg_89_bvh_surface_area_heuristic_ray_traversal.rs)
+
+### Exercises
+
+1. Add triangle strips/meshes and BVH refitting for animation.
+2. Implement QBVH/SIMD traversal and stackless traversal.
+3. Add Embree-style spatial splits and SAH cost visualization.
+4. Benchmark traversal against brute force on clustered and uniform scenes.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Ray-AABB slab tests keep t_min/t_max and reject empty intervals.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Binned SAH evaluates left/right surface area times primitive counts over candidate split planes.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Traverse the child whose bounding box entry t is smaller first to tighten the closest-hit bound.
+
+</details>
+
+### References
+
+- Möller & Trumbore, Fast, Minimum Storage Ray/Triangle Intersection (Journal of Graphics Tools 1997)
+- Wald, On Fast Construction of SAH-based Bounding Volume Hierarchies (IEEE Symposium on Interactive Ray Tracing 2007)
+- Akenine-Möller et al., Real-Time Rendering (CRC Press)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-89 && ./catalogue/project_grader/pgrade grade --project ALG-89`
+
+---
+
+<a id="alg-90-perlinsimplex-noise-poisson-disk-sampling"></a>
+
+## ALG-90 — Perlin/Simplex Noise & Poisson-Disk Sampling
+
+**ID:** `alg_90_perlin_simplex_noise_poisson_disk` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Generate deterministic Perlin and simplex 2D gradient noise with fBm, and sample well-spaced points with Bridson Poisson-disk sampling.
+
+- **Core Concepts:** Gradient noise, permutation tables, fade curves, fBm, simplex skewing, Bridson sampling, spatial grid.
+- **Stretch:** Add 3D/curl/tileable noise and variable-radius blue-noise sampling.
+- **Architecture:** Noise2D builds a seeded permutation table and evaluates Perlin noise via fade/lerp/grad2, simplex noise via skew/unskew triangle contributions, and fBm octave summation; poisson_disk uses an active list and background grid with annulus candidates.
+- **Starter / Tests / Reference:** [`templates/alg/alg_90_perlin_simplex_noise_poisson_disk.rs`](../templates/alg/alg_90_perlin_simplex_noise_poisson_disk.rs) · [`tests/alg/alg_90_perlin_simplex_noise_poisson_disk.rs`](../tests/alg/alg_90_perlin_simplex_noise_poisson_disk.rs) · [`solutions/alg/alg_90_perlin_simplex_noise_poisson_disk.rs`](../solutions/alg/alg_90_perlin_simplex_noise_poisson_disk.rs)
+
+### Exercises
+
+1. Add 3D Perlin/simplex noise and curl noise for fluid-like fields.
+2. Implement tileable noise by wrapping permutation indices.
+3. Add variable-radius Poisson sampling and blue-noise texture generation.
+4. Visualize noise spectra and compare with white/blue noise.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Perlin uses quintic fade interpolation between integer lattice gradients.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Simplex noise skews coordinates to a triangular lattice and sums three corner contributions.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Bridson sampling checks candidate points against background grid cells within two cells.
+
+</details>
+
+### References
+
+- Perlin, An image synthesizer (SIGGRAPH 1985)
+- Perlin, Improving noise (SIGGRAPH 2002)
+- Bridson, Fast Poisson disk sampling in arbitrary dimensions (SIGGRAPH Sketches 2007)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-90 && ./catalogue/project_grader/pgrade grade --project ALG-90`
+
+---
+
+<a id="alg-91-yin-pitch-detection-phase-vocoder"></a>
+
+## ALG-91 — YIN Pitch Detection & Phase Vocoder
+
+**ID:** `alg_91_yin_pitch_detection_phase_vocoder` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Estimate fundamental frequency with YIN difference functions and time-stretch audio with an STFT phase vocoder.
+
+- **Core Concepts:** Difference function, CMNDF, parabolic interpolation, STFT, phase unwrapping, overlap-add, time stretching.
+- **Stretch:** Add streaming phase vocoder blocks and a pitch-shift pipeline.
+- **Architecture:** yin_pitch_detection computes difference, CMNDF, threshold selection and parabolic lag refinement; phase_vocoder_time_stretch uses Hann windows, local radix-2 FFT, phase deviation propagation and normalized overlap-add.
+- **Starter / Tests / Reference:** [`templates/alg/alg_91_yin_pitch_detection_phase_vocoder.rs`](../templates/alg/alg_91_yin_pitch_detection_phase_vocoder.rs) · [`tests/alg/alg_91_yin_pitch_detection_phase_vocoder.rs`](../tests/alg/alg_91_yin_pitch_detection_phase_vocoder.rs) · [`solutions/alg/alg_91_yin_pitch_detection_phase_vocoder.rs`](../solutions/alg/alg_91_yin_pitch_detection_phase_vocoder.rs)
+
+### Exercises
+
+1. Add real-time streaming block processing and latency management.
+2. Implement pitch shifting by combining time stretch with resampling.
+3. Add harmonic-percussive separation before stretching.
+4. Benchmark pitch accuracy on noisy and polyphonic test signals.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+The cumulative mean normalized difference avoids choosing lag zero.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Phase vocoder advances synthesis phase by omega*Hs + phase_deviation*(Hs/hop).
+
+</details>
+<details><summary>Hint 3</summary>
+
+Normalize overlap-add output by the sum of squared windows to avoid amplitude modulation.
+
+</details>
+
+### References
+
+- de Cheveigné & Kawahara, YIN, a fundamental frequency estimator for speech and music (JASA 2002)
+- Flanagan & Golden, Phase vocoder (Bell System Technical Journal 1966)
+- Zölzer (ed.), DAFX: Digital Audio Effects (Wiley)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-91 && ./catalogue/project_grader/pgrade grade --project ALG-91`
+
+---
+
+<a id="alg-92-icp-ransac-point-cloud-registration"></a>
+
+## ALG-92 — ICP & RANSAC Point-Cloud Registration
+
+**ID:** `alg_92_icp_ransac_point_cloud_registration` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Align 2D point clouds with iterative closest point and estimate rigid transforms via closed-form rotation, plus robust RANSAC line fitting.
+
+- **Core Concepts:** Rigid transforms, Kabsch 2D rotation, nearest neighbors, ICP convergence, RANSAC, robust fitting.
+- **Stretch:** Add 3D SVD registration, point-to-plane ICP, and KD-tree matching.
+- **Architecture:** Rigid2D stores cos/sin/translation with apply/compose; estimate_rigid_2d computes centroid-aligned cross/dot sums to recover rotation; icp_2d alternates nearest matching and transform updates; ransac_line samples seeded point pairs and counts inliers.
+- **Starter / Tests / Reference:** [`templates/alg/alg_92_icp_ransac_point_cloud_registration.rs`](../templates/alg/alg_92_icp_ransac_point_cloud_registration.rs) · [`tests/alg/alg_92_icp_ransac_point_cloud_registration.rs`](../tests/alg/alg_92_icp_ransac_point_cloud_registration.rs) · [`solutions/alg/alg_92_icp_ransac_point_cloud_registration.rs`](../solutions/alg/alg_92_icp_ransac_point_cloud_registration.rs)
+
+### Exercises
+
+1. Extend to 3D Kabsch with SVD and point-to-plane ICP.
+2. Add KD-tree nearest neighbor acceleration and robust kernels.
+3. Implement RANSAC plane/cylinder fitting and PROSAC sampling.
+4. Test convergence on partial overlaps and noisy LiDAR-style clouds.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Closed-form 2D rotation aligns centered point sets using atan2(cross, dot).
+
+</details>
+<details><summary>Hint 2</summary>
+
+ICP composes each incremental transform with the accumulated transform and stops on error/tolerance.
+
+</details>
+<details><summary>Hint 3</summary>
+
+RANSAC tries many minimal samples and keeps the model with the most within-threshold inliers.
+
+</details>
+
+### References
+
+- Besl & McKay, A Method for Registration of 3-D Shapes (IEEE TPAMI 1992)
+- Fischler & Bolles, Random Sample Consensus (Communications of the ACM 1981)
+- Arun, Huang & Blostein, Least-Squares Fitting of Two 3-D Point Sets (IEEE TPAMI 1987)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-92 && ./catalogue/project_grader/pgrade grade --project ALG-92`
+
+---
+
+<a id="alg-93-de-bruijn-graph-genome-assembler"></a>
+
+## ALG-93 — De Bruijn Graph Genome Assembler
+
+**ID:** `alg_93_de_bruijn_graph_genome_assembler` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Assemble sequencing reads via k-mer counting, de Bruijn graph construction and unitig/contig compaction.
+
+- **Core Concepts:** K-mers, de Bruijn graph, spectrum, graph compaction, tips/bubbles, contigs.
+- **Stretch:** Add tip/bubble cleaning and synthetic-read assembly benchmarks.
+- **Architecture:** kmer_counts/de_bruijn_graph build k-mer spectra; assemble_contigs builds edge multiplicities, walks unitig boundaries and cycles marking used edges, and emits contigs; kmer_coverage measures assembled spectrum coverage.
+- **Starter / Tests / Reference:** [`templates/alg/alg_93_de_bruijn_graph_genome_assembler.rs`](../templates/alg/alg_93_de_bruijn_graph_genome_assembler.rs) · [`tests/alg/alg_93_de_bruijn_graph_genome_assembler.rs`](../tests/alg/alg_93_de_bruijn_graph_genome_assembler.rs) · [`solutions/alg/alg_93_de_bruijn_graph_genome_assembler.rs`](../solutions/alg/alg_93_de_bruijn_graph_genome_assembler.rs)
+
+### Exercises
+
+1. Add tip trimming and bubble popping based on coverage thresholds.
+2. Implement a succinct de Bruijn graph with BOSS representation.
+3. Add paired-end scaffolding and gap filling.
+4. Evaluate N50 and misassembly rates on simulated sequencing reads.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Nodes are (k-1)-mers and each k-mer is a directed edge from prefix to suffix.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Walk maximal paths through 1-in/1-out nodes; start at branch nodes and then consume leftover cycles.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Sort contigs deterministically and verify every observed k-mer is covered.
+
+</details>
+
+### References
+
+- Pevzner, Tang & Waterman, An Eulerian path approach to DNA fragment assembly (PNAS 2001)
+- Idury & Waterman, A new algorithm for DNA sequence assembly (Journal of Computational Biology 1995)
+- Compeau, Pevzner & Tesler, How to apply de Bruijn graphs to genome assembly (Nature Biotechnology 2011)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-93 && ./catalogue/project_grader/pgrade grade --project ALG-93`
+
+---
+
+<a id="alg-94-neighbor-joining-upgma-phylogenetics"></a>
+
+## ALG-94 — Neighbor-Joining & UPGMA Phylogenetics
+
+**ID:** `alg_94_neighbor_joining_upgma_phylogenetics` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Reconstruct phylogenetic trees with UPGMA and Saitou-Nei neighbor-joining, including branch lengths and Newick output.
+
+- **Core Concepts:** Distance matrices, ultrametric clustering, additive tree recovery, branch lengths, Newick serialization.
+- **Stretch:** Add bootstrap support and a parsimony scoring pass.
+- **Architecture:** PhyloTree stores named leaves and internal children with edge lengths; upgma merges closest clusters with weighted-average distances; neighbor_joining computes Q matrices, branch lengths and reduced distance matrices; newick serializes the tree.
+- **Starter / Tests / Reference:** [`templates/alg/alg_94_neighbor_joining_upgma_phylogenetics.rs`](../templates/alg/alg_94_neighbor_joining_upgma_phylogenetics.rs) · [`tests/alg/alg_94_neighbor_joining_upgma_phylogenetics.rs`](../tests/alg/alg_94_neighbor_joining_upgma_phylogenetics.rs) · [`solutions/alg/alg_94_neighbor_joining_upgma_phylogenetics.rs`](../solutions/alg/alg_94_neighbor_joining_upgma_phylogenetics.rs)
+
+### Exercises
+
+1. Add Fitch/parsimony and maximum-likelihood phylogenetic methods.
+2. Implement bootstrap resampling and consensus tree construction.
+3. Add rooted/unrooted tree viewers and distance-matrix validation.
+4. Compare NJ and UPGMA on non-ultrametric and additive benchmark trees.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+UPGMA merges the minimum-distance pair with half-distance branches and size-weighted average updates.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Neighbor-joining chooses the pair minimizing Q_ij = (n-2)d_ij - r_i - r_j.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Branch lengths follow li = d_ij/2 + (r_i - r_j)/(2(n-2)) and lj = d_ij - li.
+
+</details>
+
+### References
+
+- Saitou & Nei, The neighbor-joining method: a new method for reconstructing phylogenetic trees (Molecular Biology and Evolution 1987)
+- Sokal & Michener, A statistical method for evaluating systematic relationships (University of Kansas Science Bulletin 1958)
+- Felsenstein, Inferring Phylogenies (Sinauer Associates 2004)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-94 && ./catalogue/project_grader/pgrade grade --project ALG-94`
+
+---
+
+<a id="alg-95-treap-splay-tree-persistent-segment-tree"></a>
+
+## ALG-95 — Treap, Splay Tree & Persistent Segment Tree
+
+**ID:** `alg_95_treap_splay_persistent_segment_tree` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement randomized treaps, bottom-up splay trees, and fully persistent segment trees with versioned point updates.
+
+- **Core Concepts:** Treap priorities, split/merge, splay rotations, amortized analysis, persistence, path copying.
+- **Stretch:** Add persistent treaps and lazy range reversal in splay trees.
+- **Architecture:** Treap uses deterministic splitmix priorities and split/merge; SplayTree performs bottom-up rotations and tracks rotation counts; PersistentSegTree path-copies nodes during updates and queries historical roots without mutation.
+- **Starter / Tests / Reference:** [`templates/alg/alg_95_treap_splay_persistent_segment_tree.rs`](../templates/alg/alg_95_treap_splay_persistent_segment_tree.rs) · [`tests/alg/alg_95_treap_splay_persistent_segment_tree.rs`](../tests/alg/alg_95_treap_splay_persistent_segment_tree.rs) · [`solutions/alg/alg_95_treap_splay_persistent_segment_tree.rs`](../solutions/alg/alg_95_treap_splay_persistent_segment_tree.rs)
+
+### Exercises
+
+1. Add treap split by rank and persistent treap versions.
+2. Implement splay range reversal with lazy propagation.
+3. Compare persistent segment tree with persistent Fenwick trees.
+4. Run amortized splay rotation statistics on sequential and random access patterns.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Treap insert splits by key, merges with the new node and relies on heap priority ordering.
+
+</details>
+<details><summary>Hint 2</summary>
+
+Splay zig/zig-zig rotations bring accessed nodes to root; remove joins left and right subtrees.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Persistent segment tree updates copy O(log n) nodes and return the new root index.
+
+</details>
+
+### References
+
+- Aragon & Seidel, Randomized search trees (FOCS 1989)
+- Sleator & Tarjan, Self-adjusting binary search trees (JACM 1985)
+- Driscoll, Sarnak, Sleator & Tarjan, Making data structures persistent (JCSS 1989)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-95 && ./catalogue/project_grader/pgrade grade --project ALG-95`
+
+---
+
+<a id="alg-96-cdcl-sat-solver-with-watched-literals"></a>
+
+## ALG-96 — CDCL SAT Solver with Watched Literals
+
+**ID:** `alg_96_cdcl_sat_solver_watched_literals` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Solve CNF formulas with two-watched-literal propagation, 1-UIP conflict analysis, clause learning and backjumping.
+
+- **Core Concepts:** Boolean satisfiability, unit propagation, watched literals, implication graph, 1-UIP learning, backjumping.
+- **Stretch:** Add VSIDS, restarts, clause database reduction, and DIMACS parsing.
+- **Architecture:** Solver stores clauses with watched literals, assignment/level/reason arrays and a trail; propagate scans false-literal watch lists; analyze derives 1-UIP clauses; learned clauses are added and the solver backtracks before asserting them.
+- **Starter / Tests / Reference:** [`templates/alg/alg_96_cdcl_sat_solver_watched_literals.rs`](../templates/alg/alg_96_cdcl_sat_solver_watched_literals.rs) · [`tests/alg/alg_96_cdcl_sat_solver_watched_literals.rs`](../tests/alg/alg_96_cdcl_sat_solver_watched_literals.rs) · [`solutions/alg/alg_96_cdcl_sat_solver_watched_literals.rs`](../solutions/alg/alg_96_cdcl_sat_solver_watched_literals.rs)
+
+### Exercises
+
+1. Add VSIDS activity scores and phase saving.
+2. Implement clause deletion/LBD metrics and Luby restarts.
+3. Add preprocessing (pure literal, failed literal probing).
+4. Benchmark on pigeonhole, graph-coloring and random 3-SAT formulas.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Watch the first two literals of each clause; when one becomes false, find a replacement or propagate/conflict.
+
+</details>
+<details><summary>Hint 2</summary>
+
+During conflict analysis, count current-level literals and resolve reasons until exactly one remains (1-UIP).
+
+</details>
+<details><summary>Hint 3</summary>
+
+Backtrack to the second-highest level in the learned clause and assert its first literal.
+
+</details>
+
+### References
+
+- Marques-Silva & Sakallah, GRASP: A Search Algorithm for Propositional Satisfiability (IEEE Transactions on Computers 1999)
+- Moskewicz et al., Chaff: Engineering an Efficient SAT Solver (DAC 2001)
+- Een & Sørensen, An Extensible SAT-solver (MiniSat, SAT 2003)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-96 && ./catalogue/project_grader/pgrade grade --project ALG-96`
+
+---
+
+<a id="alg-97-buddy-slab-memory-allocators"></a>
+
+## ALG-97 — Buddy & Slab Memory Allocators
+
+**ID:** `alg_97_buddy_slab_allocators` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Implement a power-of-two buddy allocator with splitting/coalescing and a size-class slab allocator with free lists.
+
+- **Core Concepts:** Buddy system, free lists by order, coalescing, slab allocation, size classes, fragmentation metrics.
+- **Stretch:** Build a thread-safe slab magazine cache and replay allocation traces.
+- **Architecture:** BuddyAllocator keeps free BTreeSets per order, splits larger blocks on allocate and merges buddies on free; SlabAllocator maps sizes to classes, allocates slabs of slots on demand and tracks live allocations with encoded handles.
+- **Starter / Tests / Reference:** [`templates/alg/alg_97_buddy_slab_allocators.rs`](../templates/alg/alg_97_buddy_slab_allocators.rs) · [`tests/alg/alg_97_buddy_slab_allocators.rs`](../tests/alg/alg_97_buddy_slab_allocators.rs) · [`solutions/alg/alg_97_buddy_slab_allocators.rs`](../solutions/alg/alg_97_buddy_slab_allocators.rs)
+
+### Exercises
+
+1. Add a thread-safe per-CPU slab cache with magazines.
+2. Implement boundary-tag malloc or segregated free lists for comparison.
+3. Add fragmentation benchmarks and allocation trace replay.
+4. Add guard pages/red zones and leak diagnostics in a test harness.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+Round requests to the next power-of-two order and split a larger free block down to that order.
+
+</details>
+<details><summary>Hint 2</summary>
+
+A block and its buddy differ by one bit at the block order; merge when the buddy is free.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Slab allocators trade internal fragmentation for O(1) alloc/free using per-class free lists.
+
+</details>
+
+### References
+
+- Knowlton, A Fast Storage Allocator (Communications of the ACM 1965)
+- Bonwick, The Slab Allocator: An Object-Caching Kernel Memory Allocator (USENIX ATC 1994)
+- Wilson, Johnstone, Neely & Boles, Dynamic Storage Allocation: A Survey and Critical Review (IWMM 1995)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-97 && ./catalogue/project_grader/pgrade grade --project ALG-97`
+
+---
+
+<a id="alg-98-lru-k-clock-arc-cache-replacement"></a>
+
+## ALG-98 — LRU-K, CLOCK & ARC Cache Replacement
+
+**ID:** `alg_98_lru_k_clock_arc_cache_replacement` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Compare classic and adaptive cache eviction policies: LRU-K, CLOCK second chance and ARC adaptive replacement.
+
+- **Core Concepts:** LRU-K history, CLOCK reference bits, ARC T1/T2/B1/B2, adaptive target p, ghost lists.
+- **Stretch:** Implement Belady OPT and replay traces to compare ARC/LRU-K/LIRS hit rates.
+- **Architecture:** LruKCache stores k-th access histories and evicts by k-th recency; ClockCache scans slots with reference bits clearing on first pass; ArcCache maintains T1/T2 resident and B1/B2 ghost queues with target p adapted on ghost hits.
+- **Starter / Tests / Reference:** [`templates/alg/alg_98_lru_k_clock_arc_cache_replacement.rs`](../templates/alg/alg_98_lru_k_clock_arc_cache_replacement.rs) · [`tests/alg/alg_98_lru_k_clock_arc_cache_replacement.rs`](../tests/alg/alg_98_lru_k_clock_arc_cache_replacement.rs) · [`solutions/alg/alg_98_lru_k_clock_arc_cache_replacement.rs`](../solutions/alg/alg_98_lru_k_clock_arc_cache_replacement.rs)
+
+### Exercises
+
+1. Implement 2Q, S3-FIFO, and LIRS caches for comparison.
+2. Replay real block traces and compute hit ratios against Belady OPT.
+3. Add per-workload adaptive policies and concurrency-safe caches.
+4. Study scan resistance and loop workloads in synthetic traces.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+For LRU-K, eviction priority is the timestamp of the k-th most recent access; pages with fewer accesses have lowest priority.
+
+</details>
+<details><summary>Hint 2</summary>
+
+CLOCK clears reference bits during a sweep and evicts the first slot with bit 0.
+
+</details>
+<details><summary>Hint 3</summary>
+
+ARC increases p on B1 hits and decreases p on B2 hits before replacing a resident entry.
+
+</details>
+
+### References
+
+- O'Neil, O'Neil & Weikum, The LRU-K Page Replacement Algorithm For Database Disk Buffering (SIGMOD 1993)
+- Corbató, A Paging Experiment with the Multics System (MIT Project MAC 1969)
+- Megiddo & Modha, ARC: A Self-Tuning, Low Overhead Replacement Cache (FAST 2003)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-98 && ./catalogue/project_grader/pgrade grade --project ALG-98`
+
+---
+
+<a id="alg-99-lqr-model-predictive-control"></a>
+
+## ALG-99 — LQR & Model Predictive Control
+
+**ID:** `alg_99_lqr_model_predictive_control` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Design discrete-time LQR controllers via Riccati iteration and receding-horizon MPC with unconstrained and box-constrained projected-gradient solvers.
+
+- **Core Concepts:** Discrete Riccati equation, LQR gain, finite horizon MPC, receding horizon, projected gradient, input saturation.
+- **Stretch:** Add tracking LQG with Kalman filtering and a sparse QP solver.
+- **Architecture:** Matrix helpers support multiplication/inversion; dlqr iterates the discrete Riccati equation and returns P and K; finite_horizon_gain runs backward recursion; mpc_control rolls out a constant finite-horizon gain; mpc_control_constrained optimizes control sequences via adjoint gradients and projection.
+- **Starter / Tests / Reference:** [`templates/alg/alg_99_lqr_model_predictive_control.rs`](../templates/alg/alg_99_lqr_model_predictive_control.rs) · [`tests/alg/alg_99_lqr_model_predictive_control.rs`](../tests/alg/alg_99_lqr_model_predictive_control.rs) · [`solutions/alg/alg_99_lqr_model_predictive_control.rs`](../solutions/alg/alg_99_lqr_model_predictive_control.rs)
+
+### Exercises
+
+1. Add linear-quadratic tracking with reference trajectories.
+2. Implement sparse/condensed MPC and active-set or interior-point QP solvers.
+3. Add Kalman state estimation for output-feedback LQG control.
+4. Test robustness under plant-model mismatch and input delays.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+The discrete Riccati iteration is P <- Q + A^T P A - A^T P B (R + B^T P B)^-1 B^T P A.
+
+</details>
+<details><summary>Hint 2</summary>
+
+LQR control is u = -K x with K = (R + B^T P B)^-1 B^T P A.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Constrained MPC projects updated controls onto [-u_limit, u_limit] after each proximal step.
+
+</details>
+
+### References
+
+- Anderson & Moore, Optimal Control: Linear Quadratic Methods (Prentice Hall 1990)
+- Mayne, Rawlings, Rao & Scokaert, Constrained model predictive control: Stability and optimality (Automatica 2000)
+- Rawlings, Mayne & Diehl, Model Predictive Control: Theory, Computation, and Design (Nob Hill)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-99 && ./catalogue/project_grader/pgrade grade --project ALG-99`
+
+---
+
+<a id="alg-100-job-shop-scheduling-with-branch-and-bound"></a>
+
+## ALG-100 — Job-Shop Scheduling with Branch-and-Bound
+
+**ID:** `alg_100_job_shop_scheduling_branch_bound` | **Primary Stack:** `std only` | **Time Budget:** `1500 ms`
+
+Model job-shop instances, verify schedules and find optimal makespans with branch-and-bound over Giffler-Thompson active schedules.
+
+- **Core Concepts:** Job-shop scheduling, disjunctive constraints, Giffler-Thompson active schedules, lower bounds, branch-and-bound.
+- **Stretch:** Add shifting-bottleneck heuristic and benchmark FT/LA instances.
+- **Architecture:** JobShop stores jobs as ordered (machine,duration) operations with verification and makespan checks; Solver recursively enumerates active schedules from the earliest-completion conflict set and prunes with job/machine remaining-work lower bounds.
+- **Starter / Tests / Reference:** [`templates/alg/alg_100_job_shop_scheduling_branch_bound.rs`](../templates/alg/alg_100_job_shop_scheduling_branch_bound.rs) · [`tests/alg/alg_100_job_shop_scheduling_branch_bound.rs`](../tests/alg/alg_100_job_shop_scheduling_branch_bound.rs) · [`solutions/alg/alg_100_job_shop_scheduling_branch_bound.rs`](../solutions/alg/alg_100_job_shop_scheduling_branch_bound.rs)
+
+### Exercises
+
+1. Add shifting bottleneck or tabu search local search for larger instances.
+2. Implement an LP/CP-SAT model formulation for comparison.
+3. Add job-shop benchmarks (FT06, LA instances) and gap tracking.
+4. Introduce release dates, machine availability windows, or setup times.
+
+### Progressive Hints
+
+<details><summary>Hint 1</summary>
+
+A schedule is feasible when job precedences hold and intervals on each machine do not overlap.
+
+</details>
+<details><summary>Hint 2</summary>
+
+The Giffler-Thompson conflict set contains available operations on the pivot machine starting before the pivot finishes.
+
+</details>
+<details><summary>Hint 3</summary>
+
+Prune a branch when max(job-ready + remaining job work, machine-ready + remaining machine work) is not better than the incumbent.
+
+</details>
+
+### References
+
+- Giffler & Thompson, Algorithms for Solving Production-Scheduling Problems (Operations Research 1960)
+- Applegate & Cook, A Computational Study of the Job-Shop Scheduling Problem (ORSA Journal on Computing 1991)
+- Pinedo, Scheduling: Theory, Algorithms, and Systems (Springer)
+
+**Try it:** `./catalogue/project_grader/pgrade init --project ALG-100 && ./catalogue/project_grader/pgrade grade --project ALG-100`
+
+---
+

@@ -21,6 +21,96 @@
       "description": "9-stage networking crash-course ladder from varints and checksums through TCP/IP, routing, ARQ, Reno/RTO, HTTP/2 HPACK, DNS and QUIC/BBR. 36 unit tests.",
       "run": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml",
       "runOne": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml <module>"
+    },
+    {
+      "id": "quant",
+      "name": "quant-finance-lab",
+      "path": "labs/quant-finance-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Offline quantitative finance labs: Black-Scholes parity, CRR American puts, VaR/ES, drawdown and portfolio variance. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/quant-finance-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/quant-finance-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "physics-lab",
+      "name": "physics-sim-lab",
+      "path": "labs/physics-sim-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Offline physics simulation labs: symplectic harmonic integration, Lennard-Jones potential/force, and real-amplitude quantum states. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/physics-sim-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/physics-sim-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "math-lab",
+      "name": "math-numeric-lab",
+      "path": "labs/math-numeric-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Offline numerical and discrete math labs: dense matmul/solve, GCD, modular exponentiation, primality and factorization. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/math-numeric-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/math-numeric-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "arch-sim",
+      "name": "arch-sim-lab",
+      "path": "labs/arch-sim-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Offline computer architecture labs: set-associative LRU cache simulator and 2-bit bimodal branch predictor. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/arch-sim-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/arch-sim-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "pqc",
+      "name": "pqc-lab",
+      "path": "labs/pqc-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Toy post-quantum labs: Regev-style LWE encryption over q=97 and hash-based Merkle authentication paths. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/pqc-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/pqc-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "chem",
+      "name": "chem-mol-lab",
+      "path": "labs/chem-mol-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Chemistry foundations labs: recursive-descent chemical formula parser, molar mass, ideal gas, Gibbs energy, equilibrium and Arrhenius kinetics. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/chem-mol-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/chem-mol-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "econ",
+      "name": "econ-game-lab",
+      "path": "labs/econ-game-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Game theory and mechanism design labs: 2x2 pure/mixed Nash equilibria, Vickrey auctions and truthful bidding utility. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/econ-game-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/econ-game-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "mvcc",
+      "name": "mvcc-txn-lab",
+      "path": "labs/mvcc-txn-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Transaction labs: snapshot-isolated versioned MVCC store and conflict-serializability graph/serialization order. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/mvcc-txn-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/mvcc-txn-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "nlp",
+      "name": "nlp-search-lab",
+      "path": "labs/nlp-search-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "NLP/search labs: tokenized BM25 inverted index and RDF-style triple store with pattern queries and transitive closure. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/nlp-search-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/nlp-search-lab/Cargo.toml <module>"
     }
   ],
   "tracks": [
@@ -55,6 +145,59 @@
         "net-dns",
         "net-frontier"
       ]
+    },
+    {
+      "id": "quant",
+      "title": "7 · Quantitative finance lab",
+      "description": "Price options, compute American exercise premiums, and measure risk with VaR, ES, drawdown and portfolio variance.",
+      "labIds": [
+        "quant-options",
+        "quant-risk"
+      ]
+    },
+    {
+      "id": "physics-math",
+      "title": "8 · Physics & math numeric labs",
+      "description": "Symplectic integration, Lennard-Jones forces, quantum statevectors, dense solvers and number theory in pure std Rust.",
+      "labIds": [
+        "phys-integrators",
+        "phys-quantum",
+        "math-linalg",
+        "math-number"
+      ]
+    },
+    {
+      "id": "arch-pqc",
+      "title": "9 · Architecture, performance & PQC labs",
+      "description": "Simulate caches and branch predictors, then implement toy lattice LWE encryption and Merkle authentication paths.",
+      "labIds": [
+        "arch-cache",
+        "arch-branch",
+        "pqc-lwe",
+        "pqc-merkle"
+      ]
+    },
+    {
+      "id": "science-markets",
+      "title": "10 · Chemistry, economics & markets labs",
+      "description": "Parse formulas and compute thermodynamics, solve 2x2 games, and run truthful Vickrey auctions.",
+      "labIds": [
+        "chem-formula",
+        "chem-thermo",
+        "econ-games",
+        "econ-auctions"
+      ]
+    },
+    {
+      "id": "transactions-language",
+      "title": "11 · Transactions & language labs",
+      "description": "Explore snapshot isolation and conflict serializability, then build BM25 search and triple-store knowledge graphs.",
+      "labIds": [
+        "mvcc-snapshot",
+        "txn-scheduler",
+        "nlp-bm25",
+        "nlp-kg"
+      ]
     }
   ],
   "labs": [
@@ -69,12 +212,26 @@
       "primer": "llm-ai-crash-course",
       "difficulty": "foundation",
       "minutes": 25,
-      "tags": ["ai", "search", "bfs", "a-star", "minimax"],
+      "tags": [
+        "ai",
+        "search",
+        "bfs",
+        "a-star",
+        "minimax"
+      ],
       "summary": "Implement breadth-first shortest paths, A* on a 4-connected grid with Manhattan heuristic, and alpha-beta minimax for tic-tac-toe before touching any neural network.",
-      "concepts": ["BFS queue + parent pointers", "admissible heuristic", "alpha-beta pruning", "terminal scoring"],
+      "concepts": [
+        "BFS queue + parent pointers",
+        "admissible heuristic",
+        "alpha-beta pruning",
+        "terminal scoring"
+      ],
       "command": "cargo test --offline --manifest-path labs/llm-ai-crash/Cargo.toml search",
       "challenge": "Add iterative-deepening DFS and compare nodes expanded against A* on the same grid. Then replace tic-tac-toe's exact score with a depth-limited heuristic and see how search depth trades off with move quality.",
-      "hints": ["Track parents in BFS and reconstruct the path backwards from the goal.", "A* priority is g(n) + h(n); only push a node when its g-score improves."]
+      "hints": [
+        "Track parents in BFS and reconstruct the path backwards from the goal.",
+        "A* priority is g(n) + h(n); only push a node when its g-score improves."
+      ]
     },
     {
       "id": "ai-perceptron",
@@ -87,12 +244,25 @@
       "primer": "llm-ai-crash-course",
       "difficulty": "foundation",
       "minutes": 20,
-      "tags": ["ai", "ml", "perceptron", "classification"],
+      "tags": [
+        "ai",
+        "ml",
+        "perceptron",
+        "classification"
+      ],
       "summary": "Implement the step activation and the classic mistake-driven update w += lr·(y − ŷ)·x. Watch it learn AND/OR and prove empirically why XOR is impossible.",
-      "concepts": ["step activation", "perceptron update rule", "bias term", "XOR non-separability"],
+      "concepts": [
+        "step activation",
+        "perceptron update rule",
+        "bias term",
+        "XOR non-separability"
+      ],
       "command": "cargo test --offline --manifest-path labs/llm-ai-crash/Cargo.toml perceptron",
       "challenge": "Plot (in ASCII or a CSV) the decision boundary over epochs for AND/OR, and find an initialization where XOR cycles forever between 3/4-accuracy solutions.",
-      "hints": ["The prediction is 1 when w·x + b >= 0.", "Only update when the predicted label differs from the target."]
+      "hints": [
+        "The prediction is 1 when w·x + b >= 0.",
+        "Only update when the predicted label differs from the target."
+      ]
     },
     {
       "id": "ai-mlp",
@@ -105,12 +275,27 @@
       "primer": "llm-ai-crash-course",
       "difficulty": "intermediate",
       "minutes": 40,
-      "tags": ["ai", "ml", "backprop", "mlp", "sgd"],
+      "tags": [
+        "ai",
+        "ml",
+        "backprop",
+        "mlp",
+        "sgd"
+      ],
       "summary": "A 2-2-1 network with tanh hidden units and a sigmoid output: implement the forward pass, chain-rule gradients, and SGD so it solves XOR and matches finite-difference gradients.",
-      "concepts": ["forward pass", "MSE loss", "chain rule", "SGD update", "finite-difference check"],
+      "concepts": [
+        "forward pass",
+        "MSE loss",
+        "chain rule",
+        "SGD update",
+        "finite-difference check"
+      ],
       "command": "cargo test --offline --manifest-path labs/llm-ai-crash/Cargo.toml mlp",
       "challenge": "Add momentum or Adam and compare epochs-to-convergence. Then extend the network to learn a 3-bit parity function with 4 hidden units.",
-      "hints": ["For sigmoid + MSE, dL/dz = (y − target)·y·(1 − y).", "Backprop into hidden pre-activations: dh = dz·w2[j]·(1 − h²) for tanh."]
+      "hints": [
+        "For sigmoid + MSE, dL/dz = (y − target)·y·(1 − y).",
+        "Backprop into hidden pre-activations: dh = dz·w2[j]·(1 − h²) for tanh."
+      ]
     },
     {
       "id": "ai-ngram",
@@ -123,12 +308,26 @@
       "primer": "llm-ai-crash-course",
       "difficulty": "foundation",
       "minutes": 30,
-      "tags": ["llm", "language-model", "n-gram", "perplexity", "sampling"],
+      "tags": [
+        "llm",
+        "language-model",
+        "n-gram",
+        "perplexity",
+        "sampling"
+      ],
       "summary": "Count adjacent token pairs with add-one smoothing, compute log-likelihood and perplexity, and sample from the conditional distribution with temperature and greedy decoding.",
-      "concepts": ["Laplace smoothing", "conditional probabilities", "perplexity = exp(−mean log p)", "temperature sampling"],
+      "concepts": [
+        "Laplace smoothing",
+        "conditional probabilities",
+        "perplexity = exp(−mean log p)",
+        "temperature sampling"
+      ],
       "command": "cargo test --offline --manifest-path labs/llm-ai-crash/Cargo.toml ngram",
       "challenge": "Implement interpolated trigram + bigram + unigram smoothing and evaluate perplexity on held-out text. Then add top-k truncation before temperature sampling.",
-      "hints": ["Rows of the smoothed count matrix must sum to 1 after dividing by the row total.", "Greedy sampling is the temperature → 0 limit: pick the argmax row entry."]
+      "hints": [
+        "Rows of the smoothed count matrix must sum to 1 after dividing by the row total.",
+        "Greedy sampling is the temperature → 0 limit: pick the argmax row entry."
+      ]
     },
     {
       "id": "ai-attention",
@@ -141,12 +340,25 @@
       "primer": "llm-ai-crash-course",
       "difficulty": "intermediate",
       "minutes": 35,
-      "tags": ["llm", "transformer", "attention", "softmax"],
+      "tags": [
+        "llm",
+        "transformer",
+        "attention",
+        "softmax"
+      ],
       "summary": "Implement numerically stable softmax, scaled dot products, causal masking, and the weighted value average — then verify future tokens have exactly zero attention weight.",
-      "concepts": ["max-subtracted softmax", "1/sqrt(d) scaling", "causal mask", "attention weights"],
+      "concepts": [
+        "max-subtracted softmax",
+        "1/sqrt(d) scaling",
+        "causal mask",
+        "attention weights"
+      ],
       "command": "cargo test --offline --manifest-path labs/llm-ai-crash/Cargo.toml attention",
       "challenge": "Add multi-head attention with independent Q/K/V projections and compare causal vs bidirectional outputs. Then implement online-softmax attention that never materializes the N×N matrix.",
-      "hints": ["Set masked scores to −∞ before softmax; exp(−∞) is 0.", "The first causal token can only attend to itself, so its output equals v[0]."]
+      "hints": [
+        "Set masked scores to −∞ before softmax; exp(−∞) is 0.",
+        "The first causal token can only attend to itself, so its output equals v[0]."
+      ]
     },
     {
       "id": "ai-transformer",
@@ -159,12 +371,27 @@
       "primer": "llm-ai-crash-course",
       "difficulty": "advanced",
       "minutes": 60,
-      "tags": ["llm", "transformer", "gpt", "swiglu", "rmsnorm"],
+      "tags": [
+        "llm",
+        "transformer",
+        "gpt",
+        "swiglu",
+        "rmsnorm"
+      ],
       "summary": "Assemble token+positional embeddings, pre-RMSNorm, causal self-attention residual, SwiGLU MLP, and an LM head into a deterministic tiny decoder verified for shapes and causality.",
-      "concepts": ["residual stream", "RMSNorm", "SwiGLU", "causal generation", "cross-entropy"],
+      "concepts": [
+        "residual stream",
+        "RMSNorm",
+        "SwiGLU",
+        "causal generation",
+        "cross-entropy"
+      ],
       "command": "cargo test --offline --manifest-path labs/llm-ai-crash/Cargo.toml transformer",
       "challenge": "Add a backward pass and train the tiny GPT on a short repeated text. Then add a KV cache and measure how many FLOPs greedy decoding saves.",
-      "hints": ["Residual stream: x = x + sublayer(norm(x)).", "Causality check: changing a later token must not change earlier logits."]
+      "hints": [
+        "Residual stream: x = x + sublayer(norm(x)).",
+        "Causality check: changing a later token must not change earlier logits."
+      ]
     },
     {
       "id": "ai-lora",
@@ -177,12 +404,25 @@
       "primer": "llm-ai-crash-course",
       "difficulty": "advanced",
       "minutes": 40,
-      "tags": ["llm", "lora", "fine-tuning", "peft"],
+      "tags": [
+        "llm",
+        "lora",
+        "fine-tuning",
+        "peft"
+      ],
       "summary": "Freeze a base weight W and learn ΔW = (α/r)·B·A. Implement the low-rank forward path, materialize ΔW, merge for inference, unmerge back to the base weights, and count parameter savings.",
-      "concepts": ["low-rank factorization", "alpha/rank scaling", "zero-init B", "merge vs unmerge"],
+      "concepts": [
+        "low-rank factorization",
+        "alpha/rank scaling",
+        "zero-init B",
+        "merge vs unmerge"
+      ],
       "command": "cargo test --offline --manifest-path labs/llm-ai-crash/Cargo.toml lora",
       "challenge": "Add a rank-selection experiment and QLoRA-style simulated 4-bit base weights. Verify that merging multiple task adapters differs from summing their deltas due to interference.",
-      "hints": ["B starts at zero so the adapter is initially the identity update.", "forward(W, x) = Wx + (α/r)·B·(A·x) must equal matvec(merge(W), x)."]
+      "hints": [
+        "B starts at zero so the adapter is initially the identity update.",
+        "forward(W, x) = Wx + (α/r)·B·(A·x) must equal matvec(merge(W), x)."
+      ]
     },
     {
       "id": "ai-alignment",
@@ -195,12 +435,28 @@
       "primer": "llm-ai-crash-course",
       "difficulty": "research",
       "minutes": 50,
-      "tags": ["llm", "alignment", "rlhf", "dpo", "grpo", "ppo"],
+      "tags": [
+        "llm",
+        "alignment",
+        "rlhf",
+        "dpo",
+        "grpo",
+        "ppo"
+      ],
       "summary": "Implement cross-entropy, the DPO preference loss with stable softplus, implicit rewards, GRPO group-normalized advantages, PPO's pessimistic clipped surrogate, and the GRPO objective with a k3 KL penalty.",
-      "concepts": ["log-softmax + cross-entropy", "DPO margin", "group advantage normalization", "PPO clipping", "KL regularization"],
+      "concepts": [
+        "log-softmax + cross-entropy",
+        "DPO margin",
+        "group advantage normalization",
+        "PPO clipping",
+        "KL regularization"
+      ],
       "command": "cargo test --offline --manifest-path labs/llm-ai-crash/Cargo.toml alignment",
       "challenge": "Build a tiny bandit RLHF loop where a policy chooses among tokens, rewards come from a known verifier, and you compare DPO vs GRPO sample efficiency. Add a clip-fraction metric to detect overly large updates.",
-      "hints": ["DPO loss at πθ = πref is ln 2.", "For negative advantage, min(ratio·A, clip(ratio)·A) keeps the larger penalty for increasing the ratio."]
+      "hints": [
+        "DPO loss at πθ = πref is ln 2.",
+        "For negative advantage, min(ratio·A, clip(ratio)·A) keeps the larger penalty for increasing the ratio."
+      ]
     },
     {
       "id": "ai-frontier",
@@ -213,12 +469,28 @@
       "primer": "llm-ai-crash-course",
       "difficulty": "research",
       "minutes": 60,
-      "tags": ["ai", "research", "scaling-laws", "chinchilla", "pass-at-k", "diffusion"],
+      "tags": [
+        "ai",
+        "research",
+        "scaling-laws",
+        "chinchilla",
+        "pass-at-k",
+        "diffusion"
+      ],
       "summary": "Quantitative frontier tools: Chinchilla scaling loss and compute-optimal allocation, unbiased pass@k estimation, a toy DDPM schedule with forward/noising and reverse denoising, and majority-vote self-consistency.",
-      "concepts": ["L(N,D) = E + A/N^α + B/D^β", "optimal compute allocation", "pass@k estimator", "DDPM ᾱ schedule", "test-time compute voting"],
+      "concepts": [
+        "L(N,D) = E + A/N^α + B/D^β",
+        "optimal compute allocation",
+        "pass@k estimator",
+        "DDPM ᾱ schedule",
+        "test-time compute voting"
+      ],
       "command": "cargo test --offline --manifest-path labs/llm-ai-crash/Cargo.toml frontier",
       "challenge": "Fit the scaling-law constants from synthetic loss measurements, then add a stochastic DDPM reverse step and sample a 1-D Gaussian mixture from noise. Compare temperature, top-p and best-of-n accuracy on a small toy reasoning benchmark.",
-      "hints": ["At compute optimum αA/N^α = βB/D^β with C = 6ND.", "pass@k = 1 − C(n−c,k)/C(n,k); compute the product to avoid overflow."]
+      "hints": [
+        "At compute optimum αA/N^α = βB/D^β with C = 6ND.",
+        "pass@k = 1 − C(n−c,k)/C(n,k); compute the product to avoid overflow."
+      ]
     },
     {
       "id": "net-encoding",
@@ -231,12 +503,26 @@
       "primer": "networking-crash-course",
       "difficulty": "foundation",
       "minutes": 20,
-      "tags": ["networking", "encoding", "ipv4", "cidr", "varint"],
+      "tags": [
+        "networking",
+        "encoding",
+        "ipv4",
+        "cidr",
+        "varint"
+      ],
       "summary": "Parse and format dotted-quad IPv4 addresses, match CIDR prefixes with bit masks, encode/decode hex, and implement unsigned LEB128 varints with overflow and truncation checks.",
-      "concepts": ["IPv4 octets", "prefix mask", "hex nibbles", "LEB128 continuation bits"],
+      "concepts": [
+        "IPv4 octets",
+        "prefix mask",
+        "hex nibbles",
+        "LEB128 continuation bits"
+      ],
       "command": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml encoding",
       "challenge": "Add IPv6 parsing/formatting with compressed `::` runs and a QUIC-style 2-bit-prefix variable-length integer encoding.",
-      "hints": ["Network byte order is big-endian: parse octets then use u32::from_be_bytes.", "In LEB128 each byte carries 7 payload bits plus a high continuation bit."]
+      "hints": [
+        "Network byte order is big-endian: parse octets then use u32::from_be_bytes.",
+        "In LEB128 each byte carries 7 payload bits plus a high continuation bit."
+      ]
     },
     {
       "id": "net-checksum",
@@ -249,12 +535,25 @@
       "primer": "networking-crash-course",
       "difficulty": "foundation",
       "minutes": 30,
-      "tags": ["networking", "checksum", "crc", "error-detection"],
+      "tags": [
+        "networking",
+        "checksum",
+        "crc",
+        "error-detection"
+      ],
       "summary": "Implement RFC 1071 one's-complement checksums over 16-bit words and bitwise CRC-32 / CRC-32C, verifying standard check values (`123456789`) and checksum validation properties.",
-      "concepts": ["one's complement folding", "odd-byte padding", "reflected CRC polynomial", "burst error detection"],
+      "concepts": [
+        "one's complement folding",
+        "odd-byte padding",
+        "reflected CRC polynomial",
+        "burst error detection"
+      ],
       "command": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml checksum",
       "challenge": "Add a 256-entry CRC lookup table and benchmark it against the bitwise version. Then compute the CRC32 of an Ethernet frame and check the FCS byte order.",
-      "hints": ["Fold carries until the high 16 bits are zero, then complement.", "CRC init is 0xFFFFFFFF and the final value is XORed with 0xFFFFFFFF."]
+      "hints": [
+        "Fold carries until the high 16 bits are zero, then complement.",
+        "CRC init is 0xFFFFFFFF and the final value is XORed with 0xFFFFFFFF."
+      ]
     },
     {
       "id": "net-packet",
@@ -267,12 +566,26 @@
       "primer": "networking-crash-course",
       "difficulty": "intermediate",
       "minutes": 45,
-      "tags": ["networking", "ipv4", "udp", "tcp", "packet-parsing"],
+      "tags": [
+        "networking",
+        "ipv4",
+        "udp",
+        "tcp",
+        "packet-parsing"
+      ],
       "summary": "Build and parse 20-byte IPv4 headers, UDP datagrams with pseudo-header checksums, and TCP segments with flags and a 20-byte header; reject corrupted packets in tests.",
-      "concepts": ["IHL / total length", "IPv4 header checksum", "UDP pseudo-header", "TCP flags + data offset"],
+      "concepts": [
+        "IHL / total length",
+        "IPv4 header checksum",
+        "UDP pseudo-header",
+        "TCP flags + data offset"
+      ],
       "command": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml packet",
       "challenge": "Add IPv4 options (IHL > 5) and TCP options (MSS, timestamps, SACK). Then write a pcap-style hex dump for a full TCP three-way handshake and parse it back.",
-      "hints": ["Set the checksum field to zero before computing, then write it big-endian.", "The TCP data offset occupies the high nibble of byte 12 and counts 32-bit words."]
+      "hints": [
+        "Set the checksum field to zero before computing, then write it big-endian.",
+        "The TCP data offset occupies the high nibble of byte 12 and counts 32-bit words."
+      ]
     },
     {
       "id": "net-routing",
@@ -285,12 +598,27 @@
       "primer": "networking-crash-course",
       "difficulty": "intermediate",
       "minutes": 35,
-      "tags": ["networking", "routing", "trie", "dijkstra", "ospf"],
+      "tags": [
+        "networking",
+        "routing",
+        "trie",
+        "dijkstra",
+        "ospf"
+      ],
       "summary": "Implement the data plane as a 32-bit binary trie that returns the most specific matching prefix (default route fallback), and the control plane as Dijkstra shortest paths with path reconstruction.",
-      "concepts": ["binary trie", "longest-prefix match", "default route", "link-state Dijkstra", "path reconstruction"],
+      "concepts": [
+        "binary trie",
+        "longest-prefix match",
+        "default route",
+        "link-state Dijkstra",
+        "path reconstruction"
+      ],
       "command": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml routing",
       "challenge": "Add route deletion/withdrawal with lazy pruning, then implement ECMP next-hop sets and test a topology where two equal-cost paths exist.",
-      "hints": ["Walk bits from MSB to LSB; remember every next_hop seen along the path.", "Relax edges only when the new distance is strictly smaller."]
+      "hints": [
+        "Walk bits from MSB to LSB; remember every next_hop seen along the path.",
+        "Relax edges only when the new distance is strictly smaller."
+      ]
     },
     {
       "id": "net-reliability",
@@ -303,12 +631,27 @@
       "primer": "networking-crash-course",
       "difficulty": "advanced",
       "minutes": 45,
-      "tags": ["networking", "tcp", "arq", "sliding-window", "reliability"],
+      "tags": [
+        "networking",
+        "tcp",
+        "arq",
+        "sliding-window",
+        "reliability"
+      ],
       "summary": "Simulate a Go-Back-N sender across a lossy channel and track transmissions, retransmissions and rounds; implement a selective-repeat receive buffer that releases contiguous in-order frames.",
-      "concepts": ["sliding window", "cumulative ACK", "timeout retransmission", "out-of-order buffering", "duplicate rejection"],
+      "concepts": [
+        "sliding window",
+        "cumulative ACK",
+        "timeout retransmission",
+        "out-of-order buffering",
+        "duplicate rejection"
+      ],
       "command": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml reliability",
       "challenge": "Extend the simulator to drop ACKs and add per-frame timers; compare Go-Back-N vs selective-repeat throughput at 5% and 20% loss.",
-      "hints": ["A Go-Back-N receiver only accepts the frame equal to its next expected sequence number.", "In selective repeat, buffer out-of-order frames and drain contiguous runs when the base advances."]
+      "hints": [
+        "A Go-Back-N receiver only accepts the frame equal to its next expected sequence number.",
+        "In selective repeat, buffer out-of-order frames and drain contiguous runs when the base advances."
+      ]
     },
     {
       "id": "net-congestion",
@@ -321,12 +664,28 @@
       "primer": "networking-crash-course",
       "difficulty": "advanced",
       "minutes": 50,
-      "tags": ["networking", "tcp", "congestion-control", "reno", "rtt", "rto"],
+      "tags": [
+        "networking",
+        "tcp",
+        "congestion-control",
+        "reno",
+        "rtt",
+        "rto"
+      ],
       "summary": "Implement slow start, congestion avoidance, fast recovery on three duplicate ACKs, and timeout reset; implement the Jacobson/Karels SRTT/RTTVAR estimator with clamped RTO and exponential backoff.",
-      "concepts": ["slow start doubling", "additive increase", "multiplicative decrease", "fast recovery inflation", "SRTT/RTTVAR/RTO"],
+      "concepts": [
+        "slow start doubling",
+        "additive increase",
+        "multiplicative decrease",
+        "fast recovery inflation",
+        "SRTT/RTTVAR/RTO"
+      ],
       "command": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml congestion",
       "challenge": "Build a discrete-time flow simulator with a bottleneck link and compare Reno against CUBIC and BBR. Measure fairness between two competing flows and bufferbloat under deep queues.",
-      "hints": ["Fast recovery triggers on the third duplicate ACK, sets ssthresh = cwnd/2 and cwnd = ssthresh + 3.", "Initial RTT sample: SRTT = R, RTTVAR = R/2, RTO = SRTT + 4·RTTVAR."]
+      "hints": [
+        "Fast recovery triggers on the third duplicate ACK, sets ssthresh = cwnd/2 and cwnd = ssthresh + 3.",
+        "Initial RTT sample: SRTT = R, RTTVAR = R/2, RTO = SRTT + 4·RTTVAR."
+      ]
     },
     {
       "id": "net-http",
@@ -339,12 +698,27 @@
       "primer": "networking-crash-course",
       "difficulty": "advanced",
       "minutes": 45,
-      "tags": ["networking", "http", "http2", "hpack", "chunked"],
+      "tags": [
+        "networking",
+        "http",
+        "http2",
+        "hpack",
+        "chunked"
+      ],
       "summary": "Parse HTTP/1.1 requests with header validation and Content-Length checks, decode chunked transfer encoding with trailers and error cases, and encode/decode HPACK prefixed integers plus the static table.",
-      "concepts": ["request line + headers", "Content-Length validation", "chunk-size hex + CRLF framing", "HPACK prefix + base-128", "HTTP/2 static table"],
+      "concepts": [
+        "request line + headers",
+        "Content-Length validation",
+        "chunk-size hex + CRLF framing",
+        "HPACK prefix + base-128",
+        "HTTP/2 static table"
+      ],
       "command": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml http",
       "challenge": "Add HTTP/2 HEADERS decoding with Huffman strings and HPACK dynamic table insertion/eviction, then build a minimal HTTP/1.1 keep-alive parser handling pipelined requests.",
-      "hints": ["Chunk size line may include `;extensions`; parse the hex part before the semicolon.", "HPACK integer: if the prefix is all ones, read 7-bit groups until a byte lacks 0x80."]
+      "hints": [
+        "Chunk size line may include `;extensions`; parse the hex part before the semicolon.",
+        "HPACK integer: if the prefix is all ones, read 7-bit groups until a byte lacks 0x80."
+      ]
     },
     {
       "id": "net-dns",
@@ -357,12 +731,27 @@
       "primer": "networking-crash-course",
       "difficulty": "advanced",
       "minutes": 40,
-      "tags": ["networking", "dns", "wire-format", "compression", "parsing"],
+      "tags": [
+        "networking",
+        "dns",
+        "wire-format",
+        "compression",
+        "parsing"
+      ],
       "summary": "Encode and decode length-prefixed DNS labels, follow compression pointers safely with loop guards, build/parse recursive query packets, and assemble an A-record response with a compressed answer name.",
-      "concepts": ["length-prefixed labels", "0xC0 compression pointers", "loop detection", "DNS header + question + answer", "TTL/RDLENGTH"],
+      "concepts": [
+        "length-prefixed labels",
+        "0xC0 compression pointers",
+        "loop detection",
+        "DNS header + question + answer",
+        "TTL/RDLENGTH"
+      ],
       "command": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml dns",
       "challenge": "Add CNAME/AAAA record parsing, EDNS0 OPT records, and a response cache keyed by (name, qtype) respecting TTL expiry. Fuzz the decoder with arbitrary bytes and assert no panics or hangs.",
-      "hints": ["A pointer replaces the rest of the current name; parse its 14-bit offset and keep the return offset after the pointer.", "Guard pointer following with a max jump count to reject loops."]
+      "hints": [
+        "A pointer replaces the rest of the current name; parse its 14-bit offset and keep the return offset after the pointer.",
+        "Guard pointer following with a max jump count to reject loops."
+      ]
     },
     {
       "id": "net-frontier",
@@ -375,12 +764,591 @@
       "primer": "networking-crash-course",
       "difficulty": "research",
       "minutes": 60,
-      "tags": ["networking", "research", "quic", "bbr", "load-balancing", "hashing"],
+      "tags": [
+        "networking",
+        "research",
+        "quic",
+        "bbr",
+        "load-balancing",
+        "hashing"
+      ],
       "summary": "Implement RFC 9000 truncated packet-number reconstruction across window wrap-around, a BBR max-bandwidth window filter with pacing/cwnd formulas, and rendezvous (HRW) hashing with minimal key movement.",
-      "concepts": ["QUIC packet-number window", "largest_acked reconstruction", "BBR max-bw filter + BDP", "rendezvous/HRW hashing"],
+      "concepts": [
+        "QUIC packet-number window",
+        "largest_acked reconstruction",
+        "BBR max-bw filter + BDP",
+        "rendezvous/HRW hashing"
+      ],
       "command": "cargo test --offline --manifest-path labs/networking-crash/Cargo.toml frontier",
       "challenge": "Build a toy QUIC loss-detection loop (packet thresholds + time thresholds) and a BBR state machine cycling Startup/Drain/ProbeBW. Compare flow fairness and queue occupancy to Reno on a simulated bottleneck.",
-      "hints": ["Reconstruct: candidate = (expected & !mask) | truncated, then add/subtract one window near expected.", "In rendezvous hashing, pick the node with max hash(key, node); other nodes' choices stay stable when membership changes."]
+      "hints": [
+        "Reconstruct: candidate = (expected & !mask) | truncated, then add/subtract one window near expected.",
+        "In rendezvous hashing, pick the node with max hash(key, node); other nodes' choices stay stable when membership changes."
+      ]
+    },
+    {
+      "id": "quant-options",
+      "title": "Black-Scholes & American puts",
+      "crate": "quant-finance-lab",
+      "module": "options",
+      "path": "labs/quant-finance-lab/src/options.rs",
+      "track": "quant",
+      "level": 1,
+      "primer": "primer-finance",
+      "difficulty": "intermediate",
+      "minutes": 30,
+      "tags": [
+        "finance",
+        "options",
+        "black-scholes",
+        "crr",
+        "monte-carlo"
+      ],
+      "summary": "Implement normal CDF approximation, Black-Scholes call/put pricing with parity, and a CRR tree for American puts.",
+      "concepts": [
+        "normal CDF",
+        "Black-Scholes formula",
+        "put-call parity",
+        "CRR backward induction",
+        "early exercise"
+      ],
+      "command": "cargo test --offline --manifest-path labs/quant-finance-lab/Cargo.toml options",
+      "challenge": "Add implied-volatility solving and Greeks checks via finite differences; compare American put tree convergence as steps grow.",
+      "hints": [
+        "Use an erf approximation for the normal CDF and test known call prices.",
+        "At every CRR node take max(continuation, intrinsic) for American exercise."
+      ]
+    },
+    {
+      "id": "quant-risk",
+      "title": "Historical VaR/ES & drawdown",
+      "crate": "quant-finance-lab",
+      "module": "risk",
+      "path": "labs/quant-finance-lab/src/risk.rs",
+      "track": "quant",
+      "level": 1,
+      "primer": "primer-finance",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "finance",
+        "risk",
+        "var",
+        "expected-shortfall",
+        "drawdown"
+      ],
+      "summary": "Compute historical Value-at-Risk and Expected Shortfall from returns, max drawdown from equity curves, and portfolio variance.",
+      "concepts": [
+        "loss distribution quantiles",
+        "ES coherence",
+        "drawdown peaks",
+        "quadratic portfolio variance"
+      ],
+      "command": "cargo test --offline --manifest-path labs/quant-finance-lab/Cargo.toml risk",
+      "challenge": "Add parametric normal VaR/ES and GARCH volatility recursion, then backtest VaR exceptions on synthetic returns.",
+      "hints": [
+        "Sort losses descending; the tail mean is ES and must be at least VaR.",
+        "Max drawdown tracks a running peak and max (peak - value)/peak."
+      ]
+    },
+    {
+      "id": "phys-integrators",
+      "title": "Velocity Verlet & Lennard-Jones",
+      "crate": "physics-sim-lab",
+      "module": "integrators",
+      "path": "labs/physics-sim-lab/src/integrators.rs",
+      "track": "physics-math",
+      "level": 1,
+      "primer": "primer-physics",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "physics",
+        "simulation",
+        "verlet",
+        "lennard-jones",
+        "energy"
+      ],
+      "summary": "Implement symplectic velocity Verlet for a harmonic oscillator and Lennard-Jones potential/force with equilibrium checks.",
+      "concepts": [
+        "symplectic integration",
+        "energy conservation",
+        "LJ equilibrium at 2^(1/6)",
+        "force signs"
+      ],
+      "command": "cargo test --offline --manifest-path labs/physics-sim-lab/Cargo.toml integrators",
+      "challenge": "Extend to multi-particle periodic MD with a Berendsen thermostat and measure energy drift vs timestep.",
+      "hints": [
+        "Velocity Verlet is kick-drift-kick: half force update, drift position, half force update.",
+        "LJ force is zero at r = 2^(1/6) sigma; positive below and negative above."
+      ]
+    },
+    {
+      "id": "phys-quantum",
+      "title": "Bell state & quantum gates",
+      "crate": "physics-sim-lab",
+      "module": "quantum",
+      "path": "labs/physics-sim-lab/src/quantum.rs",
+      "track": "physics-math",
+      "level": 2,
+      "primer": "primer-physics",
+      "difficulty": "intermediate",
+      "minutes": 30,
+      "tags": [
+        "physics",
+        "quantum",
+        "statevector",
+        "bell-state",
+        "gates"
+      ],
+      "summary": "Implement a tiny real-amplitude statevector with Hadamard, X, CNOT, probabilities and a Bell state.",
+      "concepts": [
+        "statevector amplitudes",
+        "H/X gates",
+        "CNOT entangling gate",
+        "Born probabilities"
+      ],
+      "command": "cargo test --offline --manifest-path labs/physics-sim-lab/Cargo.toml quantum",
+      "challenge": "Add complex amplitudes for Y/Z/S/T/RX gates and implement seeded measurement collapse; verify unitarity and correlations.",
+      "hints": [
+        "Apply a single-qubit gate to pairs of amplitudes differing in the target bit.",
+        "CNOT swaps amplitudes where the control bit is 1 and target bit is 0."
+      ]
+    },
+    {
+      "id": "math-linalg",
+      "title": "Dense solver & matmul",
+      "crate": "math-numeric-lab",
+      "module": "linalg",
+      "path": "labs/math-numeric-lab/src/linalg.rs",
+      "track": "physics-math",
+      "level": 1,
+      "primer": "primer-math",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "math",
+        "linear-algebra",
+        "gaussian-elimination",
+        "numerics"
+      ],
+      "summary": "Implement dense matrix multiplication and partial-pivoting Gaussian elimination to solve linear systems and detect singular matrices.",
+      "concepts": [
+        "matrix multiplication",
+        "partial pivoting",
+        "back substitution",
+        "singularity threshold"
+      ],
+      "command": "cargo test --offline --manifest-path labs/math-numeric-lab/Cargo.toml linalg",
+      "challenge": "Add LU factorization reuse, Cholesky for SPD matrices, and a residual check comparing solution accuracy.",
+      "hints": [
+        "Swap rows in both the matrix and right-hand side when pivoting.",
+        "Back substitute from the last row upward after forward elimination."
+      ]
+    },
+    {
+      "id": "math-number",
+      "title": "GCD, mod-pow & factorization",
+      "crate": "math-numeric-lab",
+      "module": "number",
+      "path": "labs/math-numeric-lab/src/number.rs",
+      "track": "physics-math",
+      "level": 1,
+      "primer": "primer-math",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "math",
+        "number-theory",
+        "gcd",
+        "primality",
+        "factorization"
+      ],
+      "summary": "Implement Euclidean GCD, binary modular exponentiation with u128 safety, trial primality, and integer factorization.",
+      "concepts": [
+        "Euclidean algorithm",
+        "modular exponentiation",
+        "primality testing",
+        "prime factorization"
+      ],
+      "command": "cargo test --offline --manifest-path labs/math-numeric-lab/Cargo.toml number",
+      "challenge": "Upgrade to deterministic Miller-Rabin for 64-bit primality and Pollard rho for semiprime factorization.",
+      "hints": [
+        "Square-and-multiply iterates over exponent bits.",
+        "Reach factorize by dividing out 2 then odd candidates up to sqrt(n)."
+      ]
+    },
+    {
+      "id": "arch-cache",
+      "title": "Set-associative LRU cache simulator",
+      "crate": "arch-sim",
+      "module": "cache",
+      "path": "labs/arch-sim-lab/src/cache.rs",
+      "track": "arch-pqc",
+      "level": 1,
+      "primer": "primer-architecture",
+      "difficulty": "intermediate",
+      "minutes": 25,
+      "tags": [
+        "architecture",
+        "cache",
+        "lru",
+        "simulation"
+      ],
+      "summary": "Implement a set-associative cache simulation with block alignment, true LRU replacement, hit/miss counters and hit-rate metrics.",
+      "concepts": [
+        "set index and tag extraction",
+        "valid bit and tag match",
+        "LRU victim selection",
+        "hit-rate statistics"
+      ],
+      "command": "cargo test --offline --manifest-path labs/arch-sim-lab/Cargo.toml cache",
+      "challenge": "Add write-through/write-back policies, inclusive multi-level caches, and compare simulated miss rates against hardware counters.",
+      "hints": [
+        "Compute block = addr / block_bytes, set = block % sets, tag = block / sets.",
+        "On a miss, pick an invalid line first; otherwise evict the line with smallest last_used."
+      ]
+    },
+    {
+      "id": "arch-branch",
+      "title": "2-bit bimodal branch predictor",
+      "crate": "arch-sim",
+      "module": "branch",
+      "path": "labs/arch-sim-lab/src/branch.rs",
+      "track": "arch-pqc",
+      "level": 1,
+      "primer": "primer-architecture",
+      "difficulty": "foundation",
+      "minutes": 20,
+      "tags": [
+        "architecture",
+        "branch-prediction",
+        "cpu",
+        "simulation"
+      ],
+      "summary": "Build a 2-bit saturating-counter branch predictor with PC-indexed table and accuracy tracking on loop and alternating traces.",
+      "concepts": [
+        "saturating counters",
+        "PC indexing",
+        "prediction accuracy",
+        "hysteresis"
+      ],
+      "command": "cargo test --offline --manifest-path labs/arch-sim-lab/Cargo.toml branch",
+      "challenge": "Implement gshare (global history XOR PC), tournament predictors, and evaluate on branch traces; compare with 1-bit predictors.",
+      "hints": [
+        "Predict taken when the counter is 2 or 3, not-taken for 0 or 1.",
+        "Update saturating: taken increments up to 3, not-taken decrements down to 0."
+      ]
+    },
+    {
+      "id": "pqc-lwe",
+      "title": "Toy Regev LWE encryption",
+      "crate": "pqc",
+      "module": "lwe",
+      "path": "labs/pqc-lab/src/lwe.rs",
+      "track": "arch-pqc",
+      "level": 2,
+      "primer": "primer-pqc",
+      "difficulty": "intermediate",
+      "minutes": 30,
+      "tags": [
+        "pqc",
+        "lattice",
+        "lwe",
+        "crypto"
+      ],
+      "summary": "Implement a toy Learning-With-Errors keygen/encrypt/decrypt over q=97, n=8 with deterministic small noise and test bit recovery.",
+      "concepts": [
+        "LWE noisy linear equations",
+        "matrix-vector products mod q",
+        "noise tolerance",
+        "centered reduction"
+      ],
+      "command": "cargo test --offline --manifest-path labs/pqc-lab/Cargo.toml lwe",
+      "challenge": "Add parameter sweeps showing decryption failure versus noise/q, then implement Ring-LWE polynomial multiplication mod x^n+1.",
+      "hints": [
+        "Public key b = A*s + e mod q; encryption samples binary r and computes u = A^T r, v = b·r + bit*(q/2).",
+        "Decrypt by computing v - s·u mod q and checking whether it is near 0 or q/2."
+      ]
+    },
+    {
+      "id": "pqc-merkle",
+      "title": "Merkle tree authentication paths",
+      "crate": "pqc",
+      "module": "merkle",
+      "path": "labs/pqc-lab/src/merkle.rs",
+      "track": "arch-pqc",
+      "level": 1,
+      "primer": "primer-pqc",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "pqc",
+        "hash-based",
+        "merkle",
+        "authentication"
+      ],
+      "summary": "Build a hash-based Merkle tree over leaves, generate authentication paths, and verify leaf membership while rejecting tampered siblings.",
+      "concepts": [
+        "binary Merkle tree",
+        "authentication path",
+        "root verification",
+        "tamper detection"
+      ],
+      "command": "cargo test --offline --manifest-path labs/pqc-lab/Cargo.toml merkle",
+      "challenge": "Add domain separation for leaves vs internal nodes, SHA-256 hashing, and a stateless hash-based signature toy (WOTS+/SPHINCS+-style).",
+      "hints": [
+        "Store each tree level; proof sibling at index^1 then shift index right.",
+        "Verification recomputes h(left,right) or h(sibling,current) based on current index parity."
+      ]
+    },
+    {
+      "id": "chem-formula",
+      "title": "Chemical formula parser & molar mass",
+      "crate": "chem",
+      "module": "formula",
+      "path": "labs/chem-mol-lab/src/formula.rs",
+      "track": "science-markets",
+      "level": 1,
+      "primer": "primer-chemistry",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "chemistry",
+        "parsing",
+        "molar-mass",
+        "recursion"
+      ],
+      "summary": "Parse chemical formulas with multi-letter elements, counts, and nested parentheses, rejecting malformed input and computing molar mass.",
+      "concepts": [
+        "recursive descent parsing",
+        "element symbols",
+        "multiplicative groups",
+        "atomic weights"
+      ],
+      "command": "cargo test --offline --manifest-path labs/chem-mol-lab/Cargo.toml formula",
+      "challenge": "Add hydrates (CuSO4·5H2O), charges, and reaction balancing using atom-count linear constraints.",
+      "hints": [
+        "Distinguish uppercase element start followed by optional lowercase letter.",
+        "Parse a group recursively on '(' and multiply counts when hitting ')' and a count."
+      ]
+    },
+    {
+      "id": "chem-thermo",
+      "title": "Thermodynamics & kinetics calculations",
+      "crate": "chem",
+      "module": "thermo",
+      "path": "labs/chem-mol-lab/src/thermo.rs",
+      "track": "science-markets",
+      "level": 1,
+      "primer": "primer-chemistry",
+      "difficulty": "foundation",
+      "minutes": 20,
+      "tags": [
+        "chemistry",
+        "thermodynamics",
+        "kinetics",
+        "ideal-gas"
+      ],
+      "summary": "Implement ideal gas law, Gibbs free energy, equilibrium constant from ΔG°, and Arrhenius rate temperature dependence.",
+      "concepts": [
+        "ideal gas law",
+        "Gibbs free energy ΔG=ΔH-TΔS",
+        "equilibrium constant exp(-ΔG/RT)",
+        "Arrhenius exponential"
+      ],
+      "command": "cargo test --offline --manifest-path labs/chem-mol-lab/Cargo.toml thermo",
+      "challenge": "Add heat capacity integration (Kirchhoff), van't Hoff plots, and adiabatic flame/equilibrium solvers.",
+      "hints": [
+        "Use R = 8.314462618 J/(mol K) and convert ΔG kJ to J consistently.",
+        "Gibbs: H(kJ) - T * S(J/K) / 1000."
+      ]
+    },
+    {
+      "id": "econ-games",
+      "title": "2x2 game equilibria solver",
+      "crate": "econ",
+      "module": "games",
+      "path": "labs/econ-game-lab/src/games.rs",
+      "track": "science-markets",
+      "level": 1,
+      "primer": "primer-economics",
+      "difficulty": "intermediate",
+      "minutes": 25,
+      "tags": [
+        "economics",
+        "game-theory",
+        "nash",
+        "mixed-strategy"
+      ],
+      "summary": "Find pure Nash equilibria and mixed-strategy equilibria for 2x2 games using best-response and indifference conditions.",
+      "concepts": [
+        "best-response conditions",
+        "pure Nash claims",
+        "indifference probabilities",
+        "boundary validation"
+      ],
+      "command": "cargo test --offline --manifest-path labs/econ-game-lab/Cargo.toml games",
+      "challenge": "Extend to n-player normal-form games, zero-sum minimax via linear programming, and extensive-form backward induction.",
+      "hints": [
+        "A pure profile is Nash when neither player can improve by unilaterally switching.",
+        "Mixed p makes the column player indifferent; mixed q makes the row player indifferent."
+      ]
+    },
+    {
+      "id": "econ-auctions",
+      "title": "Vickrey auction & truthful bidding",
+      "crate": "econ",
+      "module": "auctions",
+      "path": "labs/econ-game-lab/src/auctions.rs",
+      "track": "science-markets",
+      "level": 1,
+      "primer": "primer-economics",
+      "difficulty": "foundation",
+      "minutes": 20,
+      "tags": [
+        "economics",
+        "auctions",
+        "mechanism-design",
+        "vickrey"
+      ],
+      "summary": "Implement second-price auctions with reserve prices and test that truthful bidding maximizes bidder utility.",
+      "concepts": [
+        "second-price rule",
+        "reserve price",
+        "winner determination",
+        "truthful-dominant strategy"
+      ],
+      "command": "cargo test --offline --manifest-path labs/econ-game-lab/Cargo.toml auctions",
+      "challenge": "Add first-price auction equilibrium bidding, revenue simulations, and VCG multi-item allocation.",
+      "hints": [
+        "Sort valid bids (>= reserve) descending; winner pays max(second bid, reserve).",
+        "Single valid bidder pays the reserve."
+      ]
+    },
+    {
+      "id": "mvcc-snapshot",
+      "title": "Snapshot-isolated MVCC store",
+      "crate": "mvcc",
+      "module": "mvcc",
+      "path": "labs/mvcc-txn-lab/src/mvcc.rs",
+      "track": "transactions-language",
+      "level": 1,
+      "primer": "primer-mvcc-txns",
+      "difficulty": "intermediate",
+      "minutes": 25,
+      "tags": [
+        "databases",
+        "mvcc",
+        "snapshot-isolation",
+        "transactions"
+      ],
+      "summary": "Implement a versioned key-value store where each transaction reads from a fixed snapshot and newer commits remain invisible to old snapshots.",
+      "concepts": [
+        "version chains",
+        "snapshot timestamps",
+        "repeatable reads",
+        "latest lookup"
+      ],
+      "command": "cargo test --offline --manifest-path labs/mvcc-txn-lab/Cargo.toml mvcc",
+      "challenge": "Add serializable snapshot isolation write-conflict/write-skew detection, garbage collection by oldest snapshot, and WAL persistence.",
+      "hints": [
+        "Each commit gets a monotonically increasing timestamp and appends a version.",
+        "Read at snapshot ts by taking the last version with version.ts <= ts."
+      ]
+    },
+    {
+      "id": "txn-scheduler",
+      "title": "Conflict serializability checker",
+      "crate": "mvcc",
+      "module": "scheduler",
+      "path": "labs/mvcc-txn-lab/src/scheduler.rs",
+      "track": "transactions-language",
+      "level": 1,
+      "primer": "primer-mvcc-txns",
+      "difficulty": "intermediate",
+      "minutes": 25,
+      "tags": [
+        "databases",
+        "serializability",
+        "conflict-graph",
+        "topological-sort"
+      ],
+      "summary": "Build precedence graphs from read/write conflicts in an operation schedule, detect cycles, and produce a serial order when acyclic.",
+      "concepts": [
+        "conflict graph construction",
+        "read-write conflicts",
+        "cycle detection",
+        "Kahn topological sort"
+      ],
+      "command": "cargo test --offline --manifest-path labs/mvcc-txn-lab/Cargo.toml scheduler",
+      "challenge": "Add recoverability/cascadeless checks, strict 2PL locking simulation, and deadlock detection with wait-for graphs.",
+      "hints": [
+        "Add edge Ti -> Tj when Ti's op precedes Tj's op on the same item and at least one is a write.",
+        "Serialize by repeatedly removing the smallest transaction with in-degree zero."
+      ]
+    },
+    {
+      "id": "nlp-bm25",
+      "title": "BM25 inverted index",
+      "crate": "nlp",
+      "module": "bm25",
+      "path": "labs/nlp-search-lab/src/bm25.rs",
+      "track": "transactions-language",
+      "level": 1,
+      "primer": "primer-nlp",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "nlp",
+        "information-retrieval",
+        "bm25",
+        "inverted-index"
+      ],
+      "summary": "Tokenize documents, build an inverted index with term frequencies, and rank documents for queries with BM25 while handling missing terms.",
+      "concepts": [
+        "tokenization",
+        "posting lists",
+        "IDF and BM25 saturation",
+        "length normalization"
+      ],
+      "command": "cargo test --offline --manifest-path labs/nlp-search-lab/Cargo.toml bm25",
+      "challenge": "Add phrase/proximity queries, field boosts, query-term highlighting, and NDCG evaluation against judgments.",
+      "hints": [
+        "Store postings[term] as (doc_id, term_frequency) per document.",
+        "Use k1=1.2, b=0.75 and sort descending by score."
+      ]
+    },
+    {
+      "id": "nlp-kg",
+      "title": "Triple-store knowledge graph",
+      "crate": "nlp",
+      "module": "kg",
+      "path": "labs/nlp-search-lab/src/kg.rs",
+      "track": "transactions-language",
+      "level": 1,
+      "primer": "primer-nlp",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "nlp",
+        "knowledge-graph",
+        "rdf",
+        "graph-traversal"
+      ],
+      "summary": "Implement an RDF-style triple store with wildcard pattern queries, deduplication, and cycle-safe transitive closure.",
+      "concepts": [
+        "subject/predicate/object triples",
+        "wildcard matching",
+        "BFS reachability",
+        "cycle handling"
+      ],
+      "command": "cargo test --offline --manifest-path labs/nlp-search-lab/Cargo.toml kg",
+      "challenge": "Add SPARQL-like property paths, RDFS subclass reasoning, SHACL validation, and JSON-LD serialization.",
+      "hints": [
+        "Pattern query filters triples where each supplied component matches.",
+        "Transitive closure runs BFS per subject while tracking visited nodes to terminate on cycles."
+      ]
     }
   ]
 }

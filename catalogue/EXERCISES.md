@@ -1454,3 +1454,483 @@ Full guide: [tiers/tier_algorithms_hof.md](tiers/tier_algorithms_hof.md)
 - [ ] **2.** Accept a generic `BuildHasher` parameter so callers can swap in FxHash or SipHash.
 - [ ] **3.** Track and assert maximum and average probe sequence length across 100,000 random inserts and deletes at 85% load.
 - [ ] **4.** Implement the `Entry` API (`or_insert`, `or_insert_with`, `and_modify`) avoiding double lookups.
+
+### ALG-41 — HyperLogLog & Flajolet-Martin Cardinality Sketches
+
+- [ ] **1.** Add the Flajolet-Martin PCSA estimator as a comparison baseline and plot relative error curves.
+- [ ] **2.** Support sparse representation below a threshold and promote to dense registers on growth.
+- [ ] **3.** Add configurable hashing (seedable) and empirical bias correction for medium ranges.
+- [ ] **4.** Benchmark memory versus standard-error tradeoffs for p in 4..16 on 1M synthetic keys.
+
+
+### ALG-42 — Count-Min Sketch & Misra-Gries Heavy Hitters
+
+- [ ] **1.** Extend Count-Min to range queries with a dyadic interval decomposition.
+- [ ] **2.** Implement a mergeable Misra-Gries by adding counters and subtracting the overlapping mass.
+- [ ] **3.** Add weighted updates and test heavy hitters on Zipfian streams.
+- [ ] **4.** Compare error bounds experimentally against exact HashMap counts.
+
+
+### ALG-43 — Cuckoo Hashing & Hopscotch Hashing
+
+- [ ] **1.** Compare average probe lengths of cuckoo and hopscotch maps at 50-90% load.
+- [ ] **2.** Add deletion support with tombstones or backward-shift cleanup to hopscotch.
+- [ ] **3.** Use a universal-family hash and test adversarial key patterns.
+- [ ] **4.** Implement an iterator yielding all live key/value pairs deterministically.
+
+
+### ALG-44 — Wavelet Tree & Range Quantile Index
+
+- [ ] **1.** Add range frequency (rank of a value in [l,r)) and range predecessor/successor queries.
+- [ ] **2.** Extend to a compressed wavelet tree over a coordinate-compressed alphabet.
+- [ ] **3.** Measure memory and query latency against a segment tree of sorted arrays.
+- [ ] **4.** Support updates via a dynamic wavelet matrix or Fenwick-of-wavelets.
+
+
+### ALG-45 — MinHash & SimHash Near-Duplicate Detection
+
+- [ ] **1.** Add MinHash LSH banding and measure recall/precision tradeoffs.
+- [ ] **2.** Support weighted features in MinHash and streaming signature updates.
+- [ ] **3.** Implement a denser SimHash index using multi-index hashing.
+- [ ] **4.** Evaluate on a synthetic corpus with known near-duplicate pairs.
+
+
+### ALG-46 — t-digest & Reservoir Sampling Quantile Sketches
+
+- [ ] **1.** Add KLL or Greenwald-Khanna sketches and compare quantile error.
+- [ ] **2.** Track min/max and implement a streaming CDF query.
+- [ ] **3.** Benchmark t-digest quantiles on skewed and multimodal distributions.
+- [ ] **4.** Extend reservoir sampling to weighted items and sliding windows.
+
+
+### ALG-47 — Dinic & Push-Relabel Max Flow
+
+- [ ] **1.** Add capacity scaling Dinic to improve performance on large capacities.
+- [ ] **2.** Implement gap and global relabeling heuristics for push-relabel.
+- [ ] **3.** Extend to lower bounds on edges and circulation feasibility.
+- [ ] **4.** Compare both solvers on random sparse networks and verify min-cut capacity equals flow.
+
+
+### ALG-48 — Min-Cost Max-Flow (Successive Shortest Paths)
+
+- [ ] **1.** Replace SPFA with Johnson potentials and Dijkstra after an initial Bellman-Ford pass.
+- [ ] **2.** Implement min-cost circulation with negative cycles detection.
+- [ ] **3.** Add multi-source/multi-sink transportation problem helpers.
+- [ ] **4.** Compare runtime on assignment and flow shop instances.
+
+
+### ALG-49 — Link-Cut Tree & Heavy-Light Decomposition
+
+- [ ] **1.** Add subtree updates and queries using Euler-tour ordering plus HLD.
+- [ ] **2.** Support link-cut path maximum with lazy path assignment.
+- [ ] **3.** Compare LCT and HLD on dynamic connectivity workloads.
+- [ ] **4.** Implement edge-node expansion for edge-weight path queries.
+
+
+### ALG-50 — Dominator Tree & Lengauer-Tarjan
+
+- [ ] **1.** Implement full Lengauer-Tarjan with union-find eval/link and compare performance.
+- [ ] **2.** Extend to post-dominators using the reversed graph.
+- [ ] **3.** Integrate with a simple SSA construction pass on reducible graphs.
+- [ ] **4.** Visualize dominator trees for irreducible CFG examples.
+
+
+### ALG-51 — Gale-Shapley Stable Matching & Deferred Acceptance
+
+- [ ] **1.** Implement hospital-residents matching with capacities.
+- [ ] **2.** Add instability counting to guide tie-breaking or preference perturbation.
+- [ ] **3.** Extend to stable roommates or incomplete preference lists.
+- [ ] **4.** Test strategy-proofness properties on random preference profiles.
+
+
+### ALG-52 — Simulated Annealing & Genetic Algorithm Metaheuristics
+
+- [ ] **1.** Add adaptive restarting or reheating to simulated annealing.
+- [ ] **2.** Implement permutation crossover (OX/PMX) and test on TSP instances.
+- [ ] **3.** Add multi-objective Pareto ranking and NSGA-II style selection.
+- [ ] **4.** Evaluate convergence on benchmark landscapes and tune hyperparameters.
+
+
+### ALG-53 — Suffix Automaton & Eertree Palindromic Tree
+
+- [ ] **1.** Add lexicographically k-th distinct substring extraction.
+- [ ] **2.** Support online longest common substring between two streams.
+- [ ] **3.** Count palindromic occurrences and find minimum palindromic factorization.
+- [ ] **4.** Benchmark memory against suffix arrays for large texts.
+
+
+### ALG-54 — Rope, Piece Table & Gap Buffer Text Editors
+
+- [ ] **1.** Re-balance the rope by height or weight and implement rope indexing by char.
+- [ ] **2.** Add piece-table undo/redo by recording piece-list snapshots or deltas.
+- [ ] **3.** Make gap buffer operations Unicode-scalar aware and benchmark growth strategies.
+- [ ] **4.** Implement a shared text editor fuzz harness comparing all three buffers to String.
+
+
+### ALG-55 — Graph-Coloring Register Allocator
+
+- [ ] **1.** Add move coalescing and biased coloring for register pairs.
+- [ ] **2.** Implement iterative spilling with spill code insertion or a second coloring pass.
+- [ ] **3.** Try different spill heuristics (degree, spill cost per use).
+- [ ] **4.** Test coloring on random interval graphs and compare register counts.
+
+
+### ALG-56 — Arithmetic Coder & rANS Entropy Coding
+
+- [ ] **1.** Implement adaptive frequency models for arithmetic and rANS coding.
+- [ ] **2.** Add order-1 context models and measure compression ratio on text.
+- [ ] **3.** Compare 16-bit versus 32-bit rANS state and interleaved rANS for SIMD decoding.
+- [ ] **4.** Integrate a simple LZ77 front-end before entropy coding.
+
+
+### ALG-57 — Merkle DAG & Content-Addressed Storage
+
+- [ ] **1.** Add binary Merkle inclusion proofs for individual chunks.
+- [ ] **2.** Implement a streaming chunker and measure deduplication ratios on real datasets.
+- [ ] **3.** Add garbage collection via reachability from roots.
+- [ ] **4.** Support BLAKE3-style keyed or domain-separated hashing variants.
+
+
+### ALG-58 — Raft Leader Election & Log Replication
+
+- [ ] **1.** Add persistent term/vote/log state and snapshot installation.
+- [ ] **2.** Simulate network delays and reordering with an event queue.
+- [ ] **3.** Add client request forwarding and linearizable read-index checks.
+- [ ] **4.** Fuzz partition/heal schedules under a deterministic simulator.
+
+
+### ALG-59 — Black-Scholes-Merton Pricing & Greeks
+
+- [ ] **1.** Add numerical Greeks via central differences and compare to analytic values.
+- [ ] **2.** Implement implied-volatility solvers and Bachelier normal model comparisons.
+- [ ] **3.** Add Monte Carlo pricing with antithetic variates and confidence intervals.
+- [ ] **4.** Test behavior in deep ITM/OTM wings and near expiry.
+
+
+### ALG-60 — Binomial & Trinomial American Option Pricing
+
+- [ ] **1.** Implement the Longstaff-Schwartz least-squares Monte Carlo method.
+- [ ] **2.** Add discrete dividend handling and compare tree vs PDE prices.
+- [ ] **3.** Calibrate a tree to market prices and compute finite-difference Greeks.
+- [ ] **4.** Vectorize or parallelize tree levels for performance.
+
+
+### ALG-61 — Yield Curve Bootstrapping & Nelson-Siegel-Svensson
+
+- [ ] **1.** Add cubic spline or monotone convex interpolation and compare forward-rate stability.
+- [ ] **2.** Implement Jacobian-based Gauss-Newton NSS fitting with analytic derivatives.
+- [ ] **3.** Bootstrap FRAs, OIS and basis swaps in a multi-curve framework.
+- [ ] **4.** Stress-test curves under parallel and steepener shocks.
+
+
+### ALG-62 — Markowitz Mean-Variance Optimization & Risk Parity
+
+- [ ] **1.** Add transaction-cost-aware rebalancing and turnover constraints.
+- [ ] **2.** Implement lasso/shrinkage covariance estimators (Ledoit-Wolf).
+- [ ] **3.** Add quadratic-programming equality/inequality constraints and test efficient frontiers.
+- [ ] **4.** Compare out-of-sample Sharpe ratios on rolling market data.
+
+
+### ALG-63 — Value-at-Risk, Expected Shortfall & GARCH Volatility
+
+- [ ] **1.** Add Student-t and Cornish-Fisher parametric VaR/ES.
+- [ ] **2.** Implement GARCH with Gaussian quasi-MLE gradients or Nelder-Mead refinement.
+- [ ] **3.** Backtest VaR with Kupiec and Christoffersen tests.
+- [ ] **4.** Extend to GJR-GARCH and EGARCH asymmetry.
+
+
+### ALG-64 — Almgren-Chriss Optimal Execution
+
+- [ ] **1.** Add temporary impact nonlinearity and a simple dynamic-programming solver.
+- [ ] **2.** Implement multi-asset cross-impact optimization.
+- [ ] **3.** Calibrate impact parameters from synthetic order-book fills.
+- [ ] **4.** Compare against VWAP/POV schedules and compute implementation shortfall.
+
+
+### ALG-65 — Barnes-Hut N-Body & Velocity Verlet
+
+- [ ] **1.** Implement a flat Morton-code octree for cache-friendly traversal.
+- [ ] **2.** Add softening schedules and periodic boundary support.
+- [ ] **3.** Validate energy drift over long symplectic integrations and compare theta accuracy.
+- [ ] **4.** Parallelize force computation with rayon and benchmark scaling.
+
+
+### ALG-66 — Lennard-Jones Molecular Dynamics & Thermostats
+
+- [ ] **1.** Add cell lists or neighbor lists for O(N) force evaluation.
+- [ ] **2.** Implement Nosé-Hoover chains or stochastic Langevin thermostats.
+- [ ] **3.** Add cutoff/shift and long-range corrections to potential energy.
+- [ ] **4.** Measure radial distribution functions and diffusion coefficients.
+
+
+### ALG-67 — Ising Model Metropolis & Wolff Cluster Monte Carlo
+
+- [ ] **1.** Implement Swendsen-Wang clusters and compare autocorrelation times.
+- [ ] **2.** Add heat capacity and susceptibility measurements from fluctuations.
+- [ ] **3.** Simulate three dimensions and estimate critical exponents.
+- [ ] **4.** Add parallel tempering/replica exchange for near-critical temperatures.
+
+
+### ALG-68 — Lattice Boltzmann D2Q9 Fluid Solver
+
+- [ ] **1.** Add bounce-back walls and a lid-driven cavity boundary condition.
+- [ ] **2.** Implement a body-force term for Poiseuille/channel flow.
+- [ ] **3.** Add Smagorinsky subgrid turbulence model or multi-relaxation-time collision.
+- [ ] **4.** Compare decay rates of Fourier modes against analytic Navier-Stokes solutions.
+
+
+### ALG-69 — Split-Step Fourier Schrödinger & Spectral Solvers
+
+- [ ] **1.** Implement 2D split-step propagation and absorbing boundary layers.
+- [ ] **2.** Add imaginary-time propagation for ground-state eigenstates.
+- [ ] **3.** Compare split-step against Crank-Nicolson for accuracy and cost.
+- [ ] **4.** Compute momentum/position uncertainties and test Heisenberg limits.
+
+
+### ALG-70 — Quantum Statevector Circuit Simulator
+
+- [ ] **1.** Add parameterized gates, QFT and Grover search circuits.
+- [ ] **2.** Implement density matrices and noisy channels.
+- [ ] **3.** Add statevector stabilizer or tensor-network simulation comparisons.
+- [ ] **4.** Optimize gate fusion and benchmark against larger qubit counts.
+
+
+### ALG-71 — Conjugate Gradient & GMRES Krylov Solvers
+
+- [ ] **1.** Add incomplete Cholesky or ILU preconditioners.
+- [ ] **2.** Implement BiCGSTAB and compare against GMRES on nonsymmetric systems.
+- [ ] **3.** Use matrix-free operator traits and block Krylov methods.
+- [ ] **4.** Test convergence on 2D/3D Poisson and convection-diffusion discretizations.
+
+
+### ALG-72 — QR Algorithm & Jacobi Eigensolver
+
+- [ ] **1.** Implement full Hessenberg reduction and implicit double-shift QR for general real matrices.
+- [ ] **2.** Add SVD via one-sided Jacobi and compare with bidiagonal QR.
+- [ ] **3.** Use Householder reflections for a more stable QR factorization.
+- [ ] **4.** Test convergence and orthogonality on ill-conditioned matrices.
+
+
+### ALG-73 — Number-Theoretic Transform & Polynomial Arithmetic
+
+- [ ] **1.** Implement multipoint evaluation and interpolation with a product tree.
+- [ ] **2.** Add FPS log/exp and formal power series composition.
+- [ ] **3.** Support arbitrary NTT-friendly moduli and CRT convolution for large coefficients.
+- [ ] **4.** Benchmark against schoolbook multiplication and FFT-based convolution.
+
+
+### ALG-74 — Pollard's Rho & Pollard's p-1 Factorization
+
+- [ ] **1.** Add Pollard rho with Montgomery multiplication for larger integers.
+- [ ] **2.** Implement ECM (elliptic curve method) for harder composites.
+- [ ] **3.** Add a quadratic sieve prototype and benchmark against rho.
+- [ ] **4.** Test on Carmichael numbers and semiprimes near 2^63.
+
+
+### ALG-75 — Convex Hull, Rotating Calipers & Polygon Clipping
+
+- [ ] **1.** Add polygon offsetting/minkowski sums and triangulation.
+- [ ] **2.** Implement half-plane intersection for linear programming in 2D.
+- [ ] **3.** Add robust predicates/shewchuk adaptive orientation tests.
+- [ ] **4.** Test clipping and hulls on degenerate collinear and duplicate inputs.
+
+
+### ALG-76 — Aberth-Ehrlich Polynomial Root Finder
+
+- [ ] **1.** Implement Durand-Kerner as a fallback and compare convergence basins.
+- [ ] **2.** Add defensive handling for multiple roots via gcd(p,p') deflation.
+- [ ] **3.** Use compensated Horner evaluation for ill-conditioned polynomials.
+- [ ] **4.** Benchmark conditioning on Wilkinson and Chebyshev polynomials.
+
+
+### ALG-77 — BPE, Unigram & WordPiece Tokenizers
+
+- [ ] **1.** Add byte-level BPE with a 256-byte base vocabulary.
+- [ ] **2.** Train Unigram vocabulary pruning via EM and likelihood loss.
+- [ ] **3.** Implement pair-frequency caching for fast BPE training on large corpora.
+- [ ] **4.** Compare tokenization fertility and compression across languages.
+
+
+### ALG-78 — Word2Vec Skip-Gram & Negative Sampling
+
+- [ ] **1.** Implement frequent-word subsampling and Hogwild-style parallel updates.
+- [ ] **2.** Compare CBOW versus skip-gram and tune window/dimension.
+- [ ] **3.** Add negative sampling alias table for O(1) sampling.
+- [ ] **4.** Evaluate analogies and nearest-neighbor quality on a small corpus.
+
+
+### ALG-79 — Gaussian Process Regression & Kernel Ridge
+
+- [ ] **1.** Add hyperparameter optimization by marginal likelihood gradients.
+- [ ] **2.** Implement sparse inducing-point GP approximations.
+- [ ] **3.** Add ARD kernels and automatic relevance determination.
+- [ ] **4.** Compare GP and KRR inference time and uncertainty calibration.
+
+
+### ALG-80 — Apriori & FP-Growth Frequent Itemsets
+
+- [ ] **1.** Add Eclat/vertical bitset mining and compare on dense datasets.
+- [ ] **2.** Implement closed/maximal itemset mining with CHARM or LCM.
+- [ ] **3.** Add support for weighted/cost-based association rules.
+- [ ] **4.** Benchmark on synthetic retail and market-basket datasets.
+
+
+### ALG-81 — R-Tree & Hilbert Curve Spatial Indexing
+
+- [ ] **1.** Add quadratic/linear R-tree splitting and deletion with condensing.
+- [ ] **2.** Add bulk loading by Hilbert sort or STR packing.
+- [ ] **3.** Implement k-NN queries with a priority queue.
+- [ ] **4.** Benchmark query throughput versus brute force on clustered points.
+
+
+### ALG-82 — Spectral Clustering & Laplacian Eigenmaps
+
+- [ ] **1.** Add self-tuning local scaling affinity (Zelnik-Manor & Perona).
+- [ ] **2.** Implement diffusion maps and heat-kernel scaling.
+- [ ] **3.** Add Nyström out-of-sample extension for new points.
+- [ ] **4.** Evaluate clustering quality with NMI/ARI on synthetic and image data.
+
+
+### ALG-83 — scrypt Memory-Hard KDF & PBKDF2-HMAC
+
+- [ ] **1.** Implement Argon2id and compare memory-hardness parameters.
+- [ ] **2.** Add constant-time comparison and zeroizing key buffers.
+- [ ] **3.** Parallelize scrypt lanes p using threads.
+- [ ] **4.** Benchmark memory/time cost across N, r, p parameters.
+
+
+### ALG-84 — Pedersen Commitments & Schnorr Proofs
+
+- [ ] **1.** Replace toy parameters with a 256-bit prime-order subgroup and hash-to-scalar.
+- [ ] **2.** Implement batch verification and zero-knowledge range proofs.
+- [ ] **3.** Add transcript-separated Fiat-Shamir and domain separation.
+- [ ] **4.** Test against RFC 8032 EdDSA-related Schnorr variants.
+
+
+### ALG-85 — Fountain Codes (LT) & Erasure Coding
+
+- [ ] **1.** Add belief-propagation LDPC/raptor precode before LT encoding.
+- [ ] **2.** Measure decoding failure probability versus overhead for many seeds.
+- [ ] **3.** Implement Gaussian elimination fallback for small k.
+- [ ] **4.** Optimize memory layout for SIMD XOR of blocks.
+
+
+### ALG-86 — CUBIC Congestion Control & CoDel AQM
+
+- [ ] **1.** Implement pacing and HyStart++ slow start.
+- [ ] **2.** Add FQ-CoDel with flow hashing and per-flow queues.
+- [ ] **3.** Simulate a TCP/BBR and CoDel network with a deterministic link model.
+- [ ] **4.** Visualize cwnd, RTT and drop traces over time.
+
+
+### ALG-87 — Kademlia DHT Routing & RPC
+
+- [ ] **1.** Add bucket splitting and periodic bucket refresh RPCs.
+- [ ] **2.** Simulate message delays, churn and node failures.
+- [ ] **3.** Implement RPC ID matching and iterative vs recursive lookup modes.
+- [ ] **4.** Measure lookup hops and replication stability under churn.
+
+
+### ALG-88 — Sparse Merkle Tree & Membership Proofs
+
+- [ ] **1.** Add batch updates and persistent root versions.
+- [ ] **2.** Replace the toy digest with SHA-256/BLAKE3 and domain separation per level.
+- [ ] **3.** Implement compressed SMT proofs for non-inclusion.
+- [ ] **4.** Benchmark proof size and verification against binary Merkle trees.
+
+
+### ALG-89 — BVH with Surface Area Heuristic & Ray Traversal
+
+- [ ] **1.** Add triangle strips/meshes and BVH refitting for animation.
+- [ ] **2.** Implement QBVH/SIMD traversal and stackless traversal.
+- [ ] **3.** Add Embree-style spatial splits and SAH cost visualization.
+- [ ] **4.** Benchmark traversal against brute force on clustered and uniform scenes.
+
+
+### ALG-90 — Perlin/Simplex Noise & Poisson-Disk Sampling
+
+- [ ] **1.** Add 3D Perlin/simplex noise and curl noise for fluid-like fields.
+- [ ] **2.** Implement tileable noise by wrapping permutation indices.
+- [ ] **3.** Add variable-radius Poisson sampling and blue-noise texture generation.
+- [ ] **4.** Visualize noise spectra and compare with white/blue noise.
+
+
+### ALG-91 — YIN Pitch Detection & Phase Vocoder
+
+- [ ] **1.** Add real-time streaming block processing and latency management.
+- [ ] **2.** Implement pitch shifting by combining time stretch with resampling.
+- [ ] **3.** Add harmonic-percussive separation before stretching.
+- [ ] **4.** Benchmark pitch accuracy on noisy and polyphonic test signals.
+
+
+### ALG-92 — ICP & RANSAC Point-Cloud Registration
+
+- [ ] **1.** Extend to 3D Kabsch with SVD and point-to-plane ICP.
+- [ ] **2.** Add KD-tree nearest neighbor acceleration and robust kernels.
+- [ ] **3.** Implement RANSAC plane/cylinder fitting and PROSAC sampling.
+- [ ] **4.** Test convergence on partial overlaps and noisy LiDAR-style clouds.
+
+
+### ALG-93 — De Bruijn Graph Genome Assembler
+
+- [ ] **1.** Add tip trimming and bubble popping based on coverage thresholds.
+- [ ] **2.** Implement a succinct de Bruijn graph with BOSS representation.
+- [ ] **3.** Add paired-end scaffolding and gap filling.
+- [ ] **4.** Evaluate N50 and misassembly rates on simulated sequencing reads.
+
+
+### ALG-94 — Neighbor-Joining & UPGMA Phylogenetics
+
+- [ ] **1.** Add Fitch/parsimony and maximum-likelihood phylogenetic methods.
+- [ ] **2.** Implement bootstrap resampling and consensus tree construction.
+- [ ] **3.** Add rooted/unrooted tree viewers and distance-matrix validation.
+- [ ] **4.** Compare NJ and UPGMA on non-ultrametric and additive benchmark trees.
+
+
+### ALG-95 — Treap, Splay Tree & Persistent Segment Tree
+
+- [ ] **1.** Add treap split by rank and persistent treap versions.
+- [ ] **2.** Implement splay range reversal with lazy propagation.
+- [ ] **3.** Compare persistent segment tree with persistent Fenwick trees.
+- [ ] **4.** Run amortized splay rotation statistics on sequential and random access patterns.
+
+
+### ALG-96 — CDCL SAT Solver with Watched Literals
+
+- [ ] **1.** Add VSIDS activity scores and phase saving.
+- [ ] **2.** Implement clause deletion/LBD metrics and Luby restarts.
+- [ ] **3.** Add preprocessing (pure literal, failed literal probing).
+- [ ] **4.** Benchmark on pigeonhole, graph-coloring and random 3-SAT formulas.
+
+
+### ALG-97 — Buddy & Slab Memory Allocators
+
+- [ ] **1.** Add a thread-safe per-CPU slab cache with magazines.
+- [ ] **2.** Implement boundary-tag malloc or segregated free lists for comparison.
+- [ ] **3.** Add fragmentation benchmarks and allocation trace replay.
+- [ ] **4.** Add guard pages/red zones and leak diagnostics in a test harness.
+
+
+### ALG-98 — LRU-K, CLOCK & ARC Cache Replacement
+
+- [ ] **1.** Implement 2Q, S3-FIFO, and LIRS caches for comparison.
+- [ ] **2.** Replay real block traces and compute hit ratios against Belady OPT.
+- [ ] **3.** Add per-workload adaptive policies and concurrency-safe caches.
+- [ ] **4.** Study scan resistance and loop workloads in synthetic traces.
+
+
+### ALG-99 — LQR & Model Predictive Control
+
+- [ ] **1.** Add linear-quadratic tracking with reference trajectories.
+- [ ] **2.** Implement sparse/condensed MPC and active-set or interior-point QP solvers.
+- [ ] **3.** Add Kalman state estimation for output-feedback LQG control.
+- [ ] **4.** Test robustness under plant-model mismatch and input delays.
+
+
+### ALG-100 — Job-Shop Scheduling with Branch-and-Bound
+
+- [ ] **1.** Add shifting bottleneck or tabu search local search for larger instances.
+- [ ] **2.** Implement an LP/CP-SAT model formulation for comparison.
+- [ ] **3.** Add job-shop benchmarks (FT06, LA instances) and gap tracking.
+- [ ] **4.** Introduce release dates, machine availability windows, or setup times.
+

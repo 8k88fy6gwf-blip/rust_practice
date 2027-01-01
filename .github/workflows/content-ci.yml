@@ -1,0 +1,35 @@
+name: Content & Playground CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  content-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Documentation and internal links
+        run: python3 scripts/check_docs.py
+      - name: Reference URLs
+        run: python3 scripts/check_reference_urls.py --timeout 20
+      - name: WASM core tests
+        run: cargo test --offline --manifest-path web/wasm/Cargo.toml
+      - name: Quiz CLI tests
+        run: cargo test --offline --manifest-path tools/quiz_cli/Cargo.toml
+      - name: Offline lab crate tests
+        run: |
+          for manifest in labs/*/Cargo.toml; do
+            echo "== $manifest"
+            cargo test --offline --manifest-path "$manifest"
+          done
+      - name: Grader reference-solution self-check
+        run: ./catalogue/project_grader/pgrade selfcheck --jobs 4
+      - name: Web Studio build
+        run: ./web/build.sh

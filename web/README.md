@@ -1,8 +1,8 @@
 # rust_practice Web Studio
 
-A browser front end for the latest `rust_practice` study workspace (the 200-project
-Master Catalogue, 39 primers/deep dives, 720 study cards across 19 spaced-repetition
-decks, 34 hands-on labs, 6 learning paths, and 440 references across 18 categories),
+A browser front end for the latest `rust_practice` study workspace (the 260-project
+Master Catalogue, 57 primers/deep dives, 1203 study cards across 37 spaced-repetition
+decks, 52 hands-on labs, 13 learning paths, and 547 references across 36 categories),
 compiled into a Rust WebAssembly core with a solution editor and live hidden-test
 runner.
 
@@ -23,8 +23,8 @@ time), which powers the in-app download modal.
 ## Layout
 
 - `wasm/` — `rust_practice_web` Rust crate compiled to `wasm32-unknown-unknown`.
-  `build.rs` embeds all 200 starter templates, hidden test files, and reference
-  solutions; the crate also embeds `catalogue/projects-data.json`, the 39
+  `build.rs` embeds all 260 starter templates, hidden test files, and reference
+  solutions; the crate also embeds `catalogue/projects-data.json`, the 57
   primers/docs, the 19 Q&A/flashcard banks, `ml-labs/labs.json` and
   `labs/labs.json`, and `RUST_REFERENCES.md`.
 - `site/` — static HTML/CSS/JS front end (CodeMirror Rust editor, Markdown reader,

@@ -144,7 +144,7 @@ pub fn robotics_cards() -> Vec<Card> {
     cards
 }
 
-/// 200-Project Master Catalogue Q&A cards from `catalogue/QUESTIONS.md`.
+/// 260-Project Master Catalogue Q&A cards from `catalogue/QUESTIONS.md`.
 pub fn catalogue_questions() -> Vec<Card> {
     let mut cards = parse_questions(CATALOGUE_QUESTIONS_MD);
     for card in &mut cards {
@@ -153,7 +153,7 @@ pub fn catalogue_questions() -> Vec<Card> {
     cards
 }
 
-/// 200-Project Master Catalogue flashcards from `catalogue/FLASHCARDS.md`.
+/// 260-Project Master Catalogue flashcards from `catalogue/FLASHCARDS.md`.
 pub fn catalogue_cards() -> Vec<Card> {
     let mut cards = parse_cards(CATALOGUE_FLASHCARDS_MD);
     for card in &mut cards {

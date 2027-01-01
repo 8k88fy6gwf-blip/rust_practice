@@ -1246,3 +1246,423 @@ Full specs: [tiers/tier_algorithms_hof.md](tiers/tier_algorithms_hof.md)
 <details><summary>Hint 1</summary> Use `DefaultHasher` and store the 64-bit `hash` inside each `Entry` so resizing avoids rehashing keys and comparisons short-circuit before calling `Eq`. </details>
 <details><summary>Hint 2</summary> Early termination in `get` and `remove` (`e.dist < dist => return None`) depends strictly on maintaining the Robin Hood invariant on every insert and backward shift. </details>
 <details><summary>Hint 3</summary> During backward-shift delete, shift entries backward only while `next.dist > 0` and decrement each moved entry's `dist` by `1`; stop at `None` or `dist == 0`. </details>
+
+### ALG-41 HyperLogLog & Flajolet-Martin Cardinality Sketches (`alg_41_hyperloglog_flajolet_martin_cardinality`)
+
+<details><summary>Hint 1</summary> Use the low p bits of the hash as the register index and leading zeros of the remaining bits as rank. </details>
+<details><summary>Hint 2</summary> Switch to linear counting when the raw estimate is at most 2.5m and some registers are still zero. </details>
+<details><summary>Hint 3</summary> Merging is a register-wise maximum; clear() resets the sketch for reuse. </details>
+
+
+### ALG-42 Count-Min Sketch & Misra-Gries Heavy Hitters (`alg_42_count_min_sketch_misra_gries_heavy_hitters`)
+
+<details><summary>Hint 1</summary> Use independent hash rows for Count-Min estimates and take the minimum across rows. </details>
+<details><summary>Hint 2</summary> In Misra-Gries, increment a counter; when the table reaches k, decrement every counter and delete zeros. </details>
+<details><summary>Hint 3</summary> Both structures accept pre-hashed keys for deterministic composition. </details>
+
+
+### ALG-43 Cuckoo Hashing & Hopscotch Hashing (`alg_43_cuckoo_hashing_hopscotch_hashing`)
+
+<details><summary>Hint 1</summary> For cuckoo hashing, keep probing when both candidate slots are occupied by evicting one entry and retrying. </details>
+<details><summary>Hint 2</summary> Rehash by doubling capacity once an insertion chain fails or the load-factor threshold is crossed. </details>
+<details><summary>Hint 3</summary> For hopscotch, search only the 32-slot neighborhood and move an entry into a free slot while preserving distances. </details>
+
+
+### ALG-44 Wavelet Tree & Range Quantile Index (`alg_44_wavelet_tree_range_quantile_index`)
+
+<details><summary>Hint 1</summary> Store prefix_zeros[level][i] = number of zeros in the first i entries at that level. </details>
+<details><summary>Hint 2</summary> To descend a level, map [l,r) to zero or one partitions using prefix zeros and the level midpoint. </details>
+<details><summary>Hint 3</summary> For kth, decide left/right by comparing k to the number of zeros in the current range. </details>
+
+
+### ALG-45 MinHash & SimHash Near-Duplicate Detection (`alg_45_minhash_simhash_near_duplicate`)
+
+<details><summary>Hint 1</summary> MinHash signatures need independent hash functions; using a fixed seed per coordinate makes signatures mergeable and reproducible. </details>
+<details><summary>Hint 2</summary> SimHash sets each bit from the sign of the weighted feature votes; close documents differ in few bits. </details>
+<details><summary>Hint 3</summary> Band the 64-bit SimHash into buckets to reduce candidate comparisons. </details>
+
+
+### ALG-46 t-digest & Reservoir Sampling Quantile Sketches (`alg_46_t_digest_reservoir_quantile_sketches`)
+
+<details><summary>Hint 1</summary> Use Algorithm R with the number of seen items for unbiased reservoir replacement. </details>
+<details><summary>Hint 2</summary> During t-digest compression, cap combined centroid weight by the q-dependent limit so tails stay accurate. </details>
+<details><summary>Hint 3</summary> Merge by combining buffers and centroids, then recompress. </details>
+
+
+### ALG-47 Dinic & Push-Relabel Max Flow (`alg_47_dinic_push_relabel_max_flow`)
+
+<details><summary>Hint 1</summary> Always pair each forward edge with a zero-capacity reverse edge so residual capacity updates are reversible. </details>
+<details><summary>Hint 2</summary> In Dinic, advance the current-arc iterator when an edge cannot push so each edge is scanned once per phase. </details>
+<details><summary>Hint 3</summary> In push-relabel, maintain valid heights h[u] <= h[v]+1 over residual edges and relabel to min neighbor height + 1. </details>
+
+
+### ALG-48 Min-Cost Max-Flow (Successive Shortest Paths) (`alg_48_min_cost_max_flow_successive_shortest_path`)
+
+<details><summary>Hint 1</summary> Shortest paths in the residual graph must use residual capacities, including reverse edges with negative cost. </details>
+<details><summary>Hint 2</summary> Because negative costs can appear, use SPFA/Bellman-Ford rather than plain Dijkstra on the first iterations. </details>
+<details><summary>Hint 3</summary> Augment by the minimum residual capacity along the found path to keep iterations polynomial in practice. </details>
+
+
+### ALG-49 Link-Cut Tree & Heavy-Light Decomposition (`alg_49_link_cut_tree_heavy_light_decomposition`)
+
+<details><summary>Hint 1</summary> In HLD, assign contiguous positions along heavy chains so path queries decompose into O(log n) intervals. </details>
+<details><summary>Hint 2</summary> In a link-cut tree, access(x) exposes the root-to-x path and splay rotations maintain preferred paths. </details>
+<details><summary>Hint 3</summary> make_root toggles a reversal flag and swaps children; push lazy flags before rotations. </details>
+
+
+### ALG-50 Dominator Tree & Lengauer-Tarjan (`alg_50_dominator_tree_lengauer_tarjan`)
+
+<details><summary>Hint 1</summary> Build reverse postorder from the root; only reachable nodes have dominators. </details>
+<details><summary>Hint 2</summary> Intersect two predecessor candidates by walking the one with larger postorder index up its idom chain. </details>
+<details><summary>Hint 3</summary> Dominance frontier for edge (u,v) walks from u up to idom[v], adding v at each step. </details>
+
+
+### ALG-51 Gale-Shapley Stable Matching & Deferred Acceptance (`alg_51_gale_shapley_stable_matching_deferred_acceptance`)
+
+<details><summary>Hint 1</summary> Use receiver rank tables so comparisons are O(1) per proposal. </details>
+<details><summary>Hint 2</summary> Each proposer proposes down its list once; receivers keep the best proposal seen so far. </details>
+<details><summary>Hint 3</summary> Receiver-optimal is obtained by running the same algorithm with roles reversed and inverting the result. </details>
+
+
+### ALG-52 Simulated Annealing & Genetic Algorithm Metaheuristics (`alg_52_simulated_annealing_genetic_algorithm`)
+
+<details><summary>Hint 1</summary> Use a deterministic PRNG so experimental comparisons are reproducible. </details>
+<details><summary>Hint 2</summary> Geometric cooling schedules need t_start > typical cost deltas and t_end small enough to freeze. </details>
+<details><summary>Hint 3</summary> For the GA, preserve the best genomes by elitism and keep mutation probability low. </details>
+
+
+### ALG-53 Suffix Automaton & Eertree Palindromic Tree (`alg_53_suffix_automaton_eertree_palindromic_tree`)
+
+<details><summary>Hint 1</summary> When extending a suffix automaton, clone states as needed to preserve suffix-link endpos classes. </details>
+<details><summary>Hint 2</summary> Count occurrences by propagating counts from longer states to suffix links in decreasing len order. </details>
+<details><summary>Hint 3</summary> An eertree has roots of length -1 (odd) and 0 (even); follow suffix links until a matching outer character is found. </details>
+
+
+### ALG-54 Rope, Piece Table & Gap Buffer Text Editors (`alg_54_rope_piece_table_gap_buffer`)
+
+<details><summary>Hint 1</summary> A rope split descends using subtree lengths and rebuilds concatenations on the way back up. </details>
+<details><summary>Hint 2</summary> The piece table inserts new text only at the end of the add buffer and splits pieces at edit boundaries. </details>
+<details><summary>Hint 3</summary> Gap buffer edits happen at the gap; move_gap slides characters across one at a time. </details>
+
+
+### ALG-55 Graph-Coloring Register Allocator (`alg_55_graph_coloring_register_allocation`)
+
+<details><summary>Hint 1</summary> Represent live intervals as half-open [start,end) and add interference for strict overlaps. </details>
+<details><summary>Hint 2</summary> During simplify, remove nodes of degree < K first; if none exist choose a max-degree node as potential spill. </details>
+<details><summary>Hint 3</summary> During select, assign the smallest color not used by already-colored neighbors. </details>
+
+
+### ALG-56 Arithmetic Coder & rANS Entropy Coding (`alg_56_arithmetic_coder_rans_entropy_coding`)
+
+<details><summary>Hint 1</summary> Arithmetic coding needs the E3 underflow rule (low in upper half and high in lower half) with pending-bit counting. </details>
+<details><summary>Hint 2</summary> For rANS, encode symbols backwards and renormalize bytes when state exceeds the frequency-dependent bound. </details>
+<details><summary>Hint 3</summary> The decoder must pop emitted bytes in reverse order after restoring the final state. </details>
+
+
+### ALG-57 Merkle DAG & Content-Addressed Storage (`alg_57_merkle_dag_content_addressed_storage`)
+
+<details><summary>Hint 1</summary> Implement SHA-256 over 512-bit blocks with big-endian length padding and the standard K constants. </details>
+<details><summary>Hint 2</summary> Hash leaves by raw data and internal nodes by domain-separated data plus ordered child digests. </details>
+<details><summary>Hint 3</summary> Verification must recompute the hash at every node and reject on the first mismatch. </details>
+
+
+### ALG-58 Raft Leader Election & Log Replication (`alg_58_raft_leader_election_log_replication`)
+
+<details><summary>Hint 1</summary> Use randomized timeouts to break split votes and reset timers on valid AppendEntries. </details>
+<details><summary>Hint 2</summary> A leader only commits an index once a majority replicates an entry from its current term chain. </details>
+<details><summary>Hint 3</summary> New leaders initialize next_index and back off until peer logs match on term and index. </details>
+
+
+### ALG-59 Black-Scholes-Merton Pricing & Greeks (`alg_59_black_scholes_merton_greeks`)
+
+<details><summary>Hint 1</summary> Compute d1 and d2 with continuous dividend yield; check expiry and zero-volatility limits separately. </details>
+<details><summary>Hint 2</summary> Call delta is e^{-qT} N(d1); put delta is e^{-qT}(N(d1)-1); vega and gamma share the discounted PDF. </details>
+<details><summary>Hint 3</summary> Use put-call parity as an invariant test across all parameters. </details>
+
+
+### ALG-60 Binomial & Trinomial American Option Pricing (`alg_60_binomial_trinomial_american_options`)
+
+<details><summary>Hint 1</summary> Backward induction takes max(continuation, intrinsic) at every node for American exercise. </details>
+<details><summary>Hint 2</summary> Trinomial probabilities must match both log drift and variance: pu-pd = mu*dt/h. </details>
+<details><summary>Hint 3</summary> Bracket implied volatility with price monotonicity and bisect to tolerance. </details>
+
+
+### ALG-61 Yield Curve Bootstrapping & Nelson-Siegel-Svensson (`alg_61_yield_curve_bootstrapping_nelson_siegel`)
+
+<details><summary>Hint 1</summary> For each swap pillar, pin earlier coupon dates to the current curve before solving for the new discount factor. </details>
+<details><summary>Hint 2</summary> Log-linear discount interpolation keeps positive discounts and reasonable forward rates. </details>
+<details><summary>Hint 3</summary> NSS has linear beta parameters and nonlinear lambdas; coordinate descent over both is simple and deterministic. </details>
+
+
+### ALG-62 Markowitz Mean-Variance Optimization & Risk Parity (`alg_62_markowitz_mean_variance_risk_parity`)
+
+<details><summary>Hint 1</summary> Project weights onto the probability simplex after each gradient step for long-only constraints. </details>
+<details><summary>Hint 2</summary> The tangency portfolio solves Sigma y = mu - rf*1 and normalizes y by its sum. </details>
+<details><summary>Hint 3</summary> Risk parity updates w_i = 1/(Sigma w)_i then renormalizes to sum one. </details>
+
+
+### ALG-63 Value-at-Risk, Expected Shortfall & GARCH Volatility (`alg_63_value_at_risk_expected_shortfall_garch`)
+
+<details><summary>Hint 1</summary> Sort losses descending so ES is the mean of the worst ceil(alpha*n) outcomes and is at least VaR. </details>
+<details><summary>Hint 2</summary> Parametric normal ES is sigma*phi(z)/alpha - mu. </details>
+<details><summary>Hint 3</summary> In GARCH MLE, variance-target omega = sample_var*(1-alpha-beta) and reject unstable alpha+beta near one. </details>
+
+
+### ALG-64 Almgren-Chriss Optimal Execution (`alg_64_almgren_chriss_optimal_execution`)
+
+<details><summary>Hint 1</summary> For lambda=0, kappa vanishes and the optimal trajectory tends to linear TWAP. </details>
+<details><summary>Hint 2</summary> Implement the sinh solution using the limit expansion when kappa is tiny to avoid 0/0 numerical issues. </details>
+<details><summary>Hint 3</summary> Execution variance depends on remaining holdings after each period, excluding the final zero holding. </details>
+
+
+### ALG-65 Barnes-Hut N-Body & Velocity Verlet (`alg_65_barnes_hut_n_body_verlet`)
+
+<details><summary>Hint 1</summary> Octree insertion merges coincident regions carefully and accumulates mass and center of mass. </details>
+<details><summary>Hint 2</summary> Use the opening criterion size/theta larger than distance to accept a node as a single mass. </details>
+<details><summary>Hint 3</summary> Velocity Verlet updates velocities by half-step forces before and after the position drift. </details>
+
+
+### ALG-66 Lennard-Jones Molecular Dynamics & Thermostats (`alg_66_lennard_jones_molecular_dynamics`)
+
+<details><summary>Hint 1</summary> Force on particle i points along the negative of (r_j - r_i), so accumulate opposite forces on j. </details>
+<details><summary>Hint 2</summary> Use minimum image dx - L*round(dx/L) for periodic boxes before computing separation. </details>
+<details><summary>Hint 3</summary> Scale all velocities by sqrt(target_T/T_current) for exact velocity rescaling. </details>
+
+
+### ALG-67 Ising Model Metropolis & Wolff Cluster Monte Carlo (`alg_67_ising_model_metropolis_wolff`)
+
+<details><summary>Hint 1</summary> Flipping spin s changes energy by 2 J s sum(neighbors) under H = -J sum s_i s_j. </details>
+<details><summary>Hint 2</summary> Wolff cluster growth accepts same-spin neighbors with p = 1 - exp(-2 beta J). </details>
+<details><summary>Hint 3</summary> Use periodic neighbor indexing with modular arithmetic for the torus. </details>
+
+
+### ALG-68 Lattice Boltzmann D2Q9 Fluid Solver (`alg_68_lattice_boltzmann_d2q9_fluid_solver`)
+
+<details><summary>Hint 1</summary> Precompute equilibrium distributions and stream by pulling from upstream neighbors. </details>
+<details><summary>Hint 2</summary> BGK relaxation omega controls viscosity: nu = (1/omega - 1/2)/3. </details>
+<details><summary>Hint 3</summary> Periodic streaming preserves total mass and momentum up to floating-point drift. </details>
+
+
+### ALG-69 Split-Step Fourier Schrödinger & Spectral Solvers (`alg_69_split_step_fourier_schrodinger`)
+
+<details><summary>Hint 1</summary> Split the kinetic and potential operators symmetrically for second-order accuracy. </details>
+<details><summary>Hint 2</summary> Use the FFT frequency ordering (0..N/2, -N/2..-1) when building k values. </details>
+<details><summary>Hint 3</summary> Normalize discrete wavefunctions by sqrt(dx) to keep probability integrals consistent. </details>
+
+
+### ALG-70 Quantum Statevector Circuit Simulator (`alg_70_quantum_statevector_circuit_simulator`)
+
+<details><summary>Hint 1</summary> Index qubit q with bit mask 1<<q and iterate pairs i0/i1 where bit q is zero. </details>
+<details><summary>Hint 2</summary> Gate application is a 2x2 matrix multiply on each (i0,i1) amplitude pair. </details>
+<details><summary>Hint 3</summary> Measurement zeroes inconsistent amplitudes and renormalizes by the square root of the outcome probability. </details>
+
+
+### ALG-71 Conjugate Gradient & GMRES Krylov Solvers (`alg_71_conjugate_gradient_krylov_solvers`)
+
+<details><summary>Hint 1</summary> In PCG, apply Jacobi preconditioning to residuals and maintain conjugate directions with beta. </details>
+<details><summary>Hint 2</summary> GMRES applies previous Givens rotations to each new Hessenberg column before computing the next rotation. </details>
+<details><summary>Hint 3</summary> Back-substitute the upper-triangular Hessenberg to get y and update x with the Krylov basis. </details>
+
+
+### ALG-72 QR Algorithm & Jacobi Eigensolver (`alg_72_eigenvalue_qr_jacobi_eigensolver`)
+
+<details><summary>Hint 1</summary> In Jacobi, choose theta = 0.5 atan2(2 apq, aqq - app) and apply the rotation to rows/columns and eigenvectors. </details>
+<details><summary>Hint 2</summary> For symmetric matrices, Wilkinson-like shifts (bottom-right entry) accelerate QR convergence. </details>
+<details><summary>Hint 3</summary> Inverse iteration requires solving (A - sigma I) w = v repeatedly and normalizing. </details>
+
+
+### ALG-73 Number-Theoretic Transform & Polynomial Arithmetic (`alg_73_number_theoretic_transform_polynomials`)
+
+<details><summary>Hint 1</summary> Use wlen = g^((MOD-1)/len) and its modular inverse for the inverse transform, then scale by n^{-1}. </details>
+<details><summary>Hint 2</summary> For long division, subtract lead_coeff * x^shift * divisor repeatedly. </details>
+<details><summary>Hint 3</summary> Newton iteration for series inverse: g <- g * (2 - a*g) mod x^k. </details>
+
+
+### ALG-74 Pollard's Rho & Pollard's p-1 Factorization (`alg_74_pollard_rho_p_minus_one_factorization`)
+
+<details><summary>Hint 1</summary> Use u128 intermediate products for 64-bit modular multiplication. </details>
+<details><summary>Hint 2</summary> In Brent rho, batch gcd products over blocks and fall back to single-step gcd when g == n. </details>
+<details><summary>Hint 3</summary> Handle even factors and prime inputs before invoking rho; sort the factor multiset. </details>
+
+
+### ALG-75 Convex Hull, Rotating Calipers & Polygon Clipping (`alg_75_convex_hull_rotating_calipers_clipping`)
+
+<details><summary>Hint 1</summary> Sort points lexicographically and pop while orient(a,b,p) <= 0 to remove collinear interior points. </details>
+<details><summary>Hint 2</summary> In rotating calipers, advance the antipodal pointer while triangle area increases. </details>
+<details><summary>Hint 3</summary> Sutherland-Hodgman emits intersections when crossing each clip-edge half-plane. </details>
+
+
+### ALG-76 Aberth-Ehrlich Polynomial Root Finder (`alg_76_aberth_polynomial_root_finder`)
+
+<details><summary>Hint 1</summary> Trim leading/trailing zero coefficients and use the Cauchy bound 1 + max |a_i/a_n| for initial radius. </details>
+<details><summary>Hint 2</summary> The Aberth correction is w / (1 - w * sum_{j!=k} 1/(z_k - z_j)) where w = p(z)/p'(z). </details>
+<details><summary>Hint 3</summary> Spread initial guesses around a circle to avoid symmetry traps on roots of unity. </details>
+
+
+### ALG-77 BPE, Unigram & WordPiece Tokenizers (`alg_77_bpe_unigram_wordpiece_tokenizers`)
+
+<details><summary>Hint 1</summary> BPE starts from characters and repeatedly merges the most frequent adjacent pair. </details>
+<details><summary>Hint 2</summary> WordPiece prepends ## to pieces that do not start at the beginning of a word. </details>
+<details><summary>Hint 3</summary> Unigram segmentation maximizes the sum of token log-probabilities with DP/Viterbi. </details>
+
+
+### ALG-78 Word2Vec Skip-Gram & Negative Sampling (`alg_78_word2vec_skip_gram_negative_sampling`)
+
+<details><summary>Hint 1</summary> For each positive pair maximize log sigmoid(u·v); for negatives maximize log sigmoid(-u·v). </details>
+<details><summary>Hint 2</summary> The gradient of the logistic loss is (label - sigmoid(score)) times lr. </details>
+<details><summary>Hint 3</summary> Sample negatives from a unigram^0.75 distribution to flatten frequent words. </details>
+
+
+### ALG-79 Gaussian Process Regression & Kernel Ridge (`alg_79_gaussian_process_kernel_ridge`)
+
+<details><summary>Hint 1</summary> Cholesky fails when the kernel matrix is not positive definite; add jitter/noise to the diagonal. </details>
+<details><summary>Hint 2</summary> GP posterior variance is k(x,x) - k_*^T (K+noise I)^{-1} k_*. </details>
+<details><summary>Hint 3</summary> Log marginal likelihood is -1/2(y^T alpha + log|K+noise I| + n log 2pi). </details>
+
+
+### ALG-80 Apriori & FP-Growth Frequent Itemsets (`alg_80_apriori_fp_growth_itemsets`)
+
+<details><summary>Hint 1</summary> Apriori only joins itemsets sharing a (k-1)-prefix and then checks full support. </details>
+<details><summary>Hint 2</summary> FP-tree compresses transactions by sharing prefixes and ordering items by descending frequency. </details>
+<details><summary>Hint 3</summary> For each item, collect parent paths as conditional patterns and recurse on the projected tree. </details>
+
+
+### ALG-81 R-Tree & Hilbert Curve Spatial Indexing (`alg_81_r_tree_hilbert_spatial_index`)
+
+<details><summary>Hint 1</summary> In Hilbert coordinates, rotate and reflect sub-quadrants at each scale bit. </details>
+<details><summary>Hint 2</summary> When splitting a full leaf, sort by center along the wider axis and halve into two leaves. </details>
+<details><summary>Hint 3</summary> Nearest-neighbor search sorts children by bounding-box distance and prunes distant branches. </details>
+
+
+### ALG-82 Spectral Clustering & Laplacian Eigenmaps (`alg_82_spectral_clustering_laplacian_eigenmaps`)
+
+<details><summary>Hint 1</summary> For normalized spectral clustering, row-normalize the first k eigenvectors before k-means. </details>
+<details><summary>Hint 2</summary> The smallest eigenvalue of the normalized Laplacian is zero with eigenvector sqrt(degrees). </details>
+<details><summary>Hint 3</summary> Use farthest-point deterministic initialization in k-means for reproducible clusters. </details>
+
+
+### ALG-83 scrypt Memory-Hard KDF & PBKDF2-HMAC (`alg_83_scrypt_pbkdf2_hmac_kdf`)
+
+<details><summary>Hint 1</summary> Salsa20/8 core reads 16 little-endian u32 words and performs 4 double rounds. </details>
+<details><summary>Hint 2</summary> BlockMix XORs each 64-byte block with a running value, applies Salsa20/8 and reorders even then odd blocks. </details>
+<details><summary>Hint 3</summary> ROMix fills V[i] with sequential BlockMix outputs and then randomly XORs V[Integerify(X) mod N]. </details>
+
+
+### ALG-84 Pedersen Commitments & Schnorr Proofs (`alg_84_pedersen_commitments_schnorr_proofs`)
+
+<details><summary>Hint 1</summary> Pedersen commitment is g^m h^r; additive homomorphism means commitments multiply under addition of messages. </details>
+<details><summary>Hint 2</summary> Schnorr signing picks nonce k, computes R=g^k, challenge e=H(R,msg), response s=k+e*x. </details>
+<details><summary>Hint 3</summary> Verification recomputes R' = g^s * y^{-e} and checks H(R',msg) == e. </details>
+
+
+### ALG-85 Fountain Codes (LT) & Erasure Coding (`alg_85_fountain_codes_lt_erasure_coding`)
+
+<details><summary>Hint 1</summary> Both encoder and decoder derive the same source indices from symbol seeds. </details>
+<details><summary>Hint 2</summary> In peeling, equations with zero unknowns must be checked for consistency and discarded. </details>
+<details><summary>Hint 3</summary> Removing a solved variable XORs its value into every equation containing it and can create new singletons. </details>
+
+
+### ALG-86 CUBIC Congestion Control & CoDel AQM (`alg_86_cubic_congestion_control_codel`)
+
+<details><summary>Hint 1</summary> CUBIC window is C*(t-K)^3 + W_max where K = cbrt(W_max*(1-beta)/C). </details>
+<details><summary>Hint 2</summary> CoDel enters dropping only after sojourn stays above target for a full interval. </details>
+<details><summary>Hint 3</summary> Drop spacing shrinks as interval/sqrt(count) to drain persistent queues. </details>
+
+
+### ALG-87 Kademlia DHT Routing & RPC (`alg_87_kademlia_dht_routing_rpc`)
+
+<details><summary>Hint 1</summary> Bucket index is leading_zeros(id ^ peer), and eviction keeps the k closest peers. </details>
+<details><summary>Hint 2</summary> Iterative lookup maintains a shortlist sorted by XOR distance to the target key. </details>
+<details><summary>Hint 3</summary> FIND_VALUE returns immediately on a value hit; otherwise the lookup converges to k closest peers. </details>
+
+
+### ALG-88 Sparse Merkle Tree & Membership Proofs (`alg_88_sparse_merkle_tree_membership_proofs`)
+
+<details><summary>Hint 1</summary> Empty leaves use a canonical zero hash and empty internal nodes hash two zero children. </details>
+<details><summary>Hint 2</summary> Update only rehashes the path from the leaf to the root, memoizing (level,prefix) nodes. </details>
+<details><summary>Hint 3</summary> Verification recomputes the root from leaf value or empty leaf and sibling list. </details>
+
+
+### ALG-89 BVH with Surface Area Heuristic & Ray Traversal (`alg_89_bvh_surface_area_heuristic_ray_traversal`)
+
+<details><summary>Hint 1</summary> Ray-AABB slab tests keep t_min/t_max and reject empty intervals. </details>
+<details><summary>Hint 2</summary> Binned SAH evaluates left/right surface area times primitive counts over candidate split planes. </details>
+<details><summary>Hint 3</summary> Traverse the child whose bounding box entry t is smaller first to tighten the closest-hit bound. </details>
+
+
+### ALG-90 Perlin/Simplex Noise & Poisson-Disk Sampling (`alg_90_perlin_simplex_noise_poisson_disk`)
+
+<details><summary>Hint 1</summary> Perlin uses quintic fade interpolation between integer lattice gradients. </details>
+<details><summary>Hint 2</summary> Simplex noise skews coordinates to a triangular lattice and sums three corner contributions. </details>
+<details><summary>Hint 3</summary> Bridson sampling checks candidate points against background grid cells within two cells. </details>
+
+
+### ALG-91 YIN Pitch Detection & Phase Vocoder (`alg_91_yin_pitch_detection_phase_vocoder`)
+
+<details><summary>Hint 1</summary> The cumulative mean normalized difference avoids choosing lag zero. </details>
+<details><summary>Hint 2</summary> Phase vocoder advances synthesis phase by omega*Hs + phase_deviation*(Hs/hop). </details>
+<details><summary>Hint 3</summary> Normalize overlap-add output by the sum of squared windows to avoid amplitude modulation. </details>
+
+
+### ALG-92 ICP & RANSAC Point-Cloud Registration (`alg_92_icp_ransac_point_cloud_registration`)
+
+<details><summary>Hint 1</summary> Closed-form 2D rotation aligns centered point sets using atan2(cross, dot). </details>
+<details><summary>Hint 2</summary> ICP composes each incremental transform with the accumulated transform and stops on error/tolerance. </details>
+<details><summary>Hint 3</summary> RANSAC tries many minimal samples and keeps the model with the most within-threshold inliers. </details>
+
+
+### ALG-93 De Bruijn Graph Genome Assembler (`alg_93_de_bruijn_graph_genome_assembler`)
+
+<details><summary>Hint 1</summary> Nodes are (k-1)-mers and each k-mer is a directed edge from prefix to suffix. </details>
+<details><summary>Hint 2</summary> Walk maximal paths through 1-in/1-out nodes; start at branch nodes and then consume leftover cycles. </details>
+<details><summary>Hint 3</summary> Sort contigs deterministically and verify every observed k-mer is covered. </details>
+
+
+### ALG-94 Neighbor-Joining & UPGMA Phylogenetics (`alg_94_neighbor_joining_upgma_phylogenetics`)
+
+<details><summary>Hint 1</summary> UPGMA merges the minimum-distance pair with half-distance branches and size-weighted average updates. </details>
+<details><summary>Hint 2</summary> Neighbor-joining chooses the pair minimizing Q_ij = (n-2)d_ij - r_i - r_j. </details>
+<details><summary>Hint 3</summary> Branch lengths follow li = d_ij/2 + (r_i - r_j)/(2(n-2)) and lj = d_ij - li. </details>
+
+
+### ALG-95 Treap, Splay Tree & Persistent Segment Tree (`alg_95_treap_splay_persistent_segment_tree`)
+
+<details><summary>Hint 1</summary> Treap insert splits by key, merges with the new node and relies on heap priority ordering. </details>
+<details><summary>Hint 2</summary> Splay zig/zig-zig rotations bring accessed nodes to root; remove joins left and right subtrees. </details>
+<details><summary>Hint 3</summary> Persistent segment tree updates copy O(log n) nodes and return the new root index. </details>
+
+
+### ALG-96 CDCL SAT Solver with Watched Literals (`alg_96_cdcl_sat_solver_watched_literals`)
+
+<details><summary>Hint 1</summary> Watch the first two literals of each clause; when one becomes false, find a replacement or propagate/conflict. </details>
+<details><summary>Hint 2</summary> During conflict analysis, count current-level literals and resolve reasons until exactly one remains (1-UIP). </details>
+<details><summary>Hint 3</summary> Backtrack to the second-highest level in the learned clause and assert its first literal. </details>
+
+
+### ALG-97 Buddy & Slab Memory Allocators (`alg_97_buddy_slab_allocators`)
+
+<details><summary>Hint 1</summary> Round requests to the next power-of-two order and split a larger free block down to that order. </details>
+<details><summary>Hint 2</summary> A block and its buddy differ by one bit at the block order; merge when the buddy is free. </details>
+<details><summary>Hint 3</summary> Slab allocators trade internal fragmentation for O(1) alloc/free using per-class free lists. </details>
+
+
+### ALG-98 LRU-K, CLOCK & ARC Cache Replacement (`alg_98_lru_k_clock_arc_cache_replacement`)
+
+<details><summary>Hint 1</summary> For LRU-K, eviction priority is the timestamp of the k-th most recent access; pages with fewer accesses have lowest priority. </details>
+<details><summary>Hint 2</summary> CLOCK clears reference bits during a sweep and evicts the first slot with bit 0. </details>
+<details><summary>Hint 3</summary> ARC increases p on B1 hits and decreases p on B2 hits before replacing a resident entry. </details>
+
+
+### ALG-99 LQR & Model Predictive Control (`alg_99_lqr_model_predictive_control`)
+
+<details><summary>Hint 1</summary> The discrete Riccati iteration is P <- Q + A^T P A - A^T P B (R + B^T P B)^-1 B^T P A. </details>
+<details><summary>Hint 2</summary> LQR control is u = -K x with K = (R + B^T P B)^-1 B^T P A. </details>
+<details><summary>Hint 3</summary> Constrained MPC projects updated controls onto [-u_limit, u_limit] after each proximal step. </details>
+
+
+### ALG-100 Job-Shop Scheduling with Branch-and-Bound (`alg_100_job_shop_scheduling_branch_bound`)
+
+<details><summary>Hint 1</summary> A schedule is feasible when job precedences hold and intervals on each machine do not overlap. </details>
+<details><summary>Hint 2</summary> The Giffler-Thompson conflict set contains available operations on the pivot machine starting before the pivot finishes. </details>
+<details><summary>Hint 3</summary> Prune a branch when max(job-ready + remaining job work, machine-ready + remaining machine work) is not better than the incumbent. </details>
+

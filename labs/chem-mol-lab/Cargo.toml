@@ -1,0 +1,8 @@
+[package]
+name = "chem-mol-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline chemistry labs: formula parser, molar mass, thermodynamics and kinetics"
+
+[dependencies]
