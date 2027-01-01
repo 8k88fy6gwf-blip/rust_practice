@@ -12,8 +12,12 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#view-root" id="skip-link">Skip to content</a>
   <div class="app-shell">
     <header class="topbar">
+      <button type="button" class="topbar-icon-btn menu-toggle" id="btn-menu" title="Browse library" aria-label="Browse library sidebar" aria-controls="view-root" aria-expanded="false">
+        <span class="menu-burger" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
       <a class="brand" href="#/projects" aria-label="rust_practice home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -30,7 +34,7 @@
 
       <nav class="mainnav" aria-label="Primary navigation">
         <a href="#/projects" data-nav="projects">Projects <span class="nav-count" id="nav-projects-count">200</span></a>
-        <a href="#/primers" data-nav="primers">Primers <span class="nav-count" id="nav-primers-count">33</span></a>
+        <a href="#/primers" data-nav="primers">Primers <span class="nav-count" id="nav-primers-count">39</span></a>
         <a href="#/study" data-nav="study">Study</a>
         <a href="#/labs" data-nav="labs">Labs <span class="nav-count" id="nav-labs-count">34</span></a>
         <a href="#/references" data-nav="references">References</a>
@@ -42,6 +46,7 @@
           <span class="cmdk-trigger-label">Search</span>
           <kbd id="cmdk-trigger-kbd">⌘K</kbd>
         </button>
+        <button type="button" class="topbar-icon-btn" id="btn-download" title="Download offline bundle (G then D)" aria-label="Download offline bundle">↓</button>
         <button type="button" class="topbar-icon-btn" id="btn-theme" title="Toggle light / dark theme" aria-label="Toggle color theme">◐</button>
         <button type="button" class="topbar-icon-btn" id="btn-help" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
         <div class="progress-chip" id="progress-chip" title="Catalogue projects passed">
@@ -52,13 +57,14 @@
         </a>
       </div>
     </header>
+    <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
 
-    <main id="view-root" aria-live="polite">
+    <main id="view-root" tabindex="-1" aria-live="polite">
       <div class="boot-screen">
         <div class="boot-spinner" aria-hidden="true"></div>
         <div>
           <div class="boot-title">Opening the studio…</div>
-          <div class="boot-sub">200 projects · 33 primers · 600 study cards · 34 labs</div>
+          <div class="boot-sub">200 projects · 39 primers · 720 study cards · 34 labs</div>
         </div>
       </div>
     </main>
@@ -97,6 +103,16 @@
             <dt><kbd>?</kbd></dt><dd>This shortcut sheet</dd>
             <dt><kbd>Esc</kbd></dt><dd>Close overlay, menu, or drawer</dd>
             <dt><kbd>G</kbd> then <kbd>P</kbd>/<kbd>R</kbd>/<kbd>S</kbd>/<kbd>L</kbd>/<kbd>F</kbd></dt><dd>Go to Projects / Primers / Study / Labs / reFerences</dd>
+            <dt><kbd>G</kbd> then <kbd>T</kbd></dt><dd>Open learning paths</dd>
+            <dt><kbd>G</kbd> then <kbd>D</kbd></dt><dd>Open the offline download guide</dd>
+          </dl>
+        </section>
+        <section>
+          <h3>References</h3>
+          <dl class="shortcut-list">
+            <dt><kbd>☆</kbd> button</dt><dd>Save / unsave a reference for later</dd>
+            <dt>Saved filter</dt><dd>Show bookmarked references from the sidebar</dd>
+            <dt>Copy link</dt><dd>Copy a reference URL without opening it</dd>
           </dl>
         </section>
         <section>
@@ -125,8 +141,65 @@
         </section>
       </div>
       <div class="help-foot">
-        <span>Progress, drafts, study schedule, and theme are stored locally in this browser.</span>
+        <span>Progress, drafts, study schedule, bookmarks, and theme are stored locally in this browser.</span>
         <button type="button" class="btn btn-primary btn-sm" id="btn-help-done">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="offline-backdrop" hidden>
+    <div class="offline-dialog" role="dialog" aria-modal="true" aria-labelledby="offline-title">
+      <div class="help-head">
+        <div>
+          <div class="help-kicker">Offline copy</div>
+          <h2 id="offline-title">Take the studio offline</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-offline-close" aria-label="Close offline guide">✕</button>
+      </div>
+      <div class="offline-body">
+        <p class="offline-lead">Download the whole site as one static bundle you can host locally, share on a LAN, or drop on any static host. <strong id="offline-counts">Loading bundle details…</strong></p>
+        <div class="offline-cta-row">
+          <a class="btn btn-primary offline-download-btn" id="offline-download-link" href="download/rust-practice-studio.zip" download>
+            <span aria-hidden="true">↓</span> Download <span id="offline-filename">rust-practice-studio.zip</span>
+            <span class="offline-size" id="offline-size"></span>
+          </a>
+          <span class="offline-meta" id="offline-meta"></span>
+        </div>
+        <div class="offline-steps">
+          <section>
+            <h3>1 · Unzip</h3>
+            <pre><code>unzip rust-practice-studio.zip
+cd rust-practice-studio</code></pre>
+          </section>
+          <section>
+            <h3>2 · Serve</h3>
+            <pre><code>./serve.sh        # or: python3 serve.py
+# then open http://localhost:8080</code></pre>
+          </section>
+          <section>
+            <h3>What's inside</h3>
+            <ul class="offline-list">
+              <li>Every project, primer, study deck, lab and reference</li>
+              <li>The compiled Rust WebAssembly core and all vendor assets</li>
+              <li><code>serve.sh</code>, <code>serve.py</code> and <code>README.txt</code></li>
+            </ul>
+          </section>
+          <section>
+            <h3>Good to know</h3>
+            <ul class="offline-list">
+              <li>Reading, flashcards, labs and progress tracking work fully offline.</li>
+              <li>“Run tests” still sends your code to play.rust-lang.org, so it needs a network connection.</li>
+              <li>Your local progress lives in this browser and stays separate from the hosted copy.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+      <div class="help-foot">
+        <span>Static snapshot · updates whenever the studio is rebuilt.</span>
+        <div class="offline-foot-actions">
+          <button type="button" class="btn btn-quiet btn-sm" id="btn-offline-copy">Copy commands</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-offline-done">Done</button>
+        </div>
       </div>
     </div>
   </div>

@@ -4,13 +4,13 @@
 
 Rust practice repository: algorithms, Rust interview preparation, systems/performance projects, and an optimization course.
 
-**Live Web Studio:** [https://8k88fy6gwf-blip.github.io/rust_practice/](https://8k88fy6gwf-blip.github.io/rust_practice/) — the 200-project catalogue, 33 primers/deep dives, 600 study cards, 34 hands-on labs, and reference library compiled into a Rust WebAssembly core, with a browser code editor, local drafts, and a live hidden-test runner.
+**Live Web Studio:** [https://8k88fy6gwf-blip.github.io/rust_practice/](https://8k88fy6gwf-blip.github.io/rust_practice/) — the 200-project catalogue, 39 primers/deep dives, 720 study cards across 19 decks, 34 hands-on labs, 6 learning paths, and a 440-entry reference library compiled into a Rust WebAssembly core, with a browser code editor, local drafts, a live hidden-test runner, and a downloadable offline bundle.
 
 ## Contents
 
 - **`src/`** — small Rust exercises, including a generic quicksort implementation.
 - **`ROADMAP.md`** — recommended end-to-end Rust proficiency roadmap (phases, weekly rhythm, specialization tracks, mastery rubric).
-- **`RUST_REFERENCES.md`** — curated master list of useful Rust references (189 annotated entries across official docs/books, ownership/language depth, async/concurrency, embedded & robotics, algorithms, performance/systems/unsafe, testing/safety/tooling, crates/ecosystem, community, and this repo's own docs). Browse it inside the quiz TUI Library screen with `l`.
+- **`RUST_REFERENCES.md`** — curated master list of useful Rust and systems references (440 annotated entries across 18 categories: official docs/books, ownership/language depth, async/concurrency, embedded & robotics, algorithms, performance/systems/unsafe, testing/safety/tooling, crates/ecosystem, community, this repo's own docs, compilers/VMs, OS/kernel, distributed/databases, networking/protocols/web, GPU/graphics/WASM, AI/ML/LLM, security/crypto/verification, and math/CS theory). Browse it inside the quiz TUI Library screen with `l`, or in the Web Studio Reference Library with bookmarks and search.
 - **`leetcode/`** — 100 LeetCode Hard problems solved in std-only Rust (267 tests), plus an `easy_medium/` crate with 192 runnable Easy/Medium solutions/tests, and:
   - `HINTS.md` — hints, patterns, reuse notes, Rust twists, C/Python contrasts for all 100
   - `docs/` — deep dives on DP, graphs, monotonic/search structures, data-structure design, strings/tries/automata, bitmask/digit math, geometry/sweep, backtracking/greedy/games, Rust patterns

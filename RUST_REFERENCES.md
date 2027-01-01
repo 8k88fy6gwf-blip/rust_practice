@@ -207,6 +207,279 @@ A curated, practical list of the best Rust references for interviews, embedded/r
 - [rerun](https://rerun.io/) — robotics visualization/logging.
 - [mavlink crate](https://docs.rs/mavlink/latest/mavlink/) — MAVLink protocol implementation for drones.
 - [socketcan](https://docs.rs/socketcan/latest/socketcan/) — Linux CAN bus access from Rust.
+- [rusqlite](https://docs.rs/rusqlite/latest/rusqlite/) — ergonomic SQLite bindings for Rust.
+- [redb](https://docs.rs/redb/latest/redb/) — pure-Rust embedded ACID key-value database with a B-tree engine.
+- [Polars](https://pola.rs/) — fast columnar DataFrame library in Rust with lazy query planning.
+- [Apache DataFusion](https://datafusion.apache.org/) — extensible Rust SQL query engine over Apache Arrow.
+- [Apache Arrow for Rust](https://arrow.apache.org/rust/) — columnar in-memory format and compute kernels.
+- [reqwest](https://docs.rs/reqwest/latest/reqwest/) — ergonomic async HTTP client built on Hyper/Tokio.
+- [tokio-util](https://docs.rs/tokio-util/latest/tokio_util/) — async codecs, cancellation tokens, and utility combinators.
+- [tower-http](https://docs.rs/tower-http/latest/tower_http/) — HTTP middleware (CORS, compression, tracing, timeouts) for Tower stacks.
+- [dashmap](https://docs.rs/dashmap/latest/dashmap/) — concurrent sharded HashMap with minimal lock contention.
+- [parking_lot](https://docs.rs/parking_lot/latest/parking_lot/) — fast, compact synchronization primitives (Mutex, RwLock, Condvar).
+- [flume](https://docs.rs/flume/latest/flume/) — featureful multi-producer multi-consumer channels.
+- [chumsky](https://docs.rs/chumsky/latest/chumsky/) — parser combinators with error recovery for Rust.
+- [logos](https://docs.rs/logos/latest/logos/) — fast lexer generator that turns enums into token streams.
+- [egui](https://docs.rs/egui/latest/egui/) — immediate-mode GUI in pure Rust for web, desktop, and games.
+- [Bevy](https://bevyengine.org/) — ECS-driven game engine written in Rust.
+- [Leptos](https://leptos.dev/) — fine-grained reactive full-stack web framework in Rust.
+- [Dioxus](https://dioxuslabs.com/) — cross-platform UI (web, desktop, mobile) with a React-like model.
+- [mockall](https://docs.rs/mockall/latest/mockall/) — flexible mocking library for Rust traits.
+- [rstest](https://docs.rs/rstest/latest/rstest/) — fixtures and table-driven parameterized tests.
+- [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) — source-based LLVM coverage for Rust tests.
+- [Divan](https://docs.rs/divan/latest/divan/) — low-overhead benchmarking with allocation profiling.
+- [iai-callgrind](https://docs.rs/iai-callgrind/latest/iai_callgrind/) — deterministic instruction/cache/branch benchmarks via Callgrind.
+- [dhat](https://docs.rs/dhat/latest/dhat/) — heap profiling and allocation analysis for Rust programs.
+- [Tauri](https://tauri.app/) — build lightweight desktop/mobile apps with a Rust backend and web frontend.
+
+## Compilers, VMs & programming languages
+
+- [Crafting Interpreters](https://craftinginterpreters.com/) — free book building a tree-walking interpreter and a bytecode VM from scratch.
+- [Writing an Interpreter in Go](https://interpreterbook.com/) — build a lexer, parser, Pratt evaluator, and REPL step by step.
+- [Writing a Compiler in Go](https://compilerbook.com/) — bytecode compiler and stack VM with closures, scopes, and garbage collection.
+- [Let's Build a Compiler](https://compilers.iecc.com/crenshaw/) — classic Crenshaw tutorial on recursive-descent compilers and code generation.
+- [LLVM Language Reference](https://llvm.org/docs/LangRef.html) — precise semantics of LLVM IR, types, instructions, and metadata.
+- [LLVM Programmer's Manual](https://llvm.org/docs/ProgrammersManual.html) — core LLVM data structures, passes, and writing new passes.
+- [LLVM Analysis and Transform Passes](https://llvm.org/docs/Passes.html) — catalog of built-in LLVM optimization passes.
+- [Cranelift](https://cranelift.dev/) — fast, secure, low-level code generator used by Wasmtime and rustc.
+- [Cranelift IR Reference](https://github.com/bytecodealliance/wasmtime/blob/main/cranelift/docs/ir.md) — instruction set, control flow, and semantics of Cranelift IR.
+- [Simple but Powerful Pratt Parsing](https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing.html) — matklad's walkthrough of precedence climbing for expressions.
+- [Types and Programming Languages](https://www.cis.upenn.edu/~bcpierce/tapl/) — Pierce's textbook on lambda calculus, type systems, and semantics.
+- [Software Foundations](https://softwarefoundations.cis.upenn.edu/) — Coq-based course on logic, programming languages, and verification.
+- [Hindley–Milner type system](https://en.wikipedia.org/wiki/Hindley%E2%80%93Milner_type_system) — principal type inference, unification, and let-polymorphism overview.
+- [Compilers: Principles, Techniques, and Tools](https://en.wikipedia.org/wiki/Compilers:_Principles,_Techniques,_and_Tools) — overview of the "Dragon Book" compiler construction classic.
+- [Language Implementation Patterns](https://pragprog.com/titles/tpdsl/language-implementation-patterns/) — parser, interpreter, and code generator patterns by Terence Parr.
+- [V8's Ignition interpreter](https://v8.dev/blog/ignition-interpreter) — how V8 moved from AST interpretation to a compact bytecode VM.
+- [V8's Sparkplug baseline compiler](https://v8.dev/blog/sparkplug) — a fast non-optimizing JIT for reducing interpreter overhead.
+- [V8 TurboFan](https://v8.dev/docs/turbofan) — optimizing JIT compiler architecture in V8.
+- [LuaJIT](https://luajit.org/) — tracing JIT for Lua and its design philosophy.
+- [WebAssembly specification](https://webassembly.github.io/spec/) — formal semantics and validation rules for Wasm core.
+- [WASI](https://wasi.dev/) — the WebAssembly System Interface for portable, sandboxed system APIs.
+- [Wasmtime](https://docs.wasmtime.dev/) — fast Wasm/WASI runtime with Cranelift and component model support.
+- [wasm-tools](https://github.com/bytecodealliance/wasm-tools) — CLI and Rust libraries to parse, validate, transform, and componentize Wasm.
+
+## Operating systems & kernel
+
+- [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/) — free, canonical OS textbook on virtualization, concurrency, and persistence.
+- [OSTEP Projects](https://github.com/remzi-arpacidusseau/ostep-projects) — hands-on projects accompanying OSTEP (shell, memory, file systems).
+- [xv6-riscv](https://github.com/mit-pdos/xv6-riscv) — small Unix-like teaching kernel in RISC-V C with processes, paging, file system, and locks.
+- [MIT 6.1810 Operating System Engineering](https://pdos.csail.mit.edu/6.1810/) — labs building on xv6 (syscalls, traps, paging, COW, networking).
+- [The Linux Programming Interface](https://man7.org/tlpi/) — Kerrisk's comprehensive guide to Linux/UNIX system calls and POSIX APIs.
+- [Linux man-pages](https://www.kernel.org/doc/man-pages/) — official manual pages for syscalls, library functions, and file formats.
+- [Linux kernel documentation](https://docs.kernel.org/) — maintained documentation for kernel internals, locking, memory management, and APIs.
+- [LWN Kernel Index](https://lwn.net/Kernel/Index/) — deeply technical Linux kernel articles and release coverage.
+- [What Every Programmer Should Know About Memory](https://people.freebsd.org/~lstewart/articles/cpumemory.pdf) — Ulrich Drepper's classic on caches, memory barriers, and NUMA.
+- [Computer Systems: A Programmer's Perspective](https://csapp.cs.cmu.edu/) — data representation, assembly, memory hierarchy, linking, concurrency, and performance.
+- [Writing an OS in Rust](https://os.phil-opp.com/) — step-by-step bare-metal Rust kernel: bootloader, interrupts, paging, allocator, async.
+- [OSDev Wiki](https://wiki.osdev.org/) — community reference for bootloaders, x86/ARM internals, drivers, and kernel development.
+- [Redox OS](https://www.redox-os.org/) — Unix-like microkernel operating system written in Rust.
+- [Theseus OS](https://theseus-os.github.io/Theseus/) — intralingual Rust OS exploring live evolution and ownership-based state.
+- [Rust for Linux](https://github.com/Rust-for-Linux/linux) — Rust abstractions and drivers in the Linux kernel tree.
+- [Linux Insides](https://0xax.gitbooks.io/linux-insides/content/) — book on Linux kernel internals, boot, interrupts, and syscalls.
+- [eBPF Documentation](https://docs.ebpf.io/) — official docs for eBPF programs, verifier, maps, and attach points.
+- [bpftrace](https://bpftrace.org/) — high-level tracing language for eBPF with one-liners and scripts.
+- [Aya](https://aya-rs.dev/) — pure-Rust eBPF library and tooling for writing and loading kernel programs.
+- [Linux Kernel Module Programming Guide](https://sysprog21.github.io/lkmpg/) — modern guide to kernel modules, device drivers, and concurrency.
+- [liburing / io_uring](https://github.com/axboe/liburing) — userspace library and examples for Linux's io_uring async I/O interface.
+- [namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html) — Linux namespaces (PID, mount, network, user, cgroup) reference.
+- [cgroups(7)](https://man7.org/linux/man-pages/man7/cgroups.7.html) — Linux control groups v1/v2 resource accounting and limits.
+- [Firecracker microVM](https://firecracker-microvm.github.io/) — lightweight KVM-based microVMs used for serverless and container isolation.
+
+## Distributed systems & databases
+
+- [Designing Data-Intensive Applications](https://dataintensive.net/) — Kleppmann's guide to replication, partitioning, transactions, and distributed systems.
+- [Distributed Systems (3rd edition, free)](https://www.distributed-systems.net/index.php/books/ds3/) — van Steen & Tanenbaum's comprehensive distributed systems textbook.
+- [Distributed Systems for Fun and Profit](https://book.mixu.net/distsys/) — concise free introduction to distributed systems theory and practice.
+- [Raft Consensus Algorithm](https://raft.github.io/) — the Raft paper, visualization, talks, and implementations.
+- [The Secret Lives of Data: Raft](https://thesecretlivesofdata.com/raft/) — interactive visual walkthrough of Raft leader election and log replication.
+- [Paxos Made Simple](https://lamport.azurewebsites.net/pubs/paxos-simple.pdf) — Lamport's concise Paxos description.
+- [Time, Clocks, and the Ordering of Events](https://lamport.azurewebsites.net/pubs/time-clocks.pdf) — Lamport's foundational paper on logical clocks and causal ordering.
+- [MIT 6.824 / 6.5840 Distributed Systems](https://pdos.csail.mit.edu/6.824/) — famous course and labs implementing Raft, KV stores, and sharding.
+- [Jepsen](https://jepsen.io/) — analyses of distributed databases under partitions and faults.
+- [CRDTs](https://crdt.tech/) — resources, papers, and implementations for conflict-free replicated data types.
+- [Spanner: Google's Globally-Distributed Database](https://research.google/pubs/pub39966/) — TrueTime, external consistency, and globally distributed transactions.
+- [Amazon Dynamo paper](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf) — consistent hashing, quorums, vector clocks, and leaderless replication.
+- [CAP theorem](https://en.wikipedia.org/wiki/CAP_theorem) — consistency, availability, partition tolerance trade-off overview.
+- [PACELC theorem](https://en.wikipedia.org/wiki/PACELC_theorem) — latency/consistency extension to CAP.
+- [TLA+](https://lamport.azurewebsites.net/tla/tla.html) — specification language for concurrent and distributed systems.
+- [TLA+ Video Course](https://lamport.azurewebsites.net/video/videos.html) — Leslie Lamport's course on specifying and model-checking systems.
+- [TigerBeetle](https://github.com/tigerbeetle/tigerbeetle) — financial accounting database built with deterministic simulation testing.
+- [FoundationDB](https://github.com/apple/foundationdb) — distributed transactional key-value store with deterministic simulation testing.
+- [turmoil](https://github.com/tokio-rs/turmoil) — deterministic simulation testing for Tokio services (network partitions, delays, simulation time).
+- [Stateright](https://github.com/stateright/stateright) — model checker and explorer for Rust distributed protocols.
+- [raft-rs](https://github.com/tikv/raft-rs) — TiKV's production Raft implementation in Rust.
+- [OpenRaft](https://github.com/databendlabs/openraft) — advanced Raft consensus crate for async Rust applications.
+- [The Log: What every software engineer should know about real-time data](https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying) — Jay Kreps on logs as the unifying abstraction for distributed data systems.
+- [Amazon Builders' Library](https://aws.amazon.com/builders-library/) — practical articles on distributed systems design, retries, timeouts, and operations.
+- [Database Internals](https://www.databass.dev/) — Alex Petrov's deep dive into storage engines, B-trees, LSM trees, and distributed databases.
+- [Architecture of a Database System](https://dsf.berkeley.edu/papers/fntdb07-architecture.pdf) — Hellerstein, Stonebraker, and Hamilton on database architecture.
+- [Readings in Database Systems (Red Book)](https://www.redbook.io/) — curated classic papers on database systems with commentary.
+- [CMU 15-445/645 Database Systems](https://15445.courses.cs.cmu.edu/) — course lectures and building a query engine/storage manager in Rust/C++.
+- [MIT 6.830 Database Systems](https://ocw.mit.edu/courses/6-830-database-systems-fall-2010/) — database internals course with labs on query optimization and transactions.
+- [Use The Index, Luke](https://use-the-index-luke.com/) — SQL indexing and query performance guide.
+- [SQLite Architecture](https://www.sqlite.org/arch.html) — overview of SQLite's parser, code generator, B-tree, pager, and VDBE.
+- [SQLite Query Planner](https://www.sqlite.org/optoverview.html) — how SQLite chooses indexes and join orders.
+- [PostgreSQL Internals](https://www.postgresql.org/docs/current/internals.html) — bundled docs on Postgres architecture, storage, and planner.
+- [PostgreSQL MVCC](https://www.postgresql.org/docs/current/mvcc.html) — MVCC, isolation levels, and vacuum behavior in Postgres.
+- [PostgreSQL Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html) — how to read query plans and actual execution metrics.
+- [Let's Build a Simple Database](https://cstack.github.io/db_tutorial/) — build a SQLite-like database in C step by step.
+- [RocksDB Wiki](https://github.com/facebook/rocksdb/wiki) — LSM-tree storage engine internals, compaction, and tuning.
+- [DuckDB Documentation](https://duckdb.org/docs/) — in-process analytical SQL database with columnar vectorized execution.
+- [Apache Arrow](https://arrow.apache.org/docs/) — columnar in-memory format and interoperable ecosystem.
+- [Apache Parquet](https://parquet.apache.org/docs/) — columnar file format for analytics with compression and predicate pushdown.
+- [redb](https://github.com/cberner/redb) — pure-Rust embedded ACID B-tree database.
+- [sled](https://github.com/spacejam/sled) — experimental embedded Rust key-value store.
+- [Apache Iceberg](https://iceberg.apache.org/) — open table format for huge analytic tables with schema evolution and time travel.
+
+## Networking, protocols & the web
+
+- [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/) — practical socket programming guide with examples.
+- [Computer Networking: A Top-Down Approach](https://gaia.cs.umass.edu/kurose_ross/index.php) — Kurose & Ross textbook resources and interactive problems.
+- [Computer Networks: A Systems Approach](https://book.systemsapproach.org/) — free textbook on network architecture, routing, congestion, and applications.
+- [High Performance Browser Networking](https://hpbn.co/) — free book on HTTP, WebRTC, WebSocket, TLS, and browser networking performance.
+- [RFC 9110 HTTP Semantics](https://datatracker.ietf.org/doc/html/rfc9110) — HTTP methods, status codes, headers, and semantics.
+- [RFC 9113 HTTP/2](https://datatracker.ietf.org/doc/html/rfc9113) — HTTP/2 framing, streams, flow control, HPACK, and server push.
+- [RFC 9114 HTTP/3](https://datatracker.ietf.org/doc/html/rfc9114) — HTTP/3 mapping over QUIC.
+- [RFC 9000 QUIC](https://datatracker.ietf.org/doc/html/rfc9000) — QUIC transport: streams, packet numbers, frames, and connection migration.
+- [RFC 9002 QUIC Loss Detection and Congestion Control](https://datatracker.ietf.org/doc/html/rfc9002) — recovery, PTO, and congestion control for QUIC.
+- [RFC 9293 TCP](https://datatracker.ietf.org/doc/html/rfc9293) — consolidated TCP specification.
+- [RFC 791 IPv4](https://datatracker.ietf.org/doc/html/rfc791) — original IPv4 packet format and addressing.
+- [RFC 1035 DNS](https://datatracker.ietf.org/doc/html/rfc1035) — DNS wire format, compression pointers, and resource records.
+- [RFC 7541 HPACK](https://datatracker.ietf.org/doc/html/rfc7541) — header compression for HTTP/2.
+- [RFC 6455 WebSocket](https://datatracker.ietf.org/doc/html/rfc6455) — The WebSocket Protocol.
+- [RFC 6265 HTTP State Management (Cookies)](https://datatracker.ietf.org/doc/html/rfc6265) — cookie semantics and security considerations.
+- [The Illustrated TLS 1.3 Connection](https://tls13.xargs.org/) — byte-by-byte annotated TLS 1.3 handshake.
+- [Julia Evans: Networking! zine](https://wizardzines.com/zines/networking/) — illustrated zine on packets, TCP, DNS, TLS, and networking tools.
+- [Wireshark User's Guide](https://www.wireshark.org/docs/wsug_html_chunked/) — packet capture and protocol analysis guide.
+- [Cloudflare Learning Center](https://www.cloudflare.com/learning/) — accessible explainers on DNS, DDoS, TLS, CDNs, and network security.
+- [BBR: Congestion-Based Congestion Control](https://queue.acm.org/detail.cfm?id=3022184) — the BBR paper from ACM Queue.
+- [smoltcp](https://github.com/smoltcp-rs/smoltcp) — standalone, event-driven TCP/IP stack in Rust for embedded and bare-metal.
+- [quinn](https://github.com/quinn-rs/quinn) — async QUIC implementation in Rust built on rustls and Tokio.
+- [h2](https://github.com/hyperium/h2) — HTTP/2 client/server implementation powering Hyper.
+- [rustls](https://github.com/rustls/rustls) — modern memory-safe TLS implementation in Rust.
+- [mio](https://github.com/tokio-rs/mio) — lightweight non-blocking I/O layer powering Tokio.
+- [Everything curl](https://everything.curl.dev/) — free book about curl, HTTP, and networking from the command line.
+- [MDN Web Docs: HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP) — practical reference for HTTP headers, caching, CORS, and cookies.
+
+## GPU, graphics & WebAssembly
+
+- [CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/) — official CUDA programming model, memory hierarchy, warps, and APIs.
+- [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/) — performance optimization guidance for CUDA kernels.
+- [PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/) — NVIDIA's virtual instruction set architecture reference.
+- [GPU Gems](https://developer.nvidia.com/gpugems/gpugems) — free classic volumes on GPU programming techniques.
+- [GPU MODE lectures](https://github.com/gpu-mode/lectures) — community lecture series on CUDA, Triton, and GPU performance.
+- [Triton](https://triton-lang.org/) — Python-like DSL that compiles GPU kernels to PTX/cubin.
+- [CUTLASS](https://github.com/NVIDIA/cutlass) — header-only CUDA templates for GEMM, convolutions, and warp-specialized kernels.
+- [NVIDIA Nsight Compute](https://developer.nvidia.com/nsight-compute) — kernel profiler for GPU performance counters and roofline analysis.
+- [NVIDIA Nsight Systems](https://developer.nvidia.com/nsight-systems) — system-wide timeline profiler for CPU/GPU workloads.
+- [WebGPU Specification](https://www.w3.org/TR/webgpu/) — W3C API for GPU compute and rendering on the web.
+- [WGSL Specification](https://www.w3.org/TR/WGSL/) — WebGPU Shading Language semantics and syntax.
+- [Learn wgpu](https://sotrh.github.io/learn-wgpu/) — step-by-step Rust wgpu tutorial from window to 3D.
+- [wgpu documentation](https://docs.rs/wgpu/latest/wgpu/) — Rust GPU API docs for Vulkan/Metal/DX12/WebGPU backends.
+- [WebGL Fundamentals](https://webglfundamentals.org/) — clear tutorials on WebGL and 3D graphics fundamentals.
+- [WebGPU Fundamentals](https://webgpufundamentals.org/) — modern GPU programming tutorials using WebGPU.
+- [Vulkan Tutorial](https://vulkan-tutorial.com/) — explicit graphics API tutorial covering pipelines, command buffers, and sync.
+- [The Book of Shaders](https://thebookofshaders.com/) — gentle interactive guide to fragment shaders and procedural graphics.
+- [Ray Tracing in One Weekend](https://raytracing.github.io/) — free series building a ray tracer from scratch.
+- [Rust and WebAssembly book](https://rustwasm.github.io/docs/book/) — compiling Rust to Wasm, wasm-bindgen, and web integration.
+- [wasm-bindgen Guide](https://rustwasm.github.io/wasm-bindgen/) — JS/Rust bindings, types, and tooling for WebAssembly.
+- [Emscripten Documentation](https://emscripten.org/docs/) — toolchain for compiling C/C++ to WebAssembly.
+- [Khronos Vulkan Guide](https://docs.vulkan.org/guide/latest/) — official Vulkan guide covering modern best practices and synchronization.
+
+## AI, ML & LLM engineering
+
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762) — the transformer paper introducing self-attention and multi-head attention.
+- [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) — visual explanation of transformer blocks, attention, and decoding.
+- [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/) — line-by-line PyTorch implementation of the transformer.
+- [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html) — Karpathy's course building autograd, language models, and GPT step by step.
+- [Deep Learning](https://www.deeplearningbook.org/) — Goodfellow, Bengio, and Courville's foundational textbook.
+- [Dive into Deep Learning](https://d2l.ai/) — interactive textbook with code for deep learning foundations and transformers.
+- [Hugging Face NLP Course](https://huggingface.co/learn/nlp-course) — practical transformers, datasets, tokenizers, and fine-tuning tutorials.
+- [Hugging Face Transformers Docs](https://huggingface.co/docs/transformers) — library docs for transformer models and training/inference APIs.
+- [Hugging Face TRL](https://huggingface.co/docs/trl) — reinforcement learning from human feedback, DPO, GRPO, and reward modeling.
+- [Hugging Face PEFT](https://huggingface.co/docs/peft) — parameter-efficient fine-tuning including LoRA and adapters.
+- [LLM Visualization](https://bbycroft.net/llm) — interactive 3D visualization of a GPT-style model forward pass.
+- [LoRA: Low-Rank Adaptation](https://arxiv.org/abs/2106.09685) — low-rank adapters for parameter-efficient fine-tuning.
+- [QLoRA](https://arxiv.org/abs/2305.14314) — quantized backpropagation into frozen 4-bit models with LoRA.
+- [FlashAttention](https://arxiv.org/abs/2205.14135) — IO-aware exact attention kernel using tiling and online softmax.
+- [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165) — the GPT-3 paper on scaling and in-context learning.
+- [InstructGPT](https://arxiv.org/abs/2203.02155) — training language models to follow instructions with human feedback (RLHF).
+- [Direct Preference Optimization](https://arxiv.org/abs/2305.18290) — DPO replaces RLHF's reward model with a classification loss.
+- [DeepSeek-V2](https://arxiv.org/abs/2405.04434) — Multi-head Latent Attention and DeepSeekMoE architecture.
+- [DeepSeek-V3](https://arxiv.org/abs/2412.19437) — efficient MoE training, FP8, MTP, and auxiliary-loss-free balancing.
+- [DeepSeek-R1](https://arxiv.org/abs/2501.12948) — reasoning models trained with large-scale reinforcement learning (GRPO).
+- [Mamba](https://arxiv.org/abs/2312.00752) — selective state space models as linear-time sequence models.
+- [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361) — empirical scaling of loss with parameters, data, and compute.
+- [Chain-of-Thought Prompting](https://arxiv.org/abs/2201.11903) — eliciting multi-step reasoning in large language models.
+- [ReAct](https://arxiv.org/abs/2210.03629) — interleaving reasoning traces and tool actions for language agents.
+- [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) — diffusion models for image generation.
+- [The Illustrated Stable Diffusion](https://jalammar.github.io/illustrated-stable-diffusion/) — visual overview of diffusion, U-Net, VAE, and text conditioning.
+- [The Annotated Diffusion Model](https://huggingface.co/blog/annotated-diffusion) — step-by-step implementation of DDPM in PyTorch.
+- [Lil'Log](https://lilianweng.github.io/) — deeply researched posts on LLMs, diffusion, agents, and RL.
+- [vLLM Docs](https://docs.vllm.ai/) — high-throughput LLM serving with PagedAttention.
+- [llama.cpp](https://github.com/ggml-org/llama.cpp) — C/C++ LLM inference with GGUF quantization across CPUs and GPUs.
+- [Candle](https://github.com/huggingface/candle) — minimalist Rust ML framework with transformer and LLM examples.
+- [Burn](https://burn.dev/) — comprehensive Rust deep learning framework with backends and training loops.
+- [tch-rs](https://github.com/LaurentMazare/tch-rs) — Rust bindings to PyTorch's libtorch.
+- [Hugging Face Tokenizers](https://github.com/huggingface/tokenizers) — fast BPE/Unigram/WordPiece tokenizers in Rust.
+- [nanoGPT](https://github.com/karpathy/nanoGPT) — minimal GPT training/fine-tuning codebase.
+- [micrograd](https://github.com/karpathy/micrograd) — tiny autograd engine and neural network library in ~150 lines.
+- [Practical Deep Learning for Coders](https://course.fast.ai/) — top-down practical deep learning course.
+- [Reinforcement Learning: An Introduction](http://incompleteideas.net/book/the-book-2nd.html) — Sutton & Barto's free RL textbook.
+- [Spinning Up in Deep RL](https://spinningup.openai.com/) — educational resource on deep reinforcement learning algorithms.
+
+## Security, cryptography & verification
+
+- [Serious Cryptography](https://nostarch.com/seriouscryptography) — Aumasson's practical guide to modern cryptographic primitives and protocols.
+- [Real-World Cryptography](https://www.manning.com/books/real-world-cryptography) — Wong's guide to applied crypto across TLS, signatures, and messaging.
+- [Cryptography I (Coursera)](https://www.coursera.org/learn/crypto) — Dan Boneh's cryptography course covering primitives and attacks.
+- [Cryptopals Challenges](https://cryptopals.com/) — practical cryptanalysis exercises from ECB to nonce reuse.
+- [Cryptographic Right Answers](https://latacora.micro.blog/2018/04/03/cryptographic-right-answers.html) — Latacora's pragmatic defaults for which crypto primitives to use.
+- [RFC 8446 TLS 1.3](https://datatracker.ietf.org/doc/html/rfc8446) — TLS 1.3 protocol specification and security properties.
+- [RFC 9180 HPKE](https://datatracker.ietf.org/doc/html/rfc9180) — Hybrid Public Key Encryption standard.
+- [RFC 6962 Certificate Transparency](https://datatracker.ietf.org/doc/html/rfc6962) — append-only transparency logs for TLS certificates.
+- [RFC 8725 JWT Best Current Practices](https://datatracker.ietf.org/doc/html/rfc8725) — common JWT pitfalls and security recommendations.
+- [OAuth 2.0 Security Best Current Practice](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-security-topics) — current guidance for OAuth/OIDC security.
+- [Noise Protocol Framework](https://noiseprotocol.org/noise.html) — composable handshake patterns for secure protocols.
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/) — most critical web application security risks.
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) — practical implementation guides for auth, sessions, injection, and more.
+- [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) — Application Security Verification Standard requirements.
+- [CWE Top 25](https://cwe.mitre.org/top25/) — most dangerous software weaknesses.
+- [NIST FIPS Publications](https://csrc.nist.gov/publications/fips) — official cryptographic standards (AES, SHA, ML-KEM, ML-DSA, SLH-DSA).
+- [NIST Post-Quantum Cryptography](https://csrc.nist.gov/projects/post-quantum-cryptography) — PQC standardization project, algorithms, and migration guidance.
+- [FIPS 203 ML-KEM](https://csrc.nist.gov/pubs/fips/203/final) — module-lattice-based key encapsulation mechanism standard.
+- [FIPS 204 ML-DSA](https://csrc.nist.gov/pubs/fips/204/final) — module-lattice-based digital signature standard.
+- [RustCrypto](https://github.com/RustCrypto) — pure-Rust cryptographic algorithm and protocol crates.
+- [ring](https://github.com/briansmith/ring) — high-assurance crypto primitives in Rust/C/assembly used by rustls.
+- [rustls](https://rustls.dev/) — memory-safe TLS library in Rust.
+- [libcrux](https://github.com/cryspen/libcrux) — formally verified cryptographic implementations in Rust.
+- [Passkeys](https://passkeys.dev/) — WebAuthn/passkey developer resources for phishing-resistant sign-in.
+- [Verus](https://github.com/verus-lang/verus) — SMT-based verifier for Rust with specifications and proofs.
+- [Creusot](https://github.com/creusot-rs/creusot) — deductive verification for Rust via Why3.
+- [Prusti](https://viperproject.github.io/prusti-dev/) — Viper-based deductive verifier for Rust programs.
+- [HACL* / Project Everest](https://hacl-star.github.io/) — formally verified cryptographic library in F*.
+- [subtle](https://docs.rs/subtle/latest/subtle/) — constant-time comparison and selection traits for Rust (used with Kani for proofs).
+- [zeroize](https://docs.rs/zeroize/latest/zeroize/) — securely zero memory on drop for secrets.
+- [secrecy](https://docs.rs/secrecy/latest/secrecy/) — secret wrappers that avoid accidental logging/debugging.
+
+## Math, CS theory & practice
+
+- [Mathematics for Machine Learning](https://mml-book.github.io/) — free book covering linear algebra, calculus, probability, and optimization for ML.
+- [Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra) — 3Blue1Brown's visual linear algebra series.
+- [3Blue1Brown](https://www.3blue1brown.com/) — visual explanations of math, neural networks, and linear algebra.
+- [MIT 6.042J Mathematics for Computer Science](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/) — proofs, probability, number theory, and discrete math.
+- [Algorithms (Jeff Erickson)](https://jeffe.cs.illinois.edu/teaching/algorithms/) — free comprehensive algorithms textbook with clear intuition.
+- [Introduction to Algorithms (CLRS)](https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/) — the standard algorithms reference textbook.
+- [CSES Problem Set](https://cses.fi/problemset/) — structured competitive programming problem set covering core algorithms.
+- [Project Euler](https://projecteuler.net/) — math-flavored programming problems.
+- [Information Theory, Inference, and Learning Algorithms](https://www.inference.org.uk/itila/book.html) — MacKay's free book on information theory and ML.
+- [Linear Algebra Done Right](https://linear.axler.net/) — Axler's free linear algebra textbook focused on vector spaces and operators.
+- [Immersive Linear Algebra](https://immersivemath.com/ila/) — interactive visual linear algebra book.
+- [Probabilistic Machine Learning](https://probml.github.io/pml-book/) — Murphy's free modern ML textbooks.
+- [Category Theory for Programmers](https://github.com/hmemcpy/milewski-ctfp-pdf) — Milewski's book linking category theory and Haskell/Rust-style FP.
+- [Teach Yourself Computer Science](https://teachyourselfcs.com/) — curated self-study curriculum for CS fundamentals.
+- [Open Source Society University: Computer Science](https://github.com/ossu/computer-science) — community curriculum with courses and order of study.
+- [CS50: Introduction to Computer Science](https://cs50.harvard.edu/x/) — Harvard's entry-level CS course with C, algorithms, and Python.
 
 ## Community & learning
 

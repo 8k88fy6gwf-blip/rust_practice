@@ -14,8 +14,11 @@
     read: 'rp_web_read_v1',
     prefs: 'rp_web_prefs_v1',
     reviews: 'rp_web_reviews_v1',
+    refs: 'rp_web_refs_v1',
   };
   const DAY_MS = 86400000;
+  const DAILY_REVIEW_GOAL = 20;
+  const SAVED_REF_CAT = '__saved__';
   const STUDY_RATINGS = ['again', 'hard', 'good', 'easy'];
   const STUDY_MODES = [
     { id: 'due', label: 'Due + new', hint: 'Cards scheduled today plus unseen cards' },
@@ -52,6 +55,12 @@
     'cs-theory': 'CS Theory & Math',
     systems: 'Systems & Crypto',
     rust: 'Rust & Perf',
+    compilers: 'Compilers, Interpreters & VMs',
+    os: 'Operating Systems',
+    distributed: 'Distributed Systems',
+    databases: 'Database Internals',
+    security: 'Cryptography & Security',
+    testing: 'Testing & Verification',
   };
 
   const SOURCE_LABELS = {
@@ -71,9 +80,123 @@
     'deepseek-questions': 'DeepSeek',
     'ai-crash-questions': 'AI & LLM Crash Course',
     'networking-questions': 'Networking Crash Course',
+    'compilers-questions': 'Compilers & VMs',
+    'os-questions': 'Operating Systems',
+    'distributed-questions': 'Distributed Systems',
+    'databases-questions': 'Database Internals',
+    'security-questions': 'Cryptography & Security',
+    'testing-questions': 'Testing & Verification',
   };
 
   const DIFFICULTY_ORDER = ['foundation', 'intermediate', 'advanced', 'research'];
+
+  const LEARNING_PATHS = [
+    {
+      id: 'rust-foundations',
+      title: 'Rust Foundations',
+      tagline: 'From first principles to confident ownership.',
+      desc: 'The core route for learning Rust from scratch: values and ownership, types and traits, errors and RAII, lifetimes, async, and project craft — paired with foundation decks and starter projects.',
+      steps: [
+        { kind: 'primer', id: 'rust-self-study-path' },
+        { kind: 'primer', id: 'rust-first-principles' },
+        { kind: 'deck', id: 'foundations' },
+        { kind: 'primer', id: 'rust-types-traits' },
+        { kind: 'primer', id: 'rust-errors-raii' },
+        { kind: 'deck', id: 'concurrency' },
+        { kind: 'primer', id: 'rust-lifetimes-pointers' },
+        { kind: 'primer', id: 'rust-concurrency-async' },
+        { kind: 'primer', id: 'rust-project-craft' },
+        { kind: 'deck', id: 'craft' },
+        { kind: 'project', id: '0.01' },
+        { kind: 'project', id: '0.15' },
+        { kind: 'project', id: '0.20' },
+      ],
+    },
+    {
+      id: 'systems-low-level',
+      title: 'Systems & Low-Level Rust',
+      tagline: 'Memory, compilers, kernels and storage engines.',
+      desc: 'Go beneath the abstraction: allocators, atomics and lock-free structures, then compilers and VMs, operating-system internals, and database engines — with systems projects to cement each layer.',
+      steps: [
+        { kind: 'primer', id: 'rust-low-level-systems' },
+        { kind: 'deck', id: 'low-level' },
+        { kind: 'primer', id: 'primer-compilers' },
+        { kind: 'deck', id: 'compilers' },
+        { kind: 'primer', id: 'primer-os' },
+        { kind: 'deck', id: 'os' },
+        { kind: 'primer', id: 'primer-databases' },
+        { kind: 'deck', id: 'databases' },
+        { kind: 'project', id: '01' },
+        { kind: 'project', id: '23' },
+        { kind: 'project', id: '21' },
+        { kind: 'project', id: '62' },
+      ],
+    },
+    {
+      id: 'gpu-frontier-ml',
+      title: 'GPU Kernels & Frontier ML',
+      tagline: 'Tiling, attention and tensor frameworks in Rust.',
+      desc: 'Learn the GPU execution and memory model, then apply it to FlashAttention, quantization and speculative decoding. Finish by building real tensor and inference engines in Rust.',
+      steps: [
+        { kind: 'primer', id: 'gpu-kernel-programming' },
+        { kind: 'deck', id: 'gpu' },
+        { kind: 'primer', id: 'frontier-ml-llm' },
+        { kind: 'deck', id: 'ml-llm' },
+        { kind: 'primer', id: 'rust-ml-candle-burn' },
+        { kind: 'primer', id: 'deepseek-innovations' },
+        { kind: 'project', id: '24' },
+        { kind: 'project', id: '51' },
+        { kind: 'project', id: '55' },
+      ],
+    },
+    {
+      id: 'ai-llm-deepseek',
+      title: 'AI, LLMs & DeepSeek',
+      tagline: 'From perceptrons to transformers and R1-style reasoning.',
+      desc: 'A guided tour of modern AI: the AI & LLM crash course, the DeepSeek architecture and training recipe (MLA, MoE, MTP, GRPO), and the frontier-ML deck for spaced recall.',
+      steps: [
+        { kind: 'primer', id: 'llm-ai-crash-course' },
+        { kind: 'deck', id: 'ai-crash' },
+        { kind: 'primer', id: 'deepseek-innovations' },
+        { kind: 'deck', id: 'deepseek' },
+        { kind: 'project', id: '51' },
+        { kind: 'project', id: '104' },
+      ],
+    },
+    {
+      id: 'networking-distributed',
+      title: 'Networking & Distributed Systems',
+      tagline: 'Packets, protocols, consensus and replication.',
+      desc: 'Start with wire formats, TCP/IP, routing, congestion control, DNS and QUIC, then move up to failure models, Raft/Paxos, replication, transactions and CRDTs.',
+      steps: [
+        { kind: 'primer', id: 'networking-crash-course' },
+        { kind: 'deck', id: 'networking' },
+        { kind: 'primer', id: 'primer-distributed' },
+        { kind: 'deck', id: 'distributed' },
+        { kind: 'project', id: '18' },
+        { kind: 'project', id: '46' },
+        { kind: 'project', id: '63' },
+        { kind: 'project', id: '80' },
+      ],
+    },
+    {
+      id: 'security-testing',
+      title: 'Security, Reliability & Verification',
+      tagline: 'Threat models, crypto, fuzzing and formal methods.',
+      desc: 'Build software you can trust: threat modeling, AEAD and key exchange, constant-time code, web security, plus property tests, fuzzing, deterministic simulation, loom and formal verification.',
+      steps: [
+        { kind: 'primer', id: 'primer-security' },
+        { kind: 'deck', id: 'security' },
+        { kind: 'primer', id: 'primer-testing' },
+        { kind: 'deck', id: 'testing' },
+        { kind: 'deck', id: 'unsafe-ffi' },
+        { kind: 'project', id: '16' },
+        { kind: 'project', id: '45' },
+        { kind: 'project', id: '74' },
+        { kind: 'project', id: '85' },
+      ],
+    },
+  ];
 
   const state = {
     meta: null,
@@ -93,13 +216,17 @@
     lastProject: loadStore(LS.last, null),
     prefs: loadStore(LS.prefs, { theme: 'dark', readerScale: 1 }),
     reviews: loadStore(LS.reviews, { days: {}, log: [] }),
+    savedRefs: loadStore(LS.refs, {}),
     labs: null,
+    manifest: null,
+    offlineCopy: false,
     view: 'projects',
     mounted: null,
     selectedCode: null,
     selectedArticleId: null,
     selectedBankId: null,
     selectedLabTrack: 'all',
+    selectedPathId: null,
     filters: {
       projectQuery: '',
       projectTier: 'all',
@@ -107,6 +234,7 @@
       articleCategory: 'all',
       refQuery: '',
       refCategory: 'all',
+      refSort: 'curated',
       labQuery: '',
     },
     revealedHints: new Map(),
@@ -116,6 +244,7 @@
     studyBrowser: false,
     studyBrowserQuery: '',
     sidebarCollapsed: window.innerWidth <= 720,
+    sidebarDrawerOpen: false,
     briefOpen: false,
     articleScrollCleanup: null,
     outputCollapsed: new Set(),
@@ -123,6 +252,7 @@
     toastTimer: null,
     cmdkOpen: false,
     helpOpen: false,
+    offlineOpen: false,
     cmdkItems: [],
     cmdkIndex: 0,
     cmdkQuery: '',
@@ -141,6 +271,8 @@
   if (!state.reviews || typeof state.reviews !== 'object' || Array.isArray(state.reviews)) state.reviews = { days: {}, log: [] };
   if (!state.reviews.days || typeof state.reviews.days !== 'object' || Array.isArray(state.reviews.days)) state.reviews.days = {};
   if (!Array.isArray(state.reviews.log)) state.reviews.log = [];
+  if (!state.savedRefs || typeof state.savedRefs !== 'object' || Array.isArray(state.savedRefs)) state.savedRefs = {};
+  if (!['curated', 'az'].includes(state.filters.refSort)) state.filters.refSort = 'curated';
   migrateStudyStore();
   applyPrefs();
 
@@ -466,6 +598,8 @@
     state.briefOpen = false;
     closeCommandPalette();
     closeHelp();
+    closeOfflineModal();
+    closeSidebarDrawer();
     if (state.articleScrollCleanup) {
       state.articleScrollCleanup();
       state.articleScrollCleanup = null;
@@ -473,12 +607,13 @@
     closeMoreMenu();
     const parts = parseRoute();
     let view = parts[0] || 'projects';
-    if (!['projects', 'primers', 'study', 'labs', 'references'].includes(view)) view = 'projects';
+    if (!['projects', 'primers', 'study', 'labs', 'paths', 'references'].includes(view)) view = 'projects';
     state.view = view;
     state.selectedCode = view === 'projects' ? (parts[1] || null) : null;
     state.selectedArticleId = view === 'primers' ? (parts[1] || null) : null;
     state.selectedBankId = view === 'study' ? (parts[1] || null) : null;
     state.selectedLabTrack = view === 'labs' ? (parts[1] || 'all') : 'all';
+    state.selectedPathId = view === 'paths' ? (parts[1] || null) : null;
     state.studyBrowser = false;
     state.studyBrowserQuery = '';
     setActiveNav(view);
@@ -486,6 +621,7 @@
     else if (view === 'primers') showPrimers();
     else if (view === 'study') showStudy();
     else if (view === 'labs') showLabs();
+    else if (view === 'paths') showPaths();
     else showReferences();
   }
 
@@ -576,6 +712,32 @@
       btn.classList.toggle('active', state.sidebarCollapsed);
       btn.title = state.sidebarCollapsed ? 'Show project list' : 'Hide project list';
     }
+  }
+
+  function updateMobileTopbarHeight() {
+    const bar = document.querySelector('.topbar');
+    if (!bar) return;
+    const h = Math.round(bar.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--mobile-topbar-h', `${h}px`);
+  }
+
+  function setSidebarDrawer(open) {
+    const want = !!open && window.innerWidth <= 720;
+    state.sidebarDrawerOpen = want;
+    document.body.classList.toggle('sidebar-open', want);
+    const scrim = document.getElementById('sidebar-scrim');
+    if (scrim) scrim.hidden = !want;
+    const btn = document.getElementById('btn-menu');
+    if (btn) {
+      btn.setAttribute('aria-expanded', String(want));
+      btn.setAttribute('aria-label', want ? 'Close library sidebar' : 'Browse library sidebar');
+      btn.title = want ? 'Close library' : 'Browse library';
+    }
+    if (want) updateMobileTopbarHeight();
+  }
+
+  function closeSidebarDrawer() {
+    if (state.sidebarDrawerOpen) setSidebarDrawer(false);
   }
 
   function refreshEditor() {
@@ -694,7 +856,89 @@
     const readCount = Object.keys(state.read).length;
     const solvedCount = Object.keys(state.solved).length;
     const labCount = state.labs && Array.isArray(state.labs.labs) ? state.labs.labs.length : (state.meta && state.meta.lab_count) || 0;
-    const dueNow = studyStats.dueToday;
+    const refTotal = state.references.reduce((n, c) => n + c.entries.length, 0);
+    const dueNow = studyStats.dueNow;
+    const todayReviews = studyStats.todayReviews;
+    const goal = DAILY_REVIEW_GOAL;
+    const goalPct = Math.min(100, Math.round((todayReviews / goal) * 100));
+    const ringR = 32;
+    const ringC = 2 * Math.PI * ringR;
+    const ringOffset = ringC * (1 - goalPct / 100);
+    const projectPct = total ? Math.round((solvedCount / total) * 100) : 0;
+    const primerPct = state.articles.length ? Math.round((readCount / state.articles.length) * 100) : 0;
+    const cardsPct = studyStats.totalCards ? Math.round((studyStats.known / studyStats.totalCards) * 100) : 0;
+
+    const nextUnread = state.articles.find((a) => !state.read[a.id]) || null;
+    const nextUnsolved = state.projects.find((p) => !state.solved[p.code]) || null;
+    const dueDecks = state.banks
+      .map((bank) => ({ bank, stats: studyStats.perBank.get(bank.id) || { dueNow: 0, seen: 0, total: bank.cards.length } }))
+      .filter((item) => item.stats.dueNow > 0)
+      .sort((a, b) => b.stats.dueNow - a.stats.dueNow);
+    const firstDue = dueDecks[0] || null;
+    const reviewHref = firstDue ? `#/study/${encodeURIComponent(firstDue.bank.id)}` : '#/study';
+    const reviewDone = dueNow === 0 || todayReviews >= goal;
+
+    const weekDots = [];
+    const todayStart = startOfDay(new Date());
+    for (let i = 6; i >= 0; i -= 1) {
+      const d = new Date(todayStart.getTime() - i * DAY_MS);
+      const key = dayKey(d);
+      const count = state.reviews.days[key] || 0;
+      const level = count >= goal ? 'hit' : count > 0 ? 'warm' : '';
+      weekDots.push(`<span class="week-dot ${level}" title="${key}: ${count} review${count === 1 ? '' : 's'}"></span>`);
+    }
+
+    const planItems = [
+      {
+        done: reviewDone,
+        title: 'Review due cards',
+        sub: dueNow
+          ? `${dueNow} cards waiting · ${todayReviews}/${goal} reviews done today`
+          : `All caught up — ${todayReviews} reviews today`,
+        cta: todayReviews >= goal ? 'Review again' : 'Start review',
+        href: reviewHref,
+      },
+      {
+        done: !nextUnread,
+        title: nextUnread ? `Read “${nextUnread.title}”` : 'All primers read',
+        sub: nextUnread
+          ? `${ARTICLE_CATS[nextUnread.category] || nextUnread.category} · ${nextUnread.est_minutes} min · ${readCount}/${state.articles.length} read`
+          : `${state.articles.length} primers read — revisit any deep dive`,
+        cta: nextUnread ? 'Read primer' : 'Browse primers',
+        href: nextUnread ? `#/primers/${encodeURIComponent(nextUnread.id)}` : '#/primers',
+      },
+      {
+        done: !nextUnsolved,
+        title: nextUnsolved ? `Build ${nextUnsolved.code} · ${nextUnsolved.title}` : `All ${total} projects solved`,
+        sub: nextUnsolved
+          ? `${tierInfo(nextUnsolved.tier).short} · ${nextUnsolved.stack || 'Rust'} · ${solvedCount}/${total} solved`
+          : `${solvedCount}/${total} solved — pick a stretch challenge`,
+        cta: nextUnsolved ? 'Open project' : 'Browse projects',
+        href: nextUnsolved ? `#/projects/${encodeURIComponent(nextUnsolved.code)}` : '#/projects',
+      },
+    ];
+
+    const planHtml = planItems.map((item) => `
+      <a class="plan-row ${item.done ? 'done' : ''}" href="${item.href}">
+        <span class="plan-check" aria-hidden="true">${item.done ? '✓' : ''}</span>
+        <span class="plan-copy">
+          <span class="plan-title">${esc(item.title)}</span>
+          <span class="plan-sub">${esc(item.sub)}</span>
+        </span>
+        <span class="plan-cta">${esc(item.cta)} →</span>
+      </a>`).join('');
+
+    const pathCards = LEARNING_PATHS.slice(0, 4).map((path) => {
+      const prog = pathProgress(path);
+      return `<a class="path-card" href="#/paths/${encodeURIComponent(path.id)}">
+        <span class="path-card-kicker">Learning path</span>
+        <span class="path-card-title">${esc(path.title)}</span>
+        <span class="path-card-desc">${esc(path.tagline)}</span>
+        <span class="path-card-progress"><i style="width:${prog.percent}%"></i></span>
+        <span class="path-card-meta">${prog.doneSteps}/${prog.total} steps · ${prog.percent}%</span>
+      </a>`;
+    }).join('');
+
     const tierButtons = TIERS.slice(1).map((t) =>
       `<button type="button" class="tier-card-btn" data-welcome-tier="${esc(t.id)}" title="${esc(t.full)}">
         <span class="tier-dot t-${esc(t.id)}"></span>
@@ -702,9 +946,11 @@
         <span class="tier-n">${tierCount(t.id)}</span>
       </button>`).join('');
     const featured = [
-      { href: '#/primers/rust-low-level-systems', kicker: 'Low-level systems', title: 'Memory, atomics, layout & profiling', desc: 'Allocators, lock-free structures, memory ordering, SIMD and perf.' },
-      { href: '#/primers/gpu-kernel-programming', kicker: 'GPU kernels', title: 'CUDA/WGSL to FlashAttention', desc: 'Execution model, tiling, bank conflicts, wgpu compute and Triton.' },
+      { href: '#/primers/rust-low-level-systems', kicker: 'Systems track', title: 'Memory, atomics, layout & profiling', desc: 'Allocators, lock-free structures, memory ordering, SIMD and perf.' },
+      { href: '#/primers/gpu-kernel-programming', kicker: 'GPU track', title: 'CUDA/WGSL to FlashAttention', desc: 'Execution model, tiling, bank conflicts, wgpu compute and Triton.' },
+      { href: '#/primers/llm-ai-crash-course', kicker: 'AI & LLM crash course', title: 'From perceptron to tiny GPT', desc: 'Search, backprop, attention, LoRA, alignment and scaling laws.' },
       { href: '#/primers/deepseek-innovations', kicker: 'DeepSeek', title: 'MLA, DeepSeekMoE, MTP, GRPO', desc: 'The V2/V3/R1 architecture and reasoning recipe, with Rust labs.' },
+      { href: '#/primers/networking-crash-course', kicker: 'Networking crash course', title: 'Packets, TCP/IP, QUIC & BBR', desc: 'Wire formats, checksums, routing, congestion control, DNS and HTTP/2.' },
       { href: '#/labs', kicker: 'Rust Labs', title: `${labCount} hands-on labs`, desc: 'ML/LLM, DeepSeek, AI & networking crash courses, GPU kernels, Candle and Burn.' },
     ].map((f) => `
       <a class="welcome-feature-card" href="${f.href}">
@@ -717,7 +963,7 @@
       <div class="welcome">
         <div class="welcome-inner">
           <h1>A quiet place<br>to <em>practice Rust.</em></h1>
-          <p class="hero-sub">The <strong>rust_practice</strong> study room — primers that teach Rust from first principles, 200 projects from first steps to grandmaster, new deep dives into low-level systems, GPU kernels, AI/LLM, networking and frontier ML, and a spaced-repetition study deck. Drafts and progress stay in this browser, no account needed.</p>
+          <p class="hero-sub">The <strong>rust_practice</strong> study room — primers that teach Rust from first principles, 200 projects from first steps to grandmaster, new deep dives into compilers, operating systems, distributed systems, databases, security and testing, and spaced-repetition decks for everything. Drafts and progress stay in this browser, no account needed.</p>
           <div class="hero-actions">
             ${last
               ? `<button type="button" class="btn btn-primary" id="btn-resume" title="${esc(last.title)}">Continue ${esc(last.code)}</button>`
@@ -727,17 +973,98 @@
           </div>
           <a class="welcome-path" href="#/primers/rust-self-study-path">New to Rust? Read the self-study path →</a>
 
+          <section class="library-strip" aria-label="Library at a glance">
+            <a href="#/projects"><strong>${total}</strong><span>projects</span></a>
+            <a href="#/primers"><strong>${state.articles.length}</strong><span>primers</span></a>
+            <a href="#/study"><strong>${state.banks.length}</strong><span>decks</span></a>
+            <a href="#/study"><strong>${studyStats.totalCards}</strong><span>cards</span></a>
+            <a href="#/labs"><strong>${labCount}</strong><span>labs</span></a>
+            <a href="#/references"><strong>${refTotal}</strong><span>references</span></a>
+          </section>
+
+          <div class="offline-banner" role="region" aria-label="Offline copy">
+            <span class="ob-icon" aria-hidden="true">${state.offlineCopy ? '✓' : '↓'}</span>
+            <span class="ob-copy">
+              ${state.offlineCopy
+                ? '<strong>You are running the offline copy</strong><span>Everything here lives on this machine — progress is stored in this browser.</span>'
+                : '<strong>Take the studio with you</strong><span>One static zip with every primer, deck, lab and reference — host it locally or share it.</span>'}
+            </span>
+            ${state.offlineCopy
+              ? '<span class="badge green">Offline copy</span>'
+              : '<button type="button" class="btn btn-sm outline-accent" id="btn-open-offline">Download offline copy</button>'}
+          </div>
+
           <section class="welcome-dash" aria-label="Your progress">
-            <a class="wd-stat" href="#/projects"><span class="wd-value">${solvedCount}<small>/${total}</small></span><span class="wd-label">Projects solved</span></a>
-            <a class="wd-stat" href="#/primers"><span class="wd-value">${readCount}<small>/${state.articles.length}</small></span><span class="wd-label">Primers read</span></a>
-            <a class="wd-stat" href="#/study"><span class="wd-value">${studyStats.known}<small>/${studyStats.totalCards}</small></span><span class="wd-label">Cards known</span></a>
-            <a class="wd-stat ${dueNow ? 'accent' : ''}" href="#/study"><span class="wd-value">${dueNow}</span><span class="wd-label">Cards due today</span></a>
+            <a class="wd-stat" href="#/projects">
+              <span class="wd-value">${solvedCount}<small>/${total}</small></span>
+              <span class="wd-label">Projects solved</span>
+              <span class="wd-bar"><i style="width:${projectPct}%"></i></span>
+            </a>
+            <a class="wd-stat" href="#/primers">
+              <span class="wd-value">${readCount}<small>/${state.articles.length}</small></span>
+              <span class="wd-label">Primers read</span>
+              <span class="wd-bar"><i style="width:${primerPct}%"></i></span>
+            </a>
+            <a class="wd-stat" href="#/study">
+              <span class="wd-value">${studyStats.known}<small>/${studyStats.totalCards}</small></span>
+              <span class="wd-label">Cards known</span>
+              <span class="wd-bar"><i style="width:${cardsPct}%"></i></span>
+            </a>
+            <a class="wd-stat ${dueNow ? 'accent' : ''}" href="${reviewHref}">
+              <span class="wd-value">${dueNow}</span>
+              <span class="wd-label">Cards due</span>
+              <span class="wd-bar accent"><i style="width:${goalPct}%"></i></span>
+              <span class="wd-note">${todayReviews}/${goal} reviewed today</span>
+            </a>
+          </section>
+
+          <div class="home-grid">
+            <section class="today-plan" aria-labelledby="today-title">
+              <div class="wt-head">
+                <h2 id="today-title">Today's plan</h2>
+                <span>${goal} reviews/day · ${studyStats.streak}-day streak</span>
+              </div>
+              <div class="plan-list">${planHtml}</div>
+            </section>
+
+            <section class="goal-card" aria-labelledby="goal-title">
+              <div class="goal-card-head">
+                <div>
+                  <div class="goal-kicker">Daily goal</div>
+                  <h3 id="goal-title">${goal} reviews a day</h3>
+                </div>
+                <span class="streak-pill">${studyStats.streak}-day streak</span>
+              </div>
+              <div class="goal-body">
+                <div class="goal-ring" role="img" aria-label="${todayReviews} of ${goal} reviews completed today">
+                  <svg viewBox="0 0 80 80" aria-hidden="true">
+                    <circle class="goal-ring-bg" cx="40" cy="40" r="${ringR}"></circle>
+                    <circle class="goal-ring-fg" cx="40" cy="40" r="${ringR}" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}"></circle>
+                  </svg>
+                  <div class="goal-ring-center"><strong>${todayReviews}</strong><span>/${goal}</span></div>
+                </div>
+                <div class="goal-info">
+                  <div class="goal-line"><strong>${goalPct}%</strong> of today's goal</div>
+                  <div class="week-dots" title="Reviews over the last 7 days">${weekDots.join('')}</div>
+                  <div class="goal-note">${goalPct >= 100 ? 'Goal met — nice work.' : `${Math.max(0, goal - todayReviews)} reviews to go today.`}</div>
+                </div>
+              </div>
+              <a class="btn btn-sm btn-quiet goal-action" href="${reviewHref}">${reviewDone ? 'Keep reviewing' : 'Start review session'} →</a>
+            </section>
+          </div>
+
+          <section class="welcome-paths" aria-labelledby="paths-title">
+            <div class="wt-head">
+              <h2 id="paths-title">Learning paths</h2>
+              <a class="wt-link" href="#/paths">All ${LEARNING_PATHS.length} paths →</a>
+            </div>
+            <div class="path-teaser-grid">${pathCards}</div>
           </section>
 
           <section class="welcome-features" aria-labelledby="featured-title">
             <div class="wt-head">
-              <h2 id="featured-title">New tracks &amp; labs</h2>
-              <span>Systems · GPU · ML · DeepSeek</span>
+              <h2 id="featured-title">Featured tracks &amp; labs</h2>
+              <span>Systems · GPU · AI · DeepSeek · Networking</span>
             </div>
             <div class="welcome-feature-grid">${featured}</div>
           </section>
@@ -764,6 +1091,7 @@
     };
     bindClick('btn-start', () => { location.hash = '#/projects/0.01'; });
     bindClick('btn-open-cmdk', () => openCommandPalette());
+    bindClick('btn-open-offline', () => openOfflineModal());
     bindClick('btn-resume', () => { if (last) location.hash = `#/projects/${encodeURIComponent(last.code)}`; });
     bindClick('btn-random', () => {
       const pool = state.projects;
@@ -2641,7 +2969,217 @@
     renderLabsMain();
   }
 
+  // --------------------------------------------------------- learning paths
+  function pathById(id) {
+    return LEARNING_PATHS.find((p) => p.id === id) || null;
+  }
+
+  function resolvePathStep(step) {
+    if (!step || !step.kind) return null;
+    if (step.kind === 'primer') {
+      const article = state.articlesById.get(step.id);
+      if (!article) return null;
+      const done = !!state.read[step.id];
+      return {
+        kind: 'primer',
+        kicker: 'Primer',
+        title: article.title,
+        sub: `${ARTICLE_CATS[article.category] || article.category} · ${article.est_minutes} min read`,
+        href: `#/primers/${encodeURIComponent(step.id)}`,
+        done,
+        fraction: done ? 1 : 0,
+        action: done ? 'Review primer' : 'Read primer',
+      };
+    }
+    if (step.kind === 'deck') {
+      const bank = state.banks.find((b) => b.id === step.id);
+      if (!bank) return null;
+      const stats = bankStats(bank);
+      const fraction = stats.total ? stats.seen / stats.total : 0;
+      const done = stats.total > 0 && stats.seen >= stats.total;
+      return {
+        kind: 'deck',
+        kicker: 'Study deck',
+        title: bank.label,
+        sub: `${stats.seen}/${stats.total} cards seen · ${stats.dueNow} due now`,
+        href: `#/study/${encodeURIComponent(step.id)}`,
+        done,
+        fraction,
+        action: done ? 'Review deck' : 'Study deck',
+      };
+    }
+    if (step.kind === 'project') {
+      const project = state.projectsByCode.get(step.id);
+      if (!project) return null;
+      const done = !!state.solved[step.id];
+      return {
+        kind: 'project',
+        kicker: 'Project',
+        title: `${project.code} · ${project.title}`,
+        sub: `${tierInfo(project.tier).short} · ${project.stack || 'Rust'} · ${project.test_count} tests`,
+        href: `#/projects/${encodeURIComponent(project.code)}`,
+        done,
+        fraction: done ? 1 : 0,
+        action: done ? 'Revisit project' : 'Open project',
+      };
+    }
+    return null;
+  }
+
+  function pathProgress(path) {
+    const steps = path.steps.map(resolvePathStep).filter(Boolean);
+    const completed = steps.reduce((sum, step) => sum + step.fraction, 0);
+    const doneSteps = steps.filter((step) => step.done).length;
+    const percent = steps.length ? Math.round((completed / steps.length) * 100) : 0;
+    const nextIndex = steps.findIndex((step) => !step.done);
+    return { steps, total: steps.length, doneSteps, percent, nextIndex };
+  }
+
+  function buildPathsShell() {
+    document.getElementById('view-root').innerHTML = `
+      <div class="paths-layout">
+        <aside class="sidebar">
+          <div class="sidebar-head">
+            <div class="sidebar-title-row">
+              <span class="sidebar-title">Learning Paths</span>
+              <span class="sidebar-sub">${LEARNING_PATHS.length} roadmaps</span>
+            </div>
+            <div class="faint" style="font-size:11.5px">Guided routes across primers, study decks and projects. Progress follows your read, study and solved state.</div>
+          </div>
+          <div class="sidebar-list" id="path-list"></div>
+        </aside>
+        <section class="paths-main" id="paths-main"></section>
+      </div>`;
+    state.mounted = 'paths';
+    document.getElementById('path-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-path-id]');
+      if (!btn) return;
+      const id = btn.dataset.pathId;
+      if (state.selectedPathId === id) {
+        renderPathsList();
+        renderPathsMain();
+      } else {
+        location.hash = `#/paths/${encodeURIComponent(id)}`;
+      }
+    });
+  }
+
+  function renderPathsList() {
+    const el = document.getElementById('path-list');
+    if (!el) return;
+    const activeId = (pathById(state.selectedPathId) || LEARNING_PATHS[0]).id;
+    el.innerHTML = LEARNING_PATHS.map((path) => {
+      const prog = pathProgress(path);
+      return `<button type="button" class="path-item ${path.id === activeId ? 'active' : ''}" data-path-id="${esc(path.id)}">
+        <span class="path-item-title">${esc(path.title)}</span>
+        <span class="path-item-desc">${esc(path.tagline)}</span>
+        <span class="path-item-progress"><i style="width:${prog.percent}%"></i></span>
+        <span class="path-item-meta">${prog.doneSteps}/${prog.total} steps · ${prog.percent}%</span>
+      </button>`;
+    }).join('');
+  }
+
+  function renderPathsMain() {
+    const main = document.getElementById('paths-main');
+    if (!main) return;
+    const path = pathById(state.selectedPathId) || LEARNING_PATHS[0];
+    if (!path) {
+      main.innerHTML = `<div class="empty-state"><strong>No learning paths available</strong></div>`;
+      return;
+    }
+    const prog = pathProgress(path);
+    const pathIndex = LEARNING_PATHS.findIndex((p) => p.id === path.id);
+    const nextStep = prog.nextIndex >= 0 ? prog.steps[prog.nextIndex] : null;
+    const stepsHtml = prog.steps.map((step, index) => {
+      let status = 'todo';
+      let statusLabel = 'To do';
+      if (step.done) {
+        status = 'done';
+        statusLabel = 'Done';
+      } else if (index === prog.nextIndex) {
+        status = 'next';
+        statusLabel = 'Up next';
+      }
+      const pct = Math.round(Math.max(0, Math.min(1, step.fraction)) * 100);
+      return `<div class="path-step ${status}">
+        <div class="path-step-rail" aria-hidden="true"><span class="path-step-dot">${step.done ? '✓' : index + 1}</span></div>
+        <div class="path-step-card">
+          <div class="path-step-top">
+            <span class="path-step-kind">${esc(step.kicker)}</span>
+            <span class="path-step-status ${status}">${statusLabel}</span>
+          </div>
+          <a class="path-step-title" href="${step.href}">${esc(step.title)}</a>
+          <div class="path-step-sub">${esc(step.sub)}</div>
+          ${step.kind === 'deck' && step.fraction > 0 && !step.done
+            ? `<div class="path-step-progress"><i style="width:${pct}%"></i></div>`
+            : ''}
+          <div class="path-step-foot">
+            <a class="btn btn-sm ${status === 'next' ? 'btn-primary' : 'btn-quiet'}" href="${step.href}">${esc(step.action)} →</a>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    main.innerHTML = `
+      <div class="paths-inner">
+        <div class="paths-head">
+          <div class="paths-kicker">Learning path ${pathIndex + 1} of ${LEARNING_PATHS.length}</div>
+          <h1>${esc(path.title)}</h1>
+          <p class="paths-tagline">${esc(path.tagline)}</p>
+          <p class="paths-desc">${esc(path.desc)}</p>
+          <div class="paths-progress-row">
+            <div class="paths-progress"><i style="width:${prog.percent}%"></i></div>
+            <span class="paths-progress-label">${prog.doneSteps}/${prog.total} steps · ${prog.percent}%</span>
+          </div>
+          ${nextStep
+            ? `<a class="btn btn-primary" href="${nextStep.href}">${prog.doneSteps ? 'Continue path' : 'Start path'} · ${esc(nextStep.title)} →</a>`
+            : `<span class="badge green">✓ Path complete</span>`}
+        </div>
+        <div class="path-steps" aria-label="${esc(path.title)} roadmap">${stepsHtml}</div>
+      </div>`;
+  }
+
+  function showPaths() {
+    if (state.mounted !== 'paths') buildPathsShell();
+    renderPathsList();
+    renderPathsMain();
+  }
+
   // ------------------------------------------------------------- references
+  function refKey(entry) {
+    return `${entry.url || ''}|${entry.title || ''}`;
+  }
+
+  function isRefSaved(entry) {
+    return !!state.savedRefs[refKey(entry)];
+  }
+
+  function toggleRefSaved(entry) {
+    const key = refKey(entry);
+    let saved;
+    if (state.savedRefs[key]) {
+      delete state.savedRefs[key];
+      saved = false;
+    } else {
+      state.savedRefs[key] = {
+        title: entry.title || '',
+        url: entry.url || '',
+        savedAt: new Date().toISOString(),
+      };
+      saved = true;
+    }
+    saveStore(LS.refs, state.savedRefs);
+    toast(saved ? 'Saved to your reference list' : 'Removed from saved references', saved ? 'success' : '');
+    return saved;
+  }
+
+  function openReference(entry) {
+    state.filters.refQuery = (entry && entry.title) || '';
+    state.filters.refCategory = 'all';
+    if (location.hash === '#/references') showReferences();
+    else location.hash = '#/references';
+  }
+
   function buildRefsShell() {
     document.getElementById('view-root').innerHTML = `
       <div class="refs-layout">
@@ -2692,15 +3230,57 @@
       state.filters.refCategory = btn.dataset.cat;
       refresh();
     });
+    document.getElementById('refs-main').addEventListener('click', (e) => {
+      const sortBtn = e.target.closest('[data-ref-sort]');
+      if (sortBtn) {
+        state.filters.refSort = sortBtn.dataset.refSort === 'az' ? 'az' : 'curated';
+        renderRefsMain();
+        return;
+      }
+      const saveBtn = e.target.closest('.ref-save');
+      if (saveBtn) {
+        e.preventDefault();
+        const saved = toggleRefSaved({
+          title: saveBtn.dataset.refTitle || '',
+          url: saveBtn.dataset.refUrl || '',
+        });
+        saveBtn.classList.toggle('saved', saved);
+        saveBtn.setAttribute('aria-pressed', String(saved));
+        saveBtn.textContent = saved ? '★' : '☆';
+        saveBtn.title = saved ? 'Remove from saved' : 'Save reference';
+        saveBtn.setAttribute('aria-label', saved ? 'Remove from saved' : 'Save reference');
+        renderRefCats();
+        const main = document.getElementById('refs-main');
+        if (state.filters.refCategory === SAVED_REF_CAT && !saved && main) {
+          const scroll = main.scrollTop;
+          renderRefsMain();
+          main.scrollTop = scroll;
+        }
+        return;
+      }
+      const copyBtn = e.target.closest('.ref-copy');
+      if (copyBtn) {
+        e.preventDefault();
+        copyText(copyBtn.dataset.refCopy || '', 'Reference link copied');
+        const old = copyBtn.textContent;
+        copyBtn.textContent = '✓';
+        setTimeout(() => { if (copyBtn.isConnected) copyBtn.textContent = old; }, 1200);
+      }
+    });
   }
 
   function renderRefCats() {
     const el = document.getElementById('ref-cats');
     if (!el) return;
     const totalAll = state.references.reduce((n, c) => n + c.entries.length, 0);
+    const savedCount = Object.keys(state.savedRefs).length;
     let html = `<button type="button" class="ref-cat-item ${state.filters.refCategory === 'all' ? 'active' : ''}" data-cat="all">
       <span class="c-name">All references</span><span class="c-n">${totalAll}</span>
     </button>`;
+    html += `<button type="button" class="ref-cat-item saved-filter ${state.filters.refCategory === SAVED_REF_CAT ? 'active' : ''}" data-cat="${SAVED_REF_CAT}">
+      <span class="c-name">★ Saved</span><span class="c-n">${savedCount}</span>
+    </button>`;
+    html += `<div class="ref-cat-sep" aria-hidden="true"></div>`;
     html += state.references.map((cat) => {
       const active = state.filters.refCategory === cat.title ? 'active' : '';
       return `<button type="button" class="ref-cat-item ${active}" data-cat="${esc(cat.title)}">
@@ -2715,14 +3295,18 @@
     if (!main) return;
     const q = state.filters.refQuery.trim().toLowerCase();
     const selected = state.filters.refCategory;
+    const sort = state.filters.refSort;
     const totalAll = state.references.reduce((n, c) => n + c.entries.length, 0);
+    const savedCount = Object.keys(state.savedRefs).length;
     const groups = [];
     for (const cat of state.references) {
-      if (selected !== 'all' && cat.title !== selected) continue;
-      const entries = cat.entries.filter((e) => {
+      if (selected !== 'all' && selected !== SAVED_REF_CAT && cat.title !== selected) continue;
+      let entries = cat.entries.filter((e) => {
+        if (selected === SAVED_REF_CAT && !isRefSaved(e)) return false;
         if (!q) return true;
         return [e.title, e.url, e.description].some((field) => String(field).toLowerCase().includes(q));
       });
+      if (sort === 'az') entries = entries.slice().sort((a, b) => String(a.title).localeCompare(String(b.title)));
       if (entries.length) groups.push({ title: cat.title, entries });
     }
     const total = groups.reduce((n, g) => n + g.entries.length, 0);
@@ -2732,26 +3316,57 @@
       <section class="ref-category">
         <h2>${esc(g.title)} <span class="count">${g.entries.length}</span></h2>
         <div class="ref-cards">
-          ${g.entries.map((entry) => `
-            <a class="ref-card" href="${esc(resolveRefUrl(entry.url))}" target="_blank" rel="noopener noreferrer">
-              <span class="rc-title">${esc(entry.title)}</span>
-              ${entry.url && entry.url !== entry.title ? `<span class="rc-url">${esc(entry.url)}</span>` : ''}
-              ${entry.description ? `<span class="rc-desc">${esc(entry.description)}</span>` : ''}
-            </a>`).join('')}
+          ${g.entries.map((entry) => {
+            const saved = isRefSaved(entry);
+            const key = refKey(entry);
+            return `<article class="ref-card">
+              <a class="ref-card-link" href="${esc(resolveRefUrl(entry.url))}" target="_blank" rel="noopener noreferrer">
+                <span class="rc-title">${esc(entry.title)}</span>
+                ${entry.url && entry.url !== entry.title ? `<span class="rc-url">${esc(entry.url)}</span>` : ''}
+                ${entry.description ? `<span class="rc-desc">${esc(entry.description)}</span>` : ''}
+              </a>
+              <div class="ref-card-actions">
+                <button type="button" class="ref-save ${saved ? 'saved' : ''}" data-ref-save="${esc(key)}" data-ref-url="${esc(entry.url || '')}" data-ref-title="${esc(entry.title || '')}" aria-pressed="${saved}" title="${saved ? 'Remove from saved' : 'Save reference'}" aria-label="${saved ? 'Remove from saved' : 'Save reference'}">${saved ? '★' : '☆'}</button>
+                <button type="button" class="ref-copy" data-ref-copy="${esc(resolveRefUrl(entry.url || ''))}" title="Copy link" aria-label="Copy reference link">⧉</button>
+              </div>
+            </article>`;
+          }).join('')}
         </div>
       </section>`).join('');
+    const emptyHtml = selected === SAVED_REF_CAT
+      ? `<div class="empty-state"><strong>No saved references yet</strong><span>Click ☆ on any reference to keep it here for later.</span></div>`
+      : `<div class="empty-state"><strong>No references found</strong><span>Try a different search or category.</span></div>`;
+    const summary = selected === SAVED_REF_CAT
+      ? `${total} saved ${total === 1 ? 'reference' : 'references'}`
+      : `${total} ${total === 1 ? 'entry' : 'entries'} across ${groups.length} ${groups.length === 1 ? 'category' : 'categories'} · ${savedCount} saved`;
     main.innerHTML = `
       <div class="refs-inner">
         <div class="refs-head">
-          <h1>Reference Library</h1>
-          <p>${total} curated ${total === 1 ? 'entry' : 'entries'} across ${groups.length} ${groups.length === 1 ? 'category' : 'categories'} · ${totalAll} total in the collection.</p>
+          <div class="refs-head-row">
+            <div>
+              <h1>Reference Library</h1>
+              <p>${summary}</p>
+            </div>
+            <div class="refs-controls">
+              <div class="refs-sort" role="group" aria-label="Sort references">
+                <button type="button" class="refs-sort-btn ${sort === 'curated' ? 'active' : ''}" data-ref-sort="curated" aria-pressed="${sort === 'curated'}">Curated</button>
+                <button type="button" class="refs-sort-btn ${sort === 'az' ? 'active' : ''}" data-ref-sort="az" aria-pressed="${sort === 'az'}">A–Z</button>
+              </div>
+            </div>
+          </div>
         </div>
-        ${groupsHtml || `<div class="empty-state"><strong>No references found</strong><span>Try a different search or category.</span></div>`}
+        ${groupsHtml || emptyHtml}
       </div>`;
   }
 
   function showReferences() {
     if (state.mounted !== 'references') buildRefsShell();
+    const input = document.getElementById('ref-search');
+    if (input && input.value !== state.filters.refQuery) {
+      input.value = state.filters.refQuery;
+      const clear = document.getElementById('ref-search-clear');
+      if (clear) syncClearButton(input, clear);
+    }
     renderRefCats();
     renderRefsMain();
   }
@@ -2767,12 +3382,14 @@
     const q = String(query || '').trim().toLowerCase();
     const items = [];
     const add = (group, label, sub, icon, run) => items.push({ group, label, sub, icon, run });
+    const labCount = state.labs && Array.isArray(state.labs.labs) ? state.labs.labs.length : (state.meta && state.meta.lab_count) || 0;
     const navItems = [
       ['Projects', '200-project catalogue', '▦', '#/projects'],
       ['Primers', `${state.articles.length} long-form primers & deep dives`, '▤', '#/primers'],
       ['Study dashboard', 'Spaced-repetition overview, heatmap and decks', '◈', '#/study'],
-      ['Rust Labs', '34 ML / AI / networking / GPU labs', '⚗', '#/labs'],
-      ['References', 'Curated Rust & systems links', '§', '#/references'],
+      ['Rust Labs', `${labCount} ML / AI / networking / GPU labs`, '⚗', '#/labs'],
+      ['Learning paths', `${LEARNING_PATHS.length} guided roadmaps across primers, decks & projects`, '➜', '#/paths'],
+      ['References', 'Curated Rust & systems links with bookmarks', '§', '#/references'],
     ];
     for (const [label, sub, icon, hash] of navItems) {
       if (!q || `${label} ${sub}`.toLowerCase().includes(q)) {
@@ -2780,12 +3397,25 @@
       }
     }
     const actions = [
+      ['Download offline bundle', 'Get the whole studio as a static zip', '↓', () => openOfflineModal()],
       ['Toggle light / dark theme', 'Switch the studio color theme', '◐', () => toggleTheme()],
       ['Keyboard shortcuts', 'Open the shortcut sheet', '⌨', () => openHelp()],
       ['Random project', 'Jump to a random catalogue project', '⚄', () => {
         const pool = state.projects;
         const pick = pool[Math.floor(Math.random() * pool.length)];
         if (pick) location.hash = `#/projects/${encodeURIComponent(pick.code)}`;
+      }],
+      ['Random primer', 'Open a random primer or deep dive', '▤', () => {
+        const pool = state.articles;
+        if (!pool.length) return;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        location.hash = `#/primers/${encodeURIComponent(pick.id)}`;
+      }],
+      ['Random reference', 'Search a random reference entry', '§', () => {
+        const pool = [];
+        for (const cat of state.references) for (const entry of cat.entries) pool.push(entry);
+        if (!pool.length) return;
+        openReference(pool[Math.floor(Math.random() * pool.length)]);
       }],
     ];
     for (const [label, sub, icon, run] of actions) {
@@ -2816,6 +3446,17 @@
         add('Study decks', b.label, `${stats.total} cards · ${stats.dueNow} due`, '◈', () => {
           location.hash = `#/study/${encodeURIComponent(b.id)}`;
         });
+      }
+      const refMatches = [];
+      for (const cat of state.references) {
+        for (const entry of cat.entries) {
+          if ([entry.title, entry.url, entry.description, cat.title].some((f) => String(f || '').toLowerCase().includes(q))) {
+            refMatches.push({ cat: cat.title, entry });
+          }
+        }
+      }
+      for (const { cat, entry } of refMatches.slice(0, 5)) {
+        add('References', entry.title, `${cat} · ${entry.url || 'reference'}`, '§', () => openReference(entry));
       }
       const { labs, tracks } = labsData();
       const matchedLabs = labs.filter((lab) =>
@@ -2880,6 +3521,8 @@
     const input = document.getElementById('cmdk-input');
     if (!backdrop || !input) return;
     closeHelp();
+    closeOfflineModal();
+    closeSidebarDrawer();
     state.cmdkOpen = true;
     state.cmdkQuery = '';
     state.cmdkIndex = 0;
@@ -2898,7 +3541,7 @@
     }
     state.cmdkOpen = false;
     backdrop.hidden = true;
-    if (!state.helpOpen) document.body.classList.remove('modal-open');
+    if (!state.helpOpen && !state.offlineOpen) document.body.classList.remove('modal-open');
   }
 
   function runCmdkIndex(index) {
@@ -2912,6 +3555,8 @@
     const backdrop = document.getElementById('help-backdrop');
     if (!backdrop) return;
     closeCommandPalette();
+    closeOfflineModal();
+    closeSidebarDrawer();
     state.helpOpen = true;
     backdrop.hidden = false;
     document.body.classList.add('modal-open');
@@ -2927,7 +3572,81 @@
     }
     state.helpOpen = false;
     backdrop.hidden = true;
-    if (!state.cmdkOpen) document.body.classList.remove('modal-open');
+    if (!state.cmdkOpen && !state.offlineOpen) document.body.classList.remove('modal-open');
+  }
+
+  function refreshOfflineModal() {
+    const manifest = state.manifest;
+    const countsEl = document.getElementById('offline-counts');
+    const filenameEl = document.getElementById('offline-filename');
+    const sizeEl = document.getElementById('offline-size');
+    const metaEl = document.getElementById('offline-meta');
+    const link = document.getElementById('offline-download-link');
+    const stats = globalStudyStats();
+    const refTotal = state.references.reduce((n, c) => n + c.entries.length, 0);
+    const labCount = state.labs && Array.isArray(state.labs.labs) ? state.labs.labs.length : (state.meta && state.meta.lab_count) || 0;
+    const fallbackCounts = {
+      projects: state.projects.length,
+      primers: state.articles.length,
+      decks: state.banks.length,
+      cards: stats.totalCards,
+      references: refTotal,
+      labs: labCount,
+    };
+    const counts = manifest && manifest.counts ? manifest.counts : fallbackCounts;
+    if (countsEl) {
+      countsEl.textContent = `${counts.projects} projects, ${counts.primers} primers, ${counts.decks} decks (${counts.cards} cards), ${counts.references} references and ${counts.labs} labs`;
+    }
+    if (state.offlineCopy) {
+      if (link) link.hidden = true;
+      if (filenameEl) filenameEl.textContent = 'offline bundle';
+      if (sizeEl) sizeEl.textContent = '';
+      if (metaEl) metaEl.textContent = 'You are viewing the offline copy — no download needed.';
+      return;
+    }
+    if (link) link.hidden = false;
+    if (filenameEl) filenameEl.textContent = (manifest && manifest.filename) || 'rust-practice-studio.zip';
+    if (link) link.setAttribute('href', `download/${(manifest && manifest.filename) || 'rust-practice-studio.zip'}`);
+    if (sizeEl) {
+      sizeEl.textContent = manifest && manifest.size_mb
+        ? `· ${manifest.size_mb} MB`
+        : '';
+    }
+    if (metaEl) {
+      let built = '';
+      if (manifest && manifest.generated_at) {
+        const d = new Date(manifest.generated_at);
+        if (!Number.isNaN(d.getTime())) {
+          built = `Built ${d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`;
+        }
+      }
+      metaEl.textContent = built ? `${built} · static bundle` : 'Static HTML + WASM bundle';
+    }
+  }
+
+  function openOfflineModal() {
+    const backdrop = document.getElementById('offline-backdrop');
+    if (!backdrop) return;
+    closeCommandPalette();
+    closeHelp();
+    closeSidebarDrawer();
+    state.offlineOpen = true;
+    refreshOfflineModal();
+    backdrop.hidden = false;
+    document.body.classList.add('modal-open');
+    const link = document.getElementById('offline-download-link');
+    if (link) link.focus();
+  }
+
+  function closeOfflineModal() {
+    const backdrop = document.getElementById('offline-backdrop');
+    if (!backdrop || backdrop.hidden) {
+      state.offlineOpen = false;
+      return;
+    }
+    state.offlineOpen = false;
+    backdrop.hidden = true;
+    if (!state.cmdkOpen && !state.helpOpen) document.body.classList.remove('modal-open');
   }
 
   function initOverlays() {
@@ -2935,12 +3654,57 @@
     const cmdkInput = document.getElementById('cmdk-input');
     const cmdkResults = document.getElementById('cmdk-results');
     const helpBackdrop = document.getElementById('help-backdrop');
+    const offlineBackdrop = document.getElementById('offline-backdrop');
     const btnCmdk = document.getElementById('btn-cmdk');
     const btnHelp = document.getElementById('btn-help');
     const btnTheme = document.getElementById('btn-theme');
+    const btnDownload = document.getElementById('btn-download');
     if (btnCmdk) btnCmdk.addEventListener('click', openCommandPalette);
     if (btnHelp) btnHelp.addEventListener('click', openHelp);
     if (btnTheme) btnTheme.addEventListener('click', toggleTheme);
+    if (btnDownload) btnDownload.addEventListener('click', openOfflineModal);
+    const btnMenu = document.getElementById('btn-menu');
+    const sidebarScrim = document.getElementById('sidebar-scrim');
+    const skipLink = document.getElementById('skip-link');
+    const viewRoot = document.getElementById('view-root');
+    if (btnMenu) btnMenu.addEventListener('click', () => setSidebarDrawer(!state.sidebarDrawerOpen));
+    if (sidebarScrim) sidebarScrim.addEventListener('click', () => setSidebarDrawer(false));
+    if (skipLink && viewRoot) {
+      skipLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeSidebarDrawer();
+        viewRoot.focus({ preventScroll: true });
+        viewRoot.scrollIntoView({ block: 'start' });
+      });
+    }
+    if (viewRoot) {
+      viewRoot.addEventListener('click', (e) => {
+        if (!state.sidebarDrawerOpen) return;
+        if (!e.target.closest('.sidebar')) return;
+        const control = e.target.closest('button, a');
+        if (!control) return;
+        if (control.matches('[data-tier], .search-clear, .tier-pill, .refs-sort-btn')) return;
+        closeSidebarDrawer();
+      }, true);
+    }
+    window.addEventListener('resize', () => {
+      updateMobileTopbarHeight();
+      if (window.innerWidth > 720 && state.sidebarDrawerOpen) setSidebarDrawer(false);
+    });
+    updateMobileTopbarHeight();
+    const offlineClose = document.getElementById('btn-offline-close');
+    const offlineDone = document.getElementById('btn-offline-done');
+    const offlineCopy = document.getElementById('btn-offline-copy');
+    if (offlineClose) offlineClose.addEventListener('click', closeOfflineModal);
+    if (offlineDone) offlineDone.addEventListener('click', closeOfflineModal);
+    if (offlineCopy) {
+      offlineCopy.addEventListener('click', () => {
+        copyText('unzip rust-practice-studio.zip\ncd rust-practice-studio\n./serve.sh', 'Offline commands copied');
+      });
+    }
+    if (offlineBackdrop) offlineBackdrop.addEventListener('click', (e) => {
+      if (e.target === offlineBackdrop) closeOfflineModal();
+    });
     const helpClose = document.getElementById('btn-help-close');
     const helpDone = document.getElementById('btn-help-done');
     if (helpClose) helpClose.addEventListener('click', closeHelp);
@@ -3014,15 +3778,23 @@
         closeCommandPalette();
         return;
       }
+      if (state.offlineOpen) {
+        closeOfflineModal();
+        return;
+      }
       if (state.helpOpen) {
         closeHelp();
+        return;
+      }
+      if (state.sidebarDrawerOpen) {
+        closeSidebarDrawer();
         return;
       }
       closeMoreMenu();
       if (state.briefOpen) setBriefOpen(false);
     }
     if (isTypingTarget(e.target)) return;
-    if (state.cmdkOpen || state.helpOpen) return;
+    if (state.cmdkOpen || state.helpOpen || state.offlineOpen) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 
     if (e.key === '?') {
@@ -3030,9 +3802,16 @@
       openHelp();
       return;
     }
-    // "g" prefix navigation: g p, g r, g s, g l, g f
+    // "g" prefix navigation: g p, g r, g s, g l, g f, g t, g d
     if (state.goPrefix === 'g') {
-      const map = { p: '#/projects', r: '#/primers', s: '#/study', l: '#/labs', f: '#/references' };
+      if (e.key === 'd') {
+        e.preventDefault();
+        state.goPrefix = null;
+        if (state.goTimer) { clearTimeout(state.goTimer); state.goTimer = null; }
+        openOfflineModal();
+        return;
+      }
+      const map = { p: '#/projects', r: '#/primers', s: '#/study', l: '#/labs', f: '#/references', t: '#/paths' };
       if (map[e.key]) {
         e.preventDefault();
         state.goPrefix = null;
@@ -3066,7 +3845,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (state.view !== 'study') return;
-    if (state.cmdkOpen || state.helpOpen) return;
+    if (state.cmdkOpen || state.helpOpen || state.offlineOpen) return;
     if (isTypingTarget(e.target)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const bank = currentBank();
@@ -3118,6 +3897,13 @@
       } catch (err) {
         console.warn('labs unavailable', err);
       }
+      try {
+        const manifestRes = await fetch('download/manifest.json');
+        if (manifestRes.ok) state.manifest = await manifestRes.json();
+      } catch (_err) {
+        state.manifest = null;
+      }
+      state.offlineCopy = !!(state.manifest && state.manifest.offline_copy);
 
       state.meta = meta;
       state.projects = projects.projects || [];

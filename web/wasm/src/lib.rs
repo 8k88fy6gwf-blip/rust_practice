@@ -1,7 +1,7 @@
 //! WebAssembly core for the rust_practice web studio.
 //!
 //! Embeds the same 200-project catalogue, templates, tests, reference solutions,
-//! 31 primers/articles, 11 study banks, the `ml-labs` dataset, and the reference
+//! 39 primers/articles, 19 study banks, the `ml-labs` dataset, and the reference
 //! list that power the studio and `tools/quiz_cli`. The browser calls [`api_call`]
 //! with a UTF-8 JSON request and reads back a UTF-8 JSON response from linear memory.
 
@@ -30,6 +30,12 @@ const STUDY_ML_LLM_MD: &str = include_str!("../../../study/STUDY_ML_LLM.md");
 const STUDY_DEEPSEEK_MD: &str = include_str!("../../../study/STUDY_DEEPSEEK.md");
 const STUDY_AI_CRASH_MD: &str = include_str!("../../../study/AI_CRASH.md");
 const STUDY_NETWORKING_MD: &str = include_str!("../../../study/NETWORKING.md");
+const STUDY_COMPILERS_MD: &str = include_str!("../../../study/COMPILERS.md");
+const STUDY_OS_MD: &str = include_str!("../../../study/OPERATING_SYSTEMS.md");
+const STUDY_DISTRIBUTED_MD: &str = include_str!("../../../study/DISTRIBUTED_SYSTEMS.md");
+const STUDY_DATABASES_MD: &str = include_str!("../../../study/DATABASES.md");
+const STUDY_SECURITY_MD: &str = include_str!("../../../study/CRYPTOGRAPHY_SECURITY.md");
+const STUDY_TESTING_MD: &str = include_str!("../../../study/TESTING_VERIFICATION.md");
 const LABS_JSON: &str = include_str!("../../../ml-labs/labs.json");
 const LABS_CRASH_JSON: &str = include_str!("../../../labs/labs.json");
 
@@ -160,6 +166,12 @@ const ARTICLE_CATEGORIES: &[&str] = &[
     "deepseek",
     "ai",
     "networking",
+    "compilers",
+    "os",
+    "distributed",
+    "databases",
+    "security",
+    "testing",
     "primers",
     "leetcode",
     "puzzles",
@@ -445,6 +457,54 @@ pub fn articles() -> &'static [Article] {
                 tags: &["networking", "tcp", "ip", "http", "dns", "quic", "congestion-control", "systems"],
                 content: include_str!("../../../catalogue/primers/22_networking_crash_course.md"),
             },
+            Article {
+                id: "primer-compilers",
+                category: "compilers",
+                title: "Compilers, Interpreters & Virtual Machines: From Source to Semantics",
+                subtitle: "Lexing, Pratt parsing, type checking, IR/SSA, bytecode VMs, closures, GC, JITs and WebAssembly",
+                tags: &["compilers", "parsers", "type-checking", "ssa", "bytecode", "jit", "wasm", "programming-languages"],
+                content: include_str!("../../../catalogue/primers/23_compilers_interpreters_vms.md"),
+            },
+            Article {
+                id: "primer-os",
+                category: "os",
+                title: "Operating Systems Internals: Processes, Virtual Memory, Filesystems & Isolation",
+                subtitle: "Syscalls, page tables, scheduling, futexes, IPC, VFS, interrupts, containers, eBPF and Rust kernels",
+                tags: &["os", "kernel", "syscalls", "virtual-memory", "scheduling", "filesystems", "containers", "ebpf"],
+                content: include_str!("../../../catalogue/primers/24_operating_systems_internals.md"),
+            },
+            Article {
+                id: "primer-distributed",
+                category: "distributed",
+                title: "Distributed Systems: Replication, Consensus, Consistency & Failure",
+                subtitle: "RPC semantics, linearizability, quorums, Raft/Paxos, clocks, sagas, CRDTs, sharding and fault testing",
+                tags: &["distributed", "consensus", "raft", "paxos", "replication", "crdt", "linearizability", "fault-tolerance"],
+                content: include_str!("../../../catalogue/primers/25_distributed_systems_consensus.md"),
+            },
+            Article {
+                id: "primer-databases",
+                category: "databases",
+                title: "Database Internals: Storage Engines, Indexes, Transactions & Query Planning",
+                subtitle: "Pages, buffer pools, B+ trees, LSM trees, WAL/ARIES, MVCC, isolation levels, joins and columnar engines",
+                tags: &["databases", "storage-engines", "b-tree", "lsm-tree", "mvcc", "transactions", "query-planner", "sql"],
+                content: include_str!("../../../catalogue/primers/26_database_internals.md"),
+            },
+            Article {
+                id: "primer-security",
+                category: "security",
+                title: "Cryptography & Security: Building Blocks, Protocols & Real-World Defenses",
+                subtitle: "Threat modeling, AEAD, hashes/KDFs, X25519/Ed25519, TLS 1.3, PKI, constant-time code and supply-chain safety",
+                tags: &["security", "cryptography", "aead", "tls", "pki", "appsec", "supply-chain", "rust"],
+                content: include_str!("../../../catalogue/primers/27_cryptography_security.md"),
+            },
+            Article {
+                id: "primer-testing",
+                category: "testing",
+                title: "Testing, Fuzzing & Verification: Engineering Confidence in Correct Software",
+                subtitle: "Property-based tests, snapshots, coverage-guided fuzzing, loom, deterministic simulation, mutation and formal methods",
+                tags: &["testing", "fuzzing", "property-based", "verification", "tla-plus", "kani", "loom", "ci"],
+                content: include_str!("../../../catalogue/primers/28_testing_and_verification.md"),
+            },
         ]
     })
 }
@@ -607,6 +667,42 @@ fn study_banks() -> Vec<StudyBank> {
             label: "Networking Crash Course",
             description: "Layering, encodings, checksums, IPv4/UDP/TCP, routing, ARQ, congestion control, HTTP/2, DNS, QUIC and BBR",
             cards: parse_questions(STUDY_NETWORKING_MD, "networking-questions"),
+        },
+        StudyBank {
+            id: "compilers",
+            label: "Compilers, Interpreters & VMs",
+            description: "Lexing, parsing, type checking, IR/SSA, bytecode VMs, closures, GC, JIT and WebAssembly",
+            cards: parse_questions(STUDY_COMPILERS_MD, "compilers-questions"),
+        },
+        StudyBank {
+            id: "os",
+            label: "Operating Systems Internals",
+            description: "Processes, syscalls, virtual memory, scheduling, futexes, VFS, interrupts, containers and eBPF",
+            cards: parse_questions(STUDY_OS_MD, "os-questions"),
+        },
+        StudyBank {
+            id: "distributed",
+            label: "Distributed Systems",
+            description: "Failure models, consistency, replication, Raft/Paxos, clocks, transactions, CRDTs and fault testing",
+            cards: parse_questions(STUDY_DISTRIBUTED_MD, "distributed-questions"),
+        },
+        StudyBank {
+            id: "databases",
+            label: "Database Internals",
+            description: "Pages, buffer pools, B+ trees, LSM trees, WAL/ARIES, MVCC, isolation, query execution and planning",
+            cards: parse_questions(STUDY_DATABASES_MD, "databases-questions"),
+        },
+        StudyBank {
+            id: "security",
+            label: "Cryptography & Security",
+            description: "Threat modeling, AEAD, hashes/KDFs, TLS/PKI, constant-time code, web security and supply chain",
+            cards: parse_questions(STUDY_SECURITY_MD, "security-questions"),
+        },
+        StudyBank {
+            id: "testing",
+            label: "Testing & Verification",
+            description: "Test design, property tests, fuzzing, loom, deterministic simulation, mutation testing and formal methods",
+            cards: parse_questions(STUDY_TESTING_MD, "testing-questions"),
         },
         StudyBank {
             id: "catalogue",
@@ -981,7 +1077,7 @@ mod tests {
     #[test]
     fn articles_cards_and_references_are_embedded() {
         let articles = call(json!({"action":"articles"}));
-        assert_eq!(articles["articles"].as_array().unwrap().len(), 33);
+        assert_eq!(articles["articles"].as_array().unwrap().len(), 39);
         let foundations = articles["articles"]
             .as_array()
             .unwrap()
@@ -989,7 +1085,20 @@ mod tests {
             .filter(|a| a["category"] == "foundations")
             .count();
         assert_eq!(foundations, 8);
-        for cat in ["low-level", "gpu", "ml", "deepseek", "ai", "networking"] {
+        for cat in [
+            "low-level",
+            "gpu",
+            "ml",
+            "deepseek",
+            "ai",
+            "networking",
+            "compilers",
+            "os",
+            "distributed",
+            "databases",
+            "security",
+            "testing",
+        ] {
             assert!(
                 articles["articles"]
                     .as_array()
@@ -1006,17 +1115,30 @@ mod tests {
         }
         let cards = call(json!({"action":"cards"}));
         let banks = cards["banks"].as_array().unwrap();
-        assert_eq!(banks.len(), 13);
+        assert_eq!(banks.len(), 19);
         assert!(banks
             .iter()
             .all(|b| !b["cards"].as_array().unwrap().is_empty()));
         assert!(banks.iter().any(|b| b["id"] == "foundations"));
         assert!(banks.iter().any(|b| b["id"] == "concurrency"));
-        for id in ["low-level", "gpu", "ml-llm", "deepseek", "ai-crash", "networking"] {
+        for id in [
+            "low-level",
+            "gpu",
+            "ml-llm",
+            "deepseek",
+            "ai-crash",
+            "networking",
+            "compilers",
+            "os",
+            "distributed",
+            "databases",
+            "security",
+            "testing",
+        ] {
             assert!(banks.iter().any(|b| b["id"] == id), "missing bank {id}");
         }
         let meta = call(json!({"action":"meta"}));
-        assert_eq!(meta["article_count"], 33);
+        assert_eq!(meta["article_count"], 39);
         assert_eq!(meta["lab_count"], 34);
         let total_cards: usize = meta["study_banks"]
             .as_array()
@@ -1024,7 +1146,7 @@ mod tests {
             .iter()
             .map(|b| b["count"].as_u64().unwrap() as usize)
             .sum();
-        assert_eq!(total_cards, 600);
+        assert_eq!(total_cards, 720);
         let labs = call(json!({"action":"labs"}));
         assert_eq!(labs["labs"].as_array().unwrap().len(), 34);
         assert_eq!(labs["tracks"].as_array().unwrap().len(), 6);
@@ -1045,7 +1167,7 @@ mod tests {
             .iter()
             .map(|c| c["entries"].as_array().unwrap().len())
             .sum();
-        assert!(total >= 180, "only {total} references");
+        assert!(total >= 440, "only {total} references");
     }
 
     #[test]

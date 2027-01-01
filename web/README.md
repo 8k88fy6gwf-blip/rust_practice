@@ -1,25 +1,35 @@
 # rust_practice Web Studio
 
 A browser front end for the latest `rust_practice` study workspace (the 200-project
-Master Catalogue, 33 primers/deep dives, 600 study cards across 13 spaced-repetition
-decks, 34 hands-on labs, and 191 references), compiled into a Rust WebAssembly core
-with a solution editor and live hidden-test runner.
+Master Catalogue, 39 primers/deep dives, 720 study cards across 19 spaced-repetition
+decks, 34 hands-on labs, 6 learning paths, and 440 references across 18 categories),
+compiled into a Rust WebAssembly core with a solution editor and live hidden-test
+runner.
 
-Highlights: command palette (`Ctrl/⌘+K`), light/dark themes, SM-2 study scheduling
-with due/weak/new/cram modes, a review heatmap and card browser, reading progress and
-text-size controls in the primer reader, and a dedicated Rust Labs view covering
-low-level systems, GPU kernels, frontier ML/LLM, DeepSeek architectures, the 9-stage
-AI & LLM and networking crash-course ladders, and Candle and Burn.
+Highlights: command palette (`Ctrl/⌘+K`), dark-first light/dark themes, SM-2 study
+scheduling with due/weak/new/cram modes, a review heatmap and card browser, a home
+dashboard with Today's plan, daily goal ring and streaks, progress bars, a Learning
+Paths view (`#/paths`), reference bookmarks/saved filter/sort/copy-link, reading
+progress and text-size controls in the primer reader, and a dedicated Rust Labs view
+covering low-level systems, GPU kernels, frontier ML/LLM, DeepSeek architectures, the
+9-stage AI & LLM and networking crash-course ladders, and Candle and Burn. A
+"Download offline copy" action packages the whole studio as a static zip.
+
+Offline bundle: `./web/build.sh` also writes
+`web/dist/download/rust-practice-studio.zip` (site + compiled WASM + `serve.sh`,
+`serve.py`, `README.txt`) and `web/dist/download/manifest.json` (counts, size, build
+time), which powers the in-app download modal.
 
 ## Layout
 
 - `wasm/` — `rust_practice_web` Rust crate compiled to `wasm32-unknown-unknown`.
   `build.rs` embeds all 200 starter templates, hidden test files, and reference
-  solutions; the crate also embeds `catalogue/projects-data.json`, the 31
-  primers/docs, the 13 Q&A/flashcard banks, `ml-labs/labs.json` and
+  solutions; the crate also embeds `catalogue/projects-data.json`, the 39
+  primers/docs, the 19 Q&A/flashcard banks, `ml-labs/labs.json` and
   `labs/labs.json`, and `RUST_REFERENCES.md`.
 - `site/` — static HTML/CSS/JS front end (CodeMirror Rust editor, Markdown reader,
-  spaced-repetition trainer, Rust Labs browser, reference library).
+  spaced-repetition trainer, Learning Paths, Rust Labs browser, reference library,
+  offline download modal).
 - `ml-labs/` — standalone Rust ML lab crates (`core-labs` runs offline with 45 tests;
   `candle-lab` and `burn-lab` fetch crates from crates.io).
 - `labs/` — the 9-stage AI/LLM (`llm-ai-crash`, 35 tests) and networking
@@ -34,8 +44,9 @@ rustup target add wasm32-unknown-unknown
 python3 -m http.server 8080 --directory web/dist
 ```
 
-The build runs the crate's native tests, builds the release WASM module, and copies
-the site + `rust_practice_web.wasm` into `web/dist/`.
+The build runs the crate's native tests, builds the release WASM module, copies the
+site + `rust_practice_web.wasm` into `web/dist/`, and packages the offline zip plus
+`manifest.json` under `web/dist/download/`.
 
 ## How the editor runs Rust tests
 
@@ -49,8 +60,9 @@ release mode with tests enabled. Nothing is sent anywhere until you press
 project marks it solved.
 
 Drafts, solved progress, study scheduling (SM-2 ease/interval/due records),
-review history, theme/reader preferences, and read state live in `localStorage`
-under `rp_web_*` keys. Legacy string study ratings are migrated automatically.
+review history, theme/reader preferences, read state, and saved references live in
+`localStorage` under `rp_web_*` keys. Legacy string study ratings are migrated
+automatically.
 
 ## Deployment
 
