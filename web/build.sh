@@ -20,10 +20,53 @@ if [[ ! -f "$WASM_FILE" ]]; then
   exit 1
 fi
 
+# Append content-hash query strings to local JS/CSS assets and the WASM fetch
+# URL, so browsers never mix a cached old WASM (and its content counts) with
+# a freshly deployed page.
+cache_bust() {
+  python3 - "$1" <<'PY'
+import hashlib
+import pathlib
+import re
+import sys
+
+root = pathlib.Path(sys.argv[1])
+
+def short_hash(path: pathlib.Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+app_path = root / "app.js"
+wasm_path = root / "rust_practice_web.wasm"
+if app_path.exists() and wasm_path.exists():
+    wasm_url = f"rust_practice_web.wasm?v={short_hash(wasm_path)}"
+    src = app_path.read_text(encoding="utf-8")
+    src = src.replace("'rust_practice_web.wasm'", f"'{wasm_url}'")
+    app_path.write_text(src, encoding="utf-8")
+
+index_path = root / "index.html"
+html = index_path.read_text(encoding="utf-8")
+
+def bust(match: re.Match) -> str:
+    attr, rel = match.group("attr"), match.group("path")
+    target = root / rel
+    if not target.is_file():
+        return match.group(0)
+    return f'{attr}="{rel}?v={short_hash(target)}"'
+
+html = re.sub(
+    r'(?P<attr>src|href)="(?P<path>(?:vendor/)?[^"?#]+\.(?:js|css))"',
+    bust,
+    html,
+)
+index_path.write_text(html, encoding="utf-8")
+PY
+}
+
 rm -rf "$DIST"
 mkdir -p "$DIST"
 cp -R "$WEB/site/." "$DIST/"
 cp "$WASM_FILE" "$DIST/rust_practice_web.wasm"
+cache_bust "$DIST"
 
 cat > "$DIST/.nojekyll" <<'EOF'
 EOF
@@ -35,6 +78,7 @@ BUNDLE_DIR="$STAGE/rust-practice-studio"
 mkdir -p "$BUNDLE_DIR"
 cp -R "$WEB/site/." "$BUNDLE_DIR/"
 cp "$WASM_FILE" "$BUNDLE_DIR/rust_practice_web.wasm"
+cache_bust "$BUNDLE_DIR"
 
 cat > "$BUNDLE_DIR/serve.sh" <<'EOF'
 #!/usr/bin/env bash
