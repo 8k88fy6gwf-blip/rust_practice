@@ -1,6 +1,6 @@
-# 200-Project Master Catalogue — Progress Tracker
+# 300-Project Master Catalogue — Progress Tracker
 
-Track your progress across all **200 projects** (9 tiers) and across the 8 specialized learning tracks. Pair this checklist with `./catalogue/project_grader/pgrade dashboard` for automated test status.
+Track your progress across all **300 projects** (9 tiers) and across the 8 specialized learning tracks. Pair this checklist with `./catalogue/project_grader/pgrade dashboard` for automated test status.
 
 Status legend: `[ ]` Not started · `[~]` Core graded / in progress · `[x]` Complete with stretch & verification
 
@@ -310,3 +310,43 @@ Back to [Master Catalogue Hub](README.md).
 | [ ] | `ALG-98` | [LRU-K, CLOCK & ARC Cache Replacement](tiers/tier_algorithms_hof.md#alg-98-lru-k-clock-arc-cache-replacement) | `std only` | `alg_98_lru_k_clock_arc_cache_replacement` |
 | [ ] | `ALG-99` | [LQR & Model Predictive Control](tiers/tier_algorithms_hof.md#alg-99-lqr-model-predictive-control) | `std only` | `alg_99_lqr_model_predictive_control` |
 | [ ] | `ALG-100` | [Job-Shop Scheduling with Branch-and-Bound](tiers/tier_algorithms_hof.md#alg-100-job-shop-scheduling-with-branch-and-bound) | `std only` | `alg_100_job_shop_scheduling_branch_bound` |
+| [ ] | `ALG-101` | [Tarjan SCC, Bridges & Articulation Points](tiers/tier_algorithms_hof.md#alg-101-tarjan-scc-bridges-articulation-points) | `std only` | `alg_101_tarjan_scc_bridges_articulation_points` |
+| [ ] | `ALG-102` | [Disjoint-Set Union, Kruskal & Prim MSTs](tiers/tier_algorithms_hof.md#alg-102-disjoint-set-union-kruskal-prim-msts) | `std only` | `alg_102_kruskal_prim_mst_dsu` |
+| [ ] | `ALG-103` | [Bellman-Ford & Floyd-Warshall Negative Cycles](tiers/tier_algorithms_hof.md#alg-103-bellman-ford-floyd-warshall-negative-cycles) | `std only` | `alg_103_bellman_ford_floyd_warshall_negative_cycles` |
+| [ ] | `ALG-104` | [2-SAT via Implication Graph & SCCs](tiers/tier_algorithms_hof.md#alg-104-2-sat-via-implication-graph-sccs) | `std only` | `alg_104_two_sat_implication_graph_scc` |
+| [ ] | `ALG-105` | [KMP, Z-Algorithm & Rabin-Karp Search](tiers/tier_algorithms_hof.md#alg-105-kmp-z-algorithm-rabin-karp-search) | `std only` | `alg_105_kmp_z_rabin_karp_string_search` |
+| [ ] | `ALG-106` | [B+ Tree Page Index & Range Scans](tiers/tier_algorithms_hof.md#alg-106-b-tree-page-index-range-scans) | `std only` | `alg_106_b_plus_tree_page_index` |
+| [ ] | `ALG-107` | [LSM-Tree Engine with WAL & Compaction](tiers/tier_algorithms_hof.md#alg-107-lsm-tree-engine-with-wal-compaction) | `std only` | `alg_107_lsm_tree_engine_wal_compaction` |
+| [ ] | `ALG-108` | [ARIES Write-Ahead-Log Crash Recovery](tiers/tier_algorithms_hof.md#alg-108-aries-write-ahead-log-crash-recovery) | `std only` | `alg_108_aries_wal_recovery` |
+| [ ] | `ALG-109` | [MVCC Snapshot Isolation & Serializability](tiers/tier_algorithms_hof.md#alg-109-mvcc-snapshot-isolation-serializability) | `std only` | `alg_109_mvcc_serializable_transactions` |
+| [ ] | `ALG-110` | [State-Based CRDTs: Counters, LWW & OR-Set](tiers/tier_algorithms_hof.md#alg-110-state-based-crdts-counters-lww-or-set) | `std only` | `alg_110_crdts_counters_lww_orset` |
+| [ ] | `ALG-111` | [Vector Clocks & Causal Broadcast](tiers/tier_algorithms_hof.md#alg-111-vector-clocks-causal-broadcast) | `std only` | `alg_111_vector_clocks_causal_broadcast` |
+| [ ] | `ALG-112` | [Chandy-Lamport Distributed Snapshot](tiers/tier_algorithms_hof.md#alg-112-chandy-lamport-distributed-snapshot) | `std only` | `alg_112_chandy_lamport_distributed_snapshot` |
+| [ ] | `ALG-113` | [Two-Phase Commit & Saga Coordinator](tiers/tier_algorithms_hof.md#alg-113-two-phase-commit-saga-coordinator) | `std only` | `alg_113_two_phase_commit_saga_coordinator` |
+| [ ] | `ALG-114` | [RV32I RISC-V Instruction-Set Emulator](tiers/tier_algorithms_hof.md#alg-114-rv32i-risc-v-instruction-set-emulator) | `std only` | `alg_114_riscv_rv32i_emulator` |
+| [ ] | `ALG-115` | [ELF64 Parser & Static Relocation Linker](tiers/tier_algorithms_hof.md#alg-115-elf64-parser-static-relocation-linker) | `std only` | `alg_115_elf64_parser_relocation_linker` |
+| [ ] | `ALG-116` | [Set-Associative Cache Hierarchy Simulator](tiers/tier_algorithms_hof.md#alg-116-set-associative-cache-hierarchy-simulator) | `std only` | `alg_116_cache_hierarchy_simulator` |
+| [ ] | `ALG-117` | [Bimodal & Gshare Branch Predictor Simulator](tiers/tier_algorithms_hof.md#alg-117-bimodal-gshare-branch-predictor-simulator) | `std only` | `alg_117_branch_predictor_simulator` |
+| [ ] | `ALG-118` | [Thompson NFA Regular Expression Engine](tiers/tier_algorithms_hof.md#alg-118-thompson-nfa-regular-expression-engine) | `std only` | `alg_118_thompson_nfa_regex_engine` |
+| [ ] | `ALG-119` | [Salsa-Style Incremental Query Engine](tiers/tier_algorithms_hof.md#alg-119-salsa-style-incremental-query-engine) | `std only` | `alg_119_salsa_incremental_query_engine` |
+| [ ] | `ALG-120` | [TSO Memory-Model Litmus Simulator](tiers/tier_algorithms_hof.md#alg-120-tso-memory-model-litmus-simulator) | `std only` | `alg_120_tso_memory_model_litmus_simulator` |
+| [ ] | `ALG-121` | [Bloom & Cuckoo Filters](tiers/tier_algorithms_hof.md#alg-121-bloom-cuckoo-filters) | `std only` | `alg_121_bloom_cuckoo_filter` |
+| [ ] | `ALG-122` | [HPACK Header Compression (RFC 7541)](tiers/tier_algorithms_hof.md#alg-122-hpack-header-compression-rfc-7541) | `std only` | `alg_122_hpack_header_compression` |
+| [ ] | `ALG-123` | [Token Bucket Policing & WFQ Scheduler](tiers/tier_algorithms_hof.md#alg-123-token-bucket-policing-wfq-scheduler) | `std only` | `alg_123_token_bucket_wfq_scheduler` |
+| [ ] | `ALG-124` | [TLS 1.3 Key Schedule over HKDF-SHA256](tiers/tier_algorithms_hof.md#alg-124-tls-13-key-schedule-over-hkdf-sha256) | `std only` | `alg_124_tls13_key_schedule_hkdf` |
+| [ ] | `ALG-125` | [Shamir Secret Sharing & Feldman VSS](tiers/tier_algorithms_hof.md#alg-125-shamir-secret-sharing-feldman-vss) | `std only` | `alg_125_shamir_secret_sharing_feldman_vss` |
+| [ ] | `ALG-126` | [KD-Tree & Ball-Tree Nearest Neighbors](tiers/tier_algorithms_hof.md#alg-126-kd-tree-ball-tree-nearest-neighbors) | `std only` | `alg_126_kd_tree_ball_tree_nearest_neighbor` |
+| [ ] | `ALG-127` | [Sobol Quasi-Monte Carlo & Variance Reduction](tiers/tier_algorithms_hof.md#alg-127-sobol-quasi-monte-carlo-variance-reduction) | `std only` | `alg_127_sobol_quasi_monte_carlo_variance_reduction` |
+| [ ] | `ALG-128` | [Crank-Nicolson Heat Equation Solver](tiers/tier_algorithms_hof.md#alg-128-crank-nicolson-heat-equation-solver) | `std only` | `alg_128_crank_nicolson_heat_equation` |
+| [ ] | `ALG-129` | [Exact Rationals & Symbolic Differentiation](tiers/tier_algorithms_hof.md#alg-129-exact-rationals-symbolic-differentiation) | `std only` | `alg_129_exact_rational_symbolic_differentiation` |
+| [ ] | `ALG-130` | [SMILES Parser & Morgan Fingerprints](tiers/tier_algorithms_hof.md#alg-130-smiles-parser-morgan-fingerprints) | `std only` | `alg_130_smiles_parser_morgan_fingerprints` |
+| [ ] | `ALG-131` | [Fitch Parsimony & Bootstrap Phylogenetics](tiers/tier_algorithms_hof.md#alg-131-fitch-parsimony-bootstrap-phylogenetics) | `std only` | `alg_131_fitch_parsimony_bootstrap_phylogenetics` |
+| [ ] | `ALG-132` | [Price-Time Limit Order Book Matching Engine](tiers/tier_algorithms_hof.md#alg-132-price-time-limit-order-book-matching-engine) | `std only` | `alg_132_limit_order_book_matching_engine` |
+| [ ] | `ALG-133` | [Monte Carlo Options with Antithetic & Control Variates](tiers/tier_algorithms_hof.md#alg-133-monte-carlo-options-with-antithetic-control-variates) | `std only` | `alg_133_monte_carlo_options_antithetic_control_variates` |
+| [ ] | `ALG-134` | [CART Decision Trees & Random Forests](tiers/tier_algorithms_hof.md#alg-134-cart-decision-trees-random-forests) | `std only` | `alg_134_cart_decision_tree_random_forest` |
+| [ ] | `ALG-135` | [Logistic/Softmax Regression & Classification Metrics](tiers/tier_algorithms_hof.md#alg-135-logisticsoftmax-regression-classification-metrics) | `std only` | `alg_135_softmax_logistic_regression_metrics` |
+| [ ] | `ALG-136` | [PCA & Whitening via Jacobi Eigendecomposition](tiers/tier_algorithms_hof.md#alg-136-pca-whitening-via-jacobi-eigendecomposition) | `std only` | `alg_136_pca_whitening_eigendecomposition` |
+| [ ] | `ALG-137` | [Value Iteration, Q-Learning & SARSA](tiers/tier_algorithms_hof.md#alg-137-value-iteration-q-learning-sarsa) | `std only` | `alg_137_q_learning_sarsa_value_iteration` |
+| [ ] | `ALG-138` | [Gaussian Mixture Models with Expectation-Maximization](tiers/tier_algorithms_hof.md#alg-138-gaussian-mixture-models-with-expectation-maximization) | `std only` | `alg_138_gaussian_mixture_em` |
+| [ ] | `ALG-139` | [Held-Karp TSP & 2-Opt Local Search](tiers/tier_algorithms_hof.md#alg-139-held-karp-tsp-2-opt-local-search) | `std only` | `alg_139_held_karp_tsp_two_opt` |
+| [ ] | `ALG-140` | [Sweep-Line Segment Intersection Reporting](tiers/tier_algorithms_hof.md#alg-140-sweep-line-segment-intersection-reporting) | `std only` | `alg_140_sweep_line_segment_intersections` |

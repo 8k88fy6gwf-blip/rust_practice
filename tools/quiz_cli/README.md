@@ -16,7 +16,7 @@ Generated from the real ratatui widget tree via `cargo run --example screenshots
 |---|---|---|
 | ![References library](screenshots/references.svg) | ![Reference detail](screenshots/reference_detail.svg) | ![Help overlay](screenshots/help.svg) |
 
-| 260-Project Catalogue | Project spec & progressive hints | Articles & Primers Reader |
+| 300-Project Catalogue | Project spec & progressive hints | Articles & Primers Reader |
 |---|---|---|
 | ![Projects Catalogue](screenshots/projects.svg) | ![Project detail](screenshots/project_detail.svg) | ![Primers Reader](screenshots/primer_reader.svg) |
 
@@ -50,11 +50,11 @@ cargo run -- --source questions --count 10 --plain
 - **Session report export:** `--export FILE` and summary key `e` write a Markdown report (scores, rating breakdown, accuracy by source, team results, missed/bookmarked cards) to share with a group.
 - **Summary analytics:** color-coded score, team results, self-assessment bar chart, accuracy by source, missed/bookmarked lists.
 - **Timer & status messages:** elapsed mm:ss, transient status messages (bookmark/review/export).
-- **260-Project Master Catalogue Browser (`p`):** browse all 260 projects across 9 tiers (`All`, `Tier 0`–`Tier 5`, `Tier God`, `LeetCode`, `Algorithms HoF`), live `/` search, live `submissions/catalogue/` completion detection (`[x]`/`[ ]`), scrollable Markdown spec & architecture detail view, 4 exercises per project, **progressive spoiler-folded Hints (`h` cycles Hint 1 → 2 → 3)**, reference links, and `y` OSC 52 copy of the `./catalogue/project_grader/pgrade init --project <CODE>` command.
+- **300-Project Master Catalogue Browser (`p`):** browse all 300 projects across 9 tiers (`All`, `Tier 0`–`Tier 5`, `Tier God`, `LeetCode`, `Algorithms HoF`), live `/` search, live `submissions/catalogue/` completion detection (`[x]`/`[ ]`), scrollable Markdown spec & architecture detail view, 4 exercises per project, **progressive spoiler-folded Hints (`h` cycles Hint 1 → 2 → 3)**, reference links, and `y` OSC 52 copy of the `./catalogue/project_grader/pgrade init --project <CODE>` command.
 - **Articles & Primers Markdown Reader (`d`):** **18 full-text embedded articles** (7 original deep primers covering LeetCode patterns, puzzles/brainteasers/game theory, data structures, CS theory/complexity/distributed systems, algorithms/strings/math/geometry, hardware/memory/concurrency/async, and crypto/compression/FlashAttention/ZK/formal verification — plus all 9 `leetcode/docs/` deep dives, `RUST_LANGUAGE_GUIDE.md`, and `sort-bench/OPTIMIZATIONS.md`). Styled Markdown rendering (headings, code blocks with gutter, inline code, tables, blockquotes, lists), full-text `/` search with hit counts and `n`/`N` match jumping, reading progress `%` + scrollbar, and persistent Read/Unread tracking (`m`, saved in `progress.json`).
 - **Live Theme Cycling (`T`):** switch between `TrueColor` → `ANSI-256` → `ANSI-16` → `NO_COLOR` on the fly inside any screen.
 - **Inline Markdown on Cards:** `` `code` `` spans and `**bold**` emphasis render cleanly inside Question/Answer panels.
-- **Rust References Library (`l`):** built-in browsable library parsed from [`../../RUST_REFERENCES.md`](../../RUST_REFERENCES.md) (557 curated links in 36 categories). Left category list with `▶` active marker, right pane with selected-entry marker + title/description/underlined URL + scrollbar; `←/→`/Tab categories, `↑/↓`/PgUp/PgDn select, `Enter` opens a detail view, `/` searches across all categories (live filter, Backspace, Ctrl+U clear), and `y` in detail copies the URL via OSC 52 (works over SSH). `Esc` clears search/returns/closes; `l` closes the library.
+- **Rust References Library (`l`):** built-in browsable library parsed from [`../../RUST_REFERENCES.md`](../../RUST_REFERENCES.md) (600 curated entries in 41 categories). Left category list with `▶` active marker, right pane with selected-entry marker + title/description/underlined URL + scrollbar; `←/→`/Tab categories, `↑/↓`/PgUp/PgDn select, `Enter` opens a detail view, `/` searches across all categories (live filter, Backspace, Ctrl+U clear), and `y` in detail copies the URL via OSC 52 (works over SSH). `Esc` clears search/returns/closes; `l` closes the library.
 - **Persistent spaced repetition:** every rating updates per-card history/ease/interval/due date in a JSON progress file (default `~/.local/share/quiz_cli/progress.json`, override with `--progress FILE`, disable `--no-progress`). Card header shows `new card` / `due in Nd` / `due now`; revealed view shows review history (`Seen N× · recall% · last rating`); rating cards show the next interval (e.g., `Again +1d`, `Good +3d`). `--due` starts a session with only due cards; `--weakest` orders previously-seen cards by lowest accuracy; progress is saved after every action and survives restarts.
 - **Help overlay:** scrim-dimmed modal with grouped keyboard reference (`?`), opaque elevated card, two-column layout on wide terminals.
 - **Theme & accessibility:** semantic token themes with TrueColor / ANSI-256 / ANSI-16 / genuinely color-free `NO_COLOR` tiers; `--color auto|always|never|truecolor|256|16` and `--no-color`; respects `NO_COLOR`/`COLORTERM`/`TERM` in auto mode; state is conveyed by glyph + label + weight as well as color (e.g., `✓ ◆ ✗` progress dots, `▶` active team, `★` bookmarks).
@@ -69,7 +69,7 @@ cargo run -- --source questions --count 10 --plain
 | `1` / `2` / `3` / `4` | Grade recall: Again / Hard / Good / Easy |
 | `y` / `n` | Quick aliases: Good / Again |
 | `b` | Toggle bookmark on current card |
-| `p` | Open 260-Project Master Catalogue (`←/→` tier, `↑/↓` select, `Enter` spec, `h` cycle Hint 1–3, `y` copy `pgrade init`, `/` search, `g/G` top/end) |
+| `p` | Open 300-Project Master Catalogue (`←/→` tier, `↑/↓` select, `Enter` spec, `h` cycle Hint 1–3, `y` copy `pgrade init`, `/` search, `g/G` top/end) |
 | `d` | Open Articles & Primers Reader (`←/→` category, `Enter` read, `m` mark read, `/` full-text search, `n/N` match jump, `g/G` top/end) |
 | `l` | Open Rust References Library (`←/→` category, `↑/↓` select, `Enter` detail, `/` search, `y` copy URL in detail, `Esc/l` back) |
 | `s` | Return directly to Study workspace |
@@ -89,8 +89,8 @@ cargo run -- --source questions --count 10 --plain
 - `embedded-questions` (`robotics-questions`) — embedded Rust & robotics Q&A (`embedded/QUESTIONS.md`, 40 cards)
 - `embedded-cards` (`robotics-cards`) — embedded/robotics flashcards (`embedded/FLASHCARDS.md`, 66 cards)
 - `embedded` (`robotics`) — both embedded/robotics banks
-- `catalogue-questions` (`projects-questions`) — 260-Project Master Catalogue Q&A (`catalogue/QUESTIONS.md`)
-- `catalogue-cards` (`projects-cards`) — 260-Project Master Catalogue flashcards (`catalogue/FLASHCARDS.md`)
+- `catalogue-questions` (`projects-questions`) — 300-Project Master Catalogue Q&A (`catalogue/QUESTIONS.md`)
+- `catalogue-cards` (`projects-cards`) — 300-Project Master Catalogue flashcards (`catalogue/FLASHCARDS.md`)
 - `catalogue` (`projects`) — both catalogue banks
 - `all` (default) — every bank combined
 
@@ -151,5 +151,5 @@ Cards load with source tag `custom:<file-stem>` (shown in the UI/report). Share 
 - `src/progress.rs` — JSON `ProgressStore`/`CardProgress`, stable FNV-1a card keys, SM-2-lite scheduler (`Again/Hard/Good/Easy`), due/weakest filters, atomic save/load, unit tests.
 - **References content:** [`../../RUST_REFERENCES.md`](../../RUST_REFERENCES.md) (update that Markdown file; the TUI picks it up on rebuild).
 - `src/main.rs` — CLI parsing, crossterm event loop/key mapping, TUI init/restore, plain fallback.
-- **Tests:** 57 tests (parsers, sources, custom decks, shuffle, score, progress scheduler/store/roundtrip, app state machine incl. ratings/pair/bookmarks/review/export/references search/detail/copy/progress, Markdown report, base64, semantic themes/resolution, TUI rendering incl. references library/search/detail/progress/NO_COLOR/tiny); run `cargo test`.
+- **Tests:** 69 tests (parsers, sources, custom decks, shuffle, score, progress scheduler/store/roundtrip, app state machine incl. ratings/pair/bookmarks/review/export/references search/detail/copy/progress, Markdown report, base64, semantic themes/resolution, TUI rendering incl. references library/search/detail/progress/NO_COLOR/tiny); run `cargo test`.
 - **Extend it:** timed mock mode (`--minutes 45`) with countdown, export missed cards to Anki CSV, persist weighted confidence/miss counts, launch problem sets from `MOCK_SETS.md`, or add a charts view for score history.

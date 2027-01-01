@@ -59,15 +59,15 @@
 <text x="655.2" y="41.5" fill="#0b1020" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> QUESTION</text>
 <text x="940.8" y="41.5" fill="#e5e7eb" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">Card 1/3</text>
 <text x="8.4" y="59.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">╭</text>
-<text x="16.8" y="59.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> 200-Project Master Catalogue</text>
-<text x="268.8" y="59.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> · 0/200 submitted</text>
+<text x="16.8" y="59.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve"> 300-Project Master Catalogue</text>
+<text x="268.8" y="59.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve"> · 0/300 submitted</text>
 <text x="428.4" y="59.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">───────────────────────────────────────────────────────────────────╮</text>
 <text x="999.6" y="59.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">─</text>
 <text x="8.4" y="77.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
-<text x="16.8" y="77.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">▶ All (200) (200)</text>
+<text x="16.8" y="77.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">▶ All (300) (300)</text>
 <text x="201.6" y="77.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
-<text x="210.0" y="77.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">▌ All Tiers (200 projects)</text>
-<text x="428.4" y="77.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">   200 projects</text>
+<text x="210.0" y="77.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">▌ All Tiers (300 projects)</text>
+<text x="428.4" y="77.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">   300 projects</text>
 <text x="991.2" y="77.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│╮</text>
 <text x="8.4" y="95.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="33.6" y="95.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">Tier 0 · Ramp (20)</text>
@@ -85,7 +85,7 @@
 <text x="33.6" y="131.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">Tier 2 · Prod. (20)</text>
 <text x="201.6" y="131.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="210.0" y="131.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve" font-style="italic">        Scalar types, shadowing, std::io::stdin,.trim().parse(), and exhaustive match. · s…</text>
-<text x="982.8" y="131.5" fill="#bb9af7" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="700" xml:space="preserve">█</text>
+<text x="982.8" y="131.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="991.2" y="131.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
 <text x="8.4" y="149.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="33.6" y="149.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">Tier 3 · Domain (20)</text>
@@ -124,7 +124,7 @@
 <text x="982.8" y="221.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="991.2" y="221.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">││</text>
 <text x="8.4" y="239.5" fill="#7dcfff" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
-<text x="33.6" y="239.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">Alg HoF (40)</text>
+<text x="33.6" y="239.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">Alg HoF (140)</text>
 <text x="201.6" y="239.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>
 <text x="210.0" y="239.5" fill="#94a3b8" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve" font-style="italic">        Defining struct and enum, Vec&lt;Task&gt;, std::env::args, and basic file read/write. · …</text>
 <text x="982.8" y="239.5" fill="#475569" font-family="'JetBrains Mono','Fira Code',monospace" font-size="13.5" font-weight="400" xml:space="preserve">│</text>

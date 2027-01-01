@@ -1,4 +1,4 @@
-# 260-Project Catalogue — Flashcards
+# 300-Project Catalogue — Flashcards
 
 Compact active-recall cards covering concepts from Tier 0 through Tier God, LeetCode Tier, and Algorithms Hall of Fame. Table format matches `leetcode/FLASHCARDS.md` and works with `tools/quiz_cli`.
 

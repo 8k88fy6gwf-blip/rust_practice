@@ -130,7 +130,7 @@ cat > "$BUNDLE_DIR/README.txt" <<'EOF'
 rust_practice Web Studio — offline bundle
 =========================================
 
-This folder is a complete static copy of the studio: the 260-project
+This folder is a complete static copy of the studio: the 300-project
 catalogue, primers, study decks, labs, reference library, and the Rust
 WebAssembly core. Everything runs in your browser with no build step.
 
@@ -282,6 +282,9 @@ question_files = [
     "study/CHEMISTRY_MATERIALS.md",
     "study/ECONOMICS_GAME_THEORY.md",
     "study/NLP_KNOWLEDGE.md",
+    "study/NEUROSCIENCE_BCI.md",
+    "study/LAW_ETHICS_PRIVACY.md",
+    "study/OPERATIONS_RESEARCH.md",
     "catalogue/QUESTIONS.md",
     "interview/QUESTIONS.md",
     "embedded/QUESTIONS.md",

@@ -16,4 +16,4 @@ Three self-contained Rust projects (independent Cargo crates) to demonstrate pra
 
 ## Suggested next project (optional)
 
-Explore the full **200-Project Must-Do Rust Projects Master Catalogue** in [`../catalogue/README.md`](../catalogue/README.md) — covering Tier 0–5, Tier God, LeetCode Tier, and the Algorithms Hall of Fame with explanations, 800 exercises, progressive hints, references, and an automated Rust grader (`./catalogue/project_grader/pgrade`).
+Explore the full **300-Project Must-Do Rust Projects Master Catalogue** in [`../catalogue/README.md`](../catalogue/README.md) — covering Tier 0–5, Tier God, LeetCode Tier, and the Algorithms Hall of Fame with explanations, 1200 exercises, progressive hints, references, and an automated Rust grader (`./catalogue/project_grader/pgrade`).

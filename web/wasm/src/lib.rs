@@ -1,7 +1,7 @@
 //! WebAssembly core for the rust_practice web studio.
 //!
-//! Embeds the same 260-project catalogue, templates, tests, reference solutions,
-//! 57 primers/articles, 37 study banks, the `ml-labs` dataset, and the reference
+//! Embeds the same 300-project catalogue, templates, tests, reference solutions,
+//! 60 primers/articles, 40 study banks, the lab crates, and the reference
 //! list that power the studio and `tools/quiz_cli`. The browser calls [`api_call`]
 //! with a UTF-8 JSON request and reads back a UTF-8 JSON response from linear memory.
 
@@ -54,6 +54,9 @@ const STUDY_FORMAL_METHODS_MD: &str = include_str!("../../../study/FORMAL_METHOD
 const STUDY_CHEMISTRY_MATERIALS_MD: &str = include_str!("../../../study/CHEMISTRY_MATERIALS.md");
 const STUDY_ECONOMICS_GAME_THEORY_MD: &str = include_str!("../../../study/ECONOMICS_GAME_THEORY.md");
 const STUDY_NLP_KNOWLEDGE_MD: &str = include_str!("../../../study/NLP_KNOWLEDGE.md");
+const STUDY_NEUROSCIENCE_BCI_MD: &str = include_str!("../../../study/NEUROSCIENCE_BCI.md");
+const STUDY_LAW_ETHICS_PRIVACY_MD: &str = include_str!("../../../study/LAW_ETHICS_PRIVACY.md");
+const STUDY_OPERATIONS_RESEARCH_MD: &str = include_str!("../../../study/OPERATIONS_RESEARCH.md");
 
 
 const LABS_JSON: &str = include_str!("../../../ml-labs/labs.json");
@@ -216,6 +219,9 @@ const ARTICLE_CATEGORIES: &[&str] = &[
     "chemistry",
     "economics",
     "nlp",
+    "neuroscience",
+    "law-ethics",
+    "operations-research",
 ];
 
 pub struct Article {
@@ -687,6 +693,30 @@ pub fn articles() -> &'static [Article] {
                 tags: &["nlp", "linguistics", "information-retrieval", "bm25", "knowledge-graph", "rdf", "rust"],
                 content: include_str!("../../../catalogue/primers/46_linguistics_nlp_knowledge.md"),
             },
+            Article {
+                id: "primer-neuroscience-bci",
+                category: "neuroscience",
+                title: "Neuroscience, Cognition & Brain-Computer Interfaces: Signals, Models & Neurotechnology",
+                subtitle: "Neurons, neural coding, cognitive models, EEG/ECoG/spikes, BCI decoding, neuroethics and Rust for real-time neural signals",
+                tags: &["neuroscience", "bci", "eeg", "ecog", "cognition", "neural-decoding", "rust"],
+                content: include_str!("../../../catalogue/primers/47_neuroscience_cognition_bci.md"),
+            },
+            Article {
+                id: "primer-law-ethics-privacy",
+                category: "law-ethics",
+                title: "Law, Ethics, Privacy & Technology Policy: Building Accountable Software",
+                subtitle: "Ethics frameworks, GDPR/CCPA privacy engineering, sector regulation, IP/licensing, AI governance and Rust compliance tooling",
+                tags: &["law", "ethics", "privacy", "gdpr", "ai-act", "policy", "licensing", "rust"],
+                content: include_str!("../../../catalogue/primers/48_law_ethics_privacy_policy.md"),
+            },
+            Article {
+                id: "primer-operations-research",
+                category: "operations-research",
+                title: "Operations Research, Supply Chain & Logistics: Optimization Under Constraints",
+                subtitle: "LP/MIP/convex optimization, network flow, scheduling, routing, inventory, queueing, simulation and Rust optimization tooling",
+                tags: &["operations-research", "optimization", "supply-chain", "logistics", "scheduling", "routing", "rust"],
+                content: include_str!("../../../catalogue/primers/49_operations_research_supply_chain.md"),
+            },
         ]
     })
 }
@@ -997,9 +1027,27 @@ fn study_banks() -> Vec<StudyBank> {
             cards: parse_questions(STUDY_NLP_KNOWLEDGE_MD, "nlp-cards"),
         },
         StudyBank {
+            id: "neuroscience",
+            label: "Neuroscience, Cognition & BCI",
+            description: "Neurons, neural coding, cognitive models, EEG/ECoG/spikes, BCI decoding, neuroethics and Rust signal tooling",
+            cards: parse_questions(STUDY_NEUROSCIENCE_BCI_MD, "neuroscience-cards"),
+        },
+        StudyBank {
+            id: "law-ethics",
+            label: "Law, Ethics, Privacy & Technology Policy",
+            description: "Ethics frameworks, GDPR/CCPA privacy engineering, sector regulation, licensing, AI governance and compliance tooling",
+            cards: parse_questions(STUDY_LAW_ETHICS_PRIVACY_MD, "law-ethics-cards"),
+        },
+        StudyBank {
+            id: "operations-research",
+            label: "Operations Research, Supply Chain & Logistics",
+            description: "LP/MIP, network flow, scheduling, routing, inventory, queueing, simulation and optimization tooling",
+            cards: parse_questions(STUDY_OPERATIONS_RESEARCH_MD, "operations-research-cards"),
+        },
+        StudyBank {
             id: "catalogue",
-            label: "260-Project Catalogue",
-            description: "Q&A + flashcards from the 260-project master catalogue",
+            label: "300-Project Catalogue",
+            description: "Q&A + flashcards from the 300-project master catalogue",
             cards: {
                 let mut c = parse_questions(CATALOGUE_QUESTIONS_MD, "catalogue-questions");
                 c.extend(parse_table_cards(
@@ -1331,9 +1379,9 @@ mod tests {
     }
 
     #[test]
-    fn catalogue_embeds_all_200_projects_and_files() {
+    fn catalogue_embeds_all_300_projects_and_files() {
         let all = projects();
-        assert_eq!(all.len(), 260);
+        assert_eq!(all.len(), 300);
         for p in all {
             assert!(
                 !embedded_file(&p.template).unwrap_or("").is_empty(),
@@ -1356,7 +1404,7 @@ mod tests {
     #[test]
     fn project_api_returns_metadata_and_files() {
         let projects = call(json!({"action":"projects"}));
-        assert_eq!(projects["projects"].as_array().unwrap().len(), 260);
+        assert_eq!(projects["projects"].as_array().unwrap().len(), 300);
         let detail = call(json!({"action":"project","code":"0.01"}));
         let p = &detail["project"];
         assert_eq!(p["code"], "0.01");
@@ -1369,7 +1417,7 @@ mod tests {
     #[test]
     fn articles_cards_and_references_are_embedded() {
         let articles = call(json!({"action":"articles"}));
-        assert_eq!(articles["articles"].as_array().unwrap().len(), 57);
+        assert_eq!(articles["articles"].as_array().unwrap().len(), 60);
         let foundations = articles["articles"]
             .as_array()
             .unwrap()
@@ -1408,6 +1456,9 @@ mod tests {
             "chemistry",
             "economics",
             "nlp",
+            "neuroscience",
+            "law-ethics",
+            "operations-research",
         ] {
             assert!(
                 articles["articles"]
@@ -1425,7 +1476,7 @@ mod tests {
         }
         let cards = call(json!({"action":"cards"}));
         let banks = cards["banks"].as_array().unwrap();
-        assert_eq!(banks.len(), 37);
+        assert_eq!(banks.len(), 40);
         assert!(banks
             .iter()
             .all(|b| !b["cards"].as_array().unwrap().is_empty()));
@@ -1462,23 +1513,26 @@ mod tests {
             "chemistry",
             "economics",
             "nlp",
+            "neuroscience",
+            "law-ethics",
+            "operations-research",
         ] {
             assert!(banks.iter().any(|b| b["id"] == id), "missing bank {id}");
         }
         let meta = call(json!({"action":"meta"}));
-        assert_eq!(meta["article_count"], 57);
-        assert_eq!(meta["lab_count"], 52);
+        assert_eq!(meta["article_count"], 60);
+        assert_eq!(meta["lab_count"], 60);
         let total_cards: usize = meta["study_banks"]
             .as_array()
             .unwrap()
             .iter()
             .map(|b| b["count"].as_u64().unwrap() as usize)
             .sum();
-        assert_eq!(total_cards, 1203);
+        assert_eq!(total_cards, 1250);
         let labs = call(json!({"action":"labs"}));
-        assert_eq!(labs["labs"].as_array().unwrap().len(), 52);
-        assert_eq!(labs["tracks"].as_array().unwrap().len(), 11);
-        assert_eq!(labs["crates"].as_array().unwrap().len(), 14);
+        assert_eq!(labs["labs"].as_array().unwrap().len(), 60);
+        assert_eq!(labs["tracks"].as_array().unwrap().len(), 13);
+        assert_eq!(labs["crates"].as_array().unwrap().len(), 18);
         assert!(labs["labs"]
             .as_array()
             .unwrap()
@@ -1495,7 +1549,7 @@ mod tests {
             .iter()
             .map(|c| c["entries"].as_array().unwrap().len())
             .sum();
-        assert!(total >= 547, "only {total} references");
+        assert_eq!(total, 600, "expected 600 references, got {total}");
     }
 
     #[test]

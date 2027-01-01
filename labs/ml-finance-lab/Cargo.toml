@@ -1,0 +1,8 @@
+[package]
+name = "ml-finance-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline applied labs: CART decision trees and a price-time limit order book"
+
+[dependencies]

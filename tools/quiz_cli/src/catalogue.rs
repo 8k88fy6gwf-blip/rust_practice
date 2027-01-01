@@ -1,4 +1,4 @@
-//! Embedded 260-Project Must-Do Rust Projects Master Catalogue.
+//! Embedded 300-Project Must-Do Rust Projects Master Catalogue.
 //!
 //! Loaded once from `catalogue/projects-data.json` via `include_str!` so the
 //! TUI works from any directory without needing runtime file lookups.
@@ -74,7 +74,7 @@ struct CatalogueEnvelope {
 
 pub fn tier_label(tier: &str) -> &'static str {
     match tier {
-        "all" => "All (260)",
+        "all" => "All (300)",
         "tier0" => "Tier 0 · Ramp",
         "tier1" => "Tier 1 · Found.",
         "tier2" => "Tier 2 · Prod.",
@@ -90,7 +90,7 @@ pub fn tier_label(tier: &str) -> &'static str {
 
 pub fn tier_full_name(tier: &str) -> &'static str {
     match tier {
-        "all" => "All Tiers (260 projects)",
+        "all" => "All Tiers (300 projects)",
         "tier0" => "Tier 0 — Absolute Beginner & Fluency Ramp",
         "tier1" => "Tier 1 — Educational Foundations",
         "tier2" => "Tier 2 — Production Architecture & Async",
@@ -99,12 +99,12 @@ pub fn tier_full_name(tier: &str) -> &'static str {
         "tier5" => "Tier 5 — Grandmaster Challenges",
         "tier_god" => "Tier God — Frontier of Technology & Knowledge",
         "lc" => "LeetCode Tier — Competitive Mastery",
-        "alg" => "Algorithms Hall of Fame — 100 Landmarks",
+        "alg" => "Algorithms Hall of Fame — 140 Landmarks",
         _ => "Unknown Tier",
     }
 }
 
-/// All 260 catalogue projects parsed once from the embedded JSON dataset.
+/// All 300 catalogue projects parsed once from the embedded JSON dataset.
 pub fn projects() -> &'static [CatalogueProject] {
     static PROJECTS: OnceLock<Vec<CatalogueProject>> = OnceLock::new();
     PROJECTS.get_or_init(|| {
@@ -152,7 +152,7 @@ mod tests {
     #[test]
     fn embedded_catalogue_has_all_200_projects_and_9_tiers() {
         let all = projects();
-        assert_eq!(all.len(), 260);
+        assert_eq!(all.len(), 300);
         assert_eq!(tier_count("tier0"), 20);
         assert_eq!(tier_count("tier1"), 20);
         assert_eq!(tier_count("tier2"), 20);
@@ -161,7 +161,7 @@ mod tests {
         assert_eq!(tier_count("tier5"), 20);
         assert_eq!(tier_count("tier_god"), 20);
         assert_eq!(tier_count("lc"), 20);
-        assert_eq!(tier_count("alg"), 100);
+        assert_eq!(tier_count("alg"), 140);
         for p in all {
             assert_eq!(p.hints.len(), 3, "project {} hints", p.id);
             assert!(p.exercises.len() >= 3, "project {} exercises", p.id);

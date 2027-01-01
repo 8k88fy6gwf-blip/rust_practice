@@ -1,4 +1,4 @@
-# 200-Project Master Catalogue — Exercises Workbook
+# 300-Project Master Catalogue — Exercises Workbook
 
 Every project in the catalogue includes **4 structured exercises**: a core graded milestone, two guided sub-exercises, and a stretch challenge. Use the project grader to validate core logic:
 
@@ -1934,3 +1934,321 @@ Full guide: [tiers/tier_algorithms_hof.md](tiers/tier_algorithms_hof.md)
 - [ ] **3.** Add job-shop benchmarks (FT06, LA instances) and gap tracking.
 - [ ] **4.** Introduce release dates, machine availability windows, or setup times.
 
+### ALG-101 — Tarjan SCC, Bridges & Articulation Points
+
+- [ ] **1.** Return the condensation DAG and topological ordering of its SCCs.
+- [ ] **2.** Add tests for self-loops, parallel edges, disconnected graphs, and single-vertex graphs.
+- [ ] **3.** Rewrite both DFS routines iteratively and verify identical output on deep chains.
+- [ ] **4.** Extend bridge detection to report biconnected components' edge sets.
+
+
+### ALG-102 — Disjoint-Set Union, Kruskal & Prim MSTs
+
+- [ ] **1.** Implement DSU with union by rank and compare tree heights against union by size.
+- [ ] **2.** Add a maximum spanning tree mode and test on negative edge weights.
+- [ ] **3.** Implement Boruvka's MST algorithm and verify matching total weight with Kruskal/Prim.
+- [ ] **4.** Build a dense-graph benchmark comparing Kruskal's O(E log E) and Prim's O(E log V) behavior.
+
+
+### ALG-103 — Bellman-Ford & Floyd-Warshall Negative Cycles
+
+- [ ] **1.** Reconstruct a shortest path and verify its weight equals the returned distance.
+- [ ] **2.** Add Johnson's algorithm using Bellman-Ford potentials plus Dijkstra.
+- [ ] **3.** Test unreachable vertices, zero-weight cycles, and negative self-loops.
+- [ ] **4.** Compare O(VE) Bellman-Ford against SPFA on random graphs and adversarial cases.
+
+
+### ALG-104 — 2-SAT via Implication Graph & SCCs
+
+- [ ] **1.** Reconstruct an assignment satisfying a random satisfiable formula and test it with satisfies.
+- [ ] **2.** Implement Tarjan SCCs as an alternative to Kosaraju and verify the same satisfiability results.
+- [ ] **3.** Add unit clauses, duplicate literals, and tautologies.
+- [ ] **4.** Model a small graph-coloring or scheduling problem as 2-SAT.
+
+
+### ALG-105 — KMP, Z-Algorithm & Rabin-Karp Search
+
+- [ ] **1.** Compare match results across all three algorithms on random and repetitive strings.
+- [ ] **2.** Test empty patterns, patterns longer than text, overlapping matches, and UTF-8 byte boundaries.
+- [ ] **3.** Add Aho-Corasick for simultaneous matching of a dictionary of patterns.
+- [ ] **4.** Benchmark pathological patterns such as 'aaaa...ab' to demonstrate linear behavior.
+
+
+### ALG-106 — B+ Tree Page Index & Range Scans
+
+- [ ] **1.** Implement deletion with borrowing from a sibling and merging underfull nodes.
+- [ ] **2.** Compare page counts and height against a sorted Vec on random insert workloads.
+- [ ] **3.** Add range-scan iterators that do not allocate a Vec.
+- [ ] **4.** Serialize pages to byte buffers and test rebuilding from serialized pages.
+
+
+### ALG-107 — LSM-Tree Engine with WAL & Compaction
+
+- [ ] **1.** Add write-ahead log persistence and recovery tests that replay only unflushed operations.
+- [ ] **2.** Implement leveled compaction and compare read/write amplification against size-tiered compaction.
+- [ ] **3.** Fuzz the Bloom filter false-positive rate against theory for various bits-per-key settings.
+- [ ] **4.** Add merged range scans over memtable and SSTable iterators.
+
+
+### ALG-108 — ARIES Write-Ahead-Log Crash Recovery
+
+- [ ] **1.** Add checkpoint records and skip log scanning before the checkpoint's dirty-page table.
+- [ ] **2.** Simulate a crash during undo and verify recovery is idempotent.
+- [ ] **3.** Model page writes as byte buffers and validate torn-write detection with checksums.
+- [ ] **4.** Generate random workloads and compare recovered state against a crash-free oracle.
+
+
+### ALG-109 — MVCC Snapshot Isolation & Serializability
+
+- [ ] **1.** Construct a write-skew schedule and show snapshot isolation allows it while serializable validation rejects it.
+- [ ] **2.** Add garbage collection that removes versions older than the oldest active snapshot.
+- [ ] **3.** Run deterministic interleavings of concurrent transactions and compare outcomes with a serial oracle.
+- [ ] **4.** Add range scans over a snapshot-consistent BTreeMap view.
+
+
+### ALG-110 — State-Based CRDTs: Counters, LWW & OR-Set
+
+- [ ] **1.** Write property-style tests that randomize merge order and check all replicas converge.
+- [ ] **2.** Add PN-Counter decrements and verify merge across three replicas.
+- [ ] **3.** Implement delta-state CRDT variants and compare payload sizes.
+- [ ] **4.** Add remove-wins set semantics and document the semantic difference.
+
+
+### ALG-111 — Vector Clocks & Causal Broadcast
+
+- [ ] **1.** Simulate three processes broadcasting with random delays and verify deliveries preserve causality.
+- [ ] **2.** Detect concurrent updates in a replicated register and demonstrate merge-order independence.
+- [ ] **3.** Implement causal stability detection from acknowledgments and garbage-collect clock entries.
+- [ ] **4.** Compare vector clocks with Lamport timestamps on concurrent events.
+
+
+### ALG-112 — Chandy-Lamport Distributed Snapshot
+
+- [ ] **1.** Verify the recorded global state equals a valid cut for simple message schedules.
+- [ ] **2.** Add channel message IDs and assert each message appears either in the snapshot or after the cut.
+- [ ] **3.** Simulate multiple concurrent snapshots and compare results.
+- [ ] **4.** Add process failure during snapshot and discuss why the algorithm assumes reliable FIFO channels.
+
+
+### ALG-113 — Two-Phase Commit & Saga Coordinator
+
+- [ ] **1.** Add durability: log coordinator decisions and recover after a crash between phases.
+- [ ] **2.** Implement three-phase commit and compare blocking behavior under participant failure.
+- [ ] **3.** Model sagas with parallel branches and idempotent compensations.
+- [ ] **4.** Test empty step lists and failures on the first, middle, and last steps.
+
+
+### ALG-114 — RV32I RISC-V Instruction-Set Emulator
+
+- [ ] **1.** Assemble and run a loop computing factorial and a recursive Fibonacci routine.
+- [ ] **2.** Add the RV32M multiply/divide extension and test edge cases.
+- [ ] **3.** Add disassembly output for each executed instruction.
+- [ ] **4.** Compare against RISC-V spec test vectors or an existing emulator.
+
+
+### ALG-115 — ELF64 Parser & Static Relocation Linker
+
+- [ ] **1.** Add symbol-table and string-table parsing and report unresolved symbols.
+- [ ] **2.** Fuzz malformed ELF headers and assert no panics occur.
+- [ ] **3.** Support section merging and link real object files produced by as/ld -r.
+- [ ] **4.** Implement weak symbols and local-versus-global binding precedence.
+
+
+### ALG-116 — Set-Associative Cache Hierarchy Simulator
+
+- [ ] **1.** Compare LRU, random, and FIFO replacement hit rates on loop and stride traces.
+- [ ] **2.** Add write-back and write-allocate policies with dirty eviction tracking.
+- [ ] **3.** Simulate inclusive versus exclusive L1/L2 hierarchies on a matrix-multiply trace.
+- [ ] **4.** Validate cache capacity and address mapping invariants with property tests.
+
+
+### ALG-117 — Bimodal & Gshare Branch Predictor Simulator
+
+- [ ] **1.** Generate synthetic branch traces (always-taken, alternating, correlated) and compare accuracy.
+- [ ] **2.** Add a tournament predictor choosing between bimodal and gshare with a meta-predictor.
+- [ ] **3.** Add branch target buffers (BTB) and estimate fetch latency.
+- [ ] **4.** Measure warmup effects by varying table sizes and history lengths.
+
+
+### ALG-118 — Thompson NFA Regular Expression Engine
+
+- [ ] **1.** Add character classes [a-z], negated classes, and anchors ^ and $.
+- [ ] **2.** Implement capture groups by tracking start/end positions per thread.
+- [ ] **3.** Compile the NFA to a DFA lazily and compare matching speed.
+- [ ] **4.** Fuzz-test regex semantics against a simple reference matcher.
+
+
+### ALG-119 — Salsa-Style Incremental Query Engine
+
+- [ ] **1.** Model a spreadsheet dependency DAG and measure recomputations after cell edits.
+- [ ] **2.** Add dependency version validation like Salsa's red/green algorithm.
+- [ ] **3.** Detect dependency cycles at runtime and report clean errors.
+- [ ] **4.** Compare eager invalidation with lazy memo validation on random update/query sequences.
+
+
+### ALG-120 — TSO Memory-Model Litmus Simulator
+
+- [ ] **1.** Show store buffering r0=1,r1=1 is possible under TSO but forbidden under SC.
+- [ ] **2.** Add message passing and demonstrate the role of fences.
+- [ ] **3.** Add load buffering and compare TSO, PSO, and ARM models.
+- [ ] **4.** Generate random litmus programs and compare simulator outcomes with expected model behavior.
+
+
+### ALG-121 — Bloom & Cuckoo Filters
+
+- [ ] **1.** Plot measured false-positive rate against theoretical (1 - e^{-kn/m})^k for several configs.
+- [ ] **2.** Test Cuckoo filter insert/remove/contains cycles and measure load factor.
+- [ ] **3.** Implement a counting Bloom filter with saturating counters and test deletions.
+- [ ] **4.** Compare space per key for Bloom, Cuckoo, and a sorted Vec at target FP rates.
+
+
+### ALG-122 — HPACK Header Compression (RFC 7541)
+
+- [ ] **1.** Add Huffman decoding and encoding using the RFC 7541 Appendix B code table.
+- [ ] **2.** Implement dynamic table size updates (0x20 prefix) and test eviction.
+- [ ] **3.** Round-trip randomized header lists with repeated names and values.
+- [ ] **4.** Check against RFC 7541 test vectors and report compression ratios.
+
+
+### ALG-123 — Token Bucket Policing & WFQ Scheduler
+
+- [ ] **1.** Verify WFQ bandwidth shares match flow weights over long synthetic traffic.
+- [ ] **2.** Add strict priority queues and compare tail latency against WFQ.
+- [ ] **3.** Implement deficit round robin and compare fairness guarantees and complexity.
+- [ ] **4.** Simulate bursty traffic through token-bucket shapers and plot admitted throughput.
+
+
+### ALG-124 — TLS 1.3 Key Schedule over HKDF-SHA256
+
+- [ ] **1.** Verify SHA-256, HMAC, and HKDF against NIST/RFC vectors.
+- [ ] **2.** Test the full key schedule against RFC 8448 example transcripts.
+- [ ] **3.** Add SHA-384 and implement the cipher-suite hash abstraction.
+- [ ] **4.** Implement record encryption/decryption with AES-GCM and sequence-number nonce XOR.
+
+
+### ALG-125 — Shamir Secret Sharing & Feldman VSS
+
+- [ ] **1.** Test threshold reconstruction with every subset of size t and show t-1 shares reveal nothing.
+- [ ] **2.** Add share verification to detect tampered shares via commitments.
+- [ ] **3.** Implement verifiable secret resharing without reconstructing the secret.
+- [ ] **4.** Compare naive O(t^2) interpolation against product-tree optimized versions.
+
+
+### ALG-126 — KD-Tree & Ball-Tree Nearest Neighbors
+
+- [ ] **1.** Validate KD-tree and ball-tree nearest neighbors against brute force on random point sets.
+- [ ] **2.** Compare query performance on clustered versus uniform distributions and in 2D versus higher dimensions.
+- [ ] **3.** Add k-NN with a max-heap of size k.
+- [ ] **4.** Implement incremental insertion with periodic rebalancing and test correctness.
+
+
+### ALG-127 — Sobol Quasi-Monte Carlo & Variance Reduction
+
+- [ ] **1.** Verify Sobol point discrepancy versus pseudo-random points on smooth and discontinuous integrands.
+- [ ] **2.** Measure variance reduction of antithetic and control variates on an option-like payoff.
+- [ ] **3.** Add scrambled Sobol via random digital shifts for unbiased error estimation.
+- [ ] **4.** Compare convergence rates O(1/N) versus O(1/sqrt(N)) on a 2D test function.
+
+
+### ALG-128 — Crank-Nicolson Heat Equation Solver
+
+- [ ] **1.** Verify second-order convergence in dt and dx on a sine-wave exact solution.
+- [ ] **2.** Add Neumann (insulated) boundary conditions and tests for heat conservation.
+- [ ] **3.** Implement 2D ADI Crank-Nicolson and compare against explicit stability limits.
+- [ ] **4.** Benchmark Thomas solve against naive Gaussian elimination for larger grids.
+
+
+### ALG-129 — Exact Rationals & Symbolic Differentiation
+
+- [ ] **1.** Differentiate polynomials and check against known derivatives via random rational evaluations.
+- [ ] **2.** Add trig, exp, and log functions with chain-rule differentiation.
+- [ ] **3.** Implement canonical polynomial simplification and compare coefficient vectors.
+- [ ] **4.** Write a pretty-printer that inserts minimal parentheses while preserving precedence.
+
+
+### ALG-130 — SMILES Parser & Morgan Fingerprints
+
+- [ ] **1.** Parse diverse SMILES strings (benzene, ethanol, caffeine) and verify formulas and bond counts.
+- [ ] **2.** Compute Tanimoto similarity between fingerprints of similar and dissimilar molecules.
+- [ ] **3.** Add aromatic lowercase atoms and kekulization checks.
+- [ ] **4.** Compare radius-1, radius-2, and radius-3 fingerprint collisions on a small molecule dataset.
+
+
+### ALG-131 — Fitch Parsimony & Bootstrap Phylogenetics
+
+- [ ] **1.** Verify parsimony scores against hand-computed examples on small trees.
+- [ ] **2.** Implement consensus tree construction from bootstrap splits and compute support percentages.
+- [ ] **3.** Add Sankoff dynamic programming with weighted substitution costs.
+- [ ] **4.** Test gaps and ambiguous states (e.g., N) in alignments.
+
+
+### ALG-132 — Price-Time Limit Order Book Matching Engine
+
+- [ ] **1.** Test crossing orders, partial fills, multi-level sweeps, and cancels by id.
+- [ ] **2.** Add modify/cancel-replace and document queue-position rules.
+- [ ] **3.** Replay a deterministic order feed and verify invariants (no crossed book, non-negative quantities).
+- [ ] **4.** Implement a call auction uncrossing at market open.
+
+
+### ALG-133 — Monte Carlo Options with Antithetic & Control Variates
+
+- [ ] **1.** Verify Black-Scholes against put-call parity and known textbook values.
+- [ ] **2.** Quantify variance reduction as a function of sample size for both methods.
+- [ ] **3.** Add importance sampling for deep out-of-the-money options.
+- [ ] **4.** Compare convergence to the analytic closed form for 1k to 1M simulated paths.
+
+
+### ALG-134 — CART Decision Trees & Random Forests
+
+- [ ] **1.** Add regression trees using MSE and compare with classification trees on synthetic data.
+- [ ] **2.** Implement out-of-bag accuracy estimation.
+- [ ] **3.** Test pruning strategies to reduce overfitting on noisy datasets.
+- [ ] **4.** Draw decision boundaries for 2D datasets and verify feature subsampling behavior.
+
+
+### ALG-135 — Logistic/Softmax Regression & Classification Metrics
+
+- [ ] **1.** Generate linearly separable and noisy datasets and track accuracy over epochs.
+- [ ] **2.** Add mini-batch SGD and compare convergence with full-batch gradient descent.
+- [ ] **3.** Implement precision, recall, F1, and per-class one-vs-rest AUC.
+- [ ] **4.** Use Newton's method (IRLS) for logistic regression and compare iterations to gradient descent.
+
+
+### ALG-136 — PCA & Whitening via Jacobi Eigendecomposition
+
+- [ ] **1.** Verify reconstruction error decreases as components increase and reaches zero with all components.
+- [ ] **2.** Compare Jacobi eigendecomposition against power iteration and QR on small matrices.
+- [ ] **3.** Test PCA on correlated 2D Gaussian data and check the whitened covariance is identity.
+- [ ] **4.** Add a streaming/incremental covariance update variant.
+
+
+### ALG-137 — Value Iteration, Q-Learning & SARSA
+
+- [ ] **1.** Plot learning curves across episodes and compare Q-learning and SARSA on a cliff-like grid.
+- [ ] **2.** Add stochastic wind/slip transitions and verify convergence to the optimal policy.
+- [ ] **3.** Implement expected SARSA and double Q-learning.
+- [ ] **4.** Visualize value functions and greedy policies for multiple gamma values.
+
+
+### ALG-138 — Gaussian Mixture Models with Expectation-Maximization
+
+- [ ] **1.** Verify log-likelihood is non-decreasing across EM iterations on synthetic clusters.
+- [ ] **2.** Compare random initialization versus K-means++ initialization convergence.
+- [ ] **3.** Add full covariance support and test on elongated clusters.
+- [ ] **4.** Use BIC/AIC to select the number of components on generated datasets.
+
+
+### ALG-139 — Held-Karp TSP & 2-Opt Local Search
+
+- [ ] **1.** Compare Held-Karp against brute-force permutations for n <= 8.
+- [ ] **2.** Measure the gap between nearest-neighbor+2-opt and exact optima on random Euclidean instances.
+- [ ] **3.** Add capacity constraints for a small VRP or multiple-TSP variant.
+- [ ] **4.** Implement Held-Karp with rolling subset layers to reduce memory.
+
+
+### ALG-140 — Sweep-Line Segment Intersection Reporting
+
+- [ ] **1.** Fuzz-test segments_intersect against an exact rational orientation implementation.
+- [ ] **2.** Extend orthogonal_intersections to report intersection coordinates and handle duplicates.
+- [ ] **3.** Implement full Bentley-Ottmann for arbitrary segment orientations and compare with brute force.
+- [ ] **4.** Benchmark sweep-line versus brute force on 10k orthogonal segments.

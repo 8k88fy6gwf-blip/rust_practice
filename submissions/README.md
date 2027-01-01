@@ -23,7 +23,7 @@ submissions/
 
 Create skeletons with `./grader/grade init --track hard` (or `easy_medium`, or `--problem <number|id>`). Replace `todo!()` bodies; keep public names/signatures. Full instructions, rules per problem kind, and hints: [`../grader/README.md`](../grader/README.md).
 
-## 200-Project Master Catalogue Submissions
+## 300-Project Master Catalogue Submissions
 
 Project core-module attempts live under `submissions/catalogue/<tier>/<id>.rs`. Scaffold and grade them with:
 
@@ -33,6 +33,6 @@ Project core-module attempts live under `submissions/catalogue/<tier>/<id>.rs`. 
 ./catalogue/project_grader/pgrade dashboard
 ```
 
-See [`../catalogue/README.md`](../catalogue/README.md) for all 200 projects, guides, hints, and exercises.
+See [`../catalogue/README.md`](../catalogue/README.md) for all 300 projects, guides, hints, and exercises.
 
 If you prefer not to commit your attempts, add `*.rs` under this folder to `.git/info/exclude` or your global gitignore — the repo ships only this README here.

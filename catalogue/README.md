@@ -1,17 +1,17 @@
-# Must-Do Rust Projects — 260-Project Master Catalogue
+# Must-Do Rust Projects — 300-Project Master Catalogue
 
-Complete implementation and study extension of the **Must-Do Rust Projects: 260-Project Master Reference Catalogue** PDF — spanning **9 tiers and 260 projects**, each backed by:
+Complete implementation and study extension of the **Must-Do Rust Projects: 300-Project Master Reference Catalogue** PDF — spanning **9 tiers and 300 projects**, each backed by:
 
 - **Explanations & Architecture Blueprints** — 9 tier deep-dive guides under [`tiers/`](tiers/tier_0_fluency_ramp.md)
-- **Hands-on Exercises** — 1040 concrete exercises (4 per project) in [`EXERCISES.md`](EXERCISES.md)
-- **Progressive Hints** — 780 spoiler-folded hints (Hint 1/2/3 per project) in [`HINTS.md`](HINTS.md)
-- **Automated Rust Grader** — [`project_grader/`](project_grader/src/main.rs) (`./catalogue/project_grader/pgrade`) compiling & testing **260 real `std`-only core modules** (260 starter templates, 260 hidden test suites, 260 verified reference solutions)
+- **Hands-on Exercises** — 1200 concrete exercises (4 per project) in [`EXERCISES.md`](EXERCISES.md)
+- **Progressive Hints** — 900 spoiler-folded hints (Hint 1/2/3 per project) in [`HINTS.md`](HINTS.md)
+- **Automated Rust Grader** — [`project_grader/`](project_grader/src/main.rs) (`./catalogue/project_grader/pgrade`) compiling & testing **300 real `std`-only core modules** (300 starter templates, 300 hidden test suites, 300 verified reference solutions)
 - **Reference Materials & Recall Banks** — [`REFERENCES.md`](REFERENCES.md), [`QUESTIONS.md`](QUESTIONS.md), [`FLASHCARDS.md`](FLASHCARDS.md), and [`PROGRESS_TRACKER.md`](PROGRESS_TRACKER.md)
 
 ## Quick Start (Grader CLI)
 
 ```bash
-# List all 260 projects (or filter by tier: tier0..tier5, tier_god, lc, alg)
+# List all 300 projects (or filter by tier: tier0..tier5, tier_god, lc, alg)
 ./catalogue/project_grader/pgrade list
 ./catalogue/project_grader/pgrade list --tier tier1
 
@@ -47,16 +47,16 @@ Complete implementation and study extension of the **Must-Do Rust Projects: 260-
 | **Tier 5** | `81–100` (20) | [`tiers/tier_5_grandmaster.md`](tiers/tier_5_grandmaster.md) | OS kernel, KVM VMM, WASM JIT, distributed SQL, sim testing, ZK, BFT, SMT |
 | **Tier God** | `101–120` (20) | [`tiers/tier_god_frontier.md`](tiers/tier_god_frontier.md) | Verified microkernel, FHE, PQ crypto, MoE, 4DGS, QEC, zkVM, HLS, PCC OS |
 | **LeetCode Tier** | `LC-01–LC-20` (20) | [`tiers/tier_leetcode.md`](tiers/tier_leetcode.md) | Easy / Medium / Hard / Near-Impossible algorithmic kits in pure `std` |
-| **Algorithms HoF** | `ALG-01–ALG-100` (100) | [`tiers/tier_algorithms_hof.md`](tiers/tier_algorithms_hof.md) | 100 landmark algorithms across CS, systems, finance, physics, numerical math, ML, bioinformatics and operations research |
+| **Algorithms HoF** | `ALG-01–ALG-140` (140) | [`tiers/tier_algorithms_hof.md`](tiers/tier_algorithms_hof.md) | 140 landmark algorithms across CS, systems, databases, distributed systems, finance, physics, numerical math, ML, bioinformatics, neuroscience and operations research |
 
 ## Companion Study Files
 
-- [`HINTS.md`](HINTS.md) — progressive Hint 1 / Hint 2 / Hint 3 for all 260 projects
-- [`EXERCISES.md`](EXERCISES.md) — 1040 hands-on exercises & cross-tier verification drills
+- [`HINTS.md`](HINTS.md) — progressive Hint 1 / Hint 2 / Hint 3 for all 300 projects
+- [`EXERCISES.md`](EXERCISES.md) — 1200 hands-on exercises & cross-tier verification drills
 - [`REFERENCES.md`](REFERENCES.md) — canonical RFCs, papers, specs, books, and internal repo cross-links
-- [`PROGRESS_TRACKER.md`](PROGRESS_TRACKER.md) — 260-project checklist
+- [`PROGRESS_TRACKER.md`](PROGRESS_TRACKER.md) — 300-project checklist
 - [`QUESTIONS.md`](QUESTIONS.md) & [`FLASHCARDS.md`](FLASHCARDS.md) — active-recall decks (`tools/quiz_cli` compatible)
-- [`projects-data.json`](projects-data.json) & [`project_grader/manifest.json`](project_grader/manifest.json) — machine-readable 260-project dataset
+- [`projects-data.json`](projects-data.json) & [`project_grader/manifest.json`](project_grader/manifest.json) — machine-readable 300-project dataset
 
 ## Rust Feature-to-Project Coverage Matrix
 
@@ -73,7 +73,7 @@ Complete implementation and study extension of the **Must-Do Rust Projects: 260-
 | Hardware, GPU, AI & SIMD | Data-oriented layouts, `#[repr(C)]`, WGSL compute, SIMD lanes, ray tracing | `24`, `36`, `37`, `43`, `55`, `86`, `94`, `104`, `105`, `110` |
 | WASM, Embedded & `#![no_std]` | Zero-heap design, linear memory, WIT sandboxing, MMIO, interrupts, kernels | `42`, `44`, `66`, `81`, `83`, `97`, `100`, `101`, `109`, `120` |
 | Security, Crypto & Formal Proof | Constant-time crypto, FHE, PQ, Sans-I/O, Raft, BFT, ZK, Verus/Kani | `45`, `57`, `63`, `65`, `69`, `90`, `92`, `101–103`, `107`, `108` |
-| Algorithms & Data Structures | DP, graphs, segment/link-cut trees, FFT/NTT, suffix trees, geometry, Zstd | `LC-01–LC-20`, `ALG-01–ALG-100`, `12`, `15`, `20`, `40`, `96` |
+| Algorithms & Data Structures | DP, graphs, segment/link-cut trees, FFT/NTT, suffix trees, geometry, Zstd | `LC-01–LC-20`, `ALG-01–ALG-140`, `12`, `15`, `20`, `40`, `96` |
 
 ## Specialized Learning Tracks
 
@@ -86,7 +86,7 @@ Complete implementation and study extension of the **Must-Do Rust Projects: 260-
 | Networking, Finance & Security | `05 → 22 → 33 → 45 → 56 → 57 → 65 → 69 → 74 → 78 → 92 → 103 → 115` | Low-latency order books, WireGuard VPN, QUIC, userspace TCP, TLS 1.3, PQ crypto |
 | Compilers, AI & Dev Tools | `03 → 12 → 23 → 26 → 34 → 35 → 51 → 55 → 67 → 83 → 87 → 91 → 104 → 113` | Parsers, macros, Salsa, LLM/MoE fabrics, WASM JITs, self-hosting compilers, HLS |
 | Competitive & Algorithmic | `LC-01 → LC-03 → LC-06 → LC-07 → LC-09 → LC-11 → LC-12 → LC-13 → LC-16 → LC-18 → LC-20` | Interview speed, ICPC-grade data structures, zero-bug indexing, `O(n log n)` mastery |
-| Algorithms Hall of Fame | `ALG-01 → ALG-05 → ALG-10 → ALG-13 → ALG-19 → ALG-23 → ALG-40 → ALG-58 → ALG-59 → ALG-65 → ALG-83 → ALG-100` | First-principles mastery of compression, crypto, consensus, AI kernels, hash tables |
+| Algorithms Hall of Fame | `ALG-01 → ALG-05 → ALG-10 → ALG-13 → ALG-19 → ALG-23 → ALG-40 → ALG-58 → ALG-59 → ALG-65 → ALG-83 → ALG-100 → ALG-110 → ALG-124 → ALG-140` | First-principles mastery of compression, crypto, consensus, databases, distributed systems, ML, AI kernels, hash tables and optimization |
 
 ## Verification, Testing & Production Engineering Toolkit
 
@@ -112,7 +112,7 @@ Complete implementation and study extension of the **Must-Do Rust Projects: 260-
 - **Respect the library vs. binary split:** Core logic in `src/lib.rs` with typed errors and zero stdout side effects; thin `src/main.rs`.
 - **Measure before optimizing:** Write a clean safe baseline, verify with `proptest`, and let `criterion`/counters justify optimizations.
 
-## Full Quick-Reference Matrix (260 Projects)
+## Full Quick-Reference Matrix (300 Projects)
 
 | Code | Tier | Project | Core Concepts | Stack | Guide |
 |---|---|---|---|---|---|
@@ -376,3 +376,43 @@ Complete implementation and study extension of the **Must-Do Rust Projects: 260-
 | `ALG-98` | ALG | [LRU-K, CLOCK & ARC Cache Replacement](tiers/tier_algorithms_hof.md#alg-98-lru-k-clock-arc-cache-replacement) | LRU-K history, CLOCK reference bits, ARC T1/T2/B1/B2, adaptive target p, ghost lists. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-98-lru-k-clock-arc-cache-replacement) |
 | `ALG-99` | ALG | [LQR & Model Predictive Control](tiers/tier_algorithms_hof.md#alg-99-lqr-model-predictive-control) | Discrete Riccati equation, LQR gain, finite horizon MPC, receding horizon, projected gradient, input saturation. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-99-lqr-model-predictive-control) |
 | `ALG-100` | ALG | [Job-Shop Scheduling with Branch-and-Bound](tiers/tier_algorithms_hof.md#alg-100-job-shop-scheduling-with-branch-and-bound) | Job-shop scheduling, disjunctive constraints, Giffler-Thompson active schedules, lower bounds, branch-and-bound. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-100-job-shop-scheduling-with-branch-and-bound) |
+| `ALG-101` | ALG | [Tarjan SCC, Bridges & Articulation Points](tiers/tier_algorithms_hof.md#alg-101-tarjan-scc-bridges-articulation-points) | Tarjan lowlink, DFS stack, SCC condensation, bridge and articulation-point conditions, parent-edge handling. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-101-tarjan-scc-bridges-articulation-points) |
+| `ALG-102` | ALG | [Disjoint-Set Union, Kruskal & Prim MSTs](tiers/tier_algorithms_hof.md#alg-102-disjoint-set-union-kruskal-prim-msts) | Path compression, union by size, connected components, edge sorting, Prim priority queue, MST weight. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-102-disjoint-set-union-kruskal-prim-msts) |
+| `ALG-103` | ALG | [Bellman-Ford & Floyd-Warshall Negative Cycles](tiers/tier_algorithms_hof.md#alg-103-bellman-ford-floyd-warshall-negative-cycles) | Edge relaxation, negative cycles, reachability, INF handling, all-pairs DP, path reconstruction. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-103-bellman-ford-floyd-warshall-negative-cycles) |
+| `ALG-104` | ALG | [2-SAT via Implication Graph & SCCs](tiers/tier_algorithms_hof.md#alg-104-2-sat-via-implication-graph-sccs) | 2-CNF clauses, implication graph, contrapositive edges, Kosaraju SCCs, topological order, assignment extraction. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-104-2-sat-via-implication-graph-sccs) |
+| `ALG-105` | ALG | [KMP, Z-Algorithm & Rabin-Karp Search](tiers/tier_algorithms_hof.md#alg-105-kmp-z-algorithm-rabin-karp-search) | Prefix function, failure links, Z-box, rolling hash, collision verification, byte slicing. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-105-kmp-z-algorithm-rabin-karp-search) |
+| `ALG-106` | ALG | [B+ Tree Page Index & Range Scans](tiers/tier_algorithms_hof.md#alg-106-b-tree-page-index-range-scans) | B+ tree leaves, separator keys, node splits, linked leaf traversal, tree height, range queries. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-106-b-tree-page-index-range-scans) |
+| `ALG-107` | ALG | [LSM-Tree Engine with WAL & Compaction](tiers/tier_algorithms_hof.md#alg-107-lsm-tree-engine-with-wal-compaction) | Memtable, SSTable, bloom filter, write-ahead log, tombstones, compaction, newest-wins reads. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-107-lsm-tree-engine-with-wal-compaction) |
+| `ALG-108` | ALG | [ARIES Write-Ahead-Log Crash Recovery](tiers/tier_algorithms_hof.md#alg-108-aries-write-ahead-log-crash-recovery) | Write-ahead logging, page LSN, redo, undo chains, loser transactions, compensation log records (CLRs). | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-108-aries-write-ahead-log-crash-recovery) |
+| `ALG-109` | ALG | [MVCC Snapshot Isolation & Serializability](tiers/tier_algorithms_hof.md#alg-109-mvcc-snapshot-isolation-serializability) | Multi-version concurrency control, snapshot isolation, write-write conflicts, read sets, serializable validation, version chains. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-109-mvcc-snapshot-isolation-serializability) |
+| `ALG-110` | ALG | [State-Based CRDTs: Counters, LWW & OR-Set](tiers/tier_algorithms_hof.md#alg-110-state-based-crdts-counters-lww-or-set) | Join-semilattice, per-replica counters, last-writer-wins timestamps, add-wins observed-remove set, merge laws. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-110-state-based-crdts-counters-lww-or-set) |
+| `ALG-111` | ALG | [Vector Clocks & Causal Broadcast](tiers/tier_algorithms_hof.md#alg-111-vector-clocks-causal-broadcast) | Vector clocks, happens-before partial order, concurrency detection, causal ordering, pending buffers. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-111-vector-clocks-causal-broadcast) |
+| `ALG-112` | ALG | [Chandy-Lamport Distributed Snapshot](tiers/tier_algorithms_hof.md#alg-112-chandy-lamport-distributed-snapshot) | Global states, consistent cuts, marker messages, FIFO channel recording, in-transit messages, snapshot completion. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-112-chandy-lamport-distributed-snapshot) |
+| `ALG-113` | ALG | [Two-Phase Commit & Saga Coordinator](tiers/tier_algorithms_hof.md#alg-113-two-phase-commit-saga-coordinator) | 2PC prepare/commit phases, atomic commit, participant states, saga compensation, failure recovery. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-113-two-phase-commit-saga-coordinator) |
+| `ALG-114` | ALG | [RV32I RISC-V Instruction-Set Emulator](tiers/tier_algorithms_hof.md#alg-114-rv32i-risc-v-instruction-set-emulator) | RISC-V RV32I encoding, immediate sign extension, PC-relative branches, load/store, ECALL halt. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-114-rv32i-risc-v-instruction-set-emulator) |
+| `ALG-115` | ALG | [ELF64 Parser & Static Relocation Linker](tiers/tier_algorithms_hof.md#alg-115-elf64-parser-static-relocation-linker) | ELF64 layout, bounds-checked parsing, program/section headers, symbol tables, relocations, linker sections. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-115-elf64-parser-static-relocation-linker) |
+| `ALG-116` | ALG | [Set-Associative Cache Hierarchy Simulator](tiers/tier_algorithms_hof.md#alg-116-set-associative-cache-hierarchy-simulator) | Set indexing, tag matching, associativity, LRU replacement, hit rate, average memory access time (AMAT). | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-116-set-associative-cache-hierarchy-simulator) |
+| `ALG-117` | ALG | [Bimodal & Gshare Branch Predictor Simulator](tiers/tier_algorithms_hof.md#alg-117-bimodal-gshare-branch-predictor-simulator) | Two-bit saturating counters, bimodal indexing, global branch history, XOR indexing (gshare), predictor warmup. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-117-bimodal-gshare-branch-predictor-simulator) |
+| `ALG-118` | ALG | [Thompson NFA Regular Expression Engine](tiers/tier_algorithms_hof.md#alg-118-thompson-nfa-regular-expression-engine) | Thompson construction, epsilon transitions, state sets, NFA simulation, regex parsing, repetition operators. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-118-thompson-nfa-regular-expression-engine) |
+| `ALG-119` | ALG | [Salsa-Style Incremental Query Engine](tiers/tier_algorithms_hof.md#alg-119-salsa-style-incremental-query-engine) | Incremental computation, query dependencies, memoization, revisions, dirty propagation, lazy recomputation. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-119-salsa-style-incremental-query-engine) |
+| `ALG-120` | ALG | [TSO Memory-Model Litmus Simulator](tiers/tier_algorithms_hof.md#alg-120-tso-memory-model-litmus-simulator) | Total Store Order, store buffers, memory model litmus tests, operational semantics, outcome enumeration, SC comparison. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-120-tso-memory-model-litmus-simulator) |
+| `ALG-121` | ALG | [Bloom & Cuckoo Filters](tiers/tier_algorithms_hof.md#alg-121-bloom-cuckoo-filters) | Bloom filter bit arrays, k hash functions, false positives, Cuckoo hashing, fingerprints, bucket relocation, mergeability. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-121-bloom-cuckoo-filters) |
+| `ALG-122` | ALG | [HPACK Header Compression (RFC 7541)](tiers/tier_algorithms_hof.md#alg-122-hpack-header-compression-rfc-7541) | Prefix integers, static table, dynamic table eviction, indexed/literal representations, header list decoding, RFC 7541. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-122-hpack-header-compression-rfc-7541) |
+| `ALG-123` | ALG | [Token Bucket Policing & WFQ Scheduler](tiers/tier_algorithms_hof.md#alg-123-token-bucket-policing-wfq-scheduler) | Token bucket, burst, refill, policing, weighted fair queueing, virtual finish time, packet scheduling. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-123-token-bucket-policing-wfq-scheduler) |
+| `ALG-124` | ALG | [TLS 1.3 Key Schedule over HKDF-SHA256](tiers/tier_algorithms_hof.md#alg-124-tls-13-key-schedule-over-hkdf-sha256) | SHA-256, HMAC, HKDF, HKDF-Expand-Label, transcript hash, TLS 1.3 key schedule, traffic keys and IVs. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-124-tls-13-key-schedule-over-hkdf-sha256) |
+| `ALG-125` | ALG | [Shamir Secret Sharing & Feldman VSS](tiers/tier_algorithms_hof.md#alg-125-shamir-secret-sharing-feldman-vss) | Polynomial interpolation, Lagrange basis, finite fields, Mersenne prime 2^61-1, threshold schemes, Feldman commitments. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-125-shamir-secret-sharing-feldman-vss) |
+| `ALG-126` | ALG | [KD-Tree & Ball-Tree Nearest Neighbors](tiers/tier_algorithms_hof.md#alg-126-kd-tree-ball-tree-nearest-neighbors) | KD-tree construction, bounding boxes, nearest-neighbor pruning, range search, ball tree, triangle-inequality pruning. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-126-kd-tree-ball-tree-nearest-neighbors) |
+| `ALG-127` | ALG | [Sobol Quasi-Monte Carlo & Variance Reduction](tiers/tier_algorithms_hof.md#alg-127-sobol-quasi-monte-carlo-variance-reduction) | Low-discrepancy sequences, Sobol direction numbers, Gray code, quasi-Monte Carlo, antithetic variates, control variates, standard error. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-127-sobol-quasi-monte-carlo-variance-reduction) |
+| `ALG-128` | ALG | [Crank-Nicolson Heat Equation Solver](tiers/tier_algorithms_hof.md#alg-128-crank-nicolson-heat-equation-solver) | Heat equation, finite differences, Crank-Nicolson implicit scheme, tridiagonal solve, Thomas algorithm, Dirichlet boundaries. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-128-crank-nicolson-heat-equation-solver) |
+| `ALG-129` | ALG | [Exact Rationals & Symbolic Differentiation](tiers/tier_algorithms_hof.md#alg-129-exact-rationals-symbolic-differentiation) | Exact rational arithmetic, gcd normalization, expression trees, simplification rules, symbolic differentiation, chain/product rules. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-129-exact-rationals-symbolic-differentiation) |
+| `ALG-130` | ALG | [SMILES Parser & Morgan Fingerprints](tiers/tier_algorithms_hof.md#alg-130-smiles-parser-morgan-fingerprints) | SMILES grammar, atom/bond parsing, ring closures, branches, molecular graph, Morgan invariants, circular fingerprints. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-130-smiles-parser-morgan-fingerprints) |
+| `ALG-131` | ALG | [Fitch Parsimony & Bootstrap Phylogenetics](tiers/tier_algorithms_hof.md#alg-131-fitch-parsimony-bootstrap-phylogenetics) | Fitch algorithm, parsimony score, set intersection/union, split bipartitions, bootstrap resampling, phylogenetic trees. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-131-fitch-parsimony-bootstrap-phylogenetics) |
+| `ALG-132` | ALG | [Price-Time Limit Order Book Matching Engine](tiers/tier_algorithms_hof.md#alg-132-price-time-limit-order-book-matching-engine) | Limit order book, price-time priority, FIFO queues, market orders, partial fills, spread, cancellation. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-132-price-time-limit-order-book-matching-engine) |
+| `ALG-133` | ALG | [Monte Carlo Options with Antithetic & Control Variates](tiers/tier_algorithms_hof.md#alg-133-monte-carlo-options-with-antithetic-control-variates) | Geometric Brownian motion, Black-Scholes formula, Monte Carlo standard error, antithetic variates, control variates, LCG and Box-Muller normals. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-133-monte-carlo-options-with-antithetic-control-variates) |
+| `ALG-134` | ALG | [CART Decision Trees & Random Forests](tiers/tier_algorithms_hof.md#alg-134-cart-decision-trees-random-forests) | CART, Gini impurity, recursive partitioning, threshold search, bootstrap sampling, feature bagging, ensemble voting. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-134-cart-decision-trees-random-forests) |
+| `ALG-135` | ALG | [Logistic/Softmax Regression & Classification Metrics](tiers/tier_algorithms_hof.md#alg-135-logisticsoftmax-regression-classification-metrics) | Sigmoid, softmax, cross-entropy, gradient descent, L2 regularization, log loss, ROC AUC, confusion matrix. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-135-logisticsoftmax-regression-classification-metrics) |
+| `ALG-136` | ALG | [PCA & Whitening via Jacobi Eigendecomposition](tiers/tier_algorithms_hof.md#alg-136-pca-whitening-via-jacobi-eigendecomposition) | Covariance matrix, Jacobi eigenvalue algorithm, eigenvectors, explained variance, projection, reconstruction, whitening. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-136-pca-whitening-via-jacobi-eigendecomposition) |
+| `ALG-137` | ALG | [Value Iteration, Q-Learning & SARSA](tiers/tier_algorithms_hof.md#alg-137-value-iteration-q-learning-sarsa) | Markov decision processes, Bellman optimality, value iteration, Q-learning, SARSA, epsilon-greedy exploration, greedy policy. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-137-value-iteration-q-learning-sarsa) |
+| `ALG-138` | ALG | [Gaussian Mixture Models with Expectation-Maximization](tiers/tier_algorithms_hof.md#alg-138-gaussian-mixture-models-with-expectation-maximization) | Mixture of Gaussians, expectation-maximization, log-sum-exp responsibilities, M-step parameter updates, likelihood monotonicity. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-138-gaussian-mixture-models-with-expectation-maximization) |
+| `ALG-139` | ALG | [Held-Karp TSP & 2-Opt Local Search](tiers/tier_algorithms_hof.md#alg-139-held-karp-tsp-2-opt-local-search) | Traveling salesman problem, Held-Karp bitmask DP, path reconstruction, nearest-neighbor heuristic, 2-opt local search. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-139-held-karp-tsp-2-opt-local-search) |
+| `ALG-140` | ALG | [Sweep-Line Segment Intersection Reporting](tiers/tier_algorithms_hof.md#alg-140-sweep-line-segment-intersection-reporting) | Computational geometry, orientation predicate, segment intersection, sweep line, event ordering, active interval queries. | `std only` | [Spec](tiers/tier_algorithms_hof.md#alg-140-sweep-line-segment-intersection-reporting) |

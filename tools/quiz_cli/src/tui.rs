@@ -789,7 +789,7 @@ fn draw_sidebar(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
             key_chip(theme, "p"),
             Span::raw(" "),
             Span::styled("Projects", theme.primary()),
-            muted(theme, format!("  {}/260", app.submitted_projects_count())),
+            muted(theme, format!("  {}/300", app.submitted_projects_count())),
         ]),
         Row::from(vec![
             key_chip(theme, "d"),
@@ -1490,7 +1490,7 @@ fn draw_stat_cards(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) 
 }
 
 // ---------------------------------------------------------------------------
-// 260-Project Master Catalogue browser & detail screen
+// 300-Project Master Catalogue browser & detail screen
 // ---------------------------------------------------------------------------
 
 fn render_generic_scrollbar(
@@ -1530,9 +1530,9 @@ fn draw_projects(frame: &mut Frame, area: Rect, app: &QuizApp, theme: &Theme) {
     );
     frame.render_widget(Clear, popup);
     let title = Row::from(vec![
-        Span::styled(" 260-Project Master Catalogue ", theme.bold(theme.brand)),
+        Span::styled(" 300-Project Master Catalogue ", theme.bold(theme.brand)),
         Span::styled(
-            format!(" · {}/260 submitted ", app.submitted_projects_count()),
+            format!(" · {}/300 submitted ", app.submitted_projects_count()),
             theme.muted_style(),
         ),
     ]);
@@ -2626,7 +2626,7 @@ fn help_right_lines(theme: &Theme) -> Vec<Row> {
         help_key_line(
             theme,
             &["p"],
-            "260-Project Master Catalogue (hints + grader)",
+            "300-Project Master Catalogue (hints + grader)",
         ),
         help_key_line(theme, &["d"], "Primers & Articles Reader (CS, LC, puzzles)"),
         help_key_line(theme, &["l"], "Rust References Library (curated links)"),
@@ -2929,7 +2929,7 @@ mod tests {
         assert!(text.contains("Study flow"));
         assert!(text.contains("Workspaces & tools"));
         assert!(text.contains("Summary & collaboration"));
-        assert!(text.contains("260-Project Master Catalogue"));
+        assert!(text.contains("300-Project Master Catalogue"));
         assert!(text.contains("Primers & Articles Reader"));
         // Scrim dims cells outside the modal.
         let top_left = buffer.cell((0, 0)).unwrap();
@@ -3167,9 +3167,9 @@ mod tests {
         let mut app = sample_app(StudyMode::Solo);
         app.apply(Action::ToggleProjects);
         let text = render_text(&app, 120, 36);
-        assert!(text.contains("260-Project Master Catalogue"));
-        assert!(text.contains("0/260 submitted"));
-        assert!(text.contains("All (260)"));
+        assert!(text.contains("300-Project Master Catalogue"));
+        assert!(text.contains("0/300 submitted"));
+        assert!(text.contains("All (300)"));
 
         // Switch to Tier 1 and search "redis".
         app.apply(Action::NextCategory);

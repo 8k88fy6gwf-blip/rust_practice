@@ -472,7 +472,7 @@ impl QuizApp {
         req
     }
 
-    // ---- 260-Project Master Catalogue state & accessors -------------------------
+    // ---- 300-Project Master Catalogue state & accessors -------------------------
 
     pub fn projects_open(&self) -> bool {
         self.projects_open

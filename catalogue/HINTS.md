@@ -1,4 +1,4 @@
-# 200-Project Master Catalogue — Progressive Hints Index
+# 300-Project Master Catalogue — Progressive Hints Index
 
 Spoilers are folded behind `<details>` blocks so you can reveal **Hint 1** (gentle nudge), **Hint 2** (algorithm / data structure), and **Hint 3** (Rust idiom / pitfall) one at a time.
 
@@ -1666,3 +1666,282 @@ Full specs: [tiers/tier_algorithms_hof.md](tiers/tier_algorithms_hof.md)
 <details><summary>Hint 2</summary> The Giffler-Thompson conflict set contains available operations on the pivot machine starting before the pivot finishes. </details>
 <details><summary>Hint 3</summary> Prune a branch when max(job-ready + remaining job work, machine-ready + remaining machine work) is not better than the incumbent. </details>
 
+
+### ALG-101 Tarjan SCC, Bridges & Articulation Points (`alg_101_tarjan_scc_bridges_articulation_points`)
+
+<details><summary>Hint 1</summary> Initialize disc and low to discovery index on entry, push the vertex on the SCC stack, and recurse over unvisited neighbors. </details>
+<details><summary>Hint 2</summary> After visiting a neighbor, low[u] = min(low[u], low[v]); for an already-on-stack neighbor use disc[v] instead. </details>
+<details><summary>Hint 3</summary> An articulation point is the root with more than one DFS child, or any non-root vertex with a child v where low[v] >= disc[u]. </details>
+
+
+### ALG-102 Disjoint-Set Union, Kruskal & Prim MSTs (`alg_102_kruskal_prim_mst_dsu`)
+
+<details><summary>Hint 1</summary> Sort Kruskal edges ascending and accept an edge only when find(u) != find(v). </details>
+<details><summary>Hint 2</summary> In Prim, push (weight, vertex) for edges leaving the growing tree and skip popped entries whose vertex is already visited. </details>
+<details><summary>Hint 3</summary> Return None when fewer than n-1 edges were accepted or n == 0. </details>
+
+
+### ALG-103 Bellman-Ford & Floyd-Warshall Negative Cycles (`alg_103_bellman_ford_floyd_warshall_negative_cycles`)
+
+<details><summary>Hint 1</summary> Run V-1 relaxation passes over all edges; one more pass returning true means a reachable negative cycle. </details>
+<details><summary>Hint 2</summary> Guard relaxations with dist[u] != INF to avoid overflow. </details>
+<details><summary>Hint 3</summary> In Floyd-Warshall, diagonal starts at 0 and edge entries take the minimum when parallel edges exist. </details>
+
+
+### ALG-104 2-SAT via Implication Graph & SCCs (`alg_104_two_sat_implication_graph_scc`)
+
+<details><summary>Hint 1</summary> Handle signed literals with i32: abs()-1 is the variable and sign selects the polarity. </details>
+<details><summary>Hint 2</summary> Run first DFS on the graph to get finishing order, then DFS on the reversed graph in reverse finishing order. </details>
+<details><summary>Hint 3</summary> If comp[2v] == comp[2v+1] the formula is unsatisfiable; otherwise choose truth based on SCC order. </details>
+
+
+### ALG-105 KMP, Z-Algorithm & Rabin-Karp Search (`alg_105_kmp_z_rabin_karp_string_search`)
+
+<details><summary>Hint 1</summary> In KMP, set j = prefix[j-1] while j > 0 and bytes differ, then increment on match and report at j == pattern.len(). </details>
+<details><summary>Hint 2</summary> For the Z-algorithm, copy min(r - i + 1, z[i - l]) inside the current box before extending. </details>
+<details><summary>Hint 3</summary> Rabin-Karp hashes use wrapping arithmetic and always verify candidate matches byte by byte. </details>
+
+
+### ALG-106 B+ Tree Page Index & Range Scans (`alg_106_b_plus_tree_page_index`)
+
+<details><summary>Hint 1</summary> Separator keys in internal nodes represent the minimum key of the right child; use partition_point to pick the child. </details>
+<details><summary>Hint 2</summary> Split an overfull leaf at half its entries and return (separator, new_leaf_index); internal splits do the same. </details>
+<details><summary>Hint 3</summary> For range scans, follow next indices from the starting leaf collecting pairs while key <= end. </details>
+
+
+### ALG-107 LSM-Tree Engine with WAL & Compaction (`alg_107_lsm_tree_engine_wal_compaction`)
+
+<details><summary>Hint 1</summary> Search the memtable first, then SSTables in reverse creation order; the first key found wins even if its value is a deletion tombstone. </details>
+<details><summary>Hint 2</summary> BloomFilter uses k hashes derived from one 64-bit mix and checks bit positions in a bit vector. </details>
+<details><summary>Hint 3</summary> Compaction merges sorted entries from oldest to newest so newer values overwrite older ones. </details>
+
+
+### ALG-108 ARIES Write-Ahead-Log Crash Recovery (`alg_108_aries_wal_recovery`)
+
+<details><summary>Hint 1</summary> A transaction is a loser if it has Begin/Update records but no Commit/End in the log. </details>
+<details><summary>Hint 2</summary> Redo repeats history: apply an update when the page's stored page_lsn is less than the record's LSN. </details>
+<details><summary>Hint 3</summary> Undo loser updates from highest LSN down; when writing a CLR set undo_next to the previous update LSN of that transaction. </details>
+
+
+### ALG-109 MVCC Snapshot Isolation & Serializability (`alg_109_mvcc_serializable_transactions`)
+
+<details><summary>Hint 1</summary> Each version is (commit_seq, value); a snapshot reads the newest version with commit_seq <= tx snapshot. </details>
+<details><summary>Hint 2</summary> Write-write conflict: another transaction committed a version of the key after this transaction's snapshot. </details>
+<details><summary>Hint 3</summary> For serializability, also validate the read set: fail if a key read at the snapshot now has a newer committed version. </details>
+
+
+### ALG-110 State-Based CRDTs: Counters, LWW & OR-Set (`alg_110_crdts_counters_lww_orset`)
+
+<details><summary>Hint 1</summary> Merge for any state-based CRDT must be idempotent, commutative, and associative — usually set union or component-wise max. </details>
+<details><summary>Hint 2</summary> LWW-Register needs a total tie-breaker such as replica name when timestamps are equal. </details>
+<details><summary>Hint 3</summary> OR-Set members remain present while at least one of their add tags is not in the tombstone set. </details>
+
+
+### ALG-111 Vector Clocks & Causal Broadcast (`alg_111_vector_clocks_causal_broadcast`)
+
+<details><summary>Hint 1</summary> A happens-before B iff every component of A <= B and at least one component is strictly smaller. </details>
+<details><summary>Hint 2</summary> For causal broadcast, a message from p with clock c can be delivered at q when c[p] == delivered[q][p] + 1 and c[k] <= delivered[q][k] for k != p. </details>
+<details><summary>Hint 3</summary> On delivery, update the local clock with component-wise max and drain any pending messages that became deliverable. </details>
+
+
+### ALG-112 Chandy-Lamport Distributed Snapshot (`alg_112_chandy_lamport_distributed_snapshot`)
+
+<details><summary>Hint 1</summary> A process records its local state on its first marker (or at initiation), then records messages arriving on every other incoming channel until that channel's marker arrives. </details>
+<details><summary>Hint 2</summary> Channels must be FIFO so markers bound exactly the in-transit messages. </details>
+<details><summary>Hint 3</summary> The snapshot is complete when every process has recorded state and every channel has both a marker and recorded messages. </details>
+
+
+### ALG-113 Two-Phase Commit & Saga Coordinator (`alg_113_two_phase_commit_saga_coordinator`)
+
+<details><summary>Hint 1</summary> Phase 1 asks every participant to prepare and collects boolean votes; a single no forces a global abort. </details>
+<details><summary>Hint 2</summary> In 2PC the coordinator's decision must be identical for all participants even if votes differ. </details>
+<details><summary>Hint 3</summary> Saga compensation runs in reverse order only for steps that already succeeded. </details>
+
+
+### ALG-114 RV32I RISC-V Instruction-Set Emulator (`alg_114_riscv_rv32i_emulator`)
+
+<details><summary>Hint 1</summary> Extract fields: opcode = insn & 0x7f, rd = (insn >> 7) & 31, funct3 = (insn >> 12) & 7, rs1 = (insn >> 15) & 31. </details>
+<details><summary>Hint 2</summary> I-immediate is a sign-extended arithmetic shift right by 20; B/J immediates require re-assembling scattered bit fields. </details>
+<details><summary>Hint 3</summary> Write x0 through a helper that ignores writes so register 0 always stays zero. </details>
+
+
+### ALG-115 ELF64 Parser & Static Relocation Linker (`alg_115_elf64_parser_relocation_linker`)
+
+<details><summary>Hint 1</summary> Validate every offset + count * entry_size against the byte slice length before reading table entries. </details>
+<details><summary>Hint 2</summary> Use little-endian readers and reject non-ELF64 or big-endian files with descriptive errors. </details>
+<details><summary>Hint 3</summary> For PcRel32 relocations, patched value = symbol_addr + addend - relocation_address. </details>
+
+
+### ALG-116 Set-Associative Cache Hierarchy Simulator (`alg_116_cache_hierarchy_simulator`)
+
+<details><summary>Hint 1</summary> Compute index bits = log2(sets), offset bits = log2(line_size), and tag = addr >> (index_bits + offset_bits). </details>
+<details><summary>Hint 2</summary> For LRU, store a last-used timestamp per line and evict the smallest timestamp on a miss. </details>
+<details><summary>Hint 3</summary> AMAT = L1 hit_latency + L1_miss_rate * (L2 hit_latency + L2_miss_rate * L2 miss_latency). </details>
+
+
+### ALG-117 Bimodal & Gshare Branch Predictor Simulator (`alg_117_branch_predictor_simulator`)
+
+<details><summary>Hint 1</summary> A 2-bit saturating counter predicts taken for states 2 and 3 and moves within 0..3 on update. </details>
+<details><summary>Hint 2</summary> Keep a global history register of history_bits bits and mask it after shifting. </details>
+<details><summary>Hint 3</summary> Gshare index = (pc >> 2) XOR history, masked to table size. </details>
+
+
+### ALG-118 Thompson NFA Regular Expression Engine (`alg_118_thompson_nfa_regex_engine`)
+
+<details><summary>Hint 1</summary> Handle '.', '*', '+', '?', '|', and parentheses with recursive descent: alternation, concatenation, repetition, atom. </details>
+<details><summary>Hint 2</summary> An epsilon closure is a DFS over epsilon edges from a set of states. </details>
+<details><summary>Hint 3</summary> For full_match, accept only if the final state set contains the accept state after all characters are consumed. </details>
+
+
+### ALG-119 Salsa-Style Incremental Query Engine (`alg_119_salsa_incremental_query_engine`)
+
+<details><summary>Hint 1</summary> Track dependencies per memo key so changing an input dirties only affected queries. </details>
+<details><summary>Hint 2</summary> When a dirty query is recomputed, also validate whether its dependencies' versions changed since storage. </details>
+<details><summary>Hint 3</summary> On set_input, return false without dirtying dependents if the value is unchanged. </details>
+
+
+### ALG-120 TSO Memory-Model Litmus Simulator (`alg_120_tso_memory_model_litmus_simulator`)
+
+<details><summary>Hint 1</summary> In TSO, a write goes into the thread's store buffer and drains to shared memory nondeterministically; reads check the local buffer first. </details>
+<details><summary>Hint 2</summary> A fence empties the thread's store buffer before continuing. </details>
+<details><summary>Hint 3</summary> Explore states (program counters, buffers, memory, observed reads) with visited-state dedup to enumerate all outcomes. </details>
+
+
+### ALG-121 Bloom & Cuckoo Filters (`alg_121_bloom_cuckoo_filter`)
+
+<details><summary>Hint 1</summary> Bloom k hashes: use double hashing h1 + i*h2 mod nbits for i in 0..k to avoid recomputing hashes. </details>
+<details><summary>Hint 2</summary> Cuckoo alternate bucket index = i1 XOR hash(fp), masked to bucket count. </details>
+<details><summary>Hint 3</summary> On insert, try both buckets; if full, kick an existing fingerprint to its alternate bucket until space appears or max kicks is exceeded. </details>
+
+
+### ALG-122 HPACK Header Compression (RFC 7541) (`alg_122_hpack_header_compression`)
+
+<details><summary>Hint 1</summary> Prefix integers: if value < 2^prefix - 1 encode directly; otherwise emit all ones and continue with 7-bit chunks using the high bit as continuation. </details>
+<details><summary>Hint 2</summary> Static table indices are 1..61; dynamic table entries start at index 62 and are addressed newest first. </details>
+<details><summary>Hint 3</summary> Dynamic table entry size is name.len() + value.len() + 32 per RFC 7541; evict oldest entries until it fits. </details>
+
+
+### ALG-123 Token Bucket Policing & WFQ Scheduler (`alg_123_token_bucket_wfq_scheduler`)
+
+<details><summary>Hint 1</summary> Token refill: tokens = min(capacity, tokens + rate * (now - last_time)). </details>
+<details><summary>Hint 2</summary> WFQ finish tag: F = max(V, F_prev) + len / weight; pick the smallest finish tag among non-empty flows. </details>
+<details><summary>Hint 3</summary> Update the scheduler's virtual time V to the finish tag of the dequeued packet. </details>
+
+
+### ALG-124 TLS 1.3 Key Schedule over HKDF-SHA256 (`alg_124_tls13_key_schedule_hkdf`)
+
+<details><summary>Hint 1</summary> HKDF-Extract(salt, IKM) = HMAC-Hash(salt, IKM); HKDF-Expand iterates T(i) = HMAC(PRK, T(i-1) || info || i). </details>
+<details><summary>Hint 2</summary> HKDF-Expand-Label encodes length as u16, label as 'tls13 ' + label with a u8 length prefix, and context with a u8 length prefix. </details>
+<details><summary>Hint 3</summary> TLS 1.3 derived secret = HKDF-Expand-Label(secret, label, transcript_hash, 32). </details>
+
+
+### ALG-125 Shamir Secret Sharing & Feldman VSS (`alg_125_shamir_secret_sharing_feldman_vss`)
+
+<details><summary>Hint 1</summary> All arithmetic is mod P = 2^61 - 1; multiply using u128 then reduce mod P. </details>
+<details><summary>Hint 2</summary> Lagrange at x=0: secret = sum y_i * prod_{j != i} x_j / (x_j - x_i) mod P. </details>
+<details><summary>Hint 3</summary> Feldman verification: check g^y == product over k of C_k^(x^k) mod P. </details>
+
+
+### ALG-126 KD-Tree & Ball-Tree Nearest Neighbors (`alg_126_kd_tree_ball_tree_nearest_neighbor`)
+
+<details><summary>Hint 1</summary> KD-tree nearest-neighbor: recurse into the side containing the query first, then check whether the other child's bounding box could contain a closer point. </details>
+<details><summary>Hint 2</summary> Use squared distances to avoid sqrt in comparisons. </details>
+<details><summary>Hint 3</summary> Ball tree prune: if dist(query, center) - radius > best_dist, skip the entire subtree. </details>
+
+
+### ALG-127 Sobol Quasi-Monte Carlo & Variance Reduction (`alg_127_sobol_quasi_monte_carlo_variance_reduction`)
+
+<details><summary>Hint 1</summary> Sobol recurrence: index n uses Gray code n XOR (n >> 1) and XORs direction numbers for set bits. </details>
+<details><summary>Hint 2</summary> Antithetic variance reduction pairs U and 1-U to induce negative correlation. </details>
+<details><summary>Hint 3</summary> Control-variate estimate = mean(g) - beta * (mean(h) - known_h_mean), where beta = Cov(g,h)/Var(h). </details>
+
+
+### ALG-128 Crank-Nicolson Heat Equation Solver (`alg_128_crank_nicolson_heat_equation`)
+
+<details><summary>Hint 1</summary> Crank-Nicolson averages explicit and implicit spatial operators: (I - r/2 A) u^{n+1} = (I + r/2 A) u^n with r = alpha*dt/dx^2. </details>
+<details><summary>Hint 2</summary> Tridiagonal entries are lower=-r/2, diag=1+r, upper=-r/2 for interior nodes. </details>
+<details><summary>Hint 3</summary> Thomas algorithm forward-eliminates modified coefficients, then back-substitutes. </details>
+
+
+### ALG-129 Exact Rationals & Symbolic Differentiation (`alg_129_exact_rational_symbolic_differentiation`)
+
+<details><summary>Hint 1</summary> Normalize every Rational through gcd and sign adjustment so equal values become identical representations. </details>
+<details><summary>Hint 2</summary> Differentiate Sum as a sum of derivatives, Product as f'g + fg', and Pow(base, n) as n * base^(n-1) * base'. </details>
+<details><summary>Hint 3</summary> Simplify bottom-up after each derivative to keep expression trees manageable. </details>
+
+
+### ALG-130 SMILES Parser & Morgan Fingerprints (`alg_130_smiles_parser_morgan_fingerprints`)
+
+<details><summary>Hint 1</summary> Keep a current atom; handle '(' and ')' for branches by saving/restoring the branch point, and ring digits by remembering the atom for each open ring number. </details>
+<details><summary>Hint 2</summary> Track bond order: default single, '-' single, '=' double, '#' triple; apply it to the next bond or ring closure. </details>
+<details><summary>Hint 3</summary> For each Morgan iteration, new_hash = hash(atom_invariant, radius, sorted list of (bond, neighbor_prev_hash)). </details>
+
+
+### ALG-131 Fitch Parsimony & Bootstrap Phylogenetics (`alg_131_fitch_parsimony_bootstrap_phylogenetics`)
+
+<details><summary>Hint 1</summary> At a leaf the state set is the observed state; at an internal node intersect child sets and, if empty, take the union and add one to the score. </details>
+<details><summary>Hint 2</summary> Represent an alignment as Vec<Vec<u8>> of sites by leaves; transpose as needed. </details>
+<details><summary>Hint 3</summary> Bootstrap samples sites with replacement using a deterministic RNG and recomputes the score per replicate. </details>
+
+
+### ALG-132 Price-Time Limit Order Book Matching Engine (`alg_132_limit_order_book_matching_engine`)
+
+<details><summary>Hint 1</summary> Match incoming orders against the best opposite price while prices cross; the trade price is the resting order's price. </details>
+<details><summary>Hint 2</summary> Use BTreeMap for ordered price levels and VecDeque per level for FIFO time priority. </details>
+<details><summary>Hint 3</summary> A partially filled incoming order rests with its remaining quantity; a market order remainder is discarded. </details>
+
+
+### ALG-133 Monte Carlo Options with Antithetic & Control Variates (`alg_133_monte_carlo_options_antithetic_control_variates`)
+
+<details><summary>Hint 1</summary> Terminal GBM price: S_T = S * exp((r - 0.5*sigma^2)*T + sigma*sqrt(T)*Z). </details>
+<details><summary>Hint 2</summary> Antithetic pairs use Z and -Z; compute standard error on the pair averages. </details>
+<details><summary>Hint 3</summary> Control-variate coefficient beta = Cov(Y, X)/Var(X); adjusted Y' = Y - beta*(X - E[X]). </details>
+
+
+### ALG-134 CART Decision Trees & Random Forests (`alg_134_cart_decision_tree_random_forest`)
+
+<details><summary>Hint 1</summary> For each feature, sort unique values and test midpoints between adjacent values. </details>
+<details><summary>Hint 2</summary> Split gain = parent_gini - weighted_average(child_gini); require at least min_leaf samples on both sides. </details>
+<details><summary>Hint 3</summary> Random forest uses bootstrap row sampling plus per-tree feature subsampling; aggregate with majority vote. </details>
+
+
+### ALG-135 Logistic/Softmax Regression & Classification Metrics (`alg_135_softmax_logistic_regression_metrics`)
+
+<details><summary>Hint 1</summary> Sigmoid gradient for logistic regression is (sigmoid(z) - y) * x; average gradients over samples. </details>
+<details><summary>Hint 2</summary> Stabilize softmax by subtracting max(logits) before exponentiating. </details>
+<details><summary>Hint 3</summary> ROC AUC is the fraction of (positive, negative) pairs where score_pos > score_neg, with ties contributing 0.5. </details>
+
+
+### ALG-136 PCA & Whitening via Jacobi Eigendecomposition (`alg_136_pca_whitening_eigendecomposition`)
+
+<details><summary>Hint 1</summary> Compute covariance as the sum of centered outer products divided by n-1. </details>
+<details><summary>Hint 2</summary> Jacobi rotation for a symmetric matrix: theta from atan2(2*a_pq, a_qq - a_pp); apply the Givens rotation to rows/columns and accumulate into V. </details>
+<details><summary>Hint 3</summary> Whiten by dividing each projected coordinate by sqrt(lambda_i). </details>
+
+
+### ALG-137 Value Iteration, Q-Learning & SARSA (`alg_137_q_learning_sarsa_value_iteration`)
+
+<details><summary>Hint 1</summary> Bellman backup: V(s) = max_a [r + gamma * V(s')] with V(goal) = 0. </details>
+<details><summary>Hint 2</summary> Q-learning is off-policy: its target uses max over next actions; SARSA is on-policy: its target uses the next action actually selected. </details>
+<details><summary>Hint 3</summary> Use epsilon-greedy selection with a seeded LCG so runs are reproducible. </details>
+
+
+### ALG-138 Gaussian Mixture Models with Expectation-Maximization (`alg_138_gaussian_mixture_em`)
+
+<details><summary>Hint 1</summary> E-step responsibility for component k is proportional to pi_k * N(x | mu_k, var_k); compute in log space to avoid underflow. </details>
+<details><summary>Hint 2</summary> M-step: pi_k = sum_i r_ik / N, mu_k = sum_i r_ik x_i / sum_i r_ik, var_k = sum_i r_ik (x_i - mu_k)^2 / sum_i r_ik. </details>
+<details><summary>Hint 3</summary> Clamp variances to a small floor to prevent collapse onto single points. </details>
+
+
+### ALG-139 Held-Karp TSP & 2-Opt Local Search (`alg_139_held_karp_tsp_two_opt`)
+
+<details><summary>Hint 1</summary> DP state dp[mask][j] = minimum cost to start at 0, visit exactly mask, and end at j; transition to unvisited k with +dist[j][k]. </details>
+<details><summary>Hint 2</summary> Answer = min_j dp[(1<<n)-2][j] + dist[j][0]; mask excludes vertex 0 to halve states. </details>
+<details><summary>Hint 3</summary> 2-opt delta for reversing order[i..=j]: d(a,c) + d(b,d) - d(a,b) - d(c,d). </details>
+
+
+### ALG-140 Sweep-Line Segment Intersection Reporting (`alg_140_sweep_line_segment_intersections`)
+
+<details><summary>Hint 1</summary> Two segments intersect properly when orientation signs are opposite on both pairs; also test endpoint/collinear cases with on-segment bounding boxes. </details>
+<details><summary>Hint 2</summary> Event order at equal x must be Add, then Query, then Remove so endpoint touches are reported. </details>
+<details><summary>Hint 3</summary> The sweep-line active set stores horizontal segments by y; each vertical reports active segments with y in [y1, y2]. </details>

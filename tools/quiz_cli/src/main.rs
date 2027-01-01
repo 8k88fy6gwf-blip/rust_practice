@@ -50,7 +50,7 @@ TUI KEYS:
   1 / 2 / 3 / 4     Grade recall: Again · Hard · Good · Easy
   y / n             Quick aliases: Good / Again
   b                 Bookmark current card for review
-  p                 Open the 260-Project Master Catalogue browser
+  p                 Open the 300-Project Master Catalogue browser
   d                 Open the Articles & Primers Reader (CS, LC, puzzles, theory, systems)
   l                 Open the Rust References library (curated links)
   T                 Cycle theme tier (TrueColor / ANSI-256 / ANSI-16 / NO_COLOR)
@@ -72,8 +72,8 @@ SOURCES:
   embedded-questions  Embedded Rust & robotics Q&A (embedded/QUESTIONS.md)
   embedded-cards      Embedded Rust & robotics flashcards (embedded/FLASHCARDS.md)
   embedded            Both embedded/robotics banks
-  catalogue-questions 260-Project Master Catalogue Q&A (catalogue/QUESTIONS.md)
-  catalogue-cards     260-Project Master Catalogue flashcards (catalogue/FLASHCARDS.md)
+  catalogue-questions 300-Project Master Catalogue Q&A (catalogue/QUESTIONS.md)
+  catalogue-cards     300-Project Master Catalogue flashcards (catalogue/FLASHCARDS.md)
   catalogue           Both catalogue banks
   all                 Every bank combined (default)
 

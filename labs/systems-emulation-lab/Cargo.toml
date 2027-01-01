@@ -1,0 +1,8 @@
+[package]
+name = "systems-emulation-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Offline systems labs: mini RV32I instruction executor and ELF64 header parser"
+
+[dependencies]

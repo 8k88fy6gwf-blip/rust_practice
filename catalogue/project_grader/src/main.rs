@@ -1,4 +1,4 @@
-//! Local submission grader for the 260-project Must-Do Rust Projects Master Catalogue.
+//! Local submission grader for the 300-project Must-Do Rust Projects Master Catalogue.
 //!
 //! Compiles each submitted project core module with `rustc --test -O` against its
 //! hidden test harness, measures execution time, surfaces compiler/assertion
@@ -826,7 +826,7 @@ fn cmd_dashboard(
     let mut pass_all = 0usize;
 
     if !as_json {
-        println!("Must-Do Rust Projects — 260-Project Catalogue Dashboard\n");
+        println!("Must-Do Rust Projects — 300-Project Catalogue Dashboard\n");
     }
     for t in &tiers_to_show {
         let t_projects: Vec<&Project> = projects.iter().filter(|p| p.tier == *t).collect();
@@ -976,7 +976,7 @@ fn take_opt(args: &[String], i: &mut usize, name: &str) -> Option<Option<String>
 
 fn print_help() {
     println!(
-        r#"pgrade — local grader for the 260-project Must-Do Rust Projects Master Catalogue
+        r#"pgrade — local grader for the 300-project Must-Do Rust Projects Master Catalogue
 
 USAGE:
   ./catalogue/project_grader/pgrade <command> [options]

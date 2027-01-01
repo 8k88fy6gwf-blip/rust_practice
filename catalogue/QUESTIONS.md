@@ -1,6 +1,6 @@
-# 260-Project Catalogue — Active Recall Q&A Bank
+# 300-Project Catalogue — Active Recall Q&A Bank
 
-Use this bank to drill the core systems, language, and algorithmic concepts across all 9 tiers and 100 Hall of Fame algorithms of the Master Catalogue. Format matches `interview/QUESTIONS.md` so it works directly with `tools/quiz_cli --deck catalogue/QUESTIONS.md`.
+Use this bank to drill the core systems, language, and algorithmic concepts across all 9 tiers and 140 Hall of Fame algorithms of the Master Catalogue. Format matches `interview/QUESTIONS.md` so it works directly with `tools/quiz_cli --deck catalogue/QUESTIONS.md`.
 
 <details><summary>Why should Tier 0–5 projects split core logic into `src/lib.rs` and keep `src/main.rs` thin?</summary>
 Putting core logic in `src/lib.rs` with typed error enums and zero `stdout`/process-exit side effects makes every component directly unit-testable, reusable across binaries/benchmarks/fuzzers, and clean under `cargo test --doc`. `src/main.rs` only handles CLI parsing, I/O wiring, and error reporting.

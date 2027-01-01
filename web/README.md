@@ -1,8 +1,8 @@
 # rust_practice Web Studio
 
-A browser front end for the latest `rust_practice` study workspace (the 260-project
-Master Catalogue, 57 primers/deep dives, 1203 study cards across 37 spaced-repetition
-decks, 52 hands-on labs, 13 learning paths, and 547 references across 36 categories),
+A browser front end for the latest `rust_practice` study workspace (the 300-project
+Master Catalogue, 60 primers/deep dives, 1250 study cards across 40 spaced-repetition
+decks, 60 hands-on labs, 16 learning paths, and 600 references across 41 categories),
 compiled into a Rust WebAssembly core with a solution editor and live hidden-test
 runner.
 
@@ -23,17 +23,19 @@ time), which powers the in-app download modal.
 ## Layout
 
 - `wasm/` — `rust_practice_web` Rust crate compiled to `wasm32-unknown-unknown`.
-  `build.rs` embeds all 260 starter templates, hidden test files, and reference
-  solutions; the crate also embeds `catalogue/projects-data.json`, the 57
-  primers/docs, the 19 Q&A/flashcard banks, `ml-labs/labs.json` and
+  `build.rs` embeds all 300 starter templates, hidden test files, and reference
+  solutions; the crate also embeds `catalogue/projects-data.json`, the 60
+  primers/docs, the 40 study/Q&A/flashcard banks, `ml-labs/labs.json` and
   `labs/labs.json`, and `RUST_REFERENCES.md`.
 - `site/` — static HTML/CSS/JS front end (CodeMirror Rust editor, Markdown reader,
   spaced-repetition trainer, Learning Paths, Rust Labs browser, reference library,
   offline download modal).
 - `ml-labs/` — standalone Rust ML lab crates (`core-labs` runs offline with 45 tests;
   `candle-lab` and `burn-lab` fetch crates from crates.io).
-- `labs/` — the 9-stage AI/LLM (`llm-ai-crash`, 35 tests) and networking
-  (`networking-crash`, 36 tests) crash-course lab crates, both pure `std` and offline.
+- `labs/` — offline lab crates: the 9-stage AI/LLM (`llm-ai-crash`) and
+  networking (`networking-crash`) crash-course ladders, plus systems emulation,
+  distributed systems, databases, ML/finance, simulation, chemistry, PQC, NLP and
+  economics labs; all pure `std` and offline.
 - `dist/` — generated deployable site (gitignored).
 
 ## Build

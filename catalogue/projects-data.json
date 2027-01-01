@@ -9101,6 +9101,1405 @@
         "Applegate & Cook, A Computational Study of the Job-Shop Scheduling Problem (ORSA Journal on Computing 1991)",
         "Pinedo, Scheduling: Theory, Algorithms, and Systems (Springer)"
       ]
+    },
+    {
+      "id": "alg_101_tarjan_scc_bridges_articulation_points",
+      "code": "ALG-101",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Tarjan SCC, Bridges & Articulation Points",
+      "summary": "Compute strongly connected components in directed graphs with Tarjan's lowlink DFS and find bridges and articulation points in undirected graphs.",
+      "concepts": "Tarjan lowlink, DFS stack, SCC condensation, bridge and articulation-point conditions, parent-edge handling",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Emit the condensation DAG and convert the recursive DFS to an explicit stack for very deep graphs.",
+      "submission": "alg/alg_101_tarjan_scc_bridges_articulation_points.rs",
+      "template": "templates/alg/alg_101_tarjan_scc_bridges_articulation_points.rs",
+      "tests": "tests/alg/alg_101_tarjan_scc_bridges_articulation_points.rs",
+      "solution": "solutions/alg/alg_101_tarjan_scc_bridges_articulation_points.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "TarjanScc runs one DFS per root over adjacency lists, pushing vertices onto an active stack and popping an SCC whenever low[v] == disc[v]. BridgesAndArticulationPoints performs DFS from each unvisited vertex, skipping the parent edge exactly once; a tree edge is a bridge when low[v] > disc[u], and u is an articulation point when a non-root child satisfies low[v] >= disc[u] or the root has two or more DFS children.",
+      "hints": [
+        "Initialize disc and low to discovery index on entry, push the vertex on the SCC stack, and recurse over unvisited neighbors.",
+        "After visiting a neighbor, low[u] = min(low[u], low[v]); for an already-on-stack neighbor use disc[v] instead.",
+        "An articulation point is the root with more than one DFS child, or any non-root vertex with a child v where low[v] >= disc[u]."
+      ],
+      "exercises": [
+        "Return the condensation DAG and topological ordering of its SCCs.",
+        "Add tests for self-loops, parallel edges, disconnected graphs, and single-vertex graphs.",
+        "Rewrite both DFS routines iteratively and verify identical output on deep chains.",
+        "Extend bridge detection to report biconnected components' edge sets."
+      ],
+      "references": [
+        "R. Tarjan, Depth-First Search and Linear Graph Algorithms (SIAM Journal on Computing, 1972)",
+        "J. Hopcroft & R. Tarjan, Algorithm 447: Efficient Algorithms for Graph Manipulation (Communications of the ACM, 1973)",
+        "T. H. Cormen, C. E. Leiserson, R. L. Rivest & C. Stein, Introduction to Algorithms, Ch. 22 (MIT Press)"
+      ]
+    },
+    {
+      "id": "alg_102_kruskal_prim_mst_dsu",
+      "code": "ALG-102",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Disjoint-Set Union, Kruskal & Prim MSTs",
+      "summary": "Implement union-find with path compression and union by size, then compute minimum spanning trees with Kruskal's edge-sorting algorithm and Prim's priority-queue expansion.",
+      "concepts": "Path compression, union by size, connected components, edge sorting, Prim priority queue, MST weight",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Support dynamic edge deletions with offline DSU rollback and test on dense graphs.",
+      "submission": "alg/alg_102_kruskal_prim_mst_dsu.rs",
+      "template": "templates/alg/alg_102_kruskal_prim_mst_dsu.rs",
+      "tests": "tests/alg/alg_102_kruskal_prim_mst_dsu.rs",
+      "solution": "solutions/alg/alg_102_kruskal_prim_mst_dsu.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "Dsu stores parent and size arrays with find performing path compression and union attaching the smaller tree; components tracks the current component count. Kruskal sorts edges by weight, unions endpoints, and accepts edges whose endpoints were in different components, returning None for disconnected graphs. Prim grows a tree from vertex 0 using a BinaryHeap frontier with stale-edge skipping.",
+      "hints": [
+        "Sort Kruskal edges ascending and accept an edge only when find(u) != find(v).",
+        "In Prim, push (weight, vertex) for edges leaving the growing tree and skip popped entries whose vertex is already visited.",
+        "Return None when fewer than n-1 edges were accepted or n == 0."
+      ],
+      "exercises": [
+        "Implement DSU with union by rank and compare tree heights against union by size.",
+        "Add a maximum spanning tree mode and test on negative edge weights.",
+        "Implement Boruvka's MST algorithm and verify matching total weight with Kruskal/Prim.",
+        "Build a dense-graph benchmark comparing Kruskal's O(E log E) and Prim's O(E log V) behavior."
+      ],
+      "references": [
+        "J. B. Kruskal, On the Shortest Spanning Subtree of a Graph and the Traveling Salesman Problem (Proceedings of the AMS, 1956)",
+        "R. C. Prim, Shortest Connection Networks and Some Generalizations (Bell System Technical Journal, 1957)",
+        "R. E. Tarjan, Efficiency of a Good But Not Linear Set Union Algorithm (Journal of the ACM, 1975)"
+      ]
+    },
+    {
+      "id": "alg_103_bellman_ford_floyd_warshall_negative_cycles",
+      "code": "ALG-103",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Bellman-Ford & Floyd-Warshall Negative Cycles",
+      "summary": "Find single-source shortest paths with negative-cycle detection using Bellman-Ford, and all-pairs shortest paths with negative-cycle flags using Floyd-Warshall.",
+      "concepts": "Edge relaxation, negative cycles, reachability, INF handling, all-pairs DP, path reconstruction",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Reconstruct paths, use checked arithmetic for negative weights, and compare against Johnson's reweighting.",
+      "submission": "alg/alg_103_bellman_ford_floyd_warshall_negative_cycles.rs",
+      "template": "templates/alg/alg_103_bellman_ford_floyd_warshall_negative_cycles.rs",
+      "tests": "tests/alg/alg_103_bellman_ford_floyd_warshall_negative_cycles.rs",
+      "solution": "solutions/alg/alg_103_bellman_ford_floyd_warshall_negative_cycles.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "BellmanFord returns None when any vertex reachable from the source relaxes on the V-th pass; distances use i64 INF with guarded additions. FloydWarshall fills a distance matrix from edges (diagonal 0), minimizes through intermediate vertices k, and returns (dist, has_negative_cycle) where a negative diagonal entry signals a negative cycle.",
+      "hints": [
+        "Run V-1 relaxation passes over all edges; one more pass returning true means a reachable negative cycle.",
+        "Guard relaxations with dist[u] != INF to avoid overflow.",
+        "In Floyd-Warshall, diagonal starts at 0 and edge entries take the minimum when parallel edges exist."
+      ],
+      "exercises": [
+        "Reconstruct a shortest path and verify its weight equals the returned distance.",
+        "Add Johnson's algorithm using Bellman-Ford potentials plus Dijkstra.",
+        "Test unreachable vertices, zero-weight cycles, and negative self-loops.",
+        "Compare O(VE) Bellman-Ford against SPFA on random graphs and adversarial cases."
+      ],
+      "references": [
+        "R. Bellman, On a Routing Problem (Quarterly of Applied Mathematics, 1958)",
+        "R. W. Floyd, Algorithm 97: Shortest Path (Communications of the ACM, 1962)",
+        "D. B. Johnson, Efficient Algorithms for Shortest Paths in Sparse Networks (Journal of the ACM, 1977)"
+      ]
+    },
+    {
+      "id": "alg_104_two_sat_implication_graph_scc",
+      "code": "ALG-104",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "2-SAT via Implication Graph & SCCs",
+      "summary": "Solve 2-CNF satisfiability by building the implication graph, running SCC decomposition, detecting contradictions, and extracting a satisfying assignment.",
+      "concepts": "2-CNF clauses, implication graph, contrapositive edges, Kosaraju SCCs, topological order, assignment extraction",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Validate assignments against clauses and support incremental clause addition with rollback.",
+      "submission": "alg/alg_104_two_sat_implication_graph_scc.rs",
+      "template": "templates/alg/alg_104_two_sat_implication_graph_scc.rs",
+      "tests": "tests/alg/alg_104_two_sat_implication_graph_scc.rs",
+      "solution": "solutions/alg/alg_104_two_sat_implication_graph_scc.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "solve_2sat maps variable v to literal indices 2*v (false) and 2*v+1 (true) and adds edges not-a->b and not-b->a for each clause (a or b). Kosaraju computes finishing order and SCC ids on the reversed graph; if a variable and its negation share an SCC it returns None, otherwise the assignment chooses truth from SCC ordering. satisfies checks each clause against the assignment.",
+      "hints": [
+        "Handle signed literals with i32: abs()-1 is the variable and sign selects the polarity.",
+        "Run first DFS on the graph to get finishing order, then DFS on the reversed graph in reverse finishing order.",
+        "If comp[2v] == comp[2v+1] the formula is unsatisfiable; otherwise choose truth based on SCC order."
+      ],
+      "exercises": [
+        "Reconstruct an assignment satisfying a random satisfiable formula and test it with satisfies.",
+        "Implement Tarjan SCCs as an alternative to Kosaraju and verify the same satisfiability results.",
+        "Add unit clauses, duplicate literals, and tautologies.",
+        "Model a small graph-coloring or scheduling problem as 2-SAT."
+      ],
+      "references": [
+        "B. Aspvall, M. F. Plass & R. E. Tarjan, A Linear-Time Algorithm for Testing the Truth of Certain Quantified Boolean Formulas (Information Processing Letters, 1979)",
+        "M. R. Garey & D. S. Johnson, Computers and Intractability: A Guide to the Theory of NP-Completeness (W. H. Freeman, 1979)",
+        "R. Tarjan, Depth-First Search and Linear Graph Algorithms (SIAM Journal on Computing, 1972)"
+      ]
+    },
+    {
+      "id": "alg_105_kmp_z_rabin_karp_string_search",
+      "code": "ALG-105",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "KMP, Z-Algorithm & Rabin-Karp Search",
+      "summary": "Implement linear-time pattern matching with the KMP prefix function, the Z-algorithm, and rolling-hash Rabin-Karp, reporting all match positions.",
+      "concepts": "Prefix function, failure links, Z-box, rolling hash, collision verification, byte slicing",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add Aho-Corasick multi-pattern matching and double hashing for collision-resistant Rabin-Karp.",
+      "submission": "alg/alg_105_kmp_z_rabin_karp_string_search.rs",
+      "template": "templates/alg/alg_105_kmp_z_rabin_karp_string_search.rs",
+      "tests": "tests/alg/alg_105_kmp_z_rabin_karp_string_search.rs",
+      "solution": "solutions/alg/alg_105_kmp_z_rabin_karp_string_search.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "kmp_prefix computes the longest proper border for each prefix; kmp_search scans text while falling back via the prefix table on mismatch. z_function maintains a Z-box [l, r] to copy values and extend matches; rabin_karp_search computes a polynomial rolling hash over bytes and verifies each hash hit with a direct slice comparison.",
+      "hints": [
+        "In KMP, set j = prefix[j-1] while j > 0 and bytes differ, then increment on match and report at j == pattern.len().",
+        "For the Z-algorithm, copy min(r - i + 1, z[i - l]) inside the current box before extending.",
+        "Rabin-Karp hashes use wrapping arithmetic and always verify candidate matches byte by byte."
+      ],
+      "exercises": [
+        "Compare match results across all three algorithms on random and repetitive strings.",
+        "Test empty patterns, patterns longer than text, overlapping matches, and UTF-8 byte boundaries.",
+        "Add Aho-Corasick for simultaneous matching of a dictionary of patterns.",
+        "Benchmark pathological patterns such as 'aaaa...ab' to demonstrate linear behavior."
+      ],
+      "references": [
+        "D. E. Knuth, J. H. Morris & V. R. Pratt, Fast Pattern Matching in Strings (SIAM Journal on Computing, 1977)",
+        "R. M. Karp & M. O. Rabin, Efficient Randomized Pattern-Matching Algorithms (IBM Journal of Research and Development, 1987)",
+        "D. Gusfield, Algorithms on Strings, Trees, and Sequences (Cambridge University Press, 1997)"
+      ]
+    },
+    {
+      "id": "alg_106_b_plus_tree_page_index",
+      "code": "ALG-106",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "B+ Tree Page Index & Range Scans",
+      "summary": "Implement a configurable-order B+ tree with sorted linked leaf pages for range scans, recursive internal splits, root splits, and point lookups.",
+      "concepts": "B+ tree leaves, separator keys, node splits, linked leaf traversal, tree height, range queries",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add delete with borrow/merge underflow handling and page serialization to bytes.",
+      "submission": "alg/alg_106_b_plus_tree_page_index.rs",
+      "template": "templates/alg/alg_106_b_plus_tree_page_index.rs",
+      "tests": "tests/alg/alg_106_b_plus_tree_page_index.rs",
+      "solution": "solutions/alg/alg_106_b_plus_tree_page_index.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "BPlusTree stores internal and leaf nodes in a Vec arena; internal nodes hold sorted keys and child indices, while leaves hold sorted key-value pairs plus a next pointer. Point lookup descends via partition_point; insertion splits overfull leaves and propagates a promoted separator upward recursively, creating a new root when the old root splits. range finds the leaf for start and walks next pointers to the end bound.",
+      "hints": [
+        "Separator keys in internal nodes represent the minimum key of the right child; use partition_point to pick the child.",
+        "Split an overfull leaf at half its entries and return (separator, new_leaf_index); internal splits do the same.",
+        "For range scans, follow next indices from the starting leaf collecting pairs while key <= end."
+      ],
+      "exercises": [
+        "Implement deletion with borrowing from a sibling and merging underfull nodes.",
+        "Compare page counts and height against a sorted Vec on random insert workloads.",
+        "Add range-scan iterators that do not allocate a Vec.",
+        "Serialize pages to byte buffers and test rebuilding from serialized pages."
+      ],
+      "references": [
+        "R. Bayer & E. McCreight, Organization and Maintenance of Large Ordered Indexes (Acta Informatica, 1972)",
+        "D. Comer, The Ubiquitous B-Tree (ACM Computing Surveys, 1979)",
+        "G. Graefe, Modern B-Tree Techniques (Foundations and Trends in Databases, 2011)"
+      ]
+    },
+    {
+      "id": "alg_107_lsm_tree_engine_wal_compaction",
+      "code": "ALG-107",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "LSM-Tree Engine with WAL & Compaction",
+      "summary": "Build a log-structured merge tree with a mutable memtable, sorted string tables, bloom filters, tombstones, and compaction.",
+      "concepts": "Memtable, SSTable, bloom filter, write-ahead log, tombstones, compaction, newest-wins reads",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add WAL replay on restart, leveled compaction, and block-level checksums.",
+      "submission": "alg/alg_107_lsm_tree_engine_wal_compaction.rs",
+      "template": "templates/alg/alg_107_lsm_tree_engine_wal_compaction.rs",
+      "tests": "tests/alg/alg_107_lsm_tree_engine_wal_compaction.rs",
+      "solution": "solutions/alg/alg_107_lsm_tree_engine_wal_compaction.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "LsmEngine buffers puts/deletes in a BTreeMap memtable plus a WAL Vector; when the memtable reaches its limit it flushes to an SsTable with a BloomFilter. Reads probe the memtable then SSTables from newest to oldest, using bloom filters to skip tables and honoring Option<i64> tombstones. Compaction merges runs into a new SsTable keeping the latest value per key.",
+      "hints": [
+        "Search the memtable first, then SSTables in reverse creation order; the first key found wins even if its value is a deletion tombstone.",
+        "BloomFilter uses k hashes derived from one 64-bit mix and checks bit positions in a bit vector.",
+        "Compaction merges sorted entries from oldest to newest so newer values overwrite older ones."
+      ],
+      "exercises": [
+        "Add write-ahead log persistence and recovery tests that replay only unflushed operations.",
+        "Implement leveled compaction and compare read/write amplification against size-tiered compaction.",
+        "Fuzz the Bloom filter false-positive rate against theory for various bits-per-key settings.",
+        "Add merged range scans over memtable and SSTable iterators."
+      ],
+      "references": [
+        "P. O'Neil, E. Cheng, D. Gawlick & E. O'Neil, The Log-Structured Merge-Tree (Acta Informatica, 1996)",
+        "B. H. Bloom, Space/Time Trade-offs in Hash Coding with Allowable Errors (Communications of the ACM, 1970)",
+        "F. Chang et al., Bigtable: A Distributed Storage System for Structured Data (OSDI, 2006)"
+      ]
+    },
+    {
+      "id": "alg_108_aries_wal_recovery",
+      "code": "ALG-108",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "ARIES Write-Ahead-Log Crash Recovery",
+      "summary": "Simulate ARIES-style analysis, redo, and undo over a write-ahead log with page LSNs, committed and loser transactions, and compensation log records.",
+      "concepts": "Write-ahead logging, page LSN, redo, undo chains, loser transactions, compensation log records (CLRs)",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add fuzzy checkpoints with dirty-page and transaction tables and crash-during-recovery tests.",
+      "submission": "alg/alg_108_aries_wal_recovery.rs",
+      "template": "templates/alg/alg_108_aries_wal_recovery.rs",
+      "tests": "tests/alg/alg_108_aries_wal_recovery.rs",
+      "solution": "solutions/alg/alg_108_aries_wal_recovery.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "recover scans the log to identify committed transactions and losers, redoes updates whose page_lsn is behind the log record (including CLRs), then undoes loser records in reverse LSN order, appending CLRs whose undo_next chains skip already-undone updates. simulate builds pages from initial values, appends updates/commits, flushes some pages, and returns resulting pages, log, and committed transaction ids.",
+      "hints": [
+        "A transaction is a loser if it has Begin/Update records but no Commit/End in the log.",
+        "Redo repeats history: apply an update when the page's stored page_lsn is less than the record's LSN.",
+        "Undo loser updates from highest LSN down; when writing a CLR set undo_next to the previous update LSN of that transaction."
+      ],
+      "exercises": [
+        "Add checkpoint records and skip log scanning before the checkpoint's dirty-page table.",
+        "Simulate a crash during undo and verify recovery is idempotent.",
+        "Model page writes as byte buffers and validate torn-write detection with checksums.",
+        "Generate random workloads and compare recovered state against a crash-free oracle."
+      ],
+      "references": [
+        "C. Mohan, D. Haderle, B. Lindsay, H. Pirahesh & P. Schwarz, ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks (ACM TODS, 1992)",
+        "J. Gray & A. Reuter, Transaction Processing: Concepts and Techniques (Morgan Kaufmann, 1993)",
+        "P. A. Bernstein, V. Hadzilacos & N. Goodman, Concurrency Control and Recovery in Database Systems (Addison-Wesley, 1987)"
+      ]
+    },
+    {
+      "id": "alg_109_mvcc_serializable_transactions",
+      "code": "ALG-109",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "MVCC Snapshot Isolation & Serializability",
+      "summary": "Implement a multi-version key-value store with snapshot reads, optimistic write-conflict checks, read-set validation, and commit-time serializability checks.",
+      "concepts": "Multi-version concurrency control, snapshot isolation, write-write conflicts, read sets, serializable validation, version chains",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add write-skew detection via read-set validation and vacuum old versions below the oldest active snapshot.",
+      "submission": "alg/alg_109_mvcc_serializable_transactions.rs",
+      "template": "templates/alg/alg_109_mvcc_serializable_transactions.rs",
+      "tests": "tests/alg/alg_109_mvcc_serializable_transactions.rs",
+      "solution": "solutions/alg/alg_109_mvcc_serializable_transactions.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "SerializableMvcc stores per-key version chains tagged with commit sequence numbers and keeps active transactions with begin sequence, write sets, and read sets. Reads return the latest version <= the transaction snapshot; writes buffer in the transaction; commit validates read and write sets against newer commits before appending versions.",
+      "hints": [
+        "Each version is (commit_seq, value); a snapshot reads the newest version with commit_seq <= tx snapshot.",
+        "Write-write conflict: another transaction committed a version of the key after this transaction's snapshot.",
+        "For serializability, also validate the read set: fail if a key read at the snapshot now has a newer committed version."
+      ],
+      "exercises": [
+        "Construct a write-skew schedule and show snapshot isolation allows it while serializable validation rejects it.",
+        "Add garbage collection that removes versions older than the oldest active snapshot.",
+        "Run deterministic interleavings of concurrent transactions and compare outcomes with a serial oracle.",
+        "Add range scans over a snapshot-consistent BTreeMap view."
+      ],
+      "references": [
+        "H. Berenson, P. Bernstein, J. Gray, J. Melton, E. O'Neil & P. O'Neil, A Critique of ANSI SQL Isolation Levels (SIGMOD, 1995)",
+        "M. J. Cahill, U. Röhm & A. D. Fekete, Serializable Isolation for Snapshot Databases (SIGMOD, 2008)",
+        "P. A. Bernstein, V. Hadzilacos & N. Goodman, Concurrency Control and Recovery in Database Systems (Addison-Wesley, 1987)"
+      ]
+    },
+    {
+      "id": "alg_110_crdts_counters_lww_orset",
+      "code": "ALG-110",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "State-Based CRDTs: Counters, LWW & OR-Set",
+      "summary": "Implement state-based CRDTs — G-Counter, PN-Counter, LWW-Register, and OR-Set — with deterministic merge operations that converge under arbitrary message reordering.",
+      "concepts": "Join-semilattice, per-replica counters, last-writer-wins timestamps, add-wins observed-remove set, merge laws",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add a causal-context/dotted version-vector CRDT and property-test convergence under random merges.",
+      "submission": "alg/alg_110_crdts_counters_lww_orset.rs",
+      "template": "templates/alg/alg_110_crdts_counters_lww_orset.rs",
+      "tests": "tests/alg/alg_110_crdts_counters_lww_orset.rs",
+      "solution": "solutions/alg/alg_110_crdts_counters_lww_orset.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "GCounter tracks per-replica counts and merges by component-wise max. PnCounter combines positive and negative GCounters for signed totals. LwwRegister compares (ts, replica) lexicographically on merge. OrSet tracks unique add tags and tombstones, merging by set union/intersection so observed removals win only for the elements and tags they observed.",
+      "hints": [
+        "Merge for any state-based CRDT must be idempotent, commutative, and associative — usually set union or component-wise max.",
+        "LWW-Register needs a total tie-breaker such as replica name when timestamps are equal.",
+        "OR-Set members remain present while at least one of their add tags is not in the tombstone set."
+      ],
+      "exercises": [
+        "Write property-style tests that randomize merge order and check all replicas converge.",
+        "Add PN-Counter decrements and verify merge across three replicas.",
+        "Implement delta-state CRDT variants and compare payload sizes.",
+        "Add remove-wins set semantics and document the semantic difference."
+      ],
+      "references": [
+        "M. Shapiro, N. Preguiça, C. Baquero & M. Zawirski, Conflict-Free Replicated Data Types (SSS, 2011)",
+        "M. Shapiro, N. Preguiça, C. Baquero & M. Zawirski, A Comprehensive Study of Convergent and Commutative Replicated Data Types (INRIA TR 7506, 2011)",
+        "P. R. Johnson & R. Thomas, The Maintenance of Duplicate Databases (RFC 677, IETF, 1975)"
+      ]
+    },
+    {
+      "id": "alg_111_vector_clocks_causal_broadcast",
+      "code": "ALG-111",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Vector Clocks & Causal Broadcast",
+      "summary": "Track logical time with vector clocks, compare events for happened-before and concurrency, and deliver messages in a causal broadcast simulation with deferred buffering.",
+      "concepts": "Vector clocks, happens-before partial order, concurrency detection, causal ordering, pending buffers",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add compact version vectors, causal stability estimation, and dynamic process membership.",
+      "submission": "alg/alg_111_vector_clocks_causal_broadcast.rs",
+      "template": "templates/alg/alg_111_vector_clocks_causal_broadcast.rs",
+      "tests": "tests/alg/alg_111_vector_clocks_causal_broadcast.rs",
+      "solution": "solutions/alg/alg_111_vector_clocks_causal_broadcast.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "VectorClock stores one u64 per process with tick incrementing a slot, merge taking component-wise max, happens_before requiring <= on all and < on at least one, and concurrent meaning neither direction holds. CausalBroadcast holds per-receiver delivered clocks and pending queues; undeliverable messages are buffered until dependencies arrive, and topological_sort_causal orders events by vector-clock dominance.",
+      "hints": [
+        "A happens-before B iff every component of A <= B and at least one component is strictly smaller.",
+        "For causal broadcast, a message from p with clock c can be delivered at q when c[p] == delivered[q][p] + 1 and c[k] <= delivered[q][k] for k != p.",
+        "On delivery, update the local clock with component-wise max and drain any pending messages that became deliverable."
+      ],
+      "exercises": [
+        "Simulate three processes broadcasting with random delays and verify deliveries preserve causality.",
+        "Detect concurrent updates in a replicated register and demonstrate merge-order independence.",
+        "Implement causal stability detection from acknowledgments and garbage-collect clock entries.",
+        "Compare vector clocks with Lamport timestamps on concurrent events."
+      ],
+      "references": [
+        "L. Lamport, Time, Clocks, and the Ordering of Events in a Distributed System (Communications of the ACM, 1978)",
+        "C. J. Fidge, Timestamps in Message-Passing Systems That Preserve the Partial Ordering (Australian Computer Science Communications, 1988)",
+        "F. Mattern, Virtual Time and Global States of Distributed Systems (Parallel and Distributed Algorithms, 1989)"
+      ]
+    },
+    {
+      "id": "alg_112_chandy_lamport_distributed_snapshot",
+      "code": "ALG-112",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Chandy-Lamport Distributed Snapshot",
+      "summary": "Simulate a FIFO-channel distributed system and capture a consistent global snapshot with the Chandy-Lamport marker algorithm.",
+      "concepts": "Global states, consistent cuts, marker messages, FIFO channel recording, in-transit messages, snapshot completion",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Model asynchronous delays, process failures, and verify snapshot consistency against invariants.",
+      "submission": "alg/alg_112_chandy_lamport_distributed_snapshot.rs",
+      "template": "templates/alg/alg_112_chandy_lamport_distributed_snapshot.rs",
+      "tests": "tests/alg/alg_112_chandy_lamport_distributed_snapshot.rs",
+      "solution": "solutions/alg/alg_112_chandy_lamport_distributed_snapshot.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "SnapshotSim maintains per-process state values, FIFO channels, recorded per-channel message logs, and snapshot state. initiate_snapshot marks the initiator's local state and sends Marker events on outgoing channels; on receiving the first marker a process records local state, marks the incoming channel empty, and sends markers out; subsequent markers close that channel's recording.",
+      "hints": [
+        "A process records its local state on its first marker (or at initiation), then records messages arriving on every other incoming channel until that channel's marker arrives.",
+        "Channels must be FIFO so markers bound exactly the in-transit messages.",
+        "The snapshot is complete when every process has recorded state and every channel has both a marker and recorded messages."
+      ],
+      "exercises": [
+        "Verify the recorded global state equals a valid cut for simple message schedules.",
+        "Add channel message IDs and assert each message appears either in the snapshot or after the cut.",
+        "Simulate multiple concurrent snapshots and compare results.",
+        "Add process failure during snapshot and discuss why the algorithm assumes reliable FIFO channels."
+      ],
+      "references": [
+        "K. M. Chandy & L. Lamport, Distributed Snapshots: Determining Global States of Distributed Systems (ACM TOCS, 1985)",
+        "L. Lamport, Time, Clocks, and the Ordering of Events in a Distributed System (Communications of the ACM, 1978)",
+        "A. Kshemkalyani & M. Singhal, Distributed Computing: Principles, Algorithms, and Systems (Cambridge University Press, 2008)"
+      ]
+    },
+    {
+      "id": "alg_113_two_phase_commit_saga_coordinator",
+      "code": "ALG-113",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Two-Phase Commit & Saga Coordinator",
+      "summary": "Simulate a two-phase commit coordinator collecting participant votes and deciding commit/abort, and a saga coordinator executing compensating actions on failure.",
+      "concepts": "2PC prepare/commit phases, atomic commit, participant states, saga compensation, failure recovery",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add coordinator crash recovery via a durable decision log and timeout-induced aborts.",
+      "submission": "alg/alg_113_two_phase_commit_saga_coordinator.rs",
+      "template": "templates/alg/alg_113_two_phase_commit_saga_coordinator.rs",
+      "tests": "tests/alg/alg_113_two_phase_commit_saga_coordinator.rs",
+      "solution": "solutions/alg/alg_113_two_phase_commit_saga_coordinator.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "TwoPhaseCommit drives participants through Prepare, Vote, and Commit/Abort events; run collects votes and only commits when every participant votes yes, leaving all participants uniformly committed or aborted. SagaStep holds forward and compensating actions; run_saga executes steps in order and, on the first failing step, runs compensations for completed steps in reverse order.",
+      "hints": [
+        "Phase 1 asks every participant to prepare and collects boolean votes; a single no forces a global abort.",
+        "In 2PC the coordinator's decision must be identical for all participants even if votes differ.",
+        "Saga compensation runs in reverse order only for steps that already succeeded."
+      ],
+      "exercises": [
+        "Add durability: log coordinator decisions and recover after a crash between phases.",
+        "Implement three-phase commit and compare blocking behavior under participant failure.",
+        "Model sagas with parallel branches and idempotent compensations.",
+        "Test empty step lists and failures on the first, middle, and last steps."
+      ],
+      "references": [
+        "J. N. Gray, Notes on Data Base Operating Systems (Operating Systems: An Advanced Course, 1978)",
+        "H. Garcia-Molina & K. Salem, Sagas (SIGMOD, 1987)",
+        "P. A. Bernstein, V. Hadzilacos & N. Goodman, Concurrency Control and Recovery in Database Systems (Addison-Wesley, 1987)"
+      ]
+    },
+    {
+      "id": "alg_114_riscv_rv32i_emulator",
+      "code": "ALG-114",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "RV32I RISC-V Instruction-Set Emulator",
+      "summary": "Fetch, decode, and execute RV32I instructions — arithmetic, branches, jumps, loads, and stores — with little-endian memory and register x0 hardwired to zero.",
+      "concepts": "RISC-V RV32I encoding, immediate sign extension, PC-relative branches, load/store, ECALL halt",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Support the M extension (multiply/divide), compressed RVC instructions, and run a small assembled program.",
+      "submission": "alg/alg_114_riscv_rv32i_emulator.rs",
+      "template": "templates/alg/alg_114_riscv_rv32i_emulator.rs",
+      "tests": "tests/alg/alg_114_riscv_rv32i_emulator.rs",
+      "solution": "solutions/alg/alg_114_riscv_rv32i_emulator.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "Rv32i holds 32 registers, a PC, and byte-addressable memory. step fetches the instruction at PC, decodes opcode/funct3/funct7/rd/rs1/rs2 fields, sign-extends I/S/B/J immediates, executes the operation against registers and memory, enforces x0 == 0, and advances or redirects PC. Loads and stores access little-endian 32-bit words; unsupported encodings return errors.",
+      "hints": [
+        "Extract fields: opcode = insn & 0x7f, rd = (insn >> 7) & 31, funct3 = (insn >> 12) & 7, rs1 = (insn >> 15) & 31.",
+        "I-immediate is a sign-extended arithmetic shift right by 20; B/J immediates require re-assembling scattered bit fields.",
+        "Write x0 through a helper that ignores writes so register 0 always stays zero."
+      ],
+      "exercises": [
+        "Assemble and run a loop computing factorial and a recursive Fibonacci routine.",
+        "Add the RV32M multiply/divide extension and test edge cases.",
+        "Add disassembly output for each executed instruction.",
+        "Compare against RISC-V spec test vectors or an existing emulator."
+      ],
+      "references": [
+        "A. Waterman & K. Asanović (eds.), The RISC-V Instruction Set Manual, Volume I: Unprivileged ISA (RISC-V International)",
+        "D. A. Patterson & J. L. Hennessy, Computer Organization and Design RISC-V Edition (Morgan Kaufmann, 2017)",
+        "RISC-V International, ISA Specifications and Opcode Tables (riscv.org/technical/specifications)"
+      ]
+    },
+    {
+      "id": "alg_115_elf64_parser_relocation_linker",
+      "code": "ALG-115",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "ELF64 Parser & Static Relocation Linker",
+      "summary": "Parse ELF64 headers, program headers, and section headers safely, then resolve symbols and apply relocations to produce a linked static image.",
+      "concepts": "ELF64 layout, bounds-checked parsing, program/section headers, symbol tables, relocations, linker sections",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Parse symbol tables and section-name strings, support static archives, and emit a loadable ELF.",
+      "submission": "alg/alg_115_elf64_parser_relocation_linker.rs",
+      "template": "templates/alg/alg_115_elf64_parser_relocation_linker.rs",
+      "tests": "tests/alg/alg_115_elf64_parser_relocation_linker.rs",
+      "solution": "solutions/alg/alg_115_elf64_parser_relocation_linker.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "parse_elf64 validates magic, class, endianness, and table bounds before decoding header, program, and section headers from raw bytes. link_objects lays out object sections starting at a base address, builds a global symbol table, checks duplicate definitions, and applies Abs64/PcRel32 relocations against resolved symbol addresses, returning a LinkedImage.",
+      "hints": [
+        "Validate every offset + count * entry_size against the byte slice length before reading table entries.",
+        "Use little-endian readers and reject non-ELF64 or big-endian files with descriptive errors.",
+        "For PcRel32 relocations, patched value = symbol_addr + addend - relocation_address."
+      ],
+      "exercises": [
+        "Add symbol-table and string-table parsing and report unresolved symbols.",
+        "Fuzz malformed ELF headers and assert no panics occur.",
+        "Support section merging and link real object files produced by as/ld -r.",
+        "Implement weak symbols and local-versus-global binding precedence."
+      ],
+      "references": [
+        "System V Application Binary Interface — ELF64 Specification (Tool Interface Standard)",
+        "J. R. Levine, Linkers and Loaders (Morgan Kaufmann, 1999)",
+        "W. R. Stevens & S. A. Rago, Advanced Programming in the UNIX Environment (Addison-Wesley)"
+      ]
+    },
+    {
+      "id": "alg_116_cache_hierarchy_simulator",
+      "code": "ALG-116",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Set-Associative Cache Hierarchy Simulator",
+      "summary": "Simulate set-associative caches with LRU replacement, hit/miss accounting, and a two-level hierarchy with AMAT computation.",
+      "concepts": "Set indexing, tag matching, associativity, LRU replacement, hit rate, average memory access time (AMAT)",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add write-back dirty bits, inclusive/exclusive policies, and victim caches.",
+      "submission": "alg/alg_116_cache_hierarchy_simulator.rs",
+      "template": "templates/alg/alg_116_cache_hierarchy_simulator.rs",
+      "tests": "tests/alg/alg_116_cache_hierarchy_simulator.rs",
+      "solution": "solutions/alg/alg_116_cache_hierarchy_simulator.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "CacheLevel splits addresses into tag, set index, and offset based on its config, maintains lines per set, and updates LRU timestamps on access. CacheHierarchy accesses L1 first, consults L2 on miss, updates per-level hit/miss counters, and computes AMAT from hit rates and configured latencies; access_many returns total accesses for throughput loops.",
+      "hints": [
+        "Compute index bits = log2(sets), offset bits = log2(line_size), and tag = addr >> (index_bits + offset_bits).",
+        "For LRU, store a last-used timestamp per line and evict the smallest timestamp on a miss.",
+        "AMAT = L1 hit_latency + L1_miss_rate * (L2 hit_latency + L2_miss_rate * L2 miss_latency)."
+      ],
+      "exercises": [
+        "Compare LRU, random, and FIFO replacement hit rates on loop and stride traces.",
+        "Add write-back and write-allocate policies with dirty eviction tracking.",
+        "Simulate inclusive versus exclusive L1/L2 hierarchies on a matrix-multiply trace.",
+        "Validate cache capacity and address mapping invariants with property tests."
+      ],
+      "references": [
+        "A. J. Smith, Cache Memories (ACM Computing Surveys, 1982)",
+        "J. L. Hennessy & D. A. Patterson, Computer Architecture: A Quantitative Approach (Morgan Kaufmann)",
+        "D. A. Patterson & J. L. Hennessy, Computer Organization and Design (Morgan Kaufmann)"
+      ]
+    },
+    {
+      "id": "alg_117_branch_predictor_simulator",
+      "code": "ALG-117",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Bimodal & Gshare Branch Predictor Simulator",
+      "summary": "Simulate bimodal and gshare branch predictors with saturating two-bit counters and compare their accuracy on branch traces.",
+      "concepts": "Two-bit saturating counters, bimodal indexing, global branch history, XOR indexing (gshare), predictor warmup",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add tournament/hybrid predictors and evaluate on SPEC-like branch traces.",
+      "submission": "alg/alg_117_branch_predictor_simulator.rs",
+      "template": "templates/alg/alg_117_branch_predictor_simulator.rs",
+      "tests": "tests/alg/alg_117_branch_predictor_simulator.rs",
+      "solution": "solutions/alg/alg_117_branch_predictor_simulator.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "BimodalPredictor indexes a table of 2-bit counters by low PC bits, predicting taken when the counter's high bit is set and updating saturating counters. GSharePredictor XORs PC bits with the global history register before indexing and shifts actual outcomes into history. record runs predict then update and tracks correct/taken statistics for accuracy; compare_predictors contrasts both on one trace.",
+      "hints": [
+        "A 2-bit saturating counter predicts taken for states 2 and 3 and moves within 0..3 on update.",
+        "Keep a global history register of history_bits bits and mask it after shifting.",
+        "Gshare index = (pc >> 2) XOR history, masked to table size."
+      ],
+      "exercises": [
+        "Generate synthetic branch traces (always-taken, alternating, correlated) and compare accuracy.",
+        "Add a tournament predictor choosing between bimodal and gshare with a meta-predictor.",
+        "Add branch target buffers (BTB) and estimate fetch latency.",
+        "Measure warmup effects by varying table sizes and history lengths."
+      ],
+      "references": [
+        "J. E. Smith, A Study of Branch Prediction Strategies (ISCA, 1981)",
+        "T.-Y. Yeh & Y. N. Patt, Alternative Implementations of Two-Level Adaptive Branch Training (ISCA, 1992)",
+        "S. McFarling, Combining Branch Predictors (WRL Technical Note TN-36, 1993)"
+      ]
+    },
+    {
+      "id": "alg_118_thompson_nfa_regex_engine",
+      "code": "ALG-118",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Thompson NFA Regular Expression Engine",
+      "summary": "Compile regular expressions (literals, '.', '*', '+', '?', concatenation, '|', and groups) into Thompson NFAs and simulate matching by state-set transitions.",
+      "concepts": "Thompson construction, epsilon transitions, state sets, NFA simulation, regex parsing, repetition operators",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add character classes, anchors, capture groups, and DFA subset construction with memoization.",
+      "submission": "alg/alg_118_thompson_nfa_regex_engine.rs",
+      "template": "templates/alg/alg_118_thompson_nfa_regex_engine.rs",
+      "tests": "tests/alg/alg_118_thompson_nfa_regex_engine.rs",
+      "solution": "solutions/alg/alg_118_thompson_nfa_regex_engine.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "Regex stores NFA states with epsilon transitions built by a recursive-descent parser for alternation, concatenation, repetition, and atoms. is_match simulates the NFA by computing epsilon closures of the active state set per input character; full_match requires acceptance only after consuming all input.",
+      "hints": [
+        "Handle '.', '*', '+', '?', '|', and parentheses with recursive descent: alternation, concatenation, repetition, atom.",
+        "An epsilon closure is a DFS over epsilon edges from a set of states.",
+        "For full_match, accept only if the final state set contains the accept state after all characters are consumed."
+      ],
+      "exercises": [
+        "Add character classes [a-z], negated classes, and anchors ^ and $.",
+        "Implement capture groups by tracking start/end positions per thread.",
+        "Compile the NFA to a DFA lazily and compare matching speed.",
+        "Fuzz-test regex semantics against a simple reference matcher."
+      ],
+      "references": [
+        "K. Thompson, Programming Techniques: Regular Expression Search Algorithm (Communications of the ACM, 1968)",
+        "R. Cox, Regular Expression Matching Can Be Simple And Fast (2007)",
+        "M. O. Rabin & D. Scott, Finite Automata and Their Decision Problems (IBM Journal of Research and Development, 1959)"
+      ]
+    },
+    {
+      "id": "alg_119_salsa_incremental_query_engine",
+      "code": "ALG-119",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Salsa-Style Incremental Query Engine",
+      "summary": "Build a memoized query engine where input changes mark dependent queries dirty and recomputation happens lazily only when requested.",
+      "concepts": "Incremental computation, query dependencies, memoization, revisions, dirty propagation, lazy recomputation",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add revision-based dependency validation, cycle detection, and parallel query execution.",
+      "submission": "alg/alg_119_salsa_incremental_query_engine.rs",
+      "template": "templates/alg/alg_119_salsa_incremental_query_engine.rs",
+      "tests": "tests/alg/alg_119_salsa_incremental_query_engine.rs",
+      "solution": "solutions/alg/alg_119_salsa_incremental_query_engine.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "IncrementalEngine stores input values, memo entries with value/version/dependencies, and a dirty set. set_input updates a value, bumps revision, and marks dependent memos dirty transitively; memoize recomputes only when missing or dirty, records dependency keys, increments the query version, and clears dirty status; cached/version_of expose current state.",
+      "hints": [
+        "Track dependencies per memo key so changing an input dirties only affected queries.",
+        "When a dirty query is recomputed, also validate whether its dependencies' versions changed since storage.",
+        "On set_input, return false without dirtying dependents if the value is unchanged."
+      ],
+      "exercises": [
+        "Model a spreadsheet dependency DAG and measure recomputations after cell edits.",
+        "Add dependency version validation like Salsa's red/green algorithm.",
+        "Detect dependency cycles at runtime and report clean errors.",
+        "Compare eager invalidation with lazy memo validation on random update/query sequences."
+      ],
+      "references": [
+        "N. D. Matsakis, Salsa: Incremental Computation Framework for Rust (salsa-rs)",
+        "A. Gupta, I. S. Mumick & V. S. Subrahmanian, Maintaining Views Incrementally (SIGMOD, 1993)",
+        "T. Reps & T. Teitelbaum, The Synthesizer Generator (Springer, 1989)"
+      ]
+    },
+    {
+      "id": "alg_120_tso_memory_model_litmus_simulator",
+      "code": "ALG-120",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "TSO Memory-Model Litmus Simulator",
+      "summary": "Explore outcomes of small litmus programs under Total Store Order and sequential consistency using store buffers, including store buffering and message passing tests.",
+      "concepts": "Total Store Order, store buffers, memory model litmus tests, operational semantics, outcome enumeration, SC comparison",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add load buffering, fences, partial store order, and compare against axiomatic TSO models.",
+      "submission": "alg/alg_120_tso_memory_model_litmus_simulator.rs",
+      "template": "templates/alg/alg_120_tso_memory_model_litmus_simulator.rs",
+      "tests": "tests/alg/alg_120_tso_memory_model_litmus_simulator.rs",
+      "solution": "solutions/alg/alg_120_tso_memory_model_litmus_simulator.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "explore_outcomes searches all interleavings of per-thread operations under either sequential consistency (writes immediately visible) or TSO (each thread buffers writes and reads forward from its newest buffered write before shared memory). State deduplication via visited-state sets enumerates reachable read-value vectors; helper functions construct store-buffering and message-passing litmus programs.",
+      "hints": [
+        "In TSO, a write goes into the thread's store buffer and drains to shared memory nondeterministically; reads check the local buffer first.",
+        "A fence empties the thread's store buffer before continuing.",
+        "Explore states (program counters, buffers, memory, observed reads) with visited-state dedup to enumerate all outcomes."
+      ],
+      "exercises": [
+        "Show store buffering r0=1,r1=1 is possible under TSO but forbidden under SC.",
+        "Add message passing and demonstrate the role of fences.",
+        "Add load buffering and compare TSO, PSO, and ARM models.",
+        "Generate random litmus programs and compare simulator outcomes with expected model behavior."
+      ],
+      "references": [
+        "L. Lamport, How to Make a Multiprocessor Computer That Correctly Executes Multiprocess Programs (IEEE Transactions on Computers, 1979)",
+        "P. Sewell, S. Sarkar, S. Owens, F. Z. Nardelli & M. O. Myreen, x86-TSO: A Rigorous and Usable Programmer's Model for x86 Multiprocessors (Communications of the ACM, 2010)",
+        "J. Alglave, L. Maranget & M. Tautschnig, Herding Cats: Modelling, Simulation, Testing, and Data Mining for Weak Memory (ACM TOPLAS, 2014)"
+      ]
+    },
+    {
+      "id": "alg_121_bloom_cuckoo_filter",
+      "code": "ALG-121",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Bloom & Cuckoo Filters",
+      "summary": "Implement Bloom filters with double hashing and mergeable bit vectors, plus Cuckoo filters with fingerprint buckets, relocations, membership, and deletion.",
+      "concepts": "Bloom filter bit arrays, k hash functions, false positives, Cuckoo hashing, fingerprints, bucket relocation, mergeability",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add counting/scalable Bloom filters, blocked Bloom filters, and compare false-positive rates empirically.",
+      "submission": "alg/alg_121_bloom_cuckoo_filter.rs",
+      "template": "templates/alg/alg_121_bloom_cuckoo_filter.rs",
+      "tests": "tests/alg/alg_121_bloom_cuckoo_filter.rs",
+      "solution": "solutions/alg/alg_121_bloom_cuckoo_filter.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "BloomFilter derives multiple probe indices from a 64-bit mix of the key and sets/checks bits in a Vec<u64>; merge ORs bit arrays of equal size. CuckooFilter stores fixed-size buckets of short fingerprints; insert computes two candidate buckets and relocates existing fingerprints via kick-out loops up to a limit, while contains/remove probe both buckets.",
+      "hints": [
+        "Bloom k hashes: use double hashing h1 + i*h2 mod nbits for i in 0..k to avoid recomputing hashes.",
+        "Cuckoo alternate bucket index = i1 XOR hash(fp), masked to bucket count.",
+        "On insert, try both buckets; if full, kick an existing fingerprint to its alternate bucket until space appears or max kicks is exceeded."
+      ],
+      "exercises": [
+        "Plot measured false-positive rate against theoretical (1 - e^{-kn/m})^k for several configs.",
+        "Test Cuckoo filter insert/remove/contains cycles and measure load factor.",
+        "Implement a counting Bloom filter with saturating counters and test deletions.",
+        "Compare space per key for Bloom, Cuckoo, and a sorted Vec at target FP rates."
+      ],
+      "references": [
+        "B. H. Bloom, Space/Time Trade-offs in Hash Coding with Allowable Errors (Communications of the ACM, 1970)",
+        "B. Fan, D. G. Andersen, M. Kaminsky & M. D. Mitzenmacher, Cuckoo Filter: Practically Better Than Bloom (CoNEXT, 2014)",
+        "A. Broder & M. Mitzenmacher, Network Applications of Bloom Filters: A Survey (Internet Mathematics, 2004)"
+      ]
+    },
+    {
+      "id": "alg_122_hpack_header_compression",
+      "code": "ALG-122",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "HPACK Header Compression (RFC 7541)",
+      "summary": "Implement HPACK prefix-integer coding, static and dynamic header tables, indexed and literal header representations, and header block decoding.",
+      "concepts": "Prefix integers, static table, dynamic table eviction, indexed/literal representations, header list decoding, RFC 7541",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add Huffman coding with the RFC 7541 code table and fuzz round-trip correctness.",
+      "submission": "alg/alg_122_hpack_header_compression.rs",
+      "template": "templates/alg/alg_122_hpack_header_compression.rs",
+      "tests": "tests/alg/alg_122_hpack_header_compression.rs",
+      "solution": "solutions/alg/alg_122_hpack_header_compression.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "encode_int/decode_int implement HPACK variable-length prefix integers with continuation octets. HpackContext holds a VecDeque dynamic table with size accounting and eviction; lookup indexes static then dynamic tables. encode_headers emits indexed or literal representations with incremental indexing where useful; decode_headers parses representations, updates the dynamic table, and returns the header list.",
+      "hints": [
+        "Prefix integers: if value < 2^prefix - 1 encode directly; otherwise emit all ones and continue with 7-bit chunks using the high bit as continuation.",
+        "Static table indices are 1..61; dynamic table entries start at index 62 and are addressed newest first.",
+        "Dynamic table entry size is name.len() + value.len() + 32 per RFC 7541; evict oldest entries until it fits."
+      ],
+      "exercises": [
+        "Add Huffman decoding and encoding using the RFC 7541 Appendix B code table.",
+        "Implement dynamic table size updates (0x20 prefix) and test eviction.",
+        "Round-trip randomized header lists with repeated names and values.",
+        "Check against RFC 7541 test vectors and report compression ratios."
+      ],
+      "references": [
+        "R. Peon & H. Ruellan, HPACK: Header Compression for HTTP/2 (RFC 7541, IETF, 2015)",
+        "M. Belshe, R. Peon & M. Thomson, Hypertext Transfer Protocol Version 2 (HTTP/2) (RFC 7540, IETF, 2015)"
+      ]
+    },
+    {
+      "id": "alg_123_token_bucket_wfq_scheduler",
+      "code": "ALG-123",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Token Bucket Policing & WFQ Scheduler",
+      "summary": "Implement token-bucket traffic policing with burst capacity and refill rate, and a weighted fair queueing packet scheduler using finish tags.",
+      "concepts": "Token bucket, burst, refill, policing, weighted fair queueing, virtual finish time, packet scheduling",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add deficit round robin, hierarchical WFQ, and latency/jitter measurement on arrival traces.",
+      "submission": "alg/alg_123_token_bucket_wfq_scheduler.rs",
+      "template": "templates/alg/alg_123_token_bucket_wfq_scheduler.rs",
+      "tests": "tests/alg/alg_123_token_bucket_wfq_scheduler.rs",
+      "solution": "solutions/alg/alg_123_token_bucket_wfq_scheduler.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "TokenBucket refills tokens proportional to elapsed time up to capacity and admits a packet only when enough tokens exist, deducting on success. WfqScheduler maintains per-flow queues and weights, computes each packet's finish tag = max(virtual_time, last_finish) + size/weight, and dequeues the packet with the smallest finish tag while updating virtual time.",
+      "hints": [
+        "Token refill: tokens = min(capacity, tokens + rate * (now - last_time)).",
+        "WFQ finish tag: F = max(V, F_prev) + len / weight; pick the smallest finish tag among non-empty flows.",
+        "Update the scheduler's virtual time V to the finish tag of the dequeued packet."
+      ],
+      "exercises": [
+        "Verify WFQ bandwidth shares match flow weights over long synthetic traffic.",
+        "Add strict priority queues and compare tail latency against WFQ.",
+        "Implement deficit round robin and compare fairness guarantees and complexity.",
+        "Simulate bursty traffic through token-bucket shapers and plot admitted throughput."
+      ],
+      "references": [
+        "A. Demers, S. Keshav & S. Shenker, Analysis and Simulation of a Fair Queueing Algorithm (SIGCOMM, 1989)",
+        "A. K. Parekh & R. G. Gallager, A Generalized Processor Sharing Approach to Flow Control in Integrated Services Networks (IEEE/ACM Transactions on Networking, 1993)",
+        "J. Heinanen & R. Guerin, A Single Rate Three Color Marker (RFC 2697, IETF, 1999)"
+      ]
+    },
+    {
+      "id": "alg_124_tls13_key_schedule_hkdf",
+      "code": "ALG-124",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "TLS 1.3 Key Schedule over HKDF-SHA256",
+      "summary": "Implement SHA-256, HMAC, HKDF extract/expand, TLS 1.3 Derive-Secret and HKDF-Expand-Label, and the handshake/master/traffic secret schedule.",
+      "concepts": "SHA-256, HMAC, HKDF, HKDF-Expand-Label, transcript hash, TLS 1.3 key schedule, traffic keys and IVs",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add SHA-384/AES-GCM record encryption and verify against RFC 8448 test vectors.",
+      "submission": "alg/alg_124_tls13_key_schedule_hkdf.rs",
+      "template": "templates/alg/alg_124_tls13_key_schedule_hkdf.rs",
+      "tests": "tests/alg/alg_124_tls13_key_schedule_hkdf.rs",
+      "solution": "solutions/alg/alg_124_tls13_key_schedule_hkdf.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "sha256 and hmac_sha256 implement the primitives; hkdf_extract and hkdf_expand follow RFC 5869. hkdf_expand_label constructs the TLS 1.3 HkdfLabel structure (length, 'tls13 ' prefix, context) and derive_secret uses the transcript hash. Tls13KeySchedule derives handshake/master secrets, derives traffic secrets with labels, and extracts 16-byte keys and 12-byte IVs.",
+      "hints": [
+        "HKDF-Extract(salt, IKM) = HMAC-Hash(salt, IKM); HKDF-Expand iterates T(i) = HMAC(PRK, T(i-1) || info || i).",
+        "HKDF-Expand-Label encodes length as u16, label as 'tls13 ' + label with a u8 length prefix, and context with a u8 length prefix.",
+        "TLS 1.3 derived secret = HKDF-Expand-Label(secret, label, transcript_hash, 32)."
+      ],
+      "exercises": [
+        "Verify SHA-256, HMAC, and HKDF against NIST/RFC vectors.",
+        "Test the full key schedule against RFC 8448 example transcripts.",
+        "Add SHA-384 and implement the cipher-suite hash abstraction.",
+        "Implement record encryption/decryption with AES-GCM and sequence-number nonce XOR."
+      ],
+      "references": [
+        "E. Rescorla, The Transport Layer Security (TLS) Protocol Version 1.3 (RFC 8446, IETF, 2018)",
+        "H. Krawczyk & P. Eronen, HMAC-based Extract-and-Expand Key Derivation Function (HKDF) (RFC 5869, IETF, 2010)",
+        "NIST, FIPS 180-4: Secure Hash Standard (SHS) (2015)"
+      ]
+    },
+    {
+      "id": "alg_125_shamir_secret_sharing_feldman_vss",
+      "code": "ALG-125",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Shamir Secret Sharing & Feldman VSS",
+      "summary": "Split secrets with Shamir threshold sharing over the Mersenne prime 2^61-1 and verify shares with Feldman polynomial commitments.",
+      "concepts": "Polynomial interpolation, Lagrange basis, finite fields, Mersenne prime 2^61-1, threshold schemes, Feldman commitments",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add proactive share refresh, verifiable secret resharing, and test with larger committees.",
+      "submission": "alg/alg_125_shamir_secret_sharing_feldman_vss.rs",
+      "template": "templates/alg/alg_125_shamir_secret_sharing_feldman_vss.rs",
+      "tests": "tests/alg/alg_125_shamir_secret_sharing_feldman_vss.rs",
+      "solution": "solutions/alg/alg_125_shamir_secret_sharing_feldman_vss.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "evaluate_polynomial evaluates coefficients mod P using Horner's rule with u128 multiplication; split_secret generates a random polynomial with constant term equal to the secret and issues (x, f(x)) shares. combine_shares reconstructs f(0) via Lagrange interpolation at x=0 using modular inverses; feldman_commit produces g^a_i commitments and verify_share checks g^y against the commitment product.",
+      "hints": [
+        "All arithmetic is mod P = 2^61 - 1; multiply using u128 then reduce mod P.",
+        "Lagrange at x=0: secret = sum y_i * prod_{j != i} x_j / (x_j - x_i) mod P.",
+        "Feldman verification: check g^y == product over k of C_k^(x^k) mod P."
+      ],
+      "exercises": [
+        "Test threshold reconstruction with every subset of size t and show t-1 shares reveal nothing.",
+        "Add share verification to detect tampered shares via commitments.",
+        "Implement verifiable secret resharing without reconstructing the secret.",
+        "Compare naive O(t^2) interpolation against product-tree optimized versions."
+      ],
+      "references": [
+        "A. Shamir, How to Share a Secret (Communications of the ACM, 1979)",
+        "P. Feldman, A Practical Scheme for Non-interactive Verifiable Secret Sharing (FOCS, 1987)",
+        "G. R. Blakley, Safeguarding Cryptographic Keys (AFIPS National Computer Conference, 1979)"
+      ]
+    },
+    {
+      "id": "alg_126_kd_tree_ball_tree_nearest_neighbor",
+      "code": "ALG-126",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "KD-Tree & Ball-Tree Nearest Neighbors",
+      "summary": "Build balanced KD-trees with nearest-neighbor and orthogonal range queries, plus ball trees with bounding-sphere pruning for metric nearest-neighbor search.",
+      "concepts": "KD-tree construction, bounding boxes, nearest-neighbor pruning, range search, ball tree, triangle-inequality pruning",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add k-nearest-neighbor queries, approximate search with epsilon, and higher-dimensional variants.",
+      "submission": "alg/alg_126_kd_tree_ball_tree_nearest_neighbor.rs",
+      "template": "templates/alg/alg_126_kd_tree_ball_tree_nearest_neighbor.rs",
+      "tests": "tests/alg/alg_126_kd_tree_ball_tree_nearest_neighbor.rs",
+      "solution": "solutions/alg/alg_126_kd_tree_ball_tree_nearest_neighbor.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "KdTree recursively partitions points on a splitting axis at the median and stores bounding boxes for pruning. nearest does branch-and-bound: visit the near child first, then the far child only if the query's distance to the splitting plane or box is less than the best distance. range prunes nodes whose bounding boxes miss the query rectangle. BallTree stores centroid and radius and prunes subtrees when dist(query, center) - radius exceeds the best distance.",
+      "hints": [
+        "KD-tree nearest-neighbor: recurse into the side containing the query first, then check whether the other child's bounding box could contain a closer point.",
+        "Use squared distances to avoid sqrt in comparisons.",
+        "Ball tree prune: if dist(query, center) - radius > best_dist, skip the entire subtree."
+      ],
+      "exercises": [
+        "Validate KD-tree and ball-tree nearest neighbors against brute force on random point sets.",
+        "Compare query performance on clustered versus uniform distributions and in 2D versus higher dimensions.",
+        "Add k-NN with a max-heap of size k.",
+        "Implement incremental insertion with periodic rebalancing and test correctness."
+      ],
+      "references": [
+        "J. L. Bentley, Multidimensional Binary Search Trees Used for Associative Searching (Communications of the ACM, 1975)",
+        "J. H. Friedman, J. L. Bentley & R. A. Finkel, An Algorithm for Finding Best Matches in Logarithmic Expected Time (ACM TOMS, 1977)",
+        "S. M. Omohundro, Five Balltree Construction Algorithms (ICSI Technical Report TR-89-063, 1989)"
+      ]
+    },
+    {
+      "id": "alg_127_sobol_quasi_monte_carlo_variance_reduction",
+      "code": "ALG-127",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Sobol Quasi-Monte Carlo & Variance Reduction",
+      "summary": "Generate low-discrepancy 2D Sobol sequences using Gray-code direction numbers and compare quasi-Monte Carlo, antithetic, and control-variate integration.",
+      "concepts": "Low-discrepancy sequences, Sobol direction numbers, Gray code, quasi-Monte Carlo, antithetic variates, control variates, standard error",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add scrambled Sobol sequences, higher dimensions, and randomized QMC error estimates.",
+      "submission": "alg/alg_127_sobol_quasi_monte_carlo_variance_reduction.rs",
+      "template": "templates/alg/alg_127_sobol_quasi_monte_carlo_variance_reduction.rs",
+      "tests": "tests/alg/alg_127_sobol_quasi_monte_carlo_variance_reduction.rs",
+      "solution": "solutions/alg/alg_127_sobol_quasi_monte_carlo_variance_reduction.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "sobol_point maps an index through Gray-code XOR of direction numbers to produce points in [0,1)^2; sobol_integrate averages f over the sequence. Lcg provides deterministic draws for plain Monte Carlo; antithetic_integrate pairs f(u) with f(1-u); control_variate_estimate computes the optimal regression coefficient to subtract correlation with a known-mean control variate.",
+      "hints": [
+        "Sobol recurrence: index n uses Gray code n XOR (n >> 1) and XORs direction numbers for set bits.",
+        "Antithetic variance reduction pairs U and 1-U to induce negative correlation.",
+        "Control-variate estimate = mean(g) - beta * (mean(h) - known_h_mean), where beta = Cov(g,h)/Var(h)."
+      ],
+      "exercises": [
+        "Verify Sobol point discrepancy versus pseudo-random points on smooth and discontinuous integrands.",
+        "Measure variance reduction of antithetic and control variates on an option-like payoff.",
+        "Add scrambled Sobol via random digital shifts for unbiased error estimation.",
+        "Compare convergence rates O(1/N) versus O(1/sqrt(N)) on a 2D test function."
+      ],
+      "references": [
+        "I. M. Sobol, On the Distribution of Points in a Cube and the Approximate Evaluation of Integrals (USSR Computational Mathematics and Mathematical Physics, 1967)",
+        "P. Boyle, M. Broadie & P. Glasserman, Monte Carlo Methods for Security Pricing (Journal of Economic Dynamics and Control, 1997)",
+        "P. Glasserman, Monte Carlo Methods in Financial Engineering (Springer, 2003)"
+      ]
+    },
+    {
+      "id": "alg_128_crank_nicolson_heat_equation",
+      "code": "ALG-128",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Crank-Nicolson Heat Equation Solver",
+      "summary": "Solve the 1D heat equation with Crank-Nicolson time stepping, assembling tridiagonal systems and solving them with the Thomas algorithm.",
+      "concepts": "Heat equation, finite differences, Crank-Nicolson implicit scheme, tridiagonal solve, Thomas algorithm, Dirichlet boundaries",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add variable diffusivity, Neumann boundaries, 2D ADI schemes, and convergence-order tests.",
+      "submission": "alg/alg_128_crank_nicolson_heat_equation.rs",
+      "template": "templates/alg/alg_128_crank_nicolson_heat_equation.rs",
+      "tests": "tests/alg/alg_128_crank_nicolson_heat_equation.rs",
+      "solution": "solutions/alg/alg_128_crank_nicolson_heat_equation.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "thomas solves tridiagonal linear systems in O(n). Heat1D stores grid values, spacing, and diffusivity; step builds the Crank-Nicolson tridiagonal coefficients for interior nodes and solves for the next time level, applying Dirichlet boundary values at both ends. run advances multiple steps, while max_value and l2_norm expose diagnostics.",
+      "hints": [
+        "Crank-Nicolson averages explicit and implicit spatial operators: (I - r/2 A) u^{n+1} = (I + r/2 A) u^n with r = alpha*dt/dx^2.",
+        "Tridiagonal entries are lower=-r/2, diag=1+r, upper=-r/2 for interior nodes.",
+        "Thomas algorithm forward-eliminates modified coefficients, then back-substitutes."
+      ],
+      "exercises": [
+        "Verify second-order convergence in dt and dx on a sine-wave exact solution.",
+        "Add Neumann (insulated) boundary conditions and tests for heat conservation.",
+        "Implement 2D ADI Crank-Nicolson and compare against explicit stability limits.",
+        "Benchmark Thomas solve against naive Gaussian elimination for larger grids."
+      ],
+      "references": [
+        "J. Crank & P. Nicolson, A Practical Method for Numerical Evaluation of Solutions of Partial Differential Equations of the Heat-Conduction Type (Proceedings of the Cambridge Philosophical Society, 1947)",
+        "R. L. Burden & J. D. Faires, Numerical Analysis (Cengage)",
+        "W. H. Press, S. A. Teukolsky, W. T. Vetterling & B. P. Flannery, Numerical Recipes (Cambridge University Press)"
+      ]
+    },
+    {
+      "id": "alg_129_exact_rational_symbolic_differentiation",
+      "code": "ALG-129",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Exact Rationals & Symbolic Differentiation",
+      "summary": "Implement exact rational arithmetic with normalization and a symbolic expression type with simplification, formal differentiation, and rational evaluation.",
+      "concepts": "Exact rational arithmetic, gcd normalization, expression trees, simplification rules, symbolic differentiation, chain/product rules",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add polynomial canonicalization, trig/exp functions with chain rule, and pretty-printed expression output.",
+      "submission": "alg/alg_129_exact_rational_symbolic_differentiation.rs",
+      "template": "templates/alg/alg_129_exact_rational_symbolic_differentiation.rs",
+      "tests": "tests/alg/alg_129_exact_rational_symbolic_differentiation.rs",
+      "solution": "solutions/alg/alg_129_exact_rational_symbolic_differentiation.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "Rational keeps reduced num/den with positive denominator and supports add/sub/mul/div/pow via gcd reduction. Expr represents constants, variables, sums, products, and powers; simplify applies constant folding and zero/one identities; diff applies sum, product, and power rules recursively; eval evaluates the expression under a rational assignment.",
+      "hints": [
+        "Normalize every Rational through gcd and sign adjustment so equal values become identical representations.",
+        "Differentiate Sum as a sum of derivatives, Product as f'g + fg', and Pow(base, n) as n * base^(n-1) * base'.",
+        "Simplify bottom-up after each derivative to keep expression trees manageable."
+      ],
+      "exercises": [
+        "Differentiate polynomials and check against known derivatives via random rational evaluations.",
+        "Add trig, exp, and log functions with chain-rule differentiation.",
+        "Implement canonical polynomial simplification and compare coefficient vectors.",
+        "Write a pretty-printer that inserts minimal parentheses while preserving precedence."
+      ],
+      "references": [
+        "J. H. Davenport, Y. Siret & E. Tournier, Computer Algebra: Systems and Algorithms for Algebraic Computation (Academic Press, 1993)",
+        "D. E. Knuth, The Art of Computer Programming, Volume 2: Seminumerical Algorithms (Addison-Wesley)",
+        "S. Wolfram, The Mathematica Book (Cambridge University Press)"
+      ]
+    },
+    {
+      "id": "alg_130_smiles_parser_morgan_fingerprints",
+      "code": "ALG-130",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "SMILES Parser & Morgan Fingerprints",
+      "summary": "Parse a practical subset of SMILES strings into molecular graphs and compute Morgan/ECFP-style circular fingerprints.",
+      "concepts": "SMILES grammar, atom/bond parsing, ring closures, branches, molecular graph, Morgan invariants, circular fingerprints",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add aromaticity, stereochemistry, ring-closure validation, and Tanimoto similarity.",
+      "submission": "alg/alg_130_smiles_parser_morgan_fingerprints.rs",
+      "template": "templates/alg/alg_130_smiles_parser_morgan_fingerprints.rs",
+      "tests": "tests/alg/alg_130_smiles_parser_morgan_fingerprints.rs",
+      "solution": "solutions/alg/alg_130_smiles_parser_morgan_fingerprints.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "parse_smiles scans tokens for atoms (organic subset, bracket atoms), bonds (-, =, #), branches, and ring closures, maintaining a current atom and pending ring slots to build Molecule { atoms, bonds }. morgan_fingerprint iteratively hashes atom invariants combined with sorted neighbor hashes per radius, folding the hashes into a bit vector of u64 words; fingerprint_popcount counts set bits.",
+      "hints": [
+        "Keep a current atom; handle '(' and ')' for branches by saving/restoring the branch point, and ring digits by remembering the atom for each open ring number.",
+        "Track bond order: default single, '-' single, '=' double, '#' triple; apply it to the next bond or ring closure.",
+        "For each Morgan iteration, new_hash = hash(atom_invariant, radius, sorted list of (bond, neighbor_prev_hash))."
+      ],
+      "exercises": [
+        "Parse diverse SMILES strings (benzene, ethanol, caffeine) and verify formulas and bond counts.",
+        "Compute Tanimoto similarity between fingerprints of similar and dissimilar molecules.",
+        "Add aromatic lowercase atoms and kekulization checks.",
+        "Compare radius-1, radius-2, and radius-3 fingerprint collisions on a small molecule dataset."
+      ],
+      "references": [
+        "D. Weininger, SMILES, a Chemical Language and Information System. 1. Introduction to Methodology and Encoding Rules (Journal of Chemical Information and Computer Sciences, 1988)",
+        "D. Rogers & M. Hahn, Extended-Connectivity Fingerprints (Journal of Chemical Information and Modeling, 2010)",
+        "J. Gasteiger (ed.), Handbook of Chemoinformatics (Wiley-VCH, 2003)"
+      ]
+    },
+    {
+      "id": "alg_131_fitch_parsimony_bootstrap_phylogenetics",
+      "code": "ALG-131",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Fitch Parsimony & Bootstrap Phylogenetics",
+      "summary": "Score rooted phylogenetic trees with Fitch parsimony, compute split sets, and evaluate clade support with bootstrap site resampling.",
+      "concepts": "Fitch algorithm, parsimony score, set intersection/union, split bipartitions, bootstrap resampling, phylogenetic trees",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add Sankoff scoring with explicit substitution matrices and build consensus trees from bootstrap replicates.",
+      "submission": "alg/alg_131_fitch_parsimony_bootstrap_phylogenetics.rs",
+      "template": "templates/alg/alg_131_fitch_parsimony_bootstrap_phylogenetics.rs",
+      "tests": "tests/alg/alg_131_fitch_parsimony_bootstrap_phylogenetics.rs",
+      "solution": "solutions/alg/alg_131_fitch_parsimony_bootstrap_phylogenetics.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "Clade is a rooted binary tree of leaf labels. fitch_rec walks bottom-up returning a state set: intersecting child sets when they overlap, otherwise unioning them and adding one to the score. fitch_score returns the site score, parsimony_score sums over an alignment, fitch_split_sets extracts leaf bipartitions, and bootstrap_parsimony_scores resamples site columns with an LCG.",
+      "hints": [
+        "At a leaf the state set is the observed state; at an internal node intersect child sets and, if empty, take the union and add one to the score.",
+        "Represent an alignment as Vec<Vec<u8>> of sites by leaves; transpose as needed.",
+        "Bootstrap samples sites with replacement using a deterministic RNG and recomputes the score per replicate."
+      ],
+      "exercises": [
+        "Verify parsimony scores against hand-computed examples on small trees.",
+        "Implement consensus tree construction from bootstrap splits and compute support percentages.",
+        "Add Sankoff dynamic programming with weighted substitution costs.",
+        "Test gaps and ambiguous states (e.g., N) in alignments."
+      ],
+      "references": [
+        "W. M. Fitch, Toward Defining the Course of Evolution: Minimum Change for a Specific Tree Topology (Systematic Zoology, 1971)",
+        "J. Felsenstein, Inferring Phylogenies (Sinauer Associates, 2004)",
+        "P. H. A. Sneath & R. R. Sokal, Numerical Taxonomy (W. H. Freeman, 1973)"
+      ]
+    },
+    {
+      "id": "alg_132_limit_order_book_matching_engine",
+      "code": "ALG-132",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Price-Time Limit Order Book Matching Engine",
+      "summary": "Implement a price-time-priority limit order book supporting limit and market orders, partial fills, cancellations, best bid/ask quotes, and trade printing.",
+      "concepts": "Limit order book, price-time priority, FIFO queues, market orders, partial fills, spread, cancellation",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add order modification, self-trade prevention, auction uncrossing, and deterministic feed replay.",
+      "submission": "alg/alg_132_limit_order_book_matching_engine.rs",
+      "template": "templates/alg/alg_132_limit_order_book_matching_engine.rs",
+      "tests": "tests/alg/alg_132_limit_order_book_matching_engine.rs",
+      "solution": "solutions/alg/alg_132_limit_order_book_matching_engine.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "OrderBook keeps BTreeMap price levels for bids and asks, each holding a VecDeque of orders in time priority; best_bid/best_ask read level extremes. limit_order crosses the opposite side while prices match, printing trades at the resting order's price and partially filling orders before resting remaining quantity; market_order crosses any available price; cancel removes a resting order by id.",
+      "hints": [
+        "Match incoming orders against the best opposite price while prices cross; the trade price is the resting order's price.",
+        "Use BTreeMap for ordered price levels and VecDeque per level for FIFO time priority.",
+        "A partially filled incoming order rests with its remaining quantity; a market order remainder is discarded."
+      ],
+      "exercises": [
+        "Test crossing orders, partial fills, multi-level sweeps, and cancels by id.",
+        "Add modify/cancel-replace and document queue-position rules.",
+        "Replay a deterministic order feed and verify invariants (no crossed book, non-negative quantities).",
+        "Implement a call auction uncrossing at market open."
+      ],
+      "references": [
+        "L. Harris, Trading and Exchanges: Market Microstructure for Practitioners (Oxford University Press, 2003)",
+        "B. Biais, L. Glosten & C. Spatt, Market Microstructure: A Survey of Microfoundations, Empirical Results, and Policy Implications (Journal of Financial Markets, 2005)",
+        "R. Cont, S. Stoikov & R. Talreja, A Stochastic Model for Order Book Dynamics (Operations Research, 2010)"
+      ]
+    },
+    {
+      "id": "alg_133_monte_carlo_options_antithetic_control_variates",
+      "code": "ALG-133",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Monte Carlo Options with Antithetic & Control Variates",
+      "summary": "Price European call options with Black-Scholes, plain Monte Carlo, antithetic variates, and stock-price control variates, reporting estimate and standard error.",
+      "concepts": "Geometric Brownian motion, Black-Scholes formula, Monte Carlo standard error, antithetic variates, control variates, LCG and Box-Muller normals",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add Brownian-bridge path simulation, importance sampling, and variance-reduction comparisons across strikes.",
+      "submission": "alg/alg_133_monte_carlo_options_antithetic_control_variates.rs",
+      "template": "templates/alg/alg_133_monte_carlo_options_antithetic_control_variates.rs",
+      "tests": "tests/alg/alg_133_monte_carlo_options_antithetic_control_variates.rs",
+      "solution": "solutions/alg/alg_133_monte_carlo_options_antithetic_control_variates.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "Lcg provides deterministic uniform and Box-Muller normal draws. black_scholes_call computes the analytic price via a normal CDF approximation. mc_call simulates discounted terminal payoffs and returns mean/standard error; mc_call_antithetic averages paired plus/minus z paths; mc_call_control_variate regresses out the terminal stock price against its known expectation and returns the adjusted mean/SE.",
+      "hints": [
+        "Terminal GBM price: S_T = S * exp((r - 0.5*sigma^2)*T + sigma*sqrt(T)*Z).",
+        "Antithetic pairs use Z and -Z; compute standard error on the pair averages.",
+        "Control-variate coefficient beta = Cov(Y, X)/Var(X); adjusted Y' = Y - beta*(X - E[X])."
+      ],
+      "exercises": [
+        "Verify Black-Scholes against put-call parity and known textbook values.",
+        "Quantify variance reduction as a function of sample size for both methods.",
+        "Add importance sampling for deep out-of-the-money options.",
+        "Compare convergence to the analytic closed form for 1k to 1M simulated paths."
+      ],
+      "references": [
+        "J. C. Hull, Options, Futures, and Other Derivatives (Pearson)",
+        "P. Glasserman, Monte Carlo Methods in Financial Engineering (Springer, 2003)",
+        "A. B. Owen, Monte Carlo Theory, Methods and Examples (open textbook, 2013)"
+      ]
+    },
+    {
+      "id": "alg_134_cart_decision_tree_random_forest",
+      "code": "ALG-134",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "CART Decision Trees & Random Forests",
+      "summary": "Train CART classification trees with Gini impurity and minimum-leaf-constrained threshold splits, then build bootstrap and feature-bagged random forests with majority voting.",
+      "concepts": "CART, Gini impurity, recursive partitioning, threshold search, bootstrap sampling, feature bagging, ensemble voting",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add regression trees, cost-complexity pruning, out-of-bag error, and feature importance.",
+      "submission": "alg/alg_134_cart_decision_tree_random_forest.rs",
+      "template": "templates/alg/alg_134_cart_decision_tree_random_forest.rs",
+      "tests": "tests/alg/alg_134_cart_decision_tree_random_forest.rs",
+      "solution": "solutions/alg/alg_134_cart_decision_tree_random_forest.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "TreeNode is a Leaf or Split(feature, threshold, left, right). build sorts candidate thresholds per feature and picks the split maximizing Gini decrease subject to min_leaf on each side, recursing until max_depth or purity. RandomForest fits n_trees trees on bootstrap samples with a random subset of about sqrt(d) features using a seeded LCG for determinism, and predicts by majority vote.",
+      "hints": [
+        "For each feature, sort unique values and test midpoints between adjacent values.",
+        "Split gain = parent_gini - weighted_average(child_gini); require at least min_leaf samples on both sides.",
+        "Random forest uses bootstrap row sampling plus per-tree feature subsampling; aggregate with majority vote."
+      ],
+      "exercises": [
+        "Add regression trees using MSE and compare with classification trees on synthetic data.",
+        "Implement out-of-bag accuracy estimation.",
+        "Test pruning strategies to reduce overfitting on noisy datasets.",
+        "Draw decision boundaries for 2D datasets and verify feature subsampling behavior."
+      ],
+      "references": [
+        "L. Breiman, J. H. Friedman, R. A. Olshen & C. J. Stone, Classification and Regression Trees (Wadsworth, 1984)",
+        "L. Breiman, Random Forests (Machine Learning, 2001)",
+        "T. Hastie, R. Tibshirani & J. Friedman, The Elements of Statistical Learning (Springer)"
+      ]
+    },
+    {
+      "id": "alg_135_softmax_logistic_regression_metrics",
+      "code": "ALG-135",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Logistic/Softmax Regression & Classification Metrics",
+      "summary": "Fit binary logistic regression and multiclass softmax regression by gradient descent with L2 regularization, and compute accuracy, log loss, ROC AUC, and confusion matrices.",
+      "concepts": "Sigmoid, softmax, cross-entropy, gradient descent, L2 regularization, log loss, ROC AUC, confusion matrix",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add precision/recall/F1, one-vs-rest AUC, and Newton/IRLS optimization.",
+      "submission": "alg/alg_135_softmax_logistic_regression_metrics.rs",
+      "template": "templates/alg/alg_135_softmax_logistic_regression_metrics.rs",
+      "tests": "tests/alg/alg_135_softmax_logistic_regression_metrics.rs",
+      "solution": "solutions/alg/alg_135_softmax_logistic_regression_metrics.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "LogisticRegression stores weights and bias and fits via full-batch gradient descent on binary cross-entropy with L2 penalty; predict_proba applies the sigmoid. SoftmaxRegression stores per-class weight vectors and biases and fits with softmax cross-entropy gradients. Metrics include accuracy, clipped log_loss, pairwise ROC AUC with ties counted as 0.5, and a classes by classes confusion matrix.",
+      "hints": [
+        "Sigmoid gradient for logistic regression is (sigmoid(z) - y) * x; average gradients over samples.",
+        "Stabilize softmax by subtracting max(logits) before exponentiating.",
+        "ROC AUC is the fraction of (positive, negative) pairs where score_pos > score_neg, with ties contributing 0.5."
+      ],
+      "exercises": [
+        "Generate linearly separable and noisy datasets and track accuracy over epochs.",
+        "Add mini-batch SGD and compare convergence with full-batch gradient descent.",
+        "Implement precision, recall, F1, and per-class one-vs-rest AUC.",
+        "Use Newton's method (IRLS) for logistic regression and compare iterations to gradient descent."
+      ],
+      "references": [
+        "D. W. Hosmer, S. Lemeshow & R. X. Sturdivant, Applied Logistic Regression (Wiley)",
+        "C. M. Bishop, Pattern Recognition and Machine Learning (Springer, 2006)",
+        "T. Fawcett, An Introduction to ROC Analysis (Pattern Recognition Letters, 2006)"
+      ]
+    },
+    {
+      "id": "alg_136_pca_whitening_eigendecomposition",
+      "code": "ALG-136",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "PCA & Whitening via Jacobi Eigendecomposition",
+      "summary": "Compute principal components from a mean-centered covariance matrix with Jacobi rotations, project and reconstruct data, and produce whitened features.",
+      "concepts": "Covariance matrix, Jacobi eigenvalue algorithm, eigenvectors, explained variance, projection, reconstruction, whitening",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add probabilistic PCA, robust covariance estimation, and ZCA sphering comparison.",
+      "submission": "alg/alg_136_pca_whitening_eigendecomposition.rs",
+      "template": "templates/alg/alg_136_pca_whitening_eigendecomposition.rs",
+      "tests": "tests/alg/alg_136_pca_whitening_eigendecomposition.rs",
+      "solution": "solutions/alg/alg_136_pca_whitening_eigendecomposition.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "Pca::fit computes the centered covariance matrix, runs cyclic Jacobi rotations on the symmetric matrix to obtain eigenvalues and eigenvectors sorted descending, and keeps the top n_components. transform projects centered rows onto components; inverse_transform reconstructs; whitened_transform divides component scores by sqrt(explained_variance); explained_variance_ratio normalizes by total variance.",
+      "hints": [
+        "Compute covariance as the sum of centered outer products divided by n-1.",
+        "Jacobi rotation for a symmetric matrix: theta from atan2(2*a_pq, a_qq - a_pp); apply the Givens rotation to rows/columns and accumulate into V.",
+        "Whiten by dividing each projected coordinate by sqrt(lambda_i)."
+      ],
+      "exercises": [
+        "Verify reconstruction error decreases as components increase and reaches zero with all components.",
+        "Compare Jacobi eigendecomposition against power iteration and QR on small matrices.",
+        "Test PCA on correlated 2D Gaussian data and check the whitened covariance is identity.",
+        "Add a streaming/incremental covariance update variant."
+      ],
+      "references": [
+        "I. T. Jolliffe, Principal Component Analysis (Springer, 2002)",
+        "G. H. Golub & C. F. Van Loan, Matrix Computations (Johns Hopkins University Press, 2013)",
+        "C. M. Bishop, Pattern Recognition and Machine Learning (Springer, 2006)"
+      ]
+    },
+    {
+      "id": "alg_137_q_learning_sarsa_value_iteration",
+      "code": "ALG-137",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Value Iteration, Q-Learning & SARSA",
+      "summary": "Solve deterministic gridworld MDPs with value iteration and tabular Q-learning/SARSA, evaluating greedy policies and comparing them to shortest paths.",
+      "concepts": "Markov decision processes, Bellman optimality, value iteration, Q-learning, SARSA, epsilon-greedy exploration, greedy policy",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add stochastic transitions, eligibility traces (Q(lambda)/SARSA(lambda)), and function approximation.",
+      "submission": "alg/alg_137_q_learning_sarsa_value_iteration.rs",
+      "template": "templates/alg/alg_137_q_learning_sarsa_value_iteration.rs",
+      "tests": "tests/alg/alg_137_q_learning_sarsa_value_iteration.rs",
+      "solution": "solutions/alg/alg_137_q_learning_sarsa_value_iteration.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "GridWorld defines deterministic moves with walls, a goal state, -1 step reward, and gamma. value_iteration sweeps Bellman backups to convergence; best_policy greedily selects actions from values and greedy_rollout executes a policy; shortest_path_len provides a BFS baseline. q_learning updates toward r + gamma*max Q(s', .), while sarsa updates toward r + gamma*Q(s', a') using the next epsilon-greedy action with deterministic LCG exploration.",
+      "hints": [
+        "Bellman backup: V(s) = max_a [r + gamma * V(s')] with V(goal) = 0.",
+        "Q-learning is off-policy: its target uses max over next actions; SARSA is on-policy: its target uses the next action actually selected.",
+        "Use epsilon-greedy selection with a seeded LCG so runs are reproducible."
+      ],
+      "exercises": [
+        "Plot learning curves across episodes and compare Q-learning and SARSA on a cliff-like grid.",
+        "Add stochastic wind/slip transitions and verify convergence to the optimal policy.",
+        "Implement expected SARSA and double Q-learning.",
+        "Visualize value functions and greedy policies for multiple gamma values."
+      ],
+      "references": [
+        "R. S. Sutton & A. G. Barto, Reinforcement Learning: An Introduction (MIT Press, 2nd ed., 2018)",
+        "R. Bellman, Dynamic Programming (Princeton University Press, 1957)",
+        "C. J. C. H. Watkins & P. Dayan, Q-learning (Machine Learning, 1992)"
+      ]
+    },
+    {
+      "id": "alg_138_gaussian_mixture_em",
+      "code": "ALG-138",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Gaussian Mixture Models with Expectation-Maximization",
+      "summary": "Fit diagonal-covariance Gaussian mixture models with the EM algorithm, compute per-component responsibilities, predict cluster assignments, and evaluate log-likelihood.",
+      "concepts": "Mixture of Gaussians, expectation-maximization, log-sum-exp responsibilities, M-step parameter updates, likelihood monotonicity",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add full covariance matrices, K-means++ initialization, and model selection via BIC/AIC.",
+      "submission": "alg/alg_138_gaussian_mixture_em.rs",
+      "template": "templates/alg/alg_138_gaussian_mixture_em.rs",
+      "tests": "tests/alg/alg_138_gaussian_mixture_em.rs",
+      "solution": "solutions/alg/alg_138_gaussian_mixture_em.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "GaussianMixture stores mixing weights, component means, and diagonal variances. fit initializes means from spaced samples and global variances, then alternates E-step responsibilities computed in log space via log-sum-exp and M-step updates of weights, means, and variances with variance floors; empty components are re-seeded. predict returns the highest-responsibility component and log_likelihood sums marginal log densities.",
+      "hints": [
+        "E-step responsibility for component k is proportional to pi_k * N(x | mu_k, var_k); compute in log space to avoid underflow.",
+        "M-step: pi_k = sum_i r_ik / N, mu_k = sum_i r_ik x_i / sum_i r_ik, var_k = sum_i r_ik (x_i - mu_k)^2 / sum_i r_ik.",
+        "Clamp variances to a small floor to prevent collapse onto single points."
+      ],
+      "exercises": [
+        "Verify log-likelihood is non-decreasing across EM iterations on synthetic clusters.",
+        "Compare random initialization versus K-means++ initialization convergence.",
+        "Add full covariance support and test on elongated clusters.",
+        "Use BIC/AIC to select the number of components on generated datasets."
+      ],
+      "references": [
+        "A. P. Dempster, N. M. Laird & D. B. Rubin, Maximum Likelihood from Incomplete Data via the EM Algorithm (Journal of the Royal Statistical Society B, 1977)",
+        "C. M. Bishop, Pattern Recognition and Machine Learning, Ch. 9 (Springer, 2006)",
+        "K. P. Murphy, Machine Learning: A Probabilistic Perspective (MIT Press, 2012)"
+      ]
+    },
+    {
+      "id": "alg_139_held_karp_tsp_two_opt",
+      "code": "ALG-139",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Held-Karp TSP & 2-Opt Local Search",
+      "summary": "Solve small TSP instances exactly with Held-Karp dynamic programming, construct nearest-neighbor tours, and improve tours with 2-opt reversals.",
+      "concepts": "Traveling salesman problem, Held-Karp bitmask DP, path reconstruction, nearest-neighbor heuristic, 2-opt local search",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add 3-opt/Lin-Kernighan moves, integer metrics, and Held-Karp pruning or memory reduction.",
+      "submission": "alg/alg_139_held_karp_tsp_two_opt.rs",
+      "template": "templates/alg/alg_139_held_karp_tsp_two_opt.rs",
+      "tests": "tests/alg/alg_139_held_karp_tsp_two_opt.rs",
+      "solution": "solutions/alg/alg_139_held_karp_tsp_two_opt.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "held_karp uses bitmask DP over subsets of vertices excluding vertex 0, storing minimal path cost ending at j plus parent pointers, then closes the tour and reconstructs the cycle. tour_length computes cyclic distance. nearest_neighbor_tour greedily visits the closest unvisited city. two_opt repeatedly tests segment reversals and accepts improving moves until no negative delta remains, keeping vertex 0 fixed.",
+      "hints": [
+        "DP state dp[mask][j] = minimum cost to start at 0, visit exactly mask, and end at j; transition to unvisited k with +dist[j][k].",
+        "Answer = min_j dp[(1<<n)-2][j] + dist[j][0]; mask excludes vertex 0 to halve states.",
+        "2-opt delta for reversing order[i..=j]: d(a,c) + d(b,d) - d(a,b) - d(c,d)."
+      ],
+      "exercises": [
+        "Compare Held-Karp against brute-force permutations for n <= 8.",
+        "Measure the gap between nearest-neighbor+2-opt and exact optima on random Euclidean instances.",
+        "Add capacity constraints for a small VRP or multiple-TSP variant.",
+        "Implement Held-Karp with rolling subset layers to reduce memory."
+      ],
+      "references": [
+        "M. Held & R. M. Karp, A Dynamic Programming Approach to Sequencing Problems (Journal of the Society for Industrial and Applied Mathematics, 1962)",
+        "G. A. Croes, A Method for Solving Traveling-Salesman Problems (Operations Research, 1958)",
+        "D. L. Applegate, R. E. Bixby, V. Chvátal & W. J. Cook, The Traveling Salesman Problem: A Computational Study (Princeton University Press, 2006)"
+      ]
+    },
+    {
+      "id": "alg_140_sweep_line_segment_intersections",
+      "code": "ALG-140",
+      "tier": "alg",
+      "sub_tier": null,
+      "title": "Sweep-Line Segment Intersection Reporting",
+      "summary": "Detect general segment intersections with a robust orientation predicate and report all orthogonal horizontal/vertical intersections with a sweep line and active interval structure.",
+      "concepts": "Computational geometry, orientation predicate, segment intersection, sweep line, event ordering, active interval queries",
+      "stack": "std only",
+      "stretch_label": "Stretch",
+      "stretch": "Add Bentley-Ottmann general sweep reporting and handle collinear overlaps and duplicate events robustly.",
+      "submission": "alg/alg_140_sweep_line_segment_intersections.rs",
+      "template": "templates/alg/alg_140_sweep_line_segment_intersections.rs",
+      "tests": "tests/alg/alg_140_sweep_line_segment_intersections.rs",
+      "solution": "solutions/alg/alg_140_sweep_line_segment_intersections.rs",
+      "tier_doc": "tiers/tier_algorithms_hof.md",
+      "time_limit_ms": 1500,
+      "architecture": "segments_intersect uses orientation tests with epsilon tolerance and on-segment bounding checks to handle proper crossings, endpoint touches, and collinear overlap. orthogonal_intersections creates Add/Remove events for horizontal segments and Query events for verticals, sorts by x with Add before Query before Remove, maintains active horizontal y coordinates in a BTreeMap keyed by scaled y, and range-queries vertical spans; results are sorted and deduped.",
+      "hints": [
+        "Two segments intersect properly when orientation signs are opposite on both pairs; also test endpoint/collinear cases with on-segment bounding boxes.",
+        "Event order at equal x must be Add, then Query, then Remove so endpoint touches are reported.",
+        "The sweep-line active set stores horizontal segments by y; each vertical reports active segments with y in [y1, y2]."
+      ],
+      "exercises": [
+        "Fuzz-test segments_intersect against an exact rational orientation implementation.",
+        "Extend orthogonal_intersections to report intersection coordinates and handle duplicates.",
+        "Implement full Bentley-Ottmann for arbitrary segment orientations and compare with brute force.",
+        "Benchmark sweep-line versus brute force on 10k orthogonal segments."
+      ],
+      "references": [
+        "J. L. Bentley & T. A. Ottmann, Algorithms for Reporting and Counting Geometric Intersections (IEEE Transactions on Computers, 1979)",
+        "M. de Berg, O. Cheong, M. van Kreveld & M. Overmars, Computational Geometry: Algorithms and Applications (Springer)",
+        "T. H. Cormen, C. E. Leiserson, R. L. Rivest & C. Stein, Introduction to Algorithms, Ch. 33 (MIT Press)"
+      ]
     }
   ]
 }

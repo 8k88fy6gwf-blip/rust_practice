@@ -111,6 +111,46 @@
       "description": "NLP/search labs: tokenized BM25 inverted index and RDF-style triple store with pattern queries and transitive closure. 4 unit tests.",
       "run": "cargo test --offline --manifest-path labs/nlp-search-lab/Cargo.toml",
       "runOne": "cargo test --offline --manifest-path labs/nlp-search-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "sys-emu",
+      "name": "systems-emulation-lab",
+      "path": "labs/systems-emulation-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Offline systems labs: mini RV32I instruction executor and bounds-checked ELF64 header parser. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/systems-emulation-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/systems-emulation-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "dist-lab",
+      "name": "distributed-systems-lab",
+      "path": "labs/distributed-systems-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Offline distributed systems labs: G-Counter and LWW-Register CRDTs plus vector clocks. 4 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/distributed-systems-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/distributed-systems-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "db-lab",
+      "name": "databases-lab",
+      "path": "labs/databases-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Offline database labs: split-capable B+ tree index with range scans and ARIES-style WAL redo/undo with CLRs. 6 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/databases-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/databases-lab/Cargo.toml <module>"
+    },
+    {
+      "id": "ml-fin",
+      "name": "ml-finance-lab",
+      "path": "labs/ml-finance-lab",
+      "offline": true,
+      "toolchain": "stable, std only",
+      "description": "Offline applied labs: CART decision tree/random forest and price-time limit order book matching engine. 6 unit tests.",
+      "run": "cargo test --offline --manifest-path labs/ml-finance-lab/Cargo.toml",
+      "runOne": "cargo test --offline --manifest-path labs/ml-finance-lab/Cargo.toml <module>"
     }
   ],
   "tracks": [
@@ -197,6 +237,28 @@
         "txn-scheduler",
         "nlp-bm25",
         "nlp-kg"
+      ]
+    },
+    {
+      "id": "systems-dist",
+      "title": "12 · Systems emulation & distributed labs",
+      "description": "Build a mini RV32I/ELF toolchain and distributed primitives: CRDTs, vector clocks, and LSM-style storage concepts.",
+      "labIds": [
+        "sys-riscv",
+        "sys-elf",
+        "dist-crdt",
+        "dist-clock"
+      ]
+    },
+    {
+      "id": "db-ml-fin",
+      "title": "13 · Databases & applied ML/finance labs",
+      "description": "Implement a B+ tree index, WAL recovery, CART/random forest, and a price-time order book.",
+      "labIds": [
+        "db-bptree",
+        "db-wal",
+        "ml-cart",
+        "ml-orderbook"
       ]
     }
   ],
@@ -1348,6 +1410,253 @@
       "hints": [
         "Pattern query filters triples where each supplied component matches.",
         "Transitive closure runs BFS per subject while tracking visited nodes to terminate on cycles."
+      ]
+    },
+    {
+      "id": "sys-riscv",
+      "title": "Mini RV32I instruction executor",
+      "crate": "sys-emu",
+      "module": "riscv",
+      "path": "labs/systems-emulation-lab/src/riscv.rs",
+      "track": "systems-dist",
+      "level": 2,
+      "primer": "primer-architecture",
+      "difficulty": "intermediate",
+      "minutes": 30,
+      "tags": [
+        "architecture",
+        "riscv",
+        "emulator",
+        "isa"
+      ],
+      "summary": "Encode and execute a subset of RV32I instructions (ADDI, ADD, SUB, LW, SW, BNE, JAL, ECALL) with little-endian memory and register x0 hardwired to zero.",
+      "concepts": [
+        "instruction encoding/decoding",
+        "sign extension",
+        "PC-relative branches",
+        "load/store memory"
+      ],
+      "command": "cargo test --offline --manifest-path labs/systems-emulation-lab riscv",
+      "challenge": "Complete all RV32I ALU/branch/load/store instructions, add compressed RVC decoding, or boot a tiny assembly program and trace retired instructions.",
+      "hints": [
+        "Decode opcode = insn & 0x7f, rd = (insn >> 7) & 31, funct3 = (insn >> 12) & 7.",
+        "Branches add a sign-extended PC-relative immediate to the current PC; ECALL 0x73 halts in this toy model."
+      ]
+    },
+    {
+      "id": "sys-elf",
+      "title": "ELF64 header validator",
+      "crate": "sys-emu",
+      "module": "elf",
+      "path": "labs/systems-emulation-lab/src/elf.rs",
+      "track": "systems-dist",
+      "level": 1,
+      "primer": "primer-architecture",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "systems",
+        "elf",
+        "binary-formats",
+        "parsing"
+      ],
+      "summary": "Parse and bounds-check little-endian ELF64 headers, section/program header table offsets and counts on untrusted bytes.",
+      "concepts": [
+        "ELF magic/class/data",
+        "header field offsets",
+        "bounds checking",
+        "error handling"
+      ],
+      "command": "cargo test --offline --manifest-path labs/systems-emulation-lab elf",
+      "challenge": "Parse program and section header entries, symbol/string tables, and implement a readelf-like dumper with adversarial fuzz tests.",
+      "hints": [
+        "Check bytes[0..4] == b\"\\x7fELF\", EI_CLASS == 2 (64-bit), EI_DATA == 1 (little-endian).",
+        "Validate table ranges with checked arithmetic before reading entries."
+      ]
+    },
+    {
+      "id": "dist-crdt",
+      "title": "G-Counter & LWW-Register CRDTs",
+      "crate": "dist-lab",
+      "module": "crdt",
+      "path": "labs/distributed-systems-lab/src/crdt.rs",
+      "track": "systems-dist",
+      "level": 1,
+      "primer": "primer-distributed",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "distributed",
+        "crdt",
+        "eventual-consistency",
+        "merge"
+      ],
+      "summary": "Implement state-based G-Counter and LWW-Register CRDTs with deterministic merge satisfying commutativity, associativity and idempotence.",
+      "concepts": [
+        "join semilattice",
+        "per-replica counters",
+        "tie-breaking timestamps",
+        "idempotent merge"
+      ],
+      "command": "cargo test --offline --manifest-path labs/distributed-systems-lab crdt",
+      "challenge": "Add PN-Counter, OR-Set, and a causal-context/dotted version vector CRDT; property-test convergence under random merges.",
+      "hints": [
+        "G-Counter merge takes component-wise maximum per replica; value sums counters.",
+        "LWW merge picks larger timestamp, breaking ties by replica id."
+      ]
+    },
+    {
+      "id": "dist-clock",
+      "title": "Vector clocks & causality",
+      "crate": "dist-lab",
+      "module": "vector_clock",
+      "path": "labs/distributed-systems-lab/src/vector_clock.rs",
+      "track": "systems-dist",
+      "level": 1,
+      "primer": "primer-distributed",
+      "difficulty": "foundation",
+      "minutes": 25,
+      "tags": [
+        "distributed",
+        "vector-clock",
+        "causality",
+        "logical-time"
+      ],
+      "summary": "Implement vector clocks with tick, merge, happens-before and concurrency detection.",
+      "concepts": [
+        "component-wise max merge",
+        "happens-before partial order",
+        "concurrency detection"
+      ],
+      "command": "cargo test --offline --manifest-path labs/distributed-systems-lab vector_clock",
+      "challenge": "Implement causal broadcast delivery queues and dynamic membership; compare compact version vectors.",
+      "hints": [
+        "A happens-before B iff every component <= and at least one <.",
+        "Merge is component-wise max; ticking increments one process slot."
+      ]
+    },
+    {
+      "id": "db-bptree",
+      "title": "B+ tree page index",
+      "crate": "db-lab",
+      "module": "bptree",
+      "path": "labs/databases-lab/src/bptree.rs",
+      "track": "db-ml-fin",
+      "level": 2,
+      "primer": "primer-databases",
+      "difficulty": "intermediate",
+      "minutes": 35,
+      "tags": [
+        "databases",
+        "b-tree",
+        "indexes",
+        "range-scans"
+      ],
+      "summary": "Implement a B+ tree with sorted leaves, linked leaf traversal for range scans, recursive split propagation and duplicate-key updates.",
+      "concepts": [
+        "B+ tree splits",
+        "leaf linked list",
+        "separator keys",
+        "range scan"
+      ],
+      "command": "cargo test --offline --manifest-path labs/databases-lab bptree",
+      "challenge": "Implement deletion with borrow/merge underflow handling, page serialization, and persistent copy-on-write variants.",
+      "hints": [
+        "Insertion into internal nodes uses partition_point to pick the child; split promotes the middle separator.",
+        "Leaf splits keep the right sibling as next; range scans walk next pointers."
+      ]
+    },
+    {
+      "id": "db-wal",
+      "title": "ARIES-style WAL recovery",
+      "crate": "db-lab",
+      "module": "wal",
+      "path": "labs/databases-lab/src/wal.rs",
+      "track": "db-ml-fin",
+      "level": 2,
+      "primer": "primer-databases",
+      "difficulty": "advanced",
+      "minutes": 40,
+      "tags": [
+        "databases",
+        "wal",
+        "recovery",
+        "transactions"
+      ],
+      "summary": "Implement analysis/redo/undo over a write-ahead log: committed updates are redone, loser transactions undone using CLRs and undo chains.",
+      "concepts": [
+        "redo with page LSN",
+        "loser transactions",
+        "compensation log records",
+        "undo_next chains"
+      ],
+      "command": "cargo test --offline --manifest-path labs/databases-lab wal",
+      "challenge": "Add fuzzy checkpoints with dirty page table/transaction table, crash-during-recovery tests, and on-disk page persistence.",
+      "hints": [
+        "Committed transactions are redone; transactions without Commit/End are losers.",
+        "Undo losers in reverse LSN order, appending CLR records whose undo_next points to previous updates."
+      ]
+    },
+    {
+      "id": "ml-cart",
+      "title": "CART decision tree & random forest",
+      "crate": "ml-fin",
+      "module": "cart",
+      "path": "labs/ml-finance-lab/src/cart.rs",
+      "track": "db-ml-fin",
+      "level": 2,
+      "primer": "primer-data-engineering",
+      "difficulty": "intermediate",
+      "minutes": 35,
+      "tags": [
+        "ml",
+        "decision-tree",
+        "random-forest",
+        "cart"
+      ],
+      "summary": "Implement CART classification with Gini impurity, threshold search respecting min leaf size, and bootstrap/feature-bagged random forest.",
+      "concepts": [
+        "Gini impurity",
+        "recursive threshold splits",
+        "feature bagging",
+        "bootstrap aggregation"
+      ],
+      "command": "cargo test --offline --manifest-path labs/ml-finance-lab cart",
+      "challenge": "Add regression trees (MSE), cost-complexity pruning, out-of-bag error, and random hyperparameter search.",
+      "hints": [
+        "Test threshold midpoints per feature; maximize parent_gini - weighted child_gini.",
+        "Sample bootstrap rows and a feature subset per tree; majority vote predictions."
+      ]
+    },
+    {
+      "id": "ml-orderbook",
+      "title": "Limit order book matching engine",
+      "crate": "ml-fin",
+      "module": "orderbook",
+      "path": "labs/ml-finance-lab/src/orderbook.rs",
+      "track": "db-ml-fin",
+      "level": 2,
+      "primer": "primer-finance",
+      "difficulty": "intermediate",
+      "minutes": 35,
+      "tags": [
+        "finance",
+        "order-book",
+        "matching-engine",
+        "price-time"
+      ],
+      "summary": "Implement price-time priority matching for limit and market orders with partial fills, resting remainders, spreads and cancellations.",
+      "concepts": [
+        "price-time priority",
+        "FIFO queues",
+        "limit vs market orders",
+        "trade printing at resting price"
+      ],
+      "command": "cargo test --offline --manifest-path labs/ml-finance-lab orderbook",
+      "challenge": "Add order modification/cancel-replace, self-trade prevention, auctions, and deterministic replay/ITCH-like feeds.",
+      "hints": [
+        "Match against best opposite level; trade price is the resting order's price.",
+        "Partial fill keeps remainder at front of queue; incoming remainder rests only for limit orders."
       ]
     }
   ]
