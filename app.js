@@ -523,7 +523,7 @@
   let wasm = null;
 
   async function initWasm() {
-    const url = 'rust_practice_web.wasm';
+    const url = 'rust_practice_web.wasm?v=cde2cad66d81';
     const response = await fetch(url);
     if (!response.ok) throw new Error(`failed to fetch ${url}: HTTP ${response.status}`);
     let instance;
