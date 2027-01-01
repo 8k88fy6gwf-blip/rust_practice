@@ -1,14 +1,14 @@
 {
   "filename": "rust-practice-studio.zip",
-  "generated_at": "2027-01-01T05:06:59Z",
-  "size_bytes": 1559815,
-  "size_mb": 1.49,
+  "generated_at": "2027-01-01T05:38:11Z",
+  "size_bytes": 1679148,
+  "size_mb": 1.6,
   "counts": {
-    "projects": 260,
-    "primers": 57,
-    "decks": 37,
-    "cards": 1203,
-    "references": 547,
-    "labs": 52
+    "projects": 300,
+    "primers": 60,
+    "decks": 40,
+    "cards": 1250,
+    "references": 600,
+    "labs": 60
   }
 }

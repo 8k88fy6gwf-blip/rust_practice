@@ -28,7 +28,7 @@
   ];
 
   const TIERS = [
-    { id: 'all', short: 'All', full: 'All Tiers', count: 260 },
+    { id: 'all', short: 'All', full: 'All Tiers', count: 300 },
     { id: 'tier0', short: 'T0 · Ramp', full: 'Tier 0 — Absolute Beginner & Fluency Ramp' },
     { id: 'tier1', short: 'T1 · Found.', full: 'Tier 1 — Educational Foundations' },
     { id: 'tier2', short: 'T2 · Prod.', full: 'Tier 2 — Production Architecture & Async' },
@@ -37,7 +37,7 @@
     { id: 'tier5', short: 'T5 · Grand', full: 'Tier 5 — Grandmaster Challenges' },
     { id: 'tier_god', short: 'Tier God', full: 'Tier God — Frontier of Technology & Knowledge' },
     { id: 'lc', short: 'LeetCode', full: 'LeetCode Tier — Competitive Mastery' },
-    { id: 'alg', short: 'Alg HoF', full: 'Algorithms Hall of Fame — 100 Landmarks' },
+    { id: 'alg', short: 'Alg HoF', full: 'Algorithms Hall of Fame — 140 Landmarks' },
   ];
 
   const ARTICLE_CATS = {
@@ -79,6 +79,9 @@
     chemistry: 'Chemistry & Materials',
     economics: 'Economics & Game Theory',
     nlp: 'Linguistics, NLP & KG',
+    neuroscience: 'Neuroscience & BCI',
+    'law-ethics': 'Law, Ethics & Privacy',
+    'operations-research': 'Operations Research',
   };
 
   const SOURCE_LABELS = {
@@ -122,6 +125,9 @@
     'chemistry-cards': 'Chemistry, Materials & Molecular Computing',
     'economics-cards': 'Economics, Game Theory & Mechanism Design',
     'nlp-cards': 'Linguistics, NLP & Knowledge Systems',
+    'neuroscience-cards': 'Neuroscience, Cognition & BCI',
+    'law-ethics-cards': 'Law, Ethics, Privacy & Policy',
+    'operations-research-cards': 'Operations Research & Supply Chain',
   };
 
   const DIFFICULTY_ORDER = ['foundation', 'intermediate', 'advanced', 'research'];
@@ -372,6 +378,47 @@
         { kind: 'project', id: 'ALG-80' },
         { kind: 'project', id: 'ALG-95' },
         { kind: 'project', id: 'ALG-97' },
+      ],
+    },
+    {
+      id: 'neuroscience-bci',
+      title: 'Neuroscience, Cognition & Brain-Computer Interfaces',
+      tagline: 'Signals, circuits, decoding and neuroethics.',
+      desc: 'Build intuition from neurons and neural coding to EEG/ECoG/spike processing and real-time BCI decoders, with the mathematics of filtering and nearest-neighbor decoding.',
+      steps: [
+        { kind: 'primer', id: 'primer-neuroscience-bci' },
+        { kind: 'deck', id: 'neuroscience' },
+        { kind: 'project', id: '111' },
+        { kind: 'project', id: 'ALG-16' },
+        { kind: 'project', id: 'ALG-126' },
+      ],
+    },
+    {
+      id: 'law-ethics-privacy',
+      title: 'Law, Ethics, Privacy & Technology Policy',
+      tagline: 'Accountable engineering under real obligations.',
+      desc: 'Pair privacy engineering and AI-governance frameworks with the cryptographic and compliance tooling that implements consent, retention, secure transport and secret sharing.',
+      steps: [
+        { kind: 'primer', id: 'primer-law-ethics-privacy' },
+        { kind: 'deck', id: 'law-ethics' },
+        { kind: 'project', id: 'ALG-124' },
+        { kind: 'project', id: 'ALG-125' },
+        { kind: 'project', id: 'ALG-83' },
+      ],
+    },
+    {
+      id: 'operations-research',
+      title: 'Operations Research, Supply Chain & Logistics',
+      tagline: 'Optimize flow, schedules and plans under constraints.',
+      desc: 'Move from LP and MIP formulations through assignment, network flow, scheduling and routing to inventory and queueing models, implementing the core algorithms in pure Rust.',
+      steps: [
+        { kind: 'primer', id: 'primer-operations-research' },
+        { kind: 'deck', id: 'operations-research' },
+        { kind: 'project', id: 'ALG-17' },
+        { kind: 'project', id: 'ALG-36' },
+        { kind: 'project', id: 'ALG-48' },
+        { kind: 'project', id: 'ALG-100' },
+        { kind: 'project', id: 'ALG-139' },
       ],
     },
   ];
@@ -701,7 +748,7 @@
   let wasm = null;
 
   async function initWasm() {
-    const url = 'rust_practice_web.wasm?v=f1505644b0e0';
+    const url = 'rust_practice_web.wasm?v=ac05b02861ff';
     const response = await fetch(url);
     if (!response.ok) throw new Error(`failed to fetch ${url}: HTTP ${response.status}`);
     let instance;
@@ -811,7 +858,7 @@
           <div class="sidebar-head">
             <div class="sidebar-title-row">
               <span class="sidebar-title">Projects</span>
-              <span class="sidebar-sub" id="project-count-label">260</span>
+              <span class="sidebar-sub" id="project-count-label">300</span>
             </div>
             <div class="search-wrap">
               <input id="project-search" class="input" type="search" placeholder="Search code, title, concepts…" autocomplete="off" spellcheck="false">
@@ -1141,7 +1188,7 @@
       <div class="welcome">
         <div class="welcome-inner">
           <h1>A quiet place<br>to <em>practice Rust.</em></h1>
-          <p class="hero-sub">The <strong>rust_practice</strong> study room — primers that teach Rust from first principles, 260 projects from first steps to grandmaster, new deep dives into compilers, operating systems, distributed systems, databases, security and testing, and spaced-repetition decks for everything. Drafts and progress stay in this browser, no account needed.</p>
+          <p class="hero-sub">The <strong>rust_practice</strong> study room — primers that teach Rust from first principles, 300 projects from first steps to grandmaster, new deep dives into compilers, operating systems, distributed systems, databases, security and testing, and spaced-repetition decks for everything. Drafts and progress stay in this browser, no account needed.</p>
           <div class="hero-actions">
             ${last
               ? `<button type="button" class="btn btn-primary" id="btn-resume" title="${esc(last.title)}">Continue ${esc(last.code)}</button>`
@@ -3562,7 +3609,7 @@
     const add = (group, label, sub, icon, run) => items.push({ group, label, sub, icon, run });
     const labCount = state.labs && Array.isArray(state.labs.labs) ? state.labs.labs.length : (state.meta && state.meta.lab_count) || 0;
     const navItems = [
-      ['Projects', '260-project catalogue', '▦', '#/projects'],
+      ['Projects', '300-project catalogue', '▦', '#/projects'],
       ['Primers', `${state.articles.length} long-form primers & deep dives`, '▤', '#/primers'],
       ['Study dashboard', 'Spaced-repetition overview, heatmap and decks', '◈', '#/study'],
       ['Rust Labs', `${labCount} ML / AI / networking / GPU labs`, '⚗', '#/labs'],
