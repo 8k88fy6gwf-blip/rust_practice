@@ -145,290 +145,305 @@
   const LEARNING_PATHS = [
     {
       id: 'rust-foundations',
-      title: 'Rust Foundations',
-      tagline: 'From first principles to confident ownership.',
-      desc: 'The core route for learning Rust from scratch: values and ownership, types and traits, errors and RAII, lifetimes, async, and project craft — paired with foundation decks and starter projects.',
+      title: 'Rust Foundations & Interview Prep',
+      tagline: 'From first principles to confident ownership and interview-ready problem solving.',
+      desc: 'The core route for learning Rust from scratch: ownership and borrowing, types and traits, errors and RAII, lifetimes, async, unsafe soundness, and project craft, followed by problem-solving patterns and interview recall. Read the primers, build the tier-0 projects, then lock everything in with the foundations, concurrency, unsafe-FFI, craft and interview decks.',
       steps: [
         { kind: 'primer', id: 'rust-self-study-path' },
         { kind: 'primer', id: 'rust-first-principles' },
-        { kind: 'deck', id: 'foundations' },
         { kind: 'primer', id: 'rust-types-traits' },
         { kind: 'primer', id: 'rust-errors-raii' },
-        { kind: 'deck', id: 'concurrency' },
         { kind: 'primer', id: 'rust-lifetimes-pointers' },
-        { kind: 'primer', id: 'rust-concurrency-async' },
-        { kind: 'primer', id: 'rust-project-craft' },
-        { kind: 'deck', id: 'craft' },
         { kind: 'project', id: '0.01' },
         { kind: 'project', id: '0.15' },
+        { kind: 'deck', id: 'foundations' },
+        { kind: 'primer', id: 'rust-concurrency-async' },
+        { kind: 'primer', id: 'rust-unsafe-ffi' },
+        { kind: 'primer', id: 'rust-project-craft' },
         { kind: 'project', id: '0.20' },
+        { kind: 'deck', id: 'concurrency' },
+        { kind: 'deck', id: 'unsafe-ffi' },
+        { kind: 'deck', id: 'craft' },
+        { kind: 'primer', id: 'rust-language-guide' },
+        { kind: 'primer', id: 'primer-leetcode-patterns' },
+        { kind: 'primer', id: 'lc-search-monotonic' },
+        { kind: 'primer', id: 'lc-rust-patterns' },
+        { kind: 'deck', id: 'interview' },
       ],
     },
     {
       id: 'systems-low-level',
       title: 'Systems & Low-Level Rust',
-      tagline: 'Memory, compilers, kernels and storage engines.',
-      desc: 'Go beneath the abstraction: allocators, atomics and lock-free structures, then compilers and VMs, operating-system internals, and database engines — with systems projects to cement each layer.',
+      tagline: 'Memory, data structures, compilers, kernels and storage engines.',
+      desc: 'Go beneath the abstraction: manual memory and layout, the Rust memory model, core data structures, compilers and VMs, operating-system internals, and database storage engines. Read each primer, apply it in a systems project, then consolidate with the matching recall deck.',
       steps: [
         { kind: 'primer', id: 'rust-low-level-systems' },
+        { kind: 'primer', id: 'primer-systems-concurrency' },
+        { kind: 'primer', id: 'primer-data-structures' },
+        { kind: 'primer', id: 'lc-ds-design' },
+        { kind: 'project', id: '01' },
+        { kind: 'project', id: '62' },
         { kind: 'deck', id: 'low-level' },
         { kind: 'primer', id: 'primer-compilers' },
+        { kind: 'project', id: '23' },
         { kind: 'deck', id: 'compilers' },
         { kind: 'primer', id: 'primer-os' },
         { kind: 'deck', id: 'os' },
         { kind: 'primer', id: 'primer-databases' },
-        { kind: 'deck', id: 'databases' },
-        { kind: 'project', id: '01' },
-        { kind: 'project', id: '23' },
         { kind: 'project', id: '21' },
-        { kind: 'project', id: '62' },
-      ],
-    },
-    {
-      id: 'gpu-frontier-ml',
-      title: 'GPU Kernels & Frontier ML',
-      tagline: 'Tiling, attention and tensor frameworks in Rust.',
-      desc: 'Learn the GPU execution and memory model, then apply it to FlashAttention, quantization and speculative decoding. Finish by building real tensor and inference engines in Rust.',
-      steps: [
-        { kind: 'primer', id: 'gpu-kernel-programming' },
-        { kind: 'deck', id: 'gpu' },
-        { kind: 'primer', id: 'frontier-ml-llm' },
-        { kind: 'deck', id: 'ml-llm' },
-        { kind: 'primer', id: 'rust-ml-candle-burn' },
-        { kind: 'primer', id: 'deepseek-innovations' },
-        { kind: 'project', id: '24' },
-        { kind: 'project', id: '51' },
-        { kind: 'project', id: '55' },
-      ],
-    },
-    {
-      id: 'ai-llm-deepseek',
-      title: 'AI, LLMs & DeepSeek',
-      tagline: 'From perceptrons to transformers and R1-style reasoning.',
-      desc: 'A guided tour of modern AI: the AI & LLM crash course, the DeepSeek architecture and training recipe (MLA, MoE, MTP, GRPO), and the frontier-ML deck for spaced recall.',
-      steps: [
-        { kind: 'primer', id: 'llm-ai-crash-course' },
-        { kind: 'deck', id: 'ai-crash' },
-        { kind: 'primer', id: 'deepseek-innovations' },
-        { kind: 'deck', id: 'deepseek' },
-        { kind: 'project', id: '51' },
-        { kind: 'project', id: '104' },
+        { kind: 'deck', id: 'databases' },
       ],
     },
     {
       id: 'networking-distributed',
       title: 'Networking & Distributed Systems',
       tagline: 'Packets, protocols, consensus and replication.',
-      desc: 'Start with wire formats, TCP/IP, routing, congestion control, DNS and QUIC, then move up to failure models, Raft/Paxos, replication, transactions and CRDTs.',
+      desc: 'Start with wire formats, TCP/IP, routing, congestion control, DNS and QUIC, then add the theory of complexity, FLP/CAP and failure models before consensus, replication, transactions and CRDTs. Practice with an HTTP server, message broker, Raft state machine and distributed file system, then consolidate with recall decks after each stage.',
       steps: [
         { kind: 'primer', id: 'networking-crash-course' },
-        { kind: 'deck', id: 'networking' },
-        { kind: 'primer', id: 'primer-distributed' },
-        { kind: 'deck', id: 'distributed' },
         { kind: 'project', id: '18' },
+        { kind: 'deck', id: 'networking' },
+        { kind: 'primer', id: 'primer-cs-theory' },
+        { kind: 'primer', id: 'primer-distributed' },
         { kind: 'project', id: '46' },
         { kind: 'project', id: '63' },
         { kind: 'project', id: '80' },
+        { kind: 'deck', id: 'distributed' },
       ],
     },
     {
       id: 'security-testing',
       title: 'Security, Reliability & Verification',
-      tagline: 'Threat models, crypto, fuzzing and formal methods.',
-      desc: 'Build software you can trust: threat modeling, AEAD and key exchange, constant-time code, web security, plus property tests, fuzzing, deterministic simulation, loom and formal verification.',
+      tagline: 'Threat models, applied crypto, fuzzing and verification.',
+      desc: 'Build software you can trust: threat modeling, AEAD and key exchange, constant-time code, frontier crypto and compression, then property tests, fuzzing, deterministic simulation and formal verification. Unsafe Rust and FFI soundness rounds out the safety arc, with projects and recall decks at each stage.',
       steps: [
         { kind: 'primer', id: 'primer-security' },
-        { kind: 'deck', id: 'security' },
-        { kind: 'primer', id: 'primer-testing' },
-        { kind: 'deck', id: 'testing' },
-        { kind: 'deck', id: 'unsafe-ffi' },
+        { kind: 'primer', id: 'primer-crypto-frontier' },
         { kind: 'project', id: '16' },
         { kind: 'project', id: '45' },
+        { kind: 'deck', id: 'security' },
+        { kind: 'primer', id: 'primer-testing' },
         { kind: 'project', id: '74' },
         { kind: 'project', id: '85' },
+        { kind: 'deck', id: 'testing' },
+        { kind: 'primer', id: 'rust-unsafe-ffi' },
+        { kind: 'deck', id: 'unsafe-ffi' },
+      ],
+    },
+    {
+      id: 'gpu-frontier-ml',
+      title: 'GPU Kernels & Frontier ML',
+      tagline: 'Tiling, attention and tensor frameworks in Rust.',
+      desc: 'Learn the GPU execution and memory model, then apply it to tiled FlashAttention, transformers, quantization and speculative decoding. Build a FlashAttention kernel, a tensor autograd runtime and a zero-dependency LLM inference engine, consolidating each stage with the GPU, frontier-ML and DeepSeek decks.',
+      steps: [
+        { kind: 'primer', id: 'gpu-kernel-programming' },
+        { kind: 'project', id: 'ALG-19' },
+        { kind: 'deck', id: 'gpu' },
+        { kind: 'primer', id: 'frontier-ml-llm' },
+        { kind: 'primer', id: 'rust-ml-candle-burn' },
+        { kind: 'project', id: '51' },
+        { kind: 'deck', id: 'ml-llm' },
+        { kind: 'primer', id: 'deepseek-innovations' },
+        { kind: 'project', id: '55' },
+        { kind: 'deck', id: 'deepseek' },
+      ],
+    },
+    {
+      id: 'ai-llm-deepseek',
+      title: 'AI, LLMs & DeepSeek',
+      tagline: 'From perceptrons to transformers and R1-style reasoning.',
+      desc: 'A guided tour of modern AI: the AI and LLM crash course, the frontier transformer, attention and RLHF stack, and the DeepSeek architecture and training recipe (MLA, MoE, MTP, FP8, GRPO, R1-style reasoning). Build an autograd runtime and a distributed sparse-MoE inference fabric, then lock the material in with three recall decks.',
+      steps: [
+        { kind: 'primer', id: 'llm-ai-crash-course' },
+        { kind: 'primer', id: 'frontier-ml-llm' },
+        { kind: 'project', id: '51' },
+        { kind: 'deck', id: 'ai-crash' },
+        { kind: 'deck', id: 'ml-llm' },
+        { kind: 'primer', id: 'deepseek-innovations' },
+        { kind: 'project', id: '104' },
+        { kind: 'deck', id: 'deepseek' },
+      ],
+    },
+    {
+      id: 'architecture-pqc-formal',
+      title: 'Architecture, Performance, PQC & Formal Methods',
+      tagline: 'Measure the machine, prove the program, future-proof the crypto.',
+      desc: 'Understand pipelines, caches, profiling and Rust performance engineering with a deep CPU, memory and SIMD course, specify and verify programs with SAT/SMT, Kani, Verus and TLA+, and engineer post-quantum cryptography and constant-time code. Pair each stage with projects and a recall deck.',
+      steps: [
+        { kind: 'primer', id: 'primer-architecture' },
+        { kind: 'primer', id: 'perf-optimizations' },
+        { kind: 'project', id: 'ALG-97' },
+        { kind: 'project', id: 'ALG-98' },
+        { kind: 'deck', id: 'architecture' },
+        { kind: 'primer', id: 'primer-formal-methods' },
+        { kind: 'project', id: 'ALG-96' },
+        { kind: 'deck', id: 'formal-methods' },
+        { kind: 'primer', id: 'primer-pqc' },
+        { kind: 'project', id: 'ALG-84' },
+        { kind: 'project', id: 'ALG-88' },
+        { kind: 'deck', id: 'pqc' },
       ],
     },
     {
       id: 'quant-physics-math',
       title: 'Quant, Physics & Numerical Computing',
-      tagline: 'Models, markets, simulation and proofs in Rust.',
-      desc: 'Travel from option pricing and market-risk math through symplectic physics, quantum circuits, spectral solvers, linear algebra, number theory and optimization — backed by pure-std algorithm projects.',
+      tagline: 'Models, markets, simulation and numerical methods in Rust.',
+      desc: 'Travel from option pricing, market risk and optimal execution through N-body and quantum simulation to linear algebra, number theory, geometry and numerical optimization. Algorithm primers and math/geometry deep dives support the applied projects, with a recall deck closing each module.',
       steps: [
         { kind: 'primer', id: 'primer-finance' },
-        { kind: 'deck', id: 'finance' },
         { kind: 'project', id: 'ALG-59' },
-        { kind: 'project', id: 'ALG-64' },
         { kind: 'project', id: 'ALG-63' },
+        { kind: 'project', id: 'ALG-64' },
+        { kind: 'deck', id: 'finance' },
         { kind: 'primer', id: 'primer-physics' },
-        { kind: 'deck', id: 'physics' },
         { kind: 'project', id: 'ALG-65' },
-        { kind: 'project', id: 'ALG-69' },
         { kind: 'project', id: 'ALG-70' },
+        { kind: 'deck', id: 'physics' },
         { kind: 'primer', id: 'primer-math' },
-        { kind: 'deck', id: 'math' },
+        { kind: 'primer', id: 'primer-algorithms-math' },
+        { kind: 'primer', id: 'lc-bitmask-math' },
+        { kind: 'primer', id: 'lc-geometry' },
         { kind: 'project', id: 'ALG-72' },
-        { kind: 'project', id: 'ALG-74' },
         { kind: 'project', id: 'ALG-75' },
-        { kind: 'project', id: 'ALG-99' },
+        { kind: 'deck', id: 'math' },
       ],
     },
     {
       id: 'bio-data-cloud',
       title: 'Bioinformatics, Data & Cloud Platform',
-      tagline: 'From genomes and tables to streaming pipelines and Kubernetes.',
-      desc: 'Learn sequence formats, alignment and assembly, then master columnar analytics, lakehouse tables, streaming/CDC, cloud-native architecture, SRE and observability.',
+      tagline: 'From genomes and tables to pipelines and containers.',
+      desc: 'Learn sequence formats, alignment and assembly, then master columnar analytics, lakehouse tables, streaming and query engines, and finally cloud-native architecture, SRE and observability. Practice with genome assembly, phylogenetics, MapReduce, a columnar query engine and a container runtime, with recall decks after each module.',
       steps: [
         { kind: 'primer', id: 'primer-bioinformatics' },
-        { kind: 'deck', id: 'bioinformatics' },
         { kind: 'project', id: 'ALG-93' },
         { kind: 'project', id: 'ALG-94' },
+        { kind: 'deck', id: 'bioinformatics' },
         { kind: 'primer', id: 'primer-data-engineering' },
+        { kind: 'project', id: 'ALG-25' },
+        { kind: 'project', id: '43' },
         { kind: 'deck', id: 'data-engineering' },
-        { kind: 'project', id: 'ALG-80' },
-        { kind: 'project', id: 'ALG-81' },
         { kind: 'primer', id: 'primer-cloud' },
+        { kind: 'project', id: '64' },
         { kind: 'deck', id: 'cloud-devops' },
-        { kind: 'project', id: 'ALG-58' },
-        { kind: 'project', id: 'ALG-87' },
       ],
     },
     {
       id: 'graphics-hardware',
       title: 'Graphics, Audio & Hardware Engineering',
       tagline: 'Render, synthesize, simulate and design silicon.',
-      desc: 'Build rendering and audio systems with BVH ray tracing, noise and DSP, then go down to the metal with digital logic, RTL verification, timing/power, RISC-V and embedded Rust.',
+      desc: 'Build rendering and audio systems with BVH ray tracing, procedural noise and DSP, then go down to the metal with digital logic, RTL verification, timing and power, RISC-V and embedded firmware. Practice with ray tracing, noise, pitch and phase-vocoder, RISC-V emulation and no_std firmware projects, and close with recall decks.',
       steps: [
         { kind: 'primer', id: 'primer-graphics-audio' },
-        { kind: 'deck', id: 'graphics-audio' },
         { kind: 'project', id: 'ALG-89' },
         { kind: 'project', id: 'ALG-90' },
         { kind: 'project', id: 'ALG-91' },
+        { kind: 'deck', id: 'graphics-audio' },
         { kind: 'primer', id: 'primer-hardware-eda' },
+        { kind: 'project', id: 'ALG-114' },
+        { kind: 'project', id: '44' },
         { kind: 'deck', id: 'hardware-eda' },
-        { kind: 'project', id: 'ALG-95' },
-        { kind: 'project', id: 'ALG-97' },
-        { kind: 'project', id: 'ALG-100' },
       ],
     },
     {
       id: 'aerospace-energy-health',
       title: 'Aerospace, Energy, Health & Inclusive HCI',
       tagline: 'Safety-critical control, grids, medicine and accessible interfaces.',
-      desc: 'Cover dynamics and estimation, functional safety standards, power grids and geospatial data, clinical standards and biosignals, learning science, WCAG accessibility and ethical interface design.',
+      desc: 'Cover dynamics, control and state estimation with functional safety, then power grids, weather and geospatial data, clinical standards, biosignals and clinical prediction, and learning science, WCAG accessibility and inclusive interface design. Each domain pairs a primer and applied project with its recall deck, plus an embedded and robotics drill.',
       steps: [
         { kind: 'primer', id: 'primer-aerospace-control' },
-        { kind: 'deck', id: 'aerospace-control' },
         { kind: 'project', id: 'ALG-99' },
+        { kind: 'project', id: 'ALG-16' },
+        { kind: 'deck', id: 'aerospace-control' },
+        { kind: 'deck', id: 'embedded' },
         { kind: 'primer', id: 'primer-energy-geospatial' },
-        { kind: 'deck', id: 'energy-geospatial' },
         { kind: 'project', id: 'ALG-81' },
+        { kind: 'deck', id: 'energy-geospatial' },
         { kind: 'primer', id: 'primer-health-informatics' },
+        { kind: 'project', id: 'ALG-135' },
         { kind: 'deck', id: 'health-informatics' },
-        { kind: 'project', id: 'ALG-88' },
         { kind: 'primer', id: 'primer-education-hci' },
+        { kind: 'project', id: '0.13' },
         { kind: 'deck', id: 'education-hci' },
-        { kind: 'project', id: 'ALG-82' },
-        { kind: 'project', id: 'ALG-86' },
-      ],
-    },
-    {
-      id: 'architecture-pqc-formal',
-      title: 'Architecture, PQC & Formal Methods',
-      tagline: 'Measure the machine, prove the program, future-proof the crypto.',
-      desc: 'Understand pipelines, caches and profiling; specify and verify Rust with Kani/Verus/TLA+; and engineer post-quantum cryptography and constant-time code.',
-      steps: [
-        { kind: 'primer', id: 'primer-architecture' },
-        { kind: 'deck', id: 'architecture' },
-        { kind: 'primer', id: 'primer-formal-methods' },
-        { kind: 'deck', id: 'formal-methods' },
-        { kind: 'primer', id: 'primer-pqc' },
-        { kind: 'deck', id: 'pqc' },
-        { kind: 'project', id: 'ALG-83' },
-        { kind: 'project', id: 'ALG-84' },
-        { kind: 'project', id: 'ALG-88' },
-        { kind: 'project', id: 'ALG-95' },
-        { kind: 'project', id: 'ALG-96' },
-        { kind: 'project', id: 'ALG-97' },
-        { kind: 'project', id: 'ALG-98' },
       ],
     },
     {
       id: 'chemistry-economics-markets',
-      title: 'Chemistry, Economics & Computational Science',
-      tagline: 'From molecules and thermodynamics to incentives and causal inference.',
-      desc: 'Compute molecular formulas and thermodynamics, simulate physical systems, solve games and auctions, and analyze markets with econometrics and simulation.',
+      title: 'Chemistry, Economics & Game Theory',
+      tagline: 'Molecules, markets, incentives and strategic play.',
+      desc: 'Compute molecular structure and thermodynamics, then move from microeconomics and market design to puzzles, invariants and game theory. Practice with molecular dynamics, Ising simulation, stable matching and metaheuristics, and consolidate with the chemistry and economics recall decks.',
       steps: [
         { kind: 'primer', id: 'primer-chemistry' },
-        { kind: 'deck', id: 'chemistry' },
-        { kind: 'primer', id: 'primer-economics' },
-        { kind: 'deck', id: 'economics' },
-        { kind: 'project', id: 'ALG-51' },
-        { kind: 'project', id: 'ALG-52' },
-        { kind: 'project', id: 'ALG-60' },
-        { kind: 'project', id: 'ALG-62' },
         { kind: 'project', id: 'ALG-66' },
         { kind: 'project', id: 'ALG-67' },
-        { kind: 'project', id: 'ALG-74' },
+        { kind: 'deck', id: 'chemistry' },
+        { kind: 'primer', id: 'primer-economics' },
+        { kind: 'primer', id: 'primer-puzzles-games' },
+        { kind: 'primer', id: 'lc-backtrack-games' },
+        { kind: 'project', id: 'ALG-51' },
+        { kind: 'project', id: 'ALG-52' },
+        { kind: 'deck', id: 'economics' },
       ],
     },
     {
       id: 'nlp-transactions',
       title: 'NLP, Knowledge Graphs & Transaction Systems',
       tagline: 'Words, triples, snapshots and serializable schedules.',
-      desc: 'Build tokenizers, BM25 retrieval and RDF-style knowledge graphs, then study transactional storage, snapshot isolation and conflict serializability.',
+      desc: 'Build tokenizers, string and automata pipelines, BM25 retrieval and RDF-style knowledge graphs, then study transactional storage, MVCC snapshot isolation, serializability and ARIES recovery. Each half pairs readings with applied projects and a recall deck.',
       steps: [
         { kind: 'primer', id: 'primer-nlp' },
+        { kind: 'primer', id: 'lc-strings' },
+        { kind: 'project', id: 'ALG-77' },
+        { kind: 'project', id: '31' },
+        { kind: 'project', id: '58' },
         { kind: 'deck', id: 'nlp' },
         { kind: 'primer', id: 'primer-databases' },
+        { kind: 'project', id: 'ALG-109' },
+        { kind: 'project', id: 'ALG-108' },
         { kind: 'deck', id: 'databases' },
-        { kind: 'project', id: 'ALG-57' },
-        { kind: 'project', id: 'ALG-58' },
-        { kind: 'project', id: 'ALG-77' },
-        { kind: 'project', id: 'ALG-78' },
-        { kind: 'project', id: 'ALG-80' },
-        { kind: 'project', id: 'ALG-95' },
-        { kind: 'project', id: 'ALG-97' },
-      ],
-    },
-    {
-      id: 'neuroscience-bci',
-      title: 'Neuroscience, Cognition & Brain-Computer Interfaces',
-      tagline: 'Signals, circuits, decoding and neuroethics.',
-      desc: 'Build intuition from neurons and neural coding to EEG/ECoG/spike processing and real-time BCI decoders, with the mathematics of filtering and nearest-neighbor decoding.',
-      steps: [
-        { kind: 'primer', id: 'primer-neuroscience-bci' },
-        { kind: 'deck', id: 'neuroscience' },
-        { kind: 'project', id: '111' },
-        { kind: 'project', id: 'ALG-16' },
-        { kind: 'project', id: 'ALG-126' },
-      ],
-    },
-    {
-      id: 'law-ethics-privacy',
-      title: 'Law, Ethics, Privacy & Technology Policy',
-      tagline: 'Accountable engineering under real obligations.',
-      desc: 'Pair privacy engineering and AI-governance frameworks with the cryptographic and compliance tooling that implements consent, retention, secure transport and secret sharing.',
-      steps: [
-        { kind: 'primer', id: 'primer-law-ethics-privacy' },
-        { kind: 'deck', id: 'law-ethics' },
-        { kind: 'project', id: 'ALG-124' },
-        { kind: 'project', id: 'ALG-125' },
-        { kind: 'project', id: 'ALG-83' },
       ],
     },
     {
       id: 'operations-research',
       title: 'Operations Research, Supply Chain & Logistics',
       tagline: 'Optimize flow, schedules and plans under constraints.',
-      desc: 'Move from LP and MIP formulations through assignment, network flow, scheduling and routing to inventory and queueing models, implementing the core algorithms in pure Rust.',
+      desc: 'Move from graph-search and dynamic-programming foundations through LP/MIP formulations, assignment, network flow, scheduling and routing to inventory and queueing models, implementing the core algorithms in pure Rust. Finish with the operations-research recall deck.',
       steps: [
         { kind: 'primer', id: 'primer-operations-research' },
-        { kind: 'deck', id: 'operations-research' },
+        { kind: 'primer', id: 'lc-graphs' },
+        { kind: 'primer', id: 'lc-dp' },
         { kind: 'project', id: 'ALG-17' },
         { kind: 'project', id: 'ALG-36' },
         { kind: 'project', id: 'ALG-48' },
         { kind: 'project', id: 'ALG-100' },
         { kind: 'project', id: 'ALG-139' },
+        { kind: 'deck', id: 'operations-research' },
+      ],
+    },
+    {
+      id: 'neuroscience-bci',
+      title: 'Neuroscience, Cognition & Brain-Computer Interfaces',
+      tagline: 'Signals, circuits, decoding and neuroethics.',
+      desc: 'Build intuition from neurons and neural coding to EEG/ECoG/spike processing and real-time BCI decoding. Practice feature extraction with PCA, nearest-neighbor decoding, hidden-Markov sequence decoding and a real-time BCI decoder capstone, then consolidate with the neuroscience recall deck.',
+      steps: [
+        { kind: 'primer', id: 'primer-neuroscience-bci' },
+        { kind: 'project', id: 'ALG-136' },
+        { kind: 'project', id: 'ALG-126' },
+        { kind: 'project', id: 'ALG-15' },
+        { kind: 'project', id: '111' },
+        { kind: 'deck', id: 'neuroscience' },
+      ],
+    },
+    {
+      id: 'law-ethics-privacy',
+      title: 'Law, Ethics, Privacy & Technology Policy',
+      tagline: 'Accountable engineering under real obligations.',
+      desc: 'Pair privacy engineering and AI-governance frameworks with the cryptographic tooling that implements consent, retention, secure transport and secret sharing. Read the primer, build the KDF, secret-sharing and TLS key-schedule projects, then check your recall with the law and ethics deck.',
+      steps: [
+        { kind: 'primer', id: 'primer-law-ethics-privacy' },
+        { kind: 'project', id: 'ALG-83' },
+        { kind: 'project', id: 'ALG-125' },
+        { kind: 'project', id: 'ALG-124' },
+        { kind: 'deck', id: 'law-ethics' },
       ],
     },
   ];
@@ -485,6 +500,9 @@
     sidebarCollapsed: window.innerWidth <= 720,
     sidebarDrawerOpen: false,
     briefOpen: false,
+    preserveBriefOpen: false,
+    briefOpener: null,
+    modalOpener: null,
     articleScrollCleanup: null,
     outputCollapsed: new Set(),
     draftSaveTimer: null,
@@ -512,12 +530,36 @@
   state.prefs.readerScale = Number.isFinite(readerScale) ? Math.min(1.5, Math.max(0.8, readerScale)) : 1;
   if (!state.ledger || typeof state.ledger !== 'object' || Array.isArray(state.ledger)) state.ledger = { seals: {}, sittings: [] };
   if (!state.ledger.seals || typeof state.ledger.seals !== 'object' || Array.isArray(state.ledger.seals)) state.ledger.seals = {};
+  for (const [code, seal] of Object.entries(state.ledger.seals)) {
+    if (!seal || typeof seal !== 'object' || typeof seal.code !== 'string' || typeof seal.title !== 'string') {
+      delete state.ledger.seals[code];
+      continue;
+    }
+    if (typeof seal.tier !== 'string') seal.tier = 'alg';
+    if (typeof seal.sealedAt !== 'string' || !Number.isFinite(Date.parse(seal.sealedAt))) seal.sealedAt = new Date().toISOString();
+    seal.tests = Number.isFinite(Number(seal.tests)) ? Math.max(0, Math.floor(Number(seal.tests))) : 0;
+    if (seal.elapsedMs != null && !Number.isFinite(Number(seal.elapsedMs))) seal.elapsedMs = null;
+  }
   if (!Array.isArray(state.ledger.sittings)) state.ledger.sittings = [];
+  state.ledger.sittings = state.ledger.sittings.filter((entry) => entry && typeof entry === 'object' && typeof entry.at === 'string' && Number.isFinite(Date.parse(entry.at))).map((entry) => ({
+    at: entry.at,
+    minutes: Number.isFinite(Number(entry.minutes)) ? Math.max(0, Math.min(240, Math.round(Number(entry.minutes)))) : 0,
+    planned: Number.isFinite(Number(entry.planned)) ? Math.max(0, Math.min(240, Math.round(Number(entry.planned)))) : 0,
+    acts: Array.isArray(entry.acts) ? entry.acts.filter((a) => typeof a === 'string' && Object.prototype.hasOwnProperty.call(ACT_LABELS, a)).slice(0, 3) : [],
+    completed: !!entry.completed,
+  })).slice(0, 60);
   if (state.sitting && (typeof state.sitting !== 'object' || !state.sitting.startedAt || !Number.isFinite(Date.parse(state.sitting.startedAt)) || !Number.isFinite(Number(state.sitting.minutes)) || !Array.isArray(state.sitting.acts))) state.sitting = null;
   if (state.sitting && Date.now() - Date.parse(state.sitting.startedAt) > 6 * 3600 * 1000) state.sitting = null;
+  if (state.sitting) state.sitting.acts = state.sitting.acts.filter((a) => typeof a === 'string' && Object.prototype.hasOwnProperty.call(ACT_LABELS, a));
   if (!state.reviews || typeof state.reviews !== 'object' || Array.isArray(state.reviews)) state.reviews = { days: {}, log: [] };
   if (!state.reviews.days || typeof state.reviews.days !== 'object' || Array.isArray(state.reviews.days)) state.reviews.days = {};
+  for (const [key, value] of Object.entries(state.reviews.days)) {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) delete state.reviews.days[key];
+    else state.reviews.days[key] = Math.floor(n);
+  }
   if (!Array.isArray(state.reviews.log)) state.reviews.log = [];
+  state.reviews.log = state.reviews.log.filter((entry) => entry && typeof entry === 'object' && typeof entry.bank === 'string' && typeof entry.rating === 'string').slice(-1200);
   if (!state.savedRefs || typeof state.savedRefs !== 'object' || Array.isArray(state.savedRefs)) state.savedRefs = {};
   if (!['curated', 'az'].includes(state.filters.refSort)) state.filters.refSort = 'curated';
   migrateStudyStore();
@@ -589,6 +631,29 @@
     return THEMES.find((t) => t.id === id) || THEMES[0];
   }
 
+  function shortcutLabel() {
+    return /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K';
+  }
+
+  function anyModalOpen() {
+    return state.cmdkOpen || state.helpOpen || state.offlineOpen || state.ledgerOpen;
+  }
+
+  function captureModalOpener() {
+    if (!anyModalOpen() && document.activeElement && document.activeElement !== document.body) {
+      state.modalOpener = document.activeElement;
+    }
+  }
+
+  function restoreFocusAfterModal() {
+    if (anyModalOpen()) return;
+    const opener = state.modalOpener;
+    state.modalOpener = null;
+    if (opener && opener.isConnected && typeof opener.focus === 'function') {
+      opener.focus({ preventScroll: true });
+    }
+  }
+
   function applyPrefs() {
     const theme = themeInfo(state.prefs.theme);
     document.documentElement.dataset.theme = theme.id;
@@ -605,7 +670,7 @@
       el.setAttribute('aria-checked', String(el.dataset.themeOption === theme.id));
     });
     const kbd = document.getElementById('cmdk-trigger-kbd');
-    if (kbd) kbd.textContent = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K';
+    if (kbd) kbd.textContent = shortcutLabel();
   }
 
   function setTheme(themeId, opts = {}) {
@@ -752,6 +817,7 @@
   function openLedgerModal() {
     const backdrop = document.getElementById('ledger-backdrop');
     if (!backdrop) return;
+    captureModalOpener();
     closeCommandPalette();
     closeHelp();
     closeOfflineModal();
@@ -773,7 +839,10 @@
     }
     state.ledgerOpen = false;
     backdrop.hidden = true;
-    if (!state.cmdkOpen && !state.helpOpen && !state.offlineOpen) document.body.classList.remove('modal-open');
+    if (!anyModalOpen()) {
+      document.body.classList.remove('modal-open');
+      restoreFocusAfterModal();
+    }
   }
 
   function renderLedgerModal() {
@@ -1112,7 +1181,7 @@
   let wasm = null;
 
   async function initWasm() {
-    const url = 'rust_practice_web.wasm?v=54d152d0dba5';
+    const url = 'rust_practice_web.wasm?v=849462e17b19';
     const response = await fetch(url);
     if (!response.ok) throw new Error(`failed to fetch ${url}: HTTP ${response.status}`);
     let instance;
@@ -1146,6 +1215,13 @@
   function updateTopProgress() {
     const el = document.getElementById('solved-count');
     if (el) el.textContent = String(Object.keys(state.solved).length);
+  }
+
+  function randomProjectPick() {
+    const unsolved = state.projects.filter((p) => !state.solved[p.code]);
+    const starter = unsolved.filter((p) => p.tier === 'tier0' || p.tier === 'tier1');
+    const pool = starter.length ? starter : (unsolved.length ? unsolved : state.projects);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   }
 
   function updateCounts() {
@@ -1184,11 +1260,15 @@
 
   function handleRoute() {
     flushDrafts();
+    const wasProjectBriefOpen = state.briefOpen && state.view === 'projects' && !!state.selectedCode;
     state.briefOpen = false;
+    state.preserveBriefOpen = wasProjectBriefOpen;
     closeCommandPalette();
     closeHelp();
     closeOfflineModal();
+    closeLedgerModal();
     closeSidebarDrawer();
+    closeThemeMenu(false);
     if (state.articleScrollCleanup) {
       state.articleScrollCleanup();
       state.articleScrollCleanup = null;
@@ -1205,6 +1285,7 @@
     state.selectedPathId = view === 'paths' ? (parts[1] || null) : null;
     state.studyBrowser = false;
     state.studyBrowserQuery = '';
+    if (!(state.preserveBriefOpen && view === 'projects' && parts[1])) state.preserveBriefOpen = false;
     setActiveNav(view);
     if (view === 'projects') showProjects();
     else if (view === 'primers') showPrimers();
@@ -1212,21 +1293,26 @@
     else if (view === 'labs') showLabs();
     else if (view === 'paths') showPaths();
     else showReferences();
+    const announcer = document.getElementById('route-announcer');
+    if (announcer) {
+      const labels = { projects: 'Projects', primers: 'Primers', study: 'Study', labs: 'Labs', paths: 'Learning paths', references: 'References' };
+      announcer.textContent = `${labels[view] || 'View'} loaded`;
+    }
   }
 
   // --------------------------------------------------------------- projects
   function buildProjectsShell() {
     document.getElementById('view-root').innerHTML = `
       <div class="projects-layout">
-        <aside class="sidebar">
+        <aside class="sidebar" aria-label="Projects filters">
           <div class="sidebar-head">
             <div class="sidebar-title-row">
               <span class="sidebar-title">Projects</span>
               <span class="sidebar-sub" id="project-count-label">300</span>
             </div>
             <div class="search-wrap">
-              <input id="project-search" class="input" type="search" placeholder="Search code, title, concepts…" autocomplete="off" spellcheck="false">
-              <button class="search-clear" id="project-search-clear" type="button" title="Clear search" hidden>×</button>
+              <input id="project-search" class="input" type="search" placeholder="Search code, title, concepts…" aria-label="Search projects" autocomplete="off" spellcheck="false">
+              <button class="search-clear" id="project-search-clear" type="button" title="Clear search" aria-label="Clear project search" hidden>×</button>
             </div>
             <select id="tier-select" class="select" aria-label="Filter by tier"></select>
           </div>
@@ -1389,7 +1475,9 @@
 
   function updateActiveProjectItem() {
     document.querySelectorAll('.project-item').forEach((el) => {
-      el.classList.toggle('active', el.dataset.code === state.selectedCode);
+      const active = el.dataset.code === state.selectedCode;
+      el.classList.toggle('active', active);
+      if (active && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
     });
   }
 
@@ -1428,9 +1516,10 @@
     }
     if (files.error) {
       state.currentProjectMeta = null;
-      ws.innerHTML = `<div class="empty-state"><strong>Could not load project files</strong><span>${esc(files.error)}</span></div>`;
+      ws.innerHTML = `<div class="empty-state"><strong>Could not load project files</strong><span>${esc(files.error)}</span><div style="margin-top:14px"><a class="btn" href="#/projects">Back to the catalogue</a></div></div>`;
       return;
     }
+    noteSittingAct('build');
     updateActiveProjectItem();
     renderProjectWorkspace(meta, files);
   }
@@ -1602,8 +1691,9 @@
             ${last
               ? `<button type="button" class="btn btn-primary" id="btn-resume" title="${esc(last.title)}">Continue ${esc(last.code)}</button>`
               : `<button type="button" class="btn btn-primary" id="btn-start">Start with project 0.01</button>`}
+            <button type="button" class="btn btn-quiet" id="btn-browse-projects">Browse all projects</button>
             <button type="button" class="btn btn-quiet" id="btn-random">Pick one for me</button>
-            <button type="button" class="btn btn-quiet" id="btn-open-cmdk">Search anything <kbd>⌘K</kbd></button>
+            <button type="button" class="btn btn-quiet" id="btn-open-cmdk">Search anything <kbd>${esc(shortcutLabel())}</kbd></button>
           </div>
           <a class="welcome-path" href="#/primers/rust-self-study-path">New to Rust? Read the self-study path →</a>
 
@@ -1733,9 +1823,16 @@
     bindClick('btn-open-cmdk', () => openCommandPalette());
     bindClick('btn-open-offline', () => openOfflineModal());
     bindClick('btn-resume', () => { if (last) location.hash = `#/projects/${encodeURIComponent(last.code)}`; });
+    bindClick('btn-browse-projects', () => {
+      if (window.innerWidth <= 720) {
+        setSidebarDrawer(true);
+        return;
+      }
+      const input = document.getElementById('project-search');
+      if (input) { input.focus(); if (input.select) input.select(); }
+    });
     bindClick('btn-random', () => {
-      const pool = state.projects;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const pick = randomProjectPick();
       if (pick) location.hash = `#/projects/${encodeURIComponent(pick.code)}`;
     });
     bindClick('btn-begin-sitting', () => {
@@ -1772,7 +1869,9 @@
         state.filters.projectTier = btn.dataset.welcomeTier;
         renderTierPills();
         renderProjectList();
-        if (state.sidebarCollapsed) {
+        if (window.innerWidth <= 720) {
+          setSidebarDrawer(true);
+        } else if (state.sidebarCollapsed) {
           state.sidebarCollapsed = false;
           applySidebarState();
         }
@@ -1789,6 +1888,9 @@
     const ws = document.getElementById('workspace');
     if (!ws) return;
     const solved = !!state.solved[meta.code];
+    const hasDraft = Object.prototype.hasOwnProperty.call(state.drafts, meta.code);
+    const shouldOpenBrief = !!state.preserveBriefOpen || (!solved && !hasDraft);
+    state.preserveBriefOpen = false;
     const headerSeal = state.ledger.seals[meta.code] || null;
     const t = tierInfo(meta.tier);
     const exercises = meta.exercises || [];
@@ -1819,7 +1921,7 @@
           </div>
         </div>
         <div class="ph-actions">
-          <button type="button" class="btn btn-sm" id="btn-brief" title="Problem statement, concepts, exercises, and hints">Brief &amp; hints</button>
+          <button type="button" class="btn btn-sm" id="btn-brief" title="Problem statement, concepts, exercises, and hints" aria-expanded="false" aria-controls="brief-drawer">Problem brief &amp; hints</button>
           <div class="menu-wrap">
             <button type="button" class="btn btn-sm btn-icon" id="btn-more" title="More actions" aria-haspopup="menu" aria-expanded="false">⋯</button>
             <div class="menu" id="more-menu" hidden>
@@ -1846,7 +1948,7 @@
             <div class="drawer-kicker">${esc(meta.code)} · ${esc(t.full)}</div>
             <div class="drawer-title">${esc(meta.title)}</div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-brief-close" title="Close problem brief">✕</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-brief-close" title="Close problem brief" aria-label="Close problem brief">✕</button>
         </div>
         <div class="drawer-body">
           <p class="brief-summary">${esc(meta.summary)}</p>
@@ -1917,7 +2019,7 @@
     renderHints(meta);
     initEditor(meta, files);
     applySidebarState();
-    setBriefOpen(false);
+    setBriefOpen(shouldOpenBrief);
     renderOutput(meta.code);
     updateRunButton(meta.code);
 
@@ -1993,6 +2095,7 @@
   }
 
   function setBriefOpen(open) {
+    const wasOpen = state.briefOpen;
     state.briefOpen = !!open;
     const drawer = document.getElementById('brief-drawer');
     const backdrop = document.getElementById('brief-backdrop');
@@ -2002,7 +2105,20 @@
       drawer.setAttribute('aria-hidden', String(!state.briefOpen));
     }
     if (backdrop) backdrop.classList.toggle('open', state.briefOpen);
-    if (btn) btn.classList.toggle('active', state.briefOpen);
+    if (btn) {
+      btn.classList.toggle('active', state.briefOpen);
+      btn.setAttribute('aria-expanded', String(state.briefOpen));
+    }
+    if (state.briefOpen && !wasOpen) {
+      state.briefOpener = document.activeElement;
+      const closeBtn = drawer && drawer.querySelector('#btn-brief-close');
+      if (closeBtn) setTimeout(() => { if (state.briefOpen && closeBtn.isConnected) closeBtn.focus({ preventScroll: true }); }, 0);
+    } else if (!state.briefOpen && wasOpen) {
+      const saved = state.briefOpener;
+      const opener = (saved && saved !== document.body && saved.isConnected) ? saved : document.getElementById('btn-brief');
+      state.briefOpener = null;
+      if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus({ preventScroll: true });
+    }
   }
 
   function setSaveState(text) {
@@ -2105,16 +2221,22 @@
     const existing = state.runStates.get(code);
     if (existing && existing.status === 'running') return;
     const source = cm.getValue();
+    noteSittingAct('build');
     state.outputCollapsed.delete(code);
     state.runStates.set(code, { status: 'running', testCount: meta.test_count });
     updateRunButton(code);
     renderOutput(code);
 
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 30000) : null;
     try {
       const harness = wasmCall({ action: 'harness', code, source });
       const started = performance.now();
       const response = await fetch(PLAYGROUND_URL, {
         method: 'POST',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: controller ? controller.signal : undefined,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           channel: 'stable',
@@ -2136,11 +2258,16 @@
       state.runStates.set(code, result);
       if (result.status === 'passed') markSolved(code);
     } catch (err) {
+      const aborted = err && (err.name === 'AbortError' || /aborted|abort/i.test(String(err.message || '')));
       state.runStates.set(code, {
         status: 'error',
-        message: String(err && err.message ? err.message : err),
+        message: aborted
+          ? 'Test run timed out after 30 seconds — check your connection and try again.'
+          : String(err && err.message ? err.message : err),
         testCount: meta.test_count,
       });
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
     updateRunButton(code);
     if (state.currentProjectMeta && state.currentProjectMeta.code === code) renderOutput(code);
@@ -2246,8 +2373,8 @@
       : `<div class="output-actions"><button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-output" title="${collapsed ? 'Show test output' : 'Hide test output'}">${collapsed ? 'Show' : 'Hide'}</button>${collapsed ? '' : '<button type="button" class="btn btn-ghost btn-sm" id="btn-clear-output">Clear</button>'}</div>`;
 
     if (run.status === 'running') {
-      panel.innerHTML = `${headStart}<span class="status-pill running"><span class="run-spinner"></span> running</span><span class="output-meta">compiling on Rust Playground…</span>${controls}</div>
-        <div class="output-body"><div class="output-hint">Compiling your solution + hidden tests in <strong>release</strong> mode. This usually takes 2–4 seconds.</div></div>`;
+      panel.innerHTML = `${headStart}<span class="status-pill running"><span class="run-spinner"></span> running</span><span class="output-meta">sending to Rust Playground…</span>${controls}</div>
+        <div class="output-body"><div class="output-hint">Building your solution + hidden tests in <strong>release</strong> mode. This usually takes 2–4 seconds.</div></div>`;
       bindOutputActions(code);
       refreshEditor();
       return;
@@ -2291,7 +2418,6 @@
           return `<div class="test-row ${cls}"><span class="t-icon">${icon}</span><span class="t-name">${esc(t.name)}</span></div>`;
         }).join('')}</div>`
       : '';
-    const failStdout = !isPassed && run.stdout ? `<pre class="output-pre">${esc(run.stdout.trim())}</pre>` : '';
     const rawOut = [run.stderr, run.stdout].filter(Boolean).join('\n').trim();
     const rawDetails = rawOut
       ? `<details class="raw-details" ${isPassed ? '' : 'open'}><summary>${isPassed ? 'Show compiler output' : 'Show raw output'}</summary><pre class="output-pre">${esc(rawOut)}</pre></details>`
@@ -2319,7 +2445,6 @@
       <div class="output-body">
         ${successNote}
         ${testRows}
-        ${failed ? failStdout : ''}
         ${rawDetails}
       </div>`;
     bindOutputActions(code);
@@ -2345,15 +2470,15 @@
   function buildPrimersShell() {
     document.getElementById('view-root').innerHTML = `
       <div class="primers-layout">
-        <aside class="sidebar">
+        <aside class="sidebar" aria-label="Primer library and filters">
           <div class="sidebar-head">
             <div class="sidebar-title-row">
               <span class="sidebar-title">Primer Library</span>
               <span class="sidebar-sub" id="article-count-label">${state.articles.length} articles</span>
             </div>
             <div class="search-wrap">
-              <input id="article-search" class="input" type="search" placeholder="Search primers & deep dives…" autocomplete="off" spellcheck="false">
-              <button class="search-clear" id="article-search-clear" type="button" title="Clear search" hidden>×</button>
+              <input id="article-search" class="input" type="search" placeholder="Search primers & deep dives…" aria-label="Search primers and articles" autocomplete="off" spellcheck="false">
+              <button class="search-clear" id="article-search-clear" type="button" title="Clear search" aria-label="Clear primer search" hidden>×</button>
             </div>
             <select id="article-cat-select" class="select" aria-label="Filter articles by category"></select>
           </div>
@@ -2643,7 +2768,10 @@
     if (readBtn) {
       readBtn.addEventListener('click', () => {
         const nowRead = !state.read[article.id];
-        if (nowRead) state.read[article.id] = new Date().toISOString();
+        if (nowRead) {
+          state.read[article.id] = new Date().toISOString();
+          noteSittingAct('read');
+        }
         else delete state.read[article.id];
         saveStore(LS.read, state.read);
         readBtn.classList.toggle('active', nowRead);
@@ -2681,7 +2809,7 @@
   function buildStudyShell() {
     document.getElementById('view-root').innerHTML = `
       <div class="study-layout">
-        <aside class="sidebar">
+        <aside class="sidebar" aria-label="Study decks">
           <div class="sidebar-head">
             <div class="sidebar-title-row">
               <span class="sidebar-title">Study Decks</span>
@@ -2971,7 +3099,7 @@
       <span class="b-desc">All ${state.banks.length} decks · ${overview.totalCards} cards · ${overview.known} known</span>
     </button>`;
     html += state.banks.map((bank) => {
-      const stats = bankStats(bank);
+      const stats = overview.perBank && overview.perBank.get ? (overview.perBank.get(bank.id) || bankStats(bank)) : bankStats(bank);
       const pct = stats.total ? Math.round((stats.known / stats.total) * 100) : 0;
       const active = bank.id === state.selectedBankId ? 'active' : '';
       const dueLabel = stats.dueNow ? `${stats.dueNow} due` : (stats.seen === stats.total ? 'done' : '0 due');
@@ -3121,8 +3249,8 @@
             <p class="dash-sub">${esc(bank.description)}</p>
           </div>
           <div class="search-wrap browser-search-wrap">
-            <input id="study-browser-search" class="input" type="search" placeholder="Filter cards by text…" value="${esc(state.studyBrowserQuery)}" autocomplete="off" spellcheck="false">
-            <button type="button" class="search-clear" id="study-browser-clear" title="Clear filter" ${state.studyBrowserQuery ? '' : 'hidden'}>×</button>
+            <input id="study-browser-search" class="input" type="search" placeholder="Filter cards by text…" aria-label="Filter cards" value="${esc(state.studyBrowserQuery)}" autocomplete="off" spellcheck="false">
+            <button type="button" class="search-clear" id="study-browser-clear" title="Clear filter" aria-label="Clear card filter" ${state.studyBrowserQuery ? '' : 'hidden'}>×</button>
           </div>
         </div>
         <div id="study-browser-list"></div>
@@ -3233,6 +3361,7 @@
     state.reviews.log.push({ ts: now.toISOString(), bank: bankId, card: cardIndex, rating });
     if (state.reviews.log.length > 1200) state.reviews.log = state.reviews.log.slice(-1200);
     saveStore(LS.reviews, state.reviews);
+    noteSittingAct('review');
     return next;
   }
 
@@ -3254,6 +3383,9 @@
     renderBankList();
     renderStudyStats();
     renderStudyMain();
+    const studyMain = document.getElementById('study-main');
+    if (studyMain) studyMain.scrollTop = 0;
+    window.scrollTo(0, 0);
   }
 
   function renderStudyMain() {
@@ -3428,15 +3560,15 @@
   function buildLabsShell() {
     document.getElementById('view-root').innerHTML = `
       <div class="labs-layout">
-        <aside class="sidebar">
+        <aside class="sidebar" aria-label="Lab tracks and search">
           <div class="sidebar-head">
             <div class="sidebar-title-row">
               <span class="sidebar-title">Rust Labs</span>
               <span class="sidebar-sub" id="labs-count-label"></span>
             </div>
             <div class="search-wrap">
-              <input id="lab-search" class="input" type="search" placeholder="Search labs, concepts, tags…" autocomplete="off" spellcheck="false">
-              <button class="search-clear" id="lab-search-clear" type="button" title="Clear search" hidden>×</button>
+              <input id="lab-search" class="input" type="search" placeholder="Search labs, concepts, tags…" aria-label="Search labs" autocomplete="off" spellcheck="false">
+              <button class="search-clear" id="lab-search-clear" type="button" title="Clear search" aria-label="Clear lab search" hidden>×</button>
             </div>
             <div class="faint" style="font-size:11.5px;margin-top:6px">Hands-on Rust projects for transformer internals, DeepSeek, the AI & networking crash courses, GPU kernels, Candle and Burn.</div>
           </div>
@@ -3733,7 +3865,7 @@
   function buildPathsShell() {
     document.getElementById('view-root').innerHTML = `
       <div class="paths-layout">
-        <aside class="sidebar">
+        <aside class="sidebar" aria-label="Learning paths">
           <div class="sidebar-head">
             <div class="sidebar-title-row">
               <span class="sidebar-title">Learning Paths</span>
@@ -3878,15 +4010,15 @@
   function buildRefsShell() {
     document.getElementById('view-root').innerHTML = `
       <div class="refs-layout">
-        <aside class="sidebar">
+        <aside class="sidebar" aria-label="Reference categories and search">
           <div class="sidebar-head">
             <div class="sidebar-title-row">
               <span class="sidebar-title">Reference Library</span>
               <span class="sidebar-sub" id="ref-count-label"></span>
             </div>
             <div class="search-wrap">
-              <input id="ref-search" class="input" type="search" placeholder="Search references…" autocomplete="off" spellcheck="false">
-              <button class="search-clear" id="ref-search-clear" type="button" title="Clear search" hidden>×</button>
+              <input id="ref-search" class="input" type="search" placeholder="Search references…" aria-label="Search references" autocomplete="off" spellcheck="false">
+              <button class="search-clear" id="ref-search-clear" type="button" title="Clear search" aria-label="Clear reference search" hidden>×</button>
             </div>
           </div>
           <div class="sidebar-list" id="ref-cats"></div>
@@ -4073,6 +4205,12 @@
     return tag === 'input' || tag === 'textarea' || tag === 'select' || !!target.isContentEditable;
   }
 
+  function isInteractiveTarget(target) {
+    return !!(target && typeof target.closest === 'function' && target.closest(
+      'button, a, summary, input, select, textarea, [contenteditable="true"], [role="button"], [role="tab"], [role="menuitemradio"], [role="radio"]'
+    ));
+  }
+
   function buildCmdkItems(query) {
     const q = String(query || '').trim().toLowerCase();
     const items = [];
@@ -4096,9 +4234,8 @@
       ['Change atmosphere', `Currently ${themeInfo(state.prefs.theme).label} — cycle Night Foundry / Blueprint / Oxide Paper`, '◐', () => cycleTheme()],
       ['Open field ledger', `${sealList().length} seals · ${(state.ledger.sittings || []).length} sittings`, '◈', () => openLedgerModal()],
       ['Keyboard shortcuts', 'Open the shortcut sheet', '⌨', () => openHelp()],
-      ['Random project', 'Jump to a random catalogue project', '⚄', () => {
-        const pool = state.projects;
-        const pick = pool[Math.floor(Math.random() * pool.length)];
+      ['Random project', 'Pick an unsolved starter project', '⚄', () => {
+        const pick = randomProjectPick();
         if (pick) location.hash = `#/projects/${encodeURIComponent(pick.code)}`;
       }],
       ['Random primer', 'Open a random primer or deep dive', '▤', () => {
@@ -4216,6 +4353,7 @@
     const backdrop = document.getElementById('cmdk-backdrop');
     const input = document.getElementById('cmdk-input');
     if (!backdrop || !input) return;
+    captureModalOpener();
     closeHelp();
     closeOfflineModal();
     closeLedgerModal();
@@ -4239,7 +4377,10 @@
     }
     state.cmdkOpen = false;
     backdrop.hidden = true;
-    if (!state.helpOpen && !state.offlineOpen && !state.ledgerOpen) document.body.classList.remove('modal-open');
+    if (!anyModalOpen()) {
+      document.body.classList.remove('modal-open');
+      restoreFocusAfterModal();
+    }
   }
 
   function runCmdkIndex(index) {
@@ -4252,6 +4393,7 @@
   function openHelp() {
     const backdrop = document.getElementById('help-backdrop');
     if (!backdrop) return;
+    captureModalOpener();
     closeCommandPalette();
     closeOfflineModal();
     closeLedgerModal();
@@ -4272,7 +4414,10 @@
     }
     state.helpOpen = false;
     backdrop.hidden = true;
-    if (!state.cmdkOpen && !state.offlineOpen && !state.ledgerOpen) document.body.classList.remove('modal-open');
+    if (!anyModalOpen()) {
+      document.body.classList.remove('modal-open');
+      restoreFocusAfterModal();
+    }
   }
 
   function refreshOfflineModal() {
@@ -4327,6 +4472,7 @@
   function openOfflineModal() {
     const backdrop = document.getElementById('offline-backdrop');
     if (!backdrop) return;
+    captureModalOpener();
     closeCommandPalette();
     closeHelp();
     closeLedgerModal();
@@ -4348,7 +4494,10 @@
     }
     state.offlineOpen = false;
     backdrop.hidden = true;
-    if (!state.cmdkOpen && !state.helpOpen && !state.ledgerOpen) document.body.classList.remove('modal-open');
+    if (!anyModalOpen()) {
+      document.body.classList.remove('modal-open');
+      restoreFocusAfterModal();
+    }
   }
 
   function initOverlays() {
@@ -4365,6 +4514,14 @@
     const btnLedgerDone = document.getElementById('btn-ledger-done');
     const ledgerBackdrop = document.getElementById('ledger-backdrop');
     const sdEnd = document.getElementById('sd-end');
+    const btnResetLocal = document.getElementById('btn-reset-local');
+    if (btnResetLocal) btnResetLocal.addEventListener('click', () => {
+      if (!confirm('Clear all local drafts, progress, study schedule, bookmarks, ledger entries and preferences in this browser?')) return;
+      try {
+        Object.keys(localStorage).filter((key) => key.startsWith('rp_web_')).forEach((key) => localStorage.removeItem(key));
+      } catch (_err) { /* storage unavailable */ }
+      location.reload();
+    });
     if (btnCmdk) btnCmdk.addEventListener('click', openCommandPalette);
     if (btnHelp) btnHelp.addEventListener('click', openHelp);
     if (btnTheme) btnTheme.addEventListener('click', (e) => { e.stopPropagation(); toggleThemeMenu(); });
@@ -4477,12 +4634,49 @@
   }
 
   // ------------------------------------------------------------- global hooks
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const dialog = document.querySelector('.modal-backdrop:not([hidden]) [role="dialog"]');
+    if (!dialog) return;
+    const focusables = Array.from(dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+    if (!focusables.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !dialog.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last || !dialog.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    }
+  }, true);
+
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.menu-wrap')) closeMoreMenu();
     if (!e.target.closest('.theme-wrap')) closeThemeMenu(false);
   });
 
   document.addEventListener('keydown', (e) => {
+    if (state.themeMenuOpen && ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
+      const options = Array.from(document.querySelectorAll('#theme-menu [data-theme-option]'));
+      const idx = options.indexOf(document.activeElement);
+      if (options.length) {
+        e.preventDefault();
+        let next = idx < 0 ? 0 : idx;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (next + 1) % options.length;
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (next - 1 + options.length) % options.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = options.length - 1;
+        options[next].focus();
+      }
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       if (state.cmdkOpen) closeCommandPalette();
@@ -4517,8 +4711,8 @@
       closeMoreMenu();
       if (state.briefOpen) setBriefOpen(false);
     }
-    if (isTypingTarget(e.target)) return;
-    if (state.cmdkOpen || state.helpOpen || state.offlineOpen || state.ledgerOpen) return;
+    if (isTypingTarget(e.target) || isInteractiveTarget(e.target)) return;
+    if (state.cmdkOpen || state.helpOpen || state.offlineOpen || state.ledgerOpen || state.themeMenuOpen || state.sidebarDrawerOpen) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 
     if (e.key === 'T') {
@@ -4574,8 +4768,8 @@
 
   document.addEventListener('keydown', (e) => {
     if (state.view !== 'study') return;
-    if (state.cmdkOpen || state.helpOpen || state.offlineOpen) return;
-    if (isTypingTarget(e.target)) return;
+    if (state.cmdkOpen || state.helpOpen || state.offlineOpen || state.ledgerOpen || state.themeMenuOpen || state.sidebarDrawerOpen) return;
+    if (isTypingTarget(e.target) || isInteractiveTarget(e.target)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const bank = currentBank();
     if (e.key.toLowerCase() === 'b' && bank) {
@@ -4613,6 +4807,9 @@
   window.addEventListener('beforeunload', flushDrafts);
 
   async function boot() {
+    const manifestPromise = fetch('download/manifest.json', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null);
     try {
       await initWasm();
       const meta = wasmCall({ action: 'meta' });
@@ -4626,12 +4823,7 @@
       } catch (err) {
         console.warn('labs unavailable', err);
       }
-      try {
-        const manifestRes = await fetch('download/manifest.json');
-        if (manifestRes.ok) state.manifest = await manifestRes.json();
-      } catch (_err) {
-        state.manifest = null;
-      }
+      state.manifest = await manifestPromise;
       state.offlineCopy = !!(state.manifest && state.manifest.offline_copy);
 
       state.meta = meta;

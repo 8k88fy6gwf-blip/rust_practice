@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="rust_practice Web Studio — learn Rust from first principles with in-depth primers, 300 practice projects, flashcards, and an in-browser editor with live tests.">
+  <meta name="description" content="rust_practice Web Studio — learn Rust from first principles with in-depth primers, 300 practice projects, study decks, and an in-browser editor with live tests.">
   <meta name="theme-color" content="#12142b">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://play.rust-lang.org; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>rust_practice · Web Studio</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312142b'/%3E%3Cpath d='M32 52V24M32 31c0-10 7-16 17-16 0 10-6.5 16.5-17 16.5ZM32 42c0-7.5-5.5-12.5-14-12.5 0 7.5 4.7 12.8 14 12.8Z' fill='none' stroke='%23d34516' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://play.rust-lang.org">
   <link rel="stylesheet" href="vendor/codemirror/codemirror.min.css?v=11077112ab69">
-  <link rel="stylesheet" href="styles.css?v=e63f67b05a01">
+  <link rel="stylesheet" href="styles.css?v=0f943c9cfa1c">
 </head>
 <body>
   <a class="skip-link" href="#view-root" id="skip-link">Skip to content</a>
+  <div id="route-announcer" class="sr-only" role="status" aria-live="polite"></div>
   <div class="app-shell">
     <header class="topbar">
-      <button type="button" class="topbar-icon-btn menu-toggle" id="btn-menu" title="Browse library" aria-label="Browse library sidebar" aria-controls="view-root" aria-expanded="false">
+      <button type="button" class="topbar-icon-btn menu-toggle" id="btn-menu" title="Browse library" aria-label="Browse library sidebar" aria-expanded="false">
         <span class="menu-burger" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
       <a class="brand" href="#/projects" aria-label="rust_practice home">
@@ -50,7 +52,7 @@
         <div class="theme-wrap">
           <button type="button" class="topbar-icon-btn" id="btn-theme" title="Choose atmosphere" aria-label="Choose atmosphere" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu">◐</button>
           <div class="theme-menu" id="theme-menu" role="menu" aria-label="Study atmosphere" hidden>
-            <div class="theme-menu-head">Atmosphere</div>
+            <div class="theme-menu-head" role="presentation">Atmosphere</div>
             <button type="button" class="theme-option" role="menuitemradio" aria-checked="true" data-theme-option="dark">
               <span class="theme-swatch swatch-dark" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="theme-option-copy"><strong>Night Foundry</strong><small>Deep navy · rust &amp; ochre</small></span>
@@ -66,7 +68,7 @@
               <span class="theme-option-copy"><strong>Oxide Paper</strong><small>Warm paper · ink &amp; rust</small></span>
               <span class="theme-check" aria-hidden="true">✓</span>
             </button>
-            <div class="theme-menu-foot">Shortcut <kbd>T</kbd></div>
+            <div class="theme-menu-foot" role="presentation">Shortcut <kbd>T</kbd></div>
           </div>
         </div>
         <button type="button" class="topbar-icon-btn" id="btn-help" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
@@ -80,12 +82,12 @@
     </header>
     <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
 
-    <main id="view-root" tabindex="-1" aria-live="polite">
+    <main id="view-root" tabindex="-1">
       <div class="boot-screen">
         <div class="boot-spinner" aria-hidden="true"></div>
         <div>
           <div class="boot-title">Opening the studio…</div>
-          <div class="boot-sub">300 projects · 60 primers · 1330 study cards · 60 labs</div>
+          <div class="boot-sub">300 projects · 60 primers · 1,330 study cards · 60 labs</div>
         </div>
       </div>
     </main>
@@ -123,7 +125,7 @@
             <dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd></dt><dd>Command palette</dd>
             <dt><kbd>?</kbd></dt><dd>This shortcut sheet</dd>
             <dt><kbd>Esc</kbd></dt><dd>Close overlay, menu, or drawer</dd>
-            <dt><kbd>G</kbd> then <kbd>P</kbd>/<kbd>R</kbd>/<kbd>S</kbd>/<kbd>L</kbd>/<kbd>F</kbd></dt><dd>Go to Projects / Primers / Study / Labs / reFerences</dd>
+            <dt><kbd>G</kbd> then <kbd>P</kbd>/<kbd>R</kbd>/<kbd>S</kbd>/<kbd>L</kbd>/<kbd>F</kbd></dt><dd>Go to Projects / Primers / Study / Labs / References</dd>
             <dt><kbd>G</kbd> then <kbd>T</kbd></dt><dd>Open learning paths</dd>
             <dt><kbd>G</kbd> then <kbd>D</kbd></dt><dd>Open the offline download guide</dd>
             <dt><kbd>T</kbd></dt><dd>Cycle atmosphere (Night Foundry → Blueprint → Oxide Paper)</dd>
@@ -140,7 +142,7 @@
         <section>
           <h3>Projects &amp; editor</h3>
           <dl class="shortcut-list">
-            <dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd></dt><dd>Run hidden tests</dd>
+            <dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd></dt><dd>Run tests</dd>
             <dt><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></dt><dd>Indent / dedent selection</dd>
             <dt><kbd>Esc</kbd></dt><dd>Close brief drawer or search</dd>
           </dl>
@@ -164,7 +166,10 @@
       </div>
       <div class="help-foot">
         <span>Progress, drafts, study schedule, bookmarks, and theme are stored locally in this browser.</span>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-help-done">Got it</button>
+        <div class="help-foot-actions">
+          <button type="button" class="btn btn-quiet btn-sm" id="btn-reset-local">Reset local data</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-help-done">Got it</button>
+        </div>
       </div>
     </div>
   </div>
@@ -179,7 +184,7 @@
         <button type="button" class="btn btn-ghost btn-sm" id="btn-offline-close" aria-label="Close offline guide">✕</button>
       </div>
       <div class="offline-body">
-        <p class="offline-lead">Download the whole site as one static bundle you can host locally, share on a LAN, or drop on any static host. <strong id="offline-counts">Loading bundle details…</strong></p>
+        <p class="offline-lead">A static copy of the studio you can host locally, share on a LAN, or deploy to any static host. <strong id="offline-counts">Loading bundle details…</strong></p>
         <div class="offline-cta-row">
           <a class="btn btn-primary offline-download-btn" id="offline-download-link" href="download/rust-practice-studio.zip" download>
             <span aria-hidden="true">↓</span> Download <span id="offline-filename">rust-practice-studio.zip</span>
@@ -265,6 +270,6 @@ cd rust-practice-studio</code></pre>
   <script src="vendor/marked.min.js?v=15fabce5b658"></script>
   <script src="vendor/purify.min.js?v=c0845096a7c4"></script>
   <script src="vendor/highlight.min.js?v=837a6fa5b0c7"></script>
-  <script src="app.js?v=b7500e0edb0b"></script>
+  <script src="app.js?v=398d0e6e809b"></script>
 </body>
 </html>
