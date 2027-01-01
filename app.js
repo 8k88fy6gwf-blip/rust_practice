@@ -15,6 +15,8 @@
     prefs: 'rp_web_prefs_v1',
     reviews: 'rp_web_reviews_v1',
     refs: 'rp_web_refs_v1',
+    ledger: 'rp_web_ledger_v1',
+    sitting: 'rp_web_sitting_v1',
   };
   const DAY_MS = 86400000;
   const DAILY_REVIEW_GOAL = 20;
@@ -26,6 +28,14 @@
     { id: 'weak', label: 'Weak cards', hint: 'Again/Hard cards and lapsed cards' },
     { id: 'new', label: 'New only', hint: 'Cards you have never rated' },
   ];
+  const THEMES = [
+    { id: 'dark', label: 'Night Foundry', note: 'Deep navy · rust & ochre', icon: '◐', meta: '#12142b' },
+    { id: 'blueprint', label: 'Blueprint', note: 'Drafting blue · cyan grid', icon: '▦', meta: '#0b2238' },
+    { id: 'light', label: 'Oxide Paper', note: 'Warm paper · ink & rust', icon: '☀', meta: '#f7f3ea' },
+  ];
+  const SITTING_LENGTHS = [25, 40, 60];
+  const ACT_LABELS = { review: 'Recall', read: 'Read', build: 'Build' };
+  const PLAN_STEPS = { review: 'I', read: 'II', build: 'III' };
 
   const TIERS = [
     { id: 'all', short: 'All', full: 'All Tiers', count: 300 },
@@ -442,6 +452,10 @@
     prefs: loadStore(LS.prefs, { theme: 'dark', readerScale: 1 }),
     reviews: loadStore(LS.reviews, { days: {}, log: [] }),
     savedRefs: loadStore(LS.refs, {}),
+    ledger: loadStore(LS.ledger, { seals: {}, sittings: [] }),
+    sitting: loadStore(LS.sitting, null),
+    sittingTimer: null,
+    lastMintedCode: null,
     labs: null,
     manifest: null,
     offlineCopy: false,
@@ -478,6 +492,8 @@
     cmdkOpen: false,
     helpOpen: false,
     offlineOpen: false,
+    ledgerOpen: false,
+    themeMenuOpen: false,
     cmdkItems: [],
     cmdkIndex: 0,
     cmdkQuery: '',
@@ -490,9 +506,15 @@
   if (!state.study || typeof state.study !== 'object' || Array.isArray(state.study)) state.study = {};
   if (!state.read || typeof state.read !== 'object' || Array.isArray(state.read)) state.read = {};
   if (!state.prefs || typeof state.prefs !== 'object' || Array.isArray(state.prefs)) state.prefs = { theme: 'dark', readerScale: 1 };
-  if (!['dark', 'light'].includes(state.prefs.theme)) state.prefs.theme = 'dark';
+  if (!['dark', 'light', 'blueprint'].includes(state.prefs.theme)) state.prefs.theme = 'dark';
+  if (!SITTING_LENGTHS.includes(Number(state.prefs.sittingMinutes))) state.prefs.sittingMinutes = 40;
   const readerScale = Number(state.prefs.readerScale);
   state.prefs.readerScale = Number.isFinite(readerScale) ? Math.min(1.5, Math.max(0.8, readerScale)) : 1;
+  if (!state.ledger || typeof state.ledger !== 'object' || Array.isArray(state.ledger)) state.ledger = { seals: {}, sittings: [] };
+  if (!state.ledger.seals || typeof state.ledger.seals !== 'object' || Array.isArray(state.ledger.seals)) state.ledger.seals = {};
+  if (!Array.isArray(state.ledger.sittings)) state.ledger.sittings = [];
+  if (state.sitting && (typeof state.sitting !== 'object' || !state.sitting.startedAt || !Number.isFinite(Date.parse(state.sitting.startedAt)) || !Number.isFinite(Number(state.sitting.minutes)) || !Array.isArray(state.sitting.acts))) state.sitting = null;
+  if (state.sitting && Date.now() - Date.parse(state.sitting.startedAt) > 6 * 3600 * 1000) state.sitting = null;
   if (!state.reviews || typeof state.reviews !== 'object' || Array.isArray(state.reviews)) state.reviews = { days: {}, log: [] };
   if (!state.reviews.days || typeof state.reviews.days !== 'object' || Array.isArray(state.reviews.days)) state.reviews.days = {};
   if (!Array.isArray(state.reviews.log)) state.reviews.log = [];
@@ -563,23 +585,74 @@
     if (changed) saveStore(LS.study, state.study);
   }
 
+  function themeInfo(id) {
+    return THEMES.find((t) => t.id === id) || THEMES[0];
+  }
+
   function applyPrefs() {
-    document.documentElement.dataset.theme = state.prefs.theme;
+    const theme = themeInfo(state.prefs.theme);
+    document.documentElement.dataset.theme = theme.id;
     document.documentElement.style.setProperty('--reader-scale', String(state.prefs.readerScale));
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme.meta);
     const btn = document.getElementById('btn-theme');
     if (btn) {
-      btn.textContent = state.prefs.theme === 'light' ? '☀' : '◐';
-      btn.title = state.prefs.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+      btn.textContent = theme.icon;
+      btn.title = `Atmosphere: ${theme.label} (click to change)`;
+      btn.setAttribute('aria-label', `Atmosphere: ${theme.label}`);
     }
+    document.querySelectorAll('[data-theme-option]').forEach((el) => {
+      el.setAttribute('aria-checked', String(el.dataset.themeOption === theme.id));
+    });
     const kbd = document.getElementById('cmdk-trigger-kbd');
     if (kbd) kbd.textContent = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K';
   }
 
-  function toggleTheme() {
-    state.prefs.theme = state.prefs.theme === 'light' ? 'dark' : 'light';
+  function setTheme(themeId, opts = {}) {
+    if (!THEMES.some((t) => t.id === themeId)) return;
+    state.prefs.theme = themeId;
     saveStore(LS.prefs, state.prefs);
     applyPrefs();
-    toast(state.prefs.theme === 'light' ? 'Light theme on' : 'Dark theme on', 'success');
+    if (state.themeMenuOpen) closeThemeMenu(true);
+    if (!opts.silent) toast(`Atmosphere · ${themeInfo(themeId).label}`, 'success');
+  }
+
+  function cycleTheme() {
+    const idx = THEMES.findIndex((t) => t.id === state.prefs.theme);
+    setTheme(THEMES[(idx + 1) % THEMES.length].id);
+  }
+
+  function openThemeMenu() {
+    const menu = document.getElementById('theme-menu');
+    const btn = document.getElementById('btn-theme');
+    if (!menu) return;
+    closeMoreMenu();
+    menu.hidden = false;
+    state.themeMenuOpen = true;
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    const active = menu.querySelector('.theme-option[aria-checked="true"]');
+    if (active) active.focus({ preventScroll: true });
+  }
+
+  function closeThemeMenu(returnFocus) {
+    const menu = document.getElementById('theme-menu');
+    const btn = document.getElementById('btn-theme');
+    if (!menu || menu.hidden) {
+      state.themeMenuOpen = false;
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    menu.hidden = true;
+    state.themeMenuOpen = false;
+    if (btn) {
+      btn.setAttribute('aria-expanded', 'false');
+      if (returnFocus) btn.focus();
+    }
+  }
+
+  function toggleThemeMenu() {
+    if (state.themeMenuOpen) closeThemeMenu(true);
+    else openThemeMenu();
   }
 
   function setReaderScale(next, silent) {
@@ -591,6 +664,297 @@
     const label = document.getElementById('reader-scale-label');
     if (label) label.textContent = `${Math.round(clamped * 100)}%`;
     if (!silent) toast(`Article text ${Math.round(clamped * 100)}%`, '');
+  }
+
+  // ---------------------------------------------------- field ledger & seals
+  function sealHash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i += 1) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  let sealSeq = 0;
+  function sealSvg(seal, size = 84) {
+    const id = `sealArc${++sealSeq}`;
+    const code = String(seal.code || 'RUST');
+    const tier = tierInfo(seal.tier || 'alg');
+    const rot = (sealHash(code) % 7) - 3;
+    const compact = size < 72;
+    const ticks = Array.from({ length: 36 }, (_, i) => {
+      const angle = ((i * 10 - 90) * Math.PI) / 180;
+      const r1 = i % 3 === 0 ? 42.5 : 44.2;
+      const r2 = 46.2;
+      return `<line x1="${(50 + Math.cos(angle) * r1).toFixed(2)}" y1="${(50 + Math.sin(angle) * r1).toFixed(2)}" x2="${(50 + Math.cos(angle) * r2).toFixed(2)}" y2="${(50 + Math.sin(angle) * r2).toFixed(2)}"></line>`;
+    }).join('');
+    const fontSize = code.length > 7 ? 12 : code.length > 5 ? 14.5 : 18;
+    return `<svg class="seal-svg" width="${size}" height="${size}" viewBox="0 0 100 100" style="--seal-rot:${rot}deg" aria-hidden="true" focusable="false">
+      <defs><path id="${id}" d="M 50,50 m -36.5,0 a 36.5,36.5 0 1,1 73,0 a 36.5,36.5 0 1,1 -73,0"></path></defs>
+      <circle class="seal-ring-outer" cx="50" cy="50" r="47"></circle>
+      <circle class="seal-ring-inner" cx="50" cy="50" r="40.5"></circle>
+      <g class="seal-ticks">${ticks}</g>
+      ${compact ? '' : `<text class="seal-curved"><textPath href="#${id}" startOffset="0%">RUST PRACTICE · FIELD SEAL · ${esc(code)} ·</textPath></text>`}
+      <text class="seal-code" x="50" y="52" text-anchor="middle" style="font-size:${fontSize}px">${esc(code)}</text>
+      <text class="seal-tier" x="50" y="64" text-anchor="middle">${esc(tier.short.toUpperCase())}</text>
+    </svg>`;
+  }
+
+  function sealList() {
+    const seals = state.ledger && state.ledger.seals ? Object.values(state.ledger.seals) : [];
+    return seals.slice().sort((a, b) => String(b.sealedAt || '').localeCompare(String(a.sealedAt || '')));
+  }
+
+  function formatSealDate(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return 'recently';
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function backfillSeals() {
+    if (!state.ledger || !state.ledger.seals) return;
+    let changed = false;
+    for (const [code, when] of Object.entries(state.solved)) {
+      if (state.ledger.seals[code]) continue;
+      const meta = state.projectsByCode.get(code);
+      state.ledger.seals[code] = {
+        code,
+        title: meta ? meta.title : code,
+        tier: meta ? meta.tier : 'alg',
+        sealedAt: typeof when === 'string' ? when : new Date().toISOString(),
+        tests: meta ? meta.test_count || 0 : 0,
+        elapsedMs: null,
+        backfilled: true,
+      };
+      changed = true;
+    }
+    if (changed) saveStore(LS.ledger, state.ledger);
+  }
+
+  function mintSeal(code) {
+    if (state.ledger.seals[code]) return { seal: state.ledger.seals[code], isNew: false };
+    const meta = state.projectsByCode.get(code) || state.currentProjectMeta;
+    const run = state.runStates.get(code);
+    const seal = {
+      code,
+      title: meta ? meta.title : code,
+      tier: meta ? meta.tier : 'alg',
+      sealedAt: new Date().toISOString(),
+      tests: (run && (run.passed || run.testCount)) || (meta ? meta.test_count : 0) || 0,
+      elapsedMs: run && run.elapsedMs ? run.elapsedMs : null,
+    };
+    state.ledger.seals[code] = seal;
+    saveStore(LS.ledger, state.ledger);
+    return { seal, isNew: true };
+  }
+
+  function openLedgerModal() {
+    const backdrop = document.getElementById('ledger-backdrop');
+    if (!backdrop) return;
+    closeCommandPalette();
+    closeHelp();
+    closeOfflineModal();
+    closeSidebarDrawer();
+    closeThemeMenu(false);
+    state.ledgerOpen = true;
+    renderLedgerModal();
+    backdrop.hidden = false;
+    document.body.classList.add('modal-open');
+    const closeBtn = document.getElementById('btn-ledger-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeLedgerModal() {
+    const backdrop = document.getElementById('ledger-backdrop');
+    if (!backdrop || backdrop.hidden) {
+      state.ledgerOpen = false;
+      return;
+    }
+    state.ledgerOpen = false;
+    backdrop.hidden = true;
+    if (!state.cmdkOpen && !state.helpOpen && !state.offlineOpen) document.body.classList.remove('modal-open');
+  }
+
+  function renderLedgerModal() {
+    const body = document.getElementById('ledger-body');
+    const foot = document.getElementById('ledger-foot');
+    if (!body) return;
+    const seals = sealList();
+    const sittings = state.ledger.sittings || [];
+    const totalMin = sittings.reduce((n, s) => n + (Number(s.minutes) || 0), 0);
+    if (foot) {
+      foot.textContent = seals.length || sittings.length
+        ? `${seals.length} seal${seals.length === 1 ? '' : 's'} · ${sittings.length} sitting${sittings.length === 1 ? '' : 's'} · kept in this browser`
+        : 'A local record of work done, kept in this browser.';
+    }
+    if (!seals.length && !sittings.length) {
+      body.innerHTML = `<div class="ledger-empty">
+        ${sealSvg({ code: 'RUST', tier: 'alg' }, 72)}
+        <strong>No entries yet</strong>
+        <span>Pass a project's hidden tests to stamp your first seal, or begin a sitting from the home page. Every seal and sitting stays in this browser.</span>
+        <a class="btn btn-sm outline-accent" href="#/projects/0.01" data-ledger-go>Open project 0.01</a>
+      </div>`;
+      body.querySelectorAll('[data-ledger-go]').forEach((el) => el.addEventListener('click', () => closeLedgerModal()));
+      return;
+    }
+    const sealsHtml = seals.length
+      ? `<section>
+          <h3 class="ledger-section-title">Seals minted</h3>
+          <div class="ledger-grid">${seals.map((seal) => `<article class="ledger-entry">
+            ${sealSvg(seal, 62)}
+            <div class="ledger-entry-copy">
+              <span class="ledger-entry-code">${esc(seal.code)} · ${esc(tierInfo(seal.tier || 'alg').short)}</span>
+              <span class="ledger-entry-title">${esc(seal.title)}</span>
+              <span class="ledger-entry-meta">${esc(formatSealDate(seal.sealedAt))} · ${Number(seal.tests) || 0} tests${seal.elapsedMs ? ` · ${esc(formatMs(seal.elapsedMs))}` : ''}</span>
+            </div>
+          </article>`).join('')}</div>
+        </section>`
+      : '';
+    const sittingsHtml = sittings.length
+      ? `<section>
+          <h3 class="ledger-section-title">Sittings</h3>
+          <ul class="sitting-history">${sittings.slice(0, 24).map((s) => {
+            const acts = Array.isArray(s.acts) && s.acts.length
+              ? s.acts.map((a) => ACT_LABELS[a] || a).join(' → ')
+              : 'Quiet sitting';
+            return `<li><span class="sit-when">${esc(formatSealDate(s.at))}</span><span class="sit-acts">${esc(acts)}</span><strong>${Number(s.minutes) || 0} min</strong></li>`;
+          }).join('')}</ul>
+        </section>`
+      : '';
+    body.innerHTML = `<div class="ledger-stats">
+        <div class="ledger-stat"><strong>${seals.length}</strong><span>Seals minted</span></div>
+        <div class="ledger-stat"><strong>${sittings.length}</strong><span>Sittings kept</span></div>
+        <div class="ledger-stat"><strong>${totalMin}</strong><span>Quiet minutes</span></div>
+      </div>${sealsHtml}${sittingsHtml}`;
+  }
+
+  // ---------------------------------------------------- today's sitting
+  function sittingRemainingMs() {
+    if (!state.sitting) return 0;
+    const started = Date.parse(state.sitting.startedAt);
+    const total = Math.max(1, Number(state.sitting.minutes) || 40) * 60000;
+    return Math.max(0, started + total - Date.now());
+  }
+
+  function formatClock(ms) {
+    const secs = Math.max(0, Math.round(ms / 1000));
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateSittingDock() {
+    const dock = document.getElementById('sitting-dock');
+    if (!dock) return;
+    if (!state.sitting) {
+      dock.hidden = true;
+      document.body.classList.remove('sitting-active');
+      return;
+    }
+    const total = Math.max(1, Number(state.sitting.minutes) || 40) * 60000;
+    const elapsed = Math.max(0, Date.now() - Date.parse(state.sitting.startedAt));
+    const remaining = Math.max(0, total - elapsed);
+    dock.hidden = false;
+    document.body.classList.add('sitting-active');
+    const label = document.getElementById('sd-label');
+    if (label) label.textContent = `Quiet sitting · ${state.sitting.minutes} min`;
+    const acts = Array.isArray(state.sitting.acts) ? state.sitting.acts : [];
+    const meta = document.getElementById('sd-meta');
+    if (meta) meta.textContent = acts.length
+      ? `${acts.length}/3 acts · ${acts.map((a) => ACT_LABELS[a] || a).join(' → ')}`
+      : 'Recall · Read · Build';
+    const clock = document.getElementById('sd-clock');
+    if (clock) clock.textContent = formatClock(remaining);
+    const bar = document.getElementById('sd-progress-bar');
+    if (bar) bar.style.width = `${Math.min(100, (elapsed / total) * 100)}%`;
+  }
+
+  function stopSittingTimer() {
+    if (state.sittingTimer) {
+      clearInterval(state.sittingTimer);
+      state.sittingTimer = null;
+    }
+  }
+
+  function tickSitting() {
+    if (!state.sitting) {
+      stopSittingTimer();
+      updateSittingDock();
+      return;
+    }
+    const total = Math.max(1, Number(state.sitting.minutes) || 40) * 60000;
+    if (Date.now() - Date.parse(state.sitting.startedAt) >= total) {
+      finishSitting(true);
+      return;
+    }
+    updateSittingDock();
+  }
+
+  function startSittingTimer() {
+    if (state.sittingTimer) return;
+    state.sittingTimer = setInterval(tickSitting, 1000);
+  }
+
+  function syncSittingDock() {
+    if (!state.sitting) {
+      stopSittingTimer();
+      updateSittingDock();
+      return;
+    }
+    updateSittingDock();
+    if (sittingRemainingMs() <= 0) {
+      tickSitting();
+      return;
+    }
+    startSittingTimer();
+  }
+
+  function beginSitting(minutes) {
+    const m = SITTING_LENGTHS.includes(Number(minutes)) ? Number(minutes) : 40;
+    state.sitting = { startedAt: new Date().toISOString(), minutes: m, acts: [] };
+    saveStore(LS.sitting, state.sitting);
+    syncSittingDock();
+    toast(`Sitting begun · ${m} minutes`, 'success');
+  }
+
+  function noteSittingAct(act) {
+    if (!state.sitting || !act) return;
+    if (!state.sitting.acts.includes(act)) {
+      state.sitting.acts.push(act);
+      saveStore(LS.sitting, state.sitting);
+    }
+    const row = document.querySelector(`.plan-row[data-act="${act}"]`);
+    if (row) row.classList.add('act-visited');
+    updateSittingDock();
+  }
+
+  function finishSitting(completed) {
+    if (!state.sitting) return;
+    const s = state.sitting;
+    const started = Date.parse(s.startedAt);
+    const plannedMs = Math.max(1, Number(s.minutes) || 40) * 60000;
+    const elapsedMs = Math.max(0, Date.now() - started);
+    const minutes = completed
+      ? Math.round(plannedMs / 60000)
+      : Math.max(1, Math.round(Math.min(elapsedMs, plannedMs) / 60000));
+    const acts = Array.from(new Set(Array.isArray(s.acts) ? s.acts : []));
+    state.ledger.sittings.unshift({
+      at: new Date().toISOString(),
+      minutes,
+      planned: Number(s.minutes) || 40,
+      acts,
+      completed: !!completed,
+    });
+    if (state.ledger.sittings.length > 60) state.ledger.sittings.length = 60;
+    saveStore(LS.ledger, state.ledger);
+    state.sitting = null;
+    saveStore(LS.sitting, state.sitting);
+    stopSittingTimer();
+    updateSittingDock();
+    if (document.querySelector('.welcome')) renderWelcome();
+    if (state.ledgerOpen) renderLedgerModal();
+    toast(completed ? `Sitting complete — ${minutes} min logged` : `Sitting closed — ${minutes} min logged`, 'success');
   }
 
   function dayKey(value) {
@@ -1115,6 +1479,8 @@
 
     const planItems = [
       {
+        act: 'review',
+        step: PLAN_STEPS.review,
         done: reviewDone,
         title: 'Review due cards',
         sub: dueNow
@@ -1124,6 +1490,8 @@
         href: reviewHref,
       },
       {
+        act: 'read',
+        step: PLAN_STEPS.read,
         done: !nextUnread,
         title: nextUnread ? `Read “${nextUnread.title}”` : 'All primers read',
         sub: nextUnread
@@ -1133,6 +1501,8 @@
         href: nextUnread ? `#/primers/${encodeURIComponent(nextUnread.id)}` : '#/primers',
       },
       {
+        act: 'build',
+        step: PLAN_STEPS.build,
         done: !nextUnsolved,
         title: nextUnsolved ? `Build ${nextUnsolved.code} · ${nextUnsolved.title}` : `All ${total} projects solved`,
         sub: nextUnsolved
@@ -1143,8 +1513,10 @@
       },
     ];
 
+    const sittingActs = state.sitting && Array.isArray(state.sitting.acts) ? state.sitting.acts : [];
     const planHtml = planItems.map((item) => `
-      <a class="plan-row ${item.done ? 'done' : ''}" href="${item.href}">
+      <a class="plan-row ${item.done ? 'done' : ''} ${sittingActs.includes(item.act) ? 'act-visited' : ''}" ${state.sitting ? `data-act="${item.act}"` : ''} href="${item.href}">
+        <span class="plan-num" aria-hidden="true">${item.step}</span>
         <span class="plan-check" aria-hidden="true">${item.done ? '✓' : ''}</span>
         <span class="plan-copy">
           <span class="plan-title">${esc(item.title)}</span>
@@ -1152,6 +1524,43 @@
         </span>
         <span class="plan-cta">${esc(item.cta)} →</span>
       </a>`).join('');
+
+    const sittingPref = SITTING_LENGTHS.includes(Number(state.prefs.sittingMinutes)) ? Number(state.prefs.sittingMinutes) : 40;
+    const sittingActive = !!state.sitting;
+    const sittingLeft = sittingActive ? sittingRemainingMs() : 0;
+    const nextAct = planItems.find((item) => !item.done) || planItems[0];
+    const nextActVerb = nextAct.act === 'review' ? 'recall' : nextAct.act === 'read' ? 'reading' : 'building';
+    const sittingControls = sittingActive
+      ? `<span class="sitting-active-chip">In progress · ${formatClock(sittingLeft)}</span>
+         <a class="btn btn-sm btn-primary" href="${nextAct.href}">Resume ${nextActVerb}</a>
+         <button type="button" class="btn btn-sm btn-quiet" id="btn-end-sitting">End sitting</button>`
+      : `<div class="sitting-length" role="group" aria-label="Sitting length">${SITTING_LENGTHS.map((m) => `<button type="button" class="sitting-pill ${m === sittingPref ? 'active' : ''}" data-sitting-min="${m}" aria-pressed="${m === sittingPref}">${m}m</button>`).join('')}</div>
+         <button type="button" class="btn btn-sm btn-primary" id="btn-begin-sitting">Begin sitting · ${sittingPref}m</button>`;
+
+    const seals = sealList();
+    const recentSeals = seals.slice(0, 3);
+    const sittingLog = state.ledger.sittings || [];
+    const quietMinutes = sittingLog.reduce((n, entry) => n + (Number(entry.minutes) || 0), 0);
+    const ledgerBand = `
+      <section class="welcome-ledger" aria-labelledby="ledger-home-title">
+        <div class="wt-head">
+          <h2 id="ledger-home-title">Field ledger</h2>
+          <button type="button" class="wt-link wt-link-btn" id="btn-open-ledger">Open ledger →</button>
+        </div>
+        <div class="ledger-band">
+          <div class="ledger-band-main">
+            <div class="ledger-band-copy">
+              <div class="ledger-band-kicker">A record of work done</div>
+              <div class="ledger-band-title">${seals.length ? `${seals.length} seal${seals.length === 1 ? '' : 's'} in your ledger` : 'No seals yet'}</div>
+              <div class="ledger-band-stats"><span>${seals.length} seal${seals.length === 1 ? '' : 's'}</span><span>${sittingLog.length} sitting${sittingLog.length === 1 ? '' : 's'}</span><span>${quietMinutes} quiet min</span></div>
+            </div>
+            ${recentSeals.length
+              ? `<div class="ledger-seals-mini">${recentSeals.map((seal) => `<button type="button" class="ledger-mini" data-ledger-open title="${esc(seal.title)}">${sealSvg(seal, 29)}<span>${esc(seal.code)}</span></button>`).join('')}</div>`
+              : `<div class="ledger-empty-line">Pass a project's hidden tests to stamp your first seal — it stays in this browser.</div>`}
+          </div>
+          <div class="ledger-band-action"><button type="button" class="btn btn-sm btn-quiet" id="btn-open-ledger-2">View ledger</button></div>
+        </div>
+      </section>`;
 
     const pathCards = LEARNING_PATHS.slice(0, 4).map((path) => {
       const prog = pathProgress(path);
@@ -1244,10 +1653,14 @@
           </section>
 
           <div class="home-grid">
-            <section class="today-plan" aria-labelledby="today-title">
-              <div class="wt-head">
-                <h2 id="today-title">Today's plan</h2>
-                <span>${goal} reviews/day · ${studyStats.streak}-day streak</span>
+            <section class="today-plan sitting-card" aria-labelledby="today-title">
+              <div class="sitting-head">
+                <div>
+                  <div class="sitting-kicker">Today's sitting</div>
+                  <h2 id="today-title">Three quiet acts</h2>
+                  <p class="sitting-intro">${sittingActive ? `In progress · ${formatClock(sittingLeft)} remaining` : 'Recall, read, then build — one deliberate pass, at your own pace.'}</p>
+                </div>
+                <div class="sitting-controls">${sittingControls}</div>
               </div>
               <div class="plan-list">${planHtml}</div>
             </section>
@@ -1277,6 +1690,8 @@
               <a class="btn btn-sm btn-quiet goal-action" href="${reviewHref}">${reviewDone ? 'Keep reviewing' : 'Start review session'} →</a>
             </section>
           </div>
+
+          ${ledgerBand}
 
           <section class="welcome-paths" aria-labelledby="paths-title">
             <div class="wt-head">
@@ -1323,6 +1738,35 @@
       const pick = pool[Math.floor(Math.random() * pool.length)];
       if (pick) location.hash = `#/projects/${encodeURIComponent(pick.code)}`;
     });
+    bindClick('btn-begin-sitting', () => {
+      const minutes = SITTING_LENGTHS.includes(Number(state.prefs.sittingMinutes)) ? Number(state.prefs.sittingMinutes) : 40;
+      beginSitting(minutes);
+      renderWelcome();
+    });
+    bindClick('btn-end-sitting', () => finishSitting(false));
+    bindClick('btn-open-ledger', openLedgerModal);
+    bindClick('btn-open-ledger-2', openLedgerModal);
+    ws.querySelectorAll('[data-ledger-open]').forEach((btn) => {
+      btn.addEventListener('click', openLedgerModal);
+    });
+    ws.querySelectorAll('[data-sitting-min]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const minutes = Number(btn.dataset.sittingMin);
+        if (!SITTING_LENGTHS.includes(minutes)) return;
+        state.prefs.sittingMinutes = minutes;
+        saveStore(LS.prefs, state.prefs);
+        ws.querySelectorAll('[data-sitting-min]').forEach((pill) => {
+          const on = Number(pill.dataset.sittingMin) === minutes;
+          pill.classList.toggle('active', on);
+          pill.setAttribute('aria-pressed', String(on));
+        });
+        const begin = document.getElementById('btn-begin-sitting');
+        if (begin) begin.textContent = `Begin sitting · ${minutes}m`;
+      });
+    });
+    ws.querySelectorAll('.plan-row[data-act]').forEach((row) => {
+      row.addEventListener('click', () => noteSittingAct(row.dataset.act));
+    });
     ws.querySelectorAll('[data-welcome-tier]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filters.projectTier = btn.dataset.welcomeTier;
@@ -1340,10 +1784,12 @@
 
   function renderProjectWorkspace(meta, files) {
     state.currentProjectMeta = meta;
+    state.lastMintedCode = null;
     if (!state.revealedHints.has(meta.code)) state.revealedHints.set(meta.code, 0);
     const ws = document.getElementById('workspace');
     if (!ws) return;
     const solved = !!state.solved[meta.code];
+    const headerSeal = state.ledger.seals[meta.code] || null;
     const t = tierInfo(meta.tier);
     const exercises = meta.exercises || [];
     const references = meta.references || [];
@@ -1368,6 +1814,7 @@
               <span>${formatMs(meta.time_limit_ms)} budget</span>
               <span class="meta-sep">·</span>
               <span class="solved-tag ${solved ? 'solved' : ''}" data-solved-badge>${solved ? '✓ Solved' : 'Not solved'}</span>
+              ${headerSeal ? `<span class="ph-seal" title="Field seal · ${esc(formatSealDate(headerSeal.sealedAt))}">${sealSvg(headerSeal, 22)}</span>` : ''}
             </div>
           </div>
         </div>
@@ -1747,6 +2194,8 @@
       changed = true;
       saveStore(LS.solved, state.solved);
     }
+    const { seal, isNew } = mintSeal(code);
+    state.lastMintedCode = isNew ? code : null;
     updateTopProgress();
     if (changed) {
       document.querySelectorAll('.project-item').forEach((el) => {
@@ -1756,12 +2205,22 @@
           if (check) check.textContent = '✓';
         }
       });
+      if (document.querySelector('.welcome')) renderWelcome();
     }
+    if (isNew) toast(`Seal minted · ${seal.code} added to your ledger`, 'success');
     if (state.currentProjectMeta && state.currentProjectMeta.code === code) {
       const badge = document.querySelector('[data-solved-badge]');
       if (badge) {
         badge.className = 'solved-tag solved';
         badge.textContent = '✓ Solved';
+      }
+      const meta = document.querySelector('.ph-meta');
+      if (meta && !meta.querySelector('.ph-seal')) {
+        const holder = document.createElement('span');
+        holder.className = 'ph-seal';
+        holder.title = `Field seal · ${formatSealDate(seal.sealedAt)}`;
+        holder.innerHTML = sealSvg(seal, 22);
+        meta.appendChild(holder);
       }
     }
   }
@@ -1842,8 +2301,19 @@
     const nextLink = nextAfter
       ? ` <a class="inline-link" href="#/projects/${encodeURIComponent(nextAfter.code)}">Next: ${esc(nextAfter.code)} ${esc(nextAfter.title)} →</a>`
       : '';
+    const seal = isPassed ? state.ledger.seals[code] : null;
+    const sealCard = seal
+      ? `<div class="seal-minted ${state.lastMintedCode === code ? 'is-new' : ''}">
+          ${sealSvg(seal, 84)}
+          <div class="seal-minted-copy">
+            <div class="seal-minted-kicker">${state.lastMintedCode === code ? 'New seal · Field ledger' : 'Field seal'}</div>
+            <strong>${esc(seal.title)}</strong>
+            <span>${esc(seal.code)} · ${Number(seal.tests) || 0} tests passed${seal.elapsedMs ? ` · ${esc(formatMs(seal.elapsedMs))}` : ''} · stamped ${esc(formatSealDate(seal.sealedAt))}</span>
+          </div>
+        </div>`
+      : '';
     const successNote = isPassed
-      ? `<div class="output-hint">Nice — all hidden tests passed. This project is marked <strong>solved</strong> in your browser.${nextLink}</div>`
+      ? `<div class="output-hint">Nice — all hidden tests passed. This project is marked <strong>solved</strong> in your browser.${nextLink}</div>${sealCard}`
       : `<div class="output-hint">Some tests failed. Read the assertion output below, open <strong>Brief &amp; hints</strong> for a nudge, and run again.</div>`;
     panel.innerHTML = `${headStart}${pill}<span class="output-meta">${metaText}</span>${controls}</div>
       <div class="output-body">
@@ -3623,7 +4093,8 @@
     }
     const actions = [
       ['Download offline bundle', 'Get the whole studio as a static zip', '↓', () => openOfflineModal()],
-      ['Toggle light / dark theme', 'Switch the studio color theme', '◐', () => toggleTheme()],
+      ['Change atmosphere', `Currently ${themeInfo(state.prefs.theme).label} — cycle Night Foundry / Blueprint / Oxide Paper`, '◐', () => cycleTheme()],
+      ['Open field ledger', `${sealList().length} seals · ${(state.ledger.sittings || []).length} sittings`, '◈', () => openLedgerModal()],
       ['Keyboard shortcuts', 'Open the shortcut sheet', '⌨', () => openHelp()],
       ['Random project', 'Jump to a random catalogue project', '⚄', () => {
         const pool = state.projects;
@@ -3747,7 +4218,9 @@
     if (!backdrop || !input) return;
     closeHelp();
     closeOfflineModal();
+    closeLedgerModal();
     closeSidebarDrawer();
+    closeThemeMenu(false);
     state.cmdkOpen = true;
     state.cmdkQuery = '';
     state.cmdkIndex = 0;
@@ -3766,7 +4239,7 @@
     }
     state.cmdkOpen = false;
     backdrop.hidden = true;
-    if (!state.helpOpen && !state.offlineOpen) document.body.classList.remove('modal-open');
+    if (!state.helpOpen && !state.offlineOpen && !state.ledgerOpen) document.body.classList.remove('modal-open');
   }
 
   function runCmdkIndex(index) {
@@ -3781,7 +4254,9 @@
     if (!backdrop) return;
     closeCommandPalette();
     closeOfflineModal();
+    closeLedgerModal();
     closeSidebarDrawer();
+    closeThemeMenu(false);
     state.helpOpen = true;
     backdrop.hidden = false;
     document.body.classList.add('modal-open');
@@ -3797,7 +4272,7 @@
     }
     state.helpOpen = false;
     backdrop.hidden = true;
-    if (!state.cmdkOpen && !state.offlineOpen) document.body.classList.remove('modal-open');
+    if (!state.cmdkOpen && !state.offlineOpen && !state.ledgerOpen) document.body.classList.remove('modal-open');
   }
 
   function refreshOfflineModal() {
@@ -3854,7 +4329,9 @@
     if (!backdrop) return;
     closeCommandPalette();
     closeHelp();
+    closeLedgerModal();
     closeSidebarDrawer();
+    closeThemeMenu(false);
     state.offlineOpen = true;
     refreshOfflineModal();
     backdrop.hidden = false;
@@ -3871,7 +4348,7 @@
     }
     state.offlineOpen = false;
     backdrop.hidden = true;
-    if (!state.cmdkOpen && !state.helpOpen) document.body.classList.remove('modal-open');
+    if (!state.cmdkOpen && !state.helpOpen && !state.ledgerOpen) document.body.classList.remove('modal-open');
   }
 
   function initOverlays() {
@@ -3884,10 +4361,23 @@
     const btnHelp = document.getElementById('btn-help');
     const btnTheme = document.getElementById('btn-theme');
     const btnDownload = document.getElementById('btn-download');
+    const btnLedgerClose = document.getElementById('btn-ledger-close');
+    const btnLedgerDone = document.getElementById('btn-ledger-done');
+    const ledgerBackdrop = document.getElementById('ledger-backdrop');
+    const sdEnd = document.getElementById('sd-end');
     if (btnCmdk) btnCmdk.addEventListener('click', openCommandPalette);
     if (btnHelp) btnHelp.addEventListener('click', openHelp);
-    if (btnTheme) btnTheme.addEventListener('click', toggleTheme);
+    if (btnTheme) btnTheme.addEventListener('click', (e) => { e.stopPropagation(); toggleThemeMenu(); });
+    document.querySelectorAll('[data-theme-option]').forEach((el) => {
+      el.addEventListener('click', () => setTheme(el.dataset.themeOption));
+    });
     if (btnDownload) btnDownload.addEventListener('click', openOfflineModal);
+    if (btnLedgerClose) btnLedgerClose.addEventListener('click', closeLedgerModal);
+    if (btnLedgerDone) btnLedgerDone.addEventListener('click', closeLedgerModal);
+    if (ledgerBackdrop) ledgerBackdrop.addEventListener('click', (e) => {
+      if (e.target === ledgerBackdrop) closeLedgerModal();
+    });
+    if (sdEnd) sdEnd.addEventListener('click', () => finishSitting(false));
     const btnMenu = document.getElementById('btn-menu');
     const sidebarScrim = document.getElementById('sidebar-scrim');
     const skipLink = document.getElementById('skip-link');
@@ -3989,6 +4479,7 @@
   // ------------------------------------------------------------- global hooks
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.menu-wrap')) closeMoreMenu();
+    if (!e.target.closest('.theme-wrap')) closeThemeMenu(false);
   });
 
   document.addEventListener('keydown', (e) => {
@@ -3999,12 +4490,20 @@
       return;
     }
     if (e.key === 'Escape') {
+      if (state.themeMenuOpen) {
+        closeThemeMenu(true);
+        return;
+      }
       if (state.cmdkOpen) {
         closeCommandPalette();
         return;
       }
       if (state.offlineOpen) {
         closeOfflineModal();
+        return;
+      }
+      if (state.ledgerOpen) {
+        closeLedgerModal();
         return;
       }
       if (state.helpOpen) {
@@ -4019,9 +4518,14 @@
       if (state.briefOpen) setBriefOpen(false);
     }
     if (isTypingTarget(e.target)) return;
-    if (state.cmdkOpen || state.helpOpen || state.offlineOpen) return;
+    if (state.cmdkOpen || state.helpOpen || state.offlineOpen || state.ledgerOpen) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 
+    if (e.key === 'T') {
+      e.preventDefault();
+      cycleTheme();
+      return;
+    }
     if (e.key === '?') {
       e.preventDefault();
       openHelp();
@@ -4133,6 +4637,7 @@
       state.meta = meta;
       state.projects = projects.projects || [];
       state.projects.forEach((p) => state.projectsByCode.set(p.code, p));
+      backfillSeals();
       state.articles = articles.articles || [];
       state.articles.forEach((a) => state.articlesById.set(a.id, a));
       state.articleCategories = articles.categories || [];
@@ -4141,6 +4646,7 @@
       state.labs = labs;
       applyPrefs();
       initOverlays();
+      syncSittingDock();
       updateCounts();
 
       window.addEventListener('hashchange', handleRoute);
